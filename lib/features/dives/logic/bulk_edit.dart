@@ -69,7 +69,8 @@ Future<bool> runBulkDiveType(
 bool _applyTanks(DivemateDb db, int diveId, List<Cylinder> template) {
   final cur = db.cylinders(diveId);
   final kept = cur.where(tankHasPressure).length;
-  final next = applyDiveTypeTanks(cur, template);
+  final next = applyDiveTypeTanks(cur, template,
+      computerO2: db.getDive(diveId)?.o2);
   if (kept == cur.length && next.length == kept) return false;
   db.setDiveTanks(diveId, next);
   return true;

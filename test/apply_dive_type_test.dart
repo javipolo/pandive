@@ -57,4 +57,33 @@ void main() {
     expect(tankHasPressure(const Cylinder(pressureStart: 200)), isTrue);
     expect(tankHasPressure(const Cylinder(pressureEnd: 50)), isTrue);
   });
+
+  group('bottom gas on added cylinders', () {
+    const main = Cylinder(
+        size: 12, pressureStart: 200, pressureEnd: 60, o2: 32, he: 0);
+
+    test("uses the computer's O2 when known", () {
+      final r = applyDiveTypeTanks([main], [typeA, typeB], computerO2: 28);
+      expect(r.first, same(main)); // existing untouched
+      expect([for (final c in r.skip(1)) c.o2], [28, 28]);
+      expect(r[1].name, 'L');
+    });
+
+    test('falls back to the existing main cylinder mix', () {
+      const tx = Cylinder(size: 12, pressureStart: 200, o2: 18, he: 35);
+      final r = applyDiveTypeTanks([tx], [typeA]);
+      expect((r[1].o2, r[1].he), (18, 35));
+    });
+
+    test('an empty cylinder still gives its mix', () {
+      const emptyNx = Cylinder(size: 12, o2: 32);
+      final r = applyDiveTypeTanks([emptyNx], [typeA]);
+      expect(r.single.o2, 32);
+    });
+
+    test('no gas known: template as is', () {
+      final r = applyDiveTypeTanks([empty], [typeA]);
+      expect(r, [typeA]);
+    });
+  });
 }

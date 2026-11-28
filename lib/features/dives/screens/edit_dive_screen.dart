@@ -84,7 +84,8 @@ class _EditDiveScreenState extends State<EditDiveScreen> {
     if (chosen == null) return;
     setState(() {
       _typeName = chosen.name;
-      _tanks = applyDiveTypeTanks(_tanks, chosen.tanks);
+      _tanks = applyDiveTypeTanks(_tanks, chosen.tanks,
+          computerO2: widget.dive.o2);
     });
   }
   Future<void> _save() async {
