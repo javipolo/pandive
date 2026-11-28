@@ -174,10 +174,10 @@
   "textSizeHint": "The deepest dive is useless if you can't read the numbers.",
   "reset": "Reset",
   "loadHeadline": "Load your logbook",
-  "loadSubtitle": "Pick a DiveMate .ddb file to start.",
+  "loadSubtitle": "Pick a PanDive or DiveMate .ddb file to start.",
   "pickFile": "Choose .ddb file",
   "createNewDb": "Create new logbook (empty)",
-  "invalidDb": "The file doesn't look like a valid DiveMate database.",
+  "invalidDb": "The file doesn't look like a valid PanDive or DiveMate database.",
   "dbOpenFailed": "Could not open the database: {error}",
   "@dbOpenFailed": {
     "placeholders": {
