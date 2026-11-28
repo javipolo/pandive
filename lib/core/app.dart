@@ -48,11 +48,11 @@ class PandiveApp extends StatelessWidget {
               data: mq.copyWith(
                 textScaler: TextScaler.linear(settings.textScale),
               ),
-              // Web: warn that the logbook isn't saved (phase 1).
+              // Web: notice strip on top (reconnect to Drive / kept in browser).
               child: isWeb
                   ? Column(children: [
-                      Expanded(child: child!),
                       WebPreviewBanner(settings: settings),
+                      Expanded(child: child!),
                     ])
                   : child!,
             );

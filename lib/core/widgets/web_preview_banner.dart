@@ -1,6 +1,6 @@
-/// Small strip at the bottom of the web version:
+/// Small strip at the top of the web version:
 /// - sync on but no Google token (new visit or expired after ~1 h): a
-///   Reconnect button, one tap and the popup closes by itself;
+///   Reconnect button in red, one tap and the popup closes by itself;
 /// - sync off: the logbook lives only in the browser (clearing the site data
 ///   deletes it); the ✕ hides it for good.
 /// Otherwise nothing; the page itself asks before closing with unsynced
@@ -28,6 +28,7 @@ class WebPreviewBanner extends StatelessWidget {
         final t = AppLocalizations.of(context);
         if (syncController.needsReconnect) {
           return _Strip(
+            error: true,
             icon: Icons.cloud_off_outlined,
             text: t.webDriveReconnect,
             action: TextButton(
@@ -53,8 +54,14 @@ class WebPreviewBanner extends StatelessWidget {
 }
 
 class _Strip extends StatelessWidget {
-  const _Strip({required this.icon, required this.text, required this.action});
+  const _Strip({
+    required this.icon,
+    required this.text,
+    required this.action,
+    this.error = false,
+  });
 
+  final bool error; // red: something needs doing
   final IconData icon;
   final String text;
   final Widget action;
@@ -62,11 +69,11 @@ class _Strip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    final fg = cs.onTertiaryContainer;
+    final fg = error ? cs.onErrorContainer : cs.onTertiaryContainer;
     return Material(
-      color: cs.tertiaryContainer,
+      color: error ? cs.errorContainer : cs.tertiaryContainer,
       child: SafeArea(
-        top: false,
+        bottom: false,
         child: IconTheme(
           data: IconThemeData(color: fg),
           child: Row(children: [
@@ -84,7 +91,11 @@ class _Strip extends StatelessWidget {
                     ?.copyWith(color: fg),
               ),
             ),
-            action,
+            TextButtonTheme(
+              data: TextButtonThemeData(
+                  style: TextButton.styleFrom(foregroundColor: fg)),
+              child: action,
+            ),
           ]),
         ),
       ),
