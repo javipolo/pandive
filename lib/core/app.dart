@@ -52,7 +52,7 @@ class PandiveApp extends StatelessWidget {
               child: isWeb
                   ? Column(children: [
                       Expanded(child: child!),
-                      const WebPreviewBanner(),
+                      WebPreviewBanner(settings: settings),
                     ])
                   : child!,
             );

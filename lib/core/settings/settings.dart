@@ -25,6 +25,7 @@ class Settings extends ChangeNotifier {
   static const _kDeviceId = 'device_id';
   static const _kBackupWifi = 'backup_wifi_only';
   static const _kSyncWifi = 'sync_wifi_only';
+  static const _kWebNoticeOff = 'web_notice_dismissed';
 
   /// Large by default (use without glasses). Configurable from 1.0 to 2.2.
   static const double defaultTextScale = 1.4;
@@ -124,6 +125,13 @@ class Settings extends ChangeNotifier {
   bool get syncWifiOnly => _prefs.getBool(_kSyncWifi) ?? true;
   Future<void> setSyncWifiOnly(bool v) async {
     await _prefs.setBool(_kSyncWifi, v);
+    notifyListeners();
+  }
+
+  /// Web: the "kept in this browser" strip was closed for good.
+  bool get webNoticeDismissed => _prefs.getBool(_kWebNoticeOff) ?? false;
+  Future<void> dismissWebNotice() async {
+    await _prefs.setBool(_kWebNoticeOff, true);
     notifyListeners();
   }
 

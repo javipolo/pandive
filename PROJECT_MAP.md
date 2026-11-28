@@ -14,7 +14,7 @@ with `screens/` and, if needed, `widgets/`).
 - `lib/core/app_root.dart` -> AppRoot: picks the screen; creates an empty DB on first launch, or the load screen (Change DB / error; on web when there's no stored logbook)
 - `lib/core/locale_resolution.dart` -> resolveAppLocale: English runs as en_GB (day/month/year, 24 h, also in the system date/time pickers)
 - `lib/core/platform.dart` -> web-safe platform checks (isWeb/isAndroid/isLinux); use instead of dart:io Platform
-- `lib/core/widgets/web_preview_banner.dart` -> bottom strip on web: logbook kept in the browser (lost if site data is cleared; Drive sync advice)
+- `lib/core/widgets/web_preview_banner.dart` -> small dismissible strip on web while the logbook is only in the browser (hidden with Drive sync on)
 - `lib/core/text/relative_date.dart` -> "human" date: "Today 17:12" / "Yesterday 21:23" / full date (backup list)
 - `lib/core/services/home_navigation.dart` -> section requests to HomeScreen (requestDivesList: back to the dive list after importing)
 - `lib/core/services/share_file.dart` -> shareOrSaveFile: share (mobile) or "Save as…" (Linux) a generated file + appMessengerKey (snackbars without context)

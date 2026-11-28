@@ -90,8 +90,9 @@ How it differs from the native apps (preview):
   logbook at `/logbook.ddb`. Settings (and the Drive sync base) persist in
   `shared_preferences` (localStorage), so a reload reopens where you were;
   without a logbook (first visit, site data cleared) the app starts on the
-  load screen. Clearing the site data deletes both, which the banner warns
-  about (with sync on: wait until it syncs before closing). The app asks the
+  load screen. Clearing the site data deletes both: while sync is off a small
+  strip at the bottom says so (its ✕ hides it for good); with sync on it's
+  hidden and the page asks before closing with unsynced changes. The app asks the
   browser for persistent storage so it isn't evicted under pressure. Two
   tabs on the same logbook aren't coordinated: use one.
 - **Google Drive**: *Open from Google Drive* on the load screen (on every
