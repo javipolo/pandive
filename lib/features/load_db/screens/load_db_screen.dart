@@ -74,7 +74,13 @@ class _LoadDbScreenState extends State<LoadDbScreen> {
   // The newest logbook on Google Drive (synced or latest backup).
   void _fromDrive() => _run(() async {
         final t = AppLocalizations.of(context);
-        final path = await openFromDrive(context, widget.settings);
+        final String? path;
+        try {
+          path = await openFromDrive(context, widget.settings);
+        } on DriveSignInCancelled {
+          if (mounted) setState(() => _busy = false);
+          return;
+        }
         if (!mounted) return;
         if (path == null) {
           return setState(() => (_busy = false, _localError = t.driveNoLogbook));

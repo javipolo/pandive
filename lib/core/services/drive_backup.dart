@@ -94,8 +94,9 @@ class DriveBackupService {
   String get _redirectUrl => '$_scheme:/oauth2redirect';
 
   /// Interactive connection: consent in the browser and stores the refresh
-  /// token. Throws on failure (to show the error). [browserDoneText]: text
-  /// of the browser tab on return (desktop only).
+  /// token. Throws on failure (to show the error); if the user closes the
+  /// Google page (or Google blocks the account) it just stays disconnected.
+  /// [browserDoneText]: text of the browser tab on return (desktop only).
   Future<void> signIn({String browserDoneText = ''}) async {
     if (isWeb) return DriveWebSession.signIn(_scopes);
     if (_desktop) {
@@ -103,16 +104,21 @@ class DriveBackupService {
       await _saveTokens(r.accessToken, r.expiresAt, r.refreshToken, r.idToken);
       return;
     }
-    final res = await _appAuth.authorizeAndExchangeCode(
-      AuthorizationTokenRequest(
-        _clientId,
-        _redirectUrl,
-        serviceConfiguration: _serviceConfig,
-        scopes: _scopes,
-        promptValues: const ['consent'],
-        additionalParameters: const {'access_type': 'offline'},
-      ),
-    );
+    final AuthorizationTokenResponse res;
+    try {
+      res = await _appAuth.authorizeAndExchangeCode(
+        AuthorizationTokenRequest(
+          _clientId,
+          _redirectUrl,
+          serviceConfiguration: _serviceConfig,
+          scopes: _scopes,
+          promptValues: const ['consent'],
+          additionalParameters: const {'access_type': 'offline'},
+        ),
+      );
+    } on FlutterAppAuthUserCancelledException {
+      return; // closed the Google page: not an error, stay disconnected
+    }
     await _saveTokens(res.accessToken, res.accessTokenExpirationDateTime,
         res.refreshToken, res.idToken);
   }

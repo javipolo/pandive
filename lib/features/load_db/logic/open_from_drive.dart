@@ -18,11 +18,13 @@ import 'package:pandive/l10n/app_localizations.dart';
 /// Signs in (web: popup, so call it from the button) and downloads the most
 /// recent logbook on Drive: the synced one or the latest backup. From the
 /// sync file it becomes the sync base (sync on), so edits go back to Drive.
-/// Returns its path, or null if Drive has neither.
+/// Returns its path, or null if Drive has neither. Throws
+/// [DriveSignInCancelled] if the user closed the Google sign-in.
 Future<String?> openFromDrive(BuildContext context, Settings s) async {
   final t = AppLocalizations.of(context);
   final svc = DriveBackupService();
   if (!svc.connected) await svc.signIn(browserDoneText: t.oauthBrowserDone);
+  if (!svc.connected) throw const DriveSignInCancelled();
   if (!context.mounted) return null;
   return withProgress(context, t.driveDownloading, () async {
     final remote = await svc.remoteSync();
@@ -60,4 +62,9 @@ Future<String?> openFromDrive(BuildContext context, Settings s) async {
 Future<void> detachWebSync(Settings s) async {
   await s.setSyncEnabled(false);
   await s.setSyncBase(null, null);
+}
+
+/// The user closed the Google sign-in: nothing to report.
+class DriveSignInCancelled implements Exception {
+  const DriveSignInCancelled();
 }
