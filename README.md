@@ -103,6 +103,13 @@ daytime dives of last year that were either caves or deeper than 30 m:
 $ pdive list '(tag=cave or depth>30) and not night and period="last year"' sort sac asc limit 10
 ```
 
+## Privacy
+
+PanDive has no server, analytics or tracking; your logbook stays on your
+device and, if you connect it, in your own Google Drive. See the
+[privacy policy](https://javipolo.github.io/pandive/privacy.html)
+(source: `web/privacy.html`).
+
 ## Contributing
 
 Bug reports and pull requests are welcome. To build Pandive or hack on it, see
