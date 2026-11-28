@@ -4,7 +4,7 @@
   "driveUnreachable": "No s'ha pogut connectar amb Google Drive.",
   "driveNoLogbook": "Encara no hi ha cap logbook a Google Drive (ni sincronitzat ni en còpia de seguretat).",
   "webBannerSynced": "Versió web: els canvis es desen a Google Drive. Espera que aparegui com a sincronitzat abans de tancar la pàgina.",
-  "webPreviewBanner": "Versió web (preliminar): el logbook només es desa a la memòria. Els canvis es perden en recarregar o tancar la pàgina.",
+  "webPreviewBanner": "Versió web: el logbook es desa en aquest navegador. Si esborres les dades del lloc, es perd: fes servir la sincronització amb Drive per tenir-lo a recer.",
   "@@locale": "ca",
   "navDives": "Immersions",
   "navSites": "Punts",

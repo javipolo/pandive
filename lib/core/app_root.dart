@@ -30,14 +30,20 @@ class _AppRootState extends State<AppRoot> {
   DivemateDb? _db;
   DbLoadError? _error;
   String? _errorDetail;
-  // true = show the load screen (Change DB). On web the logbook lives in
-  // memory and is gone on reload: always start by picking a file.
-  bool _forceLoad = isWeb;
+  bool _forceLoad = false; // true = show the load screen (Change DB)
 
   @override
   void initState() {
     super.initState();
-    _tryOpen(isWeb ? null : widget.settings.dbPath);
+    // Web: reopen the logbook kept in the browser; if there's none (first
+    // visit, site data cleared) start on the load screen, not an empty one.
+    final path = widget.settings.dbPath;
+    if (isWeb && (path == null || !dbFileExists(path))) {
+      _forceLoad = true;
+      _tryOpen(null);
+      return;
+    }
+    _tryOpen(path);
   }
 
   void _tryOpen(String? path) {

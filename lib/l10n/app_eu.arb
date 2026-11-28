@@ -4,7 +4,7 @@
   "driveUnreachable": "Ezin izan da Google Drive-rekin konektatu.",
   "driveNoLogbook": "Oraindik ez dago logbook-ik Google Drive-n (ez sinkronizaturik, ez babeskopian).",
   "webBannerSynced": "Web bertsioa: aldaketak Google Drive-n gordetzen dira. Itxaron sinkronizatuta agertu arte orria itxi aurretik.",
-  "webPreviewBanner": "Web bertsioa (aurrebista): logbook-a memorian bakarrik gordetzen da. Aldaketak galdu egiten dira orria berriro kargatzean edo ixtean.",
+  "webPreviewBanner": "Web bertsioa: logbook-a nabigatzaile honetan gordetzen da. Gunearen datuak ezabatzen badituzu, galdu egingo da: erabili Drive-ren sinkronizazioa seguru izateko.",
   "@@locale": "eu",
   "navDives": "Murgilketak",
   "navSites": "Guneak",

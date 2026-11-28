@@ -84,9 +84,16 @@ How it differs from the native apps (preview):
   `pubspec.lock` (download it from the
   [sqlite3.dart releases](https://github.com/simolus3/sqlite3.dart/releases),
   tag `sqlite3-<version>`) and be updated whenever that package is bumped.
-- **In-memory only**: the logbook lives in an in-memory file system and is
-  gone on reload; the app always starts on the load screen. Its banner says
-  changes are lost, or, with Drive sync on, to wait until it syncs.
+- **Kept in the browser**: the web file system is sqlite3's
+  `IndexedDbFileSystem` (in-memory cache flushed to IndexedDB in the
+  background; memory only if IndexedDB is unavailable), with a single
+  logbook at `/logbook.ddb`. Settings (and the Drive sync base) persist in
+  `shared_preferences` (localStorage), so a reload reopens where you were;
+  without a logbook (first visit, site data cleared) the app starts on the
+  load screen. Clearing the site data deletes both, which the banner warns
+  about (with sync on: wait until it syncs before closing). The app asks the
+  browser for persistent storage so it isn't evicted under pressure. Two
+  tabs on the same logbook aren't coordinated: use one.
 - **Google Drive**: *Open from Google Drive* on the load screen (on every
   platform) signs in (on web: Google Identity Services popup,
   `lib/core/services/web_oauth*.dart`) and downloads the newest of the sync

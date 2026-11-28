@@ -1,5 +1,5 @@
 /// Start from Google Drive (load screen, every platform): the synced logbook
-/// or the latest backup, whichever is newer. On web it lives in memory.
+/// or the latest backup, whichever is newer. On web it is kept in IndexedDB.
 /// Logbooks opened from a file start with sync off, so a stale base from an
 /// earlier visit can't overwrite Drive.
 library;
@@ -14,9 +14,6 @@ import 'package:pandive/core/settings/settings.dart';
 import 'package:pandive/core/widgets/progress_dialog.dart';
 import 'package:pandive/features/load_db/logic/load_db_files.dart';
 import 'package:pandive/l10n/app_localizations.dart';
-
-/// Path of the in-memory logbook on web.
-const webDbPath = '/logbook.ddb';
 
 /// Signs in (web: popup, so call it from the button) and downloads the most
 /// recent logbook on Drive: the synced one or the latest backup. From the

@@ -4,7 +4,7 @@
   "driveUnreachable": "Impossible de joindre Google Drive.",
   "driveNoLogbook": "Il n'y a pas encore de carnet sur Google Drive (ni synchronisé ni sauvegardé).",
   "webBannerSynced": "Version web : les modifications sont enregistrées sur Google Drive. Attendez qu'elles soient synchronisées avant de fermer la page.",
-  "webPreviewBanner": "Version web (aperçu) : le carnet n'est gardé qu'en mémoire. Les modifications sont perdues en rechargeant ou en fermant la page.",
+  "webPreviewBanner": "Version web : le carnet est conservé dans ce navigateur. Effacer les données du site le supprime : utilisez la synchronisation Drive pour le garder en sécurité.",
   "@@locale": "fr",
   "navDives": "Plongées",
   "navSites": "Sites",

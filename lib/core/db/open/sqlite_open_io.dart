@@ -21,6 +21,9 @@ CommonDatabase openSqlite(String path,
   );
 }
 
+/// Is there a database file at [path]?
+bool dbFileExists(String path) => File(path).existsSync();
+
 /// Path for a scratch database file (system temp dir).
 String tempDbPath(String name) => '${Directory.systemTemp.path}/$name';
 

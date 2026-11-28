@@ -1,6 +1,6 @@
 /// File handling for the load screen: where a new logbook goes and how a
 /// picked file is read. On Android/Linux files are copied to the app
-/// documents; on web they are kept in SQLite's in-memory file system.
+/// documents; on web there is one logbook, [webDbPath], in IndexedDB.
 library;
 
 import 'dart:convert';
@@ -12,10 +12,17 @@ import 'package:path_provider/path_provider.dart';
 import 'package:pandive/core/db/open/sqlite_open.dart';
 import 'package:pandive/core/platform.dart';
 
-/// Path for a brand-new logbook (unique name).
+/// The single logbook of the web version (browser file system).
+const webDbPath = '/logbook.ddb';
+
+/// Path for a brand-new logbook (unique name). Web keeps a single logbook
+/// in the browser: the previous one is deleted (the user chose to replace it).
 Future<String> newDbPath() async {
+  if (isWeb) {
+    await deleteDbFile(webDbPath);
+    return webDbPath;
+  }
   final name = 'logbook-${DateTime.now().millisecondsSinceEpoch}.ddb';
-  if (isWeb) return '/$name';
   final docs = (await getApplicationDocumentsDirectory()).path;
   return '$docs/$name';
 }
@@ -29,9 +36,8 @@ Future<String?> pickDdbCopy() async {
   if (isWeb) {
     final bytes = file.bytes;
     if (bytes == null) return null;
-    const dest = '/logbook.ddb';
-    await writeDbFile(dest, bytes);
-    return dest;
+    await writeDbFile(webDbPath, bytes);
+    return webDbPath;
   }
   final path = file.path;
   if (path == null) return null;

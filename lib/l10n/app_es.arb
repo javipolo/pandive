@@ -4,7 +4,7 @@
   "driveUnreachable": "No se ha podido conectar con Google Drive.",
   "driveNoLogbook": "Todavía no hay ningún logbook en Google Drive (ni sincronizado ni en copia de seguridad).",
   "webBannerSynced": "Versión web: los cambios se guardan en Google Drive. Espera a que aparezca como sincronizado antes de cerrar la página.",
-  "webPreviewBanner": "Versión web (preliminar): el logbook solo se guarda en memoria. Los cambios se pierden al recargar o cerrar la página.",
+  "webPreviewBanner": "Versión web: el logbook se guarda en este navegador. Si borras los datos del sitio, se pierde: usa la sincronización con Drive para tenerlo a salvo.",
   "@@locale": "es",
   "navDives": "Inmersiones",
   "navSites": "Sitios",

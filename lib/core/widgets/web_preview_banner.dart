@@ -1,6 +1,6 @@
-/// Strip shown at the bottom of the web version: the logbook lives in the
-/// browser's memory and changes are lost on reload, unless Drive sync is on
-/// (then: wait for it to sync before closing).
+/// Strip shown at the bottom of the web version: the logbook is kept in the
+/// browser (lost if its site data is cleared), or, with Drive sync on, wait
+/// for it to sync before closing.
 library;
 
 import 'package:material_ui/material_ui.dart';
