@@ -1,0 +1,30 @@
+PanDive v1.0.2 (2026-11-28)
+
+Changes since v1.0.1 (18 commits).
+
+New features
+
+- Web build (read-only preview)
+- Google Drive sync on the web version
+- Open the newest logbook from Google Drive on the load screen
+- Keep the web logbook across reloads (IndexedDB)
+- Smaller, dismissible web notice, hidden with Drive sync on
+- One-tap Reconnect to Drive on the web when the token is missing or expired
+- Reconnect to Drive also from the sync sheet on the web
+- Web notice strip on top, red when Drive needs reconnecting
+- Cylinders added by a dive type get the dive's bottom gas
+
+Fixes
+
+- Day/month/year and 24 h dates in English
+- Closing the Google sign-in page no longer shows a raw exception
+- Load screen mentions PanDive as well as DiveMate .ddb files
+- Multi-line fields keep line breaks and accept new lines (web too)
+
+Other changes
+
+- docs: mention pandive-cli in the README
+- ci: deploy the web build to GitHub Pages
+- ci: bump Pages workflow actions to their Node 24 majors
+- docs: list what the web version lacks to be a full replacement
+- docs: privacy policy page for the Google OAuth consent screen
