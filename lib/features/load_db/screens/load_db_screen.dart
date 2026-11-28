@@ -71,13 +71,13 @@ class _LoadDbScreenState extends State<LoadDbScreen> {
         await _loaded(dest);
       }, (e) => AppLocalizations.of(context).errorCreate(e));
 
-  // Web: the synced logbook from Google Drive.
+  // The newest logbook on Google Drive (synced or latest backup).
   void _fromDrive() => _run(() async {
         final t = AppLocalizations.of(context);
         final path = await openFromDrive(context, widget.settings);
         if (!mounted) return;
         if (path == null) {
-          return setState(() => (_busy = false, _localError = t.driveNoSync));
+          return setState(() => (_busy = false, _localError = t.driveNoLogbook));
         }
         await widget.onLoaded(path);
       }, (e) => AppLocalizations.of(context).errorLoad(e));
@@ -143,9 +143,7 @@ class _LoadDbScreenState extends State<LoadDbScreen> {
                 onPick: _pick,
                 onCreate: _createNew,
                 onImport: _importSsrf,
-                onDrive: isWeb && DriveBackupService.configured
-                    ? _fromDrive
-                    : null,
+                onDrive: DriveBackupService.configured ? _fromDrive : null,
               ),
             ],
           ),

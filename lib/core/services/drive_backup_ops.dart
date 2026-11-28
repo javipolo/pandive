@@ -166,6 +166,16 @@ extension DriveBackupOps on DriveBackupService {
   /// Downloads backup [fileId] to a temp file, to review it (last-write
   /// stamp) before applying it with [applyRestore]. Null on failure.
   Future<File?> downloadBackup(String fileId) async {
+    final bytes = await downloadBackupBytes(fileId);
+    if (bytes == null) return null;
+    final f = File('${Directory.systemTemp.path}/pandive-restore-'
+        '${DateTime.now().millisecondsSinceEpoch}.ddb');
+    await f.writeAsBytes(bytes, flush: true);
+    return f;
+  }
+
+  /// Content (uncompressed) of backup [fileId]. Null without session.
+  Future<List<int>?> downloadBackupBytes(String fileId) async {
     final api = await _api(interactive: true);
     if (api == null) return null;
     final media = await api.files.get(fileId,
@@ -174,10 +184,7 @@ extension DriveBackupOps on DriveBackupService {
     await for (final chunk in media.stream) {
       bytes.addAll(chunk);
     }
-    final f = File('${Directory.systemTemp.path}/pandive-restore-'
-        '${DateTime.now().millisecondsSinceEpoch}.ddb');
-    await f.writeAsBytes(maybeGunzip(bytes), flush: true);
-    return f;
+    return maybeGunzip(bytes);
   }
 
   /// Replaces the active DB with [file] (from [downloadBackup]) and restores the

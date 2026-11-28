@@ -69,8 +69,10 @@ inside your browser; it isn't uploaded anywhere.
 
 ## Getting started
 
-1. On first launch Pandive creates an empty logbook. You can instead open an
-   existing DiveMate `.ddb` or import a Subsurface file.
+1. On first launch Pandive creates an empty logbook. You can instead
+   (**Settings → Change database**) open an existing DiveMate `.ddb`, import a
+   Subsurface file, or *Open from Google Drive* to get your newest synced
+   logbook or backup (handy on a new phone).
 2. **Dives → +** → *Dive transfer (computer)* to scan for your dive computer and
    download new dives.
 3. **Menu → Backup** to connect your Google account. Backups go to a

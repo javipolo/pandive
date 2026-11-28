@@ -1,4 +1,4 @@
-/// Load screen buttons: open from Google Drive (web), open .ddb, create new,
+/// Load screen buttons: open from Google Drive, open .ddb, create new,
 /// import .ssrf.
 library;
 
@@ -11,7 +11,7 @@ class LoadDbButtons extends StatelessWidget {
   final VoidCallback onPick;
   final VoidCallback onCreate;
   final VoidCallback onImport;
-  final VoidCallback? onDrive; // null = hidden (only on web, with a client ID)
+  final VoidCallback? onDrive; // null = hidden (build without a client ID)
   const LoadDbButtons({
     super.key,
     required this.busy,

@@ -10,7 +10,8 @@ const _presencePrefix = 'presence-';
 class RemoteSync {
   final String? id; // null = doesn't exist yet
   final String? md5;
-  const RemoteSync(this.id, this.md5);
+  final DateTime? modified;
+  const RemoteSync(this.id, this.md5, [this.modified]);
   bool get exists => id != null;
 }
 
@@ -37,11 +38,11 @@ extension DriveSyncOps on DriveBackupService {
     final (api, folder) = a;
     final res = await api.files.list(
       q: "'$folder' in parents and name='$syncFileName' and trashed=false",
-      $fields: 'files(id,md5Checksum)',
+      $fields: 'files(id,md5Checksum,modifiedTime)',
     );
     final f = res.files;
     if (f == null || f.isEmpty) return const RemoteSync(null, null);
-    return RemoteSync(f.first.id, f.first.md5Checksum);
+    return RemoteSync(f.first.id, f.first.md5Checksum, f.first.modifiedTime);
   }
 
   /// Uploads [raw] (the uncompressed DB) as the sync file; returns its md5.

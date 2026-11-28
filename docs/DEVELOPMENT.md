@@ -87,9 +87,10 @@ How it differs from the native apps (preview):
 - **In-memory only**: the logbook lives in an in-memory file system and is
   gone on reload; the app always starts on the load screen. Its banner says
   changes are lost, or, with Drive sync on, to wait until it syncs.
-- **Google Drive**: *Open from Google Drive* on the load screen signs in
-  (Google Identity Services popup, `lib/core/services/web_oauth*.dart`),
-  downloads the sync file into memory and makes it the sync base, so the
+- **Google Drive**: *Open from Google Drive* on the load screen (on every
+  platform) signs in (on web: Google Identity Services popup,
+  `lib/core/services/web_oauth*.dart`) and downloads the newest of the sync
+  file and the latest backup. The sync file becomes the sync base, so the
   usual `SyncController` uploads edits back. The token lasts ~1 h and nothing
   is stored (`drive_web_session.dart`): after expiry, or on the next visit,
   the user taps Connect again. A logbook opened from a file starts with sync
