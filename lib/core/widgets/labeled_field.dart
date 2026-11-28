@@ -33,7 +33,11 @@ class LabeledField extends StatelessWidget {
             ? TextInputType.number
             : number
                 ? TextInputType.numberWithOptions(decimal: true, signed: signed)
-                : TextInputType.text,
+                : maxLines == 1
+                    ? TextInputType.text
+                    // multiline: Enter adds a line (on web a <textarea>; a
+                    // text input there drops the line breaks)
+                    : TextInputType.multiline,
         inputFormatters:
             integer ? [FilteringTextInputFormatter.digitsOnly] : null,
         decoration: InputDecoration(
