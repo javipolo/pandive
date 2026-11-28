@@ -9,7 +9,6 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
-import 'package:pandive/core/services/drive_backup.dart';
 import 'package:pandive/core/services/drive_web_session.dart';
 import 'package:pandive/core/services/sync_controller.dart';
 import 'package:pandive/core/settings/settings.dart';
@@ -27,18 +26,17 @@ class WebPreviewBanner extends StatelessWidget {
           [syncController, settings, DriveWebSession.connected]),
       builder: (context, _) {
         final t = AppLocalizations.of(context);
-        if (syncController.enabled) {
-          if (DriveWebSession.connected.value) return const SizedBox.shrink();
+        if (syncController.needsReconnect) {
           return _Strip(
             icon: Icons.cloud_off_outlined,
             text: t.webDriveReconnect,
             action: TextButton(
-              onPressed: _reconnect,
+              onPressed: syncController.reconnect,
               child: Text(t.webReconnect),
             ),
           );
         }
-        if (settings.webNoticeDismissed) return const SizedBox.shrink();
+        if (syncController.enabled || settings.webNoticeDismissed) return const SizedBox.shrink();
         return _Strip(
           icon: Icons.info_outline,
           text: t.webPreviewBanner,
@@ -51,17 +49,6 @@ class WebPreviewBanner extends StatelessWidget {
         );
       },
     );
-  }
-
-  // From the tap, so the browser allows the popup. Closed or failed: the
-  // strip just stays.
-  Future<void> _reconnect() async {
-    try {
-      await DriveBackupService().signIn();
-    } catch (_) {
-      return;
-    }
-    await syncController.sync();
   }
 }
 

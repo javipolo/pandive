@@ -6,6 +6,7 @@ library;
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:pandive/core/services/drive_web_session.dart';
 import 'package:pandive/core/services/sync_controller.dart';
 import 'package:pandive/features/sync/widgets/sync_indicator.dart';
 import 'package:pandive/l10n/app_localizations.dart';
@@ -17,7 +18,8 @@ class SyncSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
     return ListenableBuilder(
-      listenable: syncController,
+      listenable:
+          Listenable.merge([syncController, DriveWebSession.connected]),
       builder: (context, _) {
         final c = syncController;
         final busy = c.status == SyncStatus.syncing;
@@ -61,6 +63,16 @@ class SyncSheet extends StatelessWidget {
       f();
     }
 
+    if (c.needsReconnect) {
+      return [
+        _Note(icon: Icons.cloud_off_outlined, text: t.webDriveReconnect),
+        const SizedBox(height: 12),
+        FilledButton.icon(
+            onPressed: () => run(c.reconnect),
+            icon: const Icon(Icons.login),
+            label: Text(t.webReconnect)),
+      ];
+    }
     if (c.status == SyncStatus.diverged) {
       return [
         _Note(icon: Icons.sync_problem, text: t.syncDivergedExplain),

@@ -14,6 +14,7 @@ import 'package:pandive/core/db/open/sqlite_open.dart';
 import 'package:pandive/core/settings/settings.dart';
 import 'backup_worker.dart';
 import 'drive_backup.dart';
+import 'drive_web_session.dart';
 import 'network.dart';
 import 'sync_logic.dart';
 import '../platform.dart';
@@ -68,6 +69,22 @@ class SyncController extends ChangeNotifier with WidgetsBindingObserver {
       WidgetsBinding.instance.addObserver(this);
       _timer = Timer.periodic(_tickEvery, (_) => _onTick());
     }
+  }
+
+  /// Web: sync is on but there's no Google token (new visit or expired):
+  /// only a user tap can get one ([reconnect]).
+  bool get needsReconnect =>
+      isWeb && enabled && !DriveWebSession.connected.value;
+
+  /// Web: sign in again (call it straight from a tap so the browser allows
+  /// the popup) and sync. Closed or failed: stays as it was.
+  Future<void> reconnect() async {
+    try {
+      await _svc.signIn();
+    } catch (_) {
+      return;
+    }
+    await sync();
   }
 
   Future<void> setEnabled(bool v) async {
