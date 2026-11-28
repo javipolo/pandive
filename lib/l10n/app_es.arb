@@ -4,6 +4,8 @@
   "driveUnreachable": "No se ha podido conectar con Google Drive.",
   "driveNoLogbook": "Todavía no hay ningún logbook en Google Drive (ni sincronizado ni en copia de seguridad).",
   "webPreviewBanner": "Guardado solo en este navegador. Activa la sincronización con Drive para no perderlo.",
+  "webDriveReconnect": "Sin conexión con Google Drive: los cambios no se sincronizan.",
+  "webReconnect": "Reconectar",
   "@@locale": "es",
   "navDives": "Inmersiones",
   "navSites": "Sitios",

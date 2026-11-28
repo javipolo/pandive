@@ -91,17 +91,21 @@ How it differs from the native apps (preview):
   `shared_preferences` (localStorage), so a reload reopens where you were;
   without a logbook (first visit, site data cleared) the app starts on the
   load screen. Clearing the site data deletes both: while sync is off a small
-  strip at the bottom says so (its ✕ hides it for good); with sync on it's
-  hidden and the page asks before closing with unsynced changes. The app asks the
+  strip at the bottom says so (its ✕ hides it for good); with sync on the
+  page asks before closing with unsynced changes. The app asks the
   browser for persistent storage so it isn't evicted under pressure. Two
   tabs on the same logbook aren't coordinated: use one.
 - **Google Drive**: *Open from Google Drive* on the load screen (on every
   platform) signs in (on web: Google Identity Services popup,
   `lib/core/services/web_oauth*.dart`) and downloads the newest of the sync
   file and the latest backup. The sync file becomes the sync base, so the
-  usual `SyncController` uploads edits back. The token lasts ~1 h and nothing
-  is stored (`drive_web_session.dart`): after expiry, or on the next visit,
-  the user taps Connect again. A logbook opened from a file starts with sync
+  usual `SyncController` uploads edits back. The token lasts ~1 h and isn't
+  stored (no refresh token without a backend; `drive_web_session.dart`).
+  Only the account email is kept in localStorage as the login hint: with
+  sync on and no token (next visit, or expiry) the bottom strip shows a
+  Reconnect button; the popup gets `prompt: ''` and closes by itself when
+  access was already granted (a popup needs a user tap, so it can't be fully
+  automatic). A logbook opened from a file starts with sync
   off and no base, so turning sync on asks what to keep instead of
   overwriting Drive. While changes aren't on Drive yet the page asks before
   closing (`unload_guard*.dart`). Backup there shows only the account and

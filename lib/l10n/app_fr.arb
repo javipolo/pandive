@@ -4,6 +4,8 @@
   "driveUnreachable": "Impossible de joindre Google Drive.",
   "driveNoLogbook": "Il n'y a pas encore de carnet sur Google Drive (ni synchronisé ni sauvegardé).",
   "webPreviewBanner": "Enregistré uniquement dans ce navigateur. Activez la synchronisation Drive pour ne pas le perdre.",
+  "webDriveReconnect": "Non connecté à Google Drive : les modifications ne sont pas synchronisées.",
+  "webReconnect": "Reconnecter",
   "@@locale": "fr",
   "navDives": "Plongées",
   "navSites": "Sites",

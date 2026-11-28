@@ -4,6 +4,8 @@
   "driveUnreachable": "No s'ha pogut connectar amb Google Drive.",
   "driveNoLogbook": "Encara no hi ha cap logbook a Google Drive (ni sincronitzat ni en còpia de seguretat).",
   "webPreviewBanner": "Desat només en aquest navegador. Activa la sincronització amb Drive per no perdre'l.",
+  "webDriveReconnect": "Sense connexió amb Google Drive: els canvis no se sincronitzen.",
+  "webReconnect": "Reconnecta",
   "@@locale": "ca",
   "navDives": "Immersions",
   "navSites": "Punts",

@@ -14,7 +14,7 @@ with `screens/` and, if needed, `widgets/`).
 - `lib/core/app_root.dart` -> AppRoot: picks the screen; creates an empty DB on first launch, or the load screen (Change DB / error; on web when there's no stored logbook)
 - `lib/core/locale_resolution.dart` -> resolveAppLocale: English runs as en_GB (day/month/year, 24 h, also in the system date/time pickers)
 - `lib/core/platform.dart` -> web-safe platform checks (isWeb/isAndroid/isLinux); use instead of dart:io Platform
-- `lib/core/widgets/web_preview_banner.dart` -> small dismissible strip on web while the logbook is only in the browser (hidden with Drive sync on)
+- `lib/core/widgets/web_preview_banner.dart` -> small strip on web: Reconnect to Drive (sync on, token missing/expired) or dismissible "only in this browser" notice (sync off)
 - `lib/core/text/relative_date.dart` -> "human" date: "Today 17:12" / "Yesterday 21:23" / full date (backup list)
 - `lib/core/services/home_navigation.dart` -> section requests to HomeScreen (requestDivesList: back to the dive list after importing)
 - `lib/core/services/share_file.dart` -> shareOrSaveFile: share (mobile) or "Save as…" (Linux) a generated file + appMessengerKey (snackbars without context)
@@ -25,7 +25,7 @@ with `screens/` and, if needed, `widgets/`).
 - `lib/l10n/app_<code>.arb` -> translations (EN template + ES/CA/EU/FR); `AppLocalizations` is generated with `flutter gen-l10n`
 - `lib/core/services/dive_computer.dart` -> libdivecomputer bridge: models, BLE scan, permissions
 - `lib/core/services/drive_backup.dart` -> Google Drive backup/restore: native OAuth (flutter_appauth + refresh token in secure_storage, headless), folder, hash (parts)
-- `lib/core/services/drive_web_session.dart` -> Drive session on web: in-memory ~1 h token + email (DriveWebSession), webClientId
+- `lib/core/services/drive_web_session.dart` -> Drive session on web: in-memory ~1 h token (DriveWebSession, `connected` notifier flips at expiry), remembered email as login hint, webClientId
 - `lib/core/services/web_oauth.dart` -> conditional export: browser Google OAuth (initWebOAuth/requestWebToken/revokeWebToken)
 - `lib/core/services/web_oauth_web.dart` -> Google Identity Services token client (popup)
 - `lib/core/services/web_oauth_stub.dart` -> native stub of web_oauth

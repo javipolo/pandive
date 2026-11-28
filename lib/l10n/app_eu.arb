@@ -4,6 +4,8 @@
   "driveUnreachable": "Ezin izan da Google Drive-rekin konektatu.",
   "driveNoLogbook": "Oraindik ez dago logbook-ik Google Drive-n (ez sinkronizaturik, ez babeskopian).",
   "webPreviewBanner": "Nabigatzaile honetan bakarrik gordeta. Aktibatu Drive-ren sinkronizazioa ez galtzeko.",
+  "webDriveReconnect": "Google Drive-rekin konektatu gabe: aldaketak ez dira sinkronizatzen.",
+  "webReconnect": "Berriro konektatu",
   "@@locale": "eu",
   "navDives": "Murgilketak",
   "navSites": "Guneak",

@@ -11,7 +11,7 @@ class WebToken {
 Future<void> initWebOAuth() async {}
 
 Future<WebToken> requestWebToken(String clientId, List<String> scopes,
-        {String? loginHint}) =>
+        {String? loginHint, String? prompt}) =>
     throw UnsupportedError('requestWebToken is web only');
 
 void revokeWebToken(String accessToken) {}

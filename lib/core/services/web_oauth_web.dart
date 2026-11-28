@@ -20,9 +20,11 @@ Future<void>? _sdk;
 Future<void> initWebOAuth() => _sdk ??= loadWebSdk();
 
 /// Opens Google's popup (account choice / consent) and returns a token.
-/// Call it from a user action, or the browser blocks the popup.
+/// Call it from a user action, or the browser blocks the popup. [prompt]
+/// `''` with a [loginHint] skips the account/consent screens when already
+/// granted (the popup closes by itself).
 Future<WebToken> requestWebToken(String clientId, List<String> scopes,
-    {String? loginHint}) async {
+    {String? loginHint, String? prompt}) async {
   await initWebOAuth();
   final done = Completer<WebToken>();
   void fail(String msg) {
@@ -33,6 +35,7 @@ Future<WebToken> requestWebToken(String clientId, List<String> scopes,
     client_id: clientId,
     scope: scopes,
     login_hint: loginHint,
+    prompt: prompt,
     callback: (r) {
       final token = r.access_token;
       if (r.error != null || token == null) {
