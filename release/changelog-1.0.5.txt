@@ -1,0 +1,7 @@
+PanDive v1.0.5 (2026-12-01)
+
+Changes since v1.0.4 (1 commits).
+
+New features
+
+- About links to the repo and releases; in-app update from GitHub
