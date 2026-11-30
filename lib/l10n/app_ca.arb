@@ -478,5 +478,14 @@
   "departurePortNone": "Port de sortida (cap: viatge des de terra)",
   "arrivalPortNone": "Port d'arribada (cap)",
   "arrivalSameAsDeparture": "El port d'arribada és el mateix que el de sortida",
-  "unreadableFile": "No s'ha pogut llegir el fitxer: {error}"
+  "unreadableFile": "No s'ha pogut llegir el fitxer: {error}",
+  "aboutSourceCode": "Codi font",
+  "aboutReleases": "Descàrregues i actualitzacions",
+  "aboutReleasesHint": "Totes les versions, amb l'APK per instal·lar",
+  "updateAvailable": "Nova versió {version} disponible",
+  "updateInstall": "Descarregar i instal·lar",
+  "updateOpenRelease": "Veure la nova versió",
+  "updateDownloading": "Descarregant l'actualització…",
+  "updateNeedsPermission": "Permet a PanDive instal·lar aplicacions a la pantalla que s'ha obert i torna a prémer \"Descarregar i instal·lar\".",
+  "updateFailed": "No s'ha pogut actualitzar: {error}"
 }

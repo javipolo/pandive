@@ -16,6 +16,8 @@ with `screens/` and, if needed, `widgets/`).
 - `lib/core/platform.dart` -> web-safe platform checks (isWeb/isAndroid/isLinux); use instead of dart:io Platform
 - `lib/core/widgets/web_preview_banner.dart` -> small strip on top of the web app: Reconnect to Drive (sync on, token missing/expired) or dismissible "only in this browser" notice (sync off)
 - `lib/core/text/relative_date.dart` -> "human" date: "Today 17:12" / "Yesterday 21:23" / full date (backup list)
+- `lib/core/services/app_update.dart` -> update check: GitHub latest release vs appVersion (isNewerVersion, availableUpdate, checkForUpdate once per run); repoUrl/releasesUrl
+- `lib/core/services/apk_update_install.dart` -> downloads the release APK to cache/updates and opens the installer (channel pandive/update, UpdateInstaller.kt)
 - `lib/core/services/home_navigation.dart` -> section requests to HomeScreen (requestDivesList: back to the dive list after importing)
 - `lib/core/services/share_file.dart` -> shareOrSaveFile: share (mobile) or "Save as…" (Linux) a generated file + appMessengerKey (snackbars without context)
 - `lib/core/services/opened_file.dart` -> incoming file (open with / share; .ddb, SSI CSV, sites JSON, .ssrf): consume + stream
@@ -80,7 +82,7 @@ with `screens/` and, if needed, `widgets/`).
 - `lib/core/import/subsurface_import.dart` -> imports the Subsurface XML (.ssrf) into the logbook
 - `lib/core/import/ssi_csv_import.dart` -> imports the SSI logbook CSV (columns by position; tags; dedupe by day+depth+duration+time with the closest candidate; can fill matched dives instead of adding them)
 - `lib/core/import/ssi_csv_fields.dart` -> SSI CSV cell parsing: CSV, multi-language dates, duration, depth, glued buddies + center + computer
-- `lib/core/widgets/import_progress.dart` -> progress-bar dialog for long imports (withProgressBar; importSsrfWithProgress)
+- `lib/core/widgets/import_progress.dart` -> progress-bar dialog for long imports (withProgressBar with optional text format; importSsrfWithProgress)
 - `lib/core/db/db_import_ext.dart` -> inserts an external dive (profile, cylinders, site, buddies, tags) + copyDiveDetailsFrom (copies computer/cylinders/tags/profile between .ddb files)
 - `lib/core/text/collate.dart` -> accent-insensitive alphabetical comparison
 
@@ -144,7 +146,7 @@ with `screens/` and, if needed, `widgets/`).
 ### settings
 - `lib/features/settings/screens/settings_screen.dart` -> settings: language, theme, text size, numbering, merge gap, night, DB
 - `lib/features/settings/screens/tools_screen.dart` -> tools: renumber dives, import hashtags, export DDB/Subsurface, import SSI CSV, Cleanup section, trash, debug sync (from drawer)
-- `lib/features/settings/screens/about_screen.dart` -> about / contact: description + report email (mailto, from drawer)
+- `lib/features/settings/screens/about_screen.dart` -> about / contact: description + report email (mailto, from drawer), links to repo and releases, update card
 - `lib/features/settings/screens/fill_from_ddb_screen.dart` -> fills own dives by matching against a buddy's .ddb (site/notes/buddies)
 - `lib/features/settings/logic/import_dives.dart` -> plan (new/duplicate by date/time) + copy of selected dives from another .ddb (profile/site/buddies/tags/cylinders) with summary (DdbImportResult)
 - `lib/features/settings/logic/import_from_file.dart` -> imports from a path (SSI CSV / sites JSON / .ssrf), detectIncomingKind (by content) + openIncomingFile: routes a shared/opened file to its import or the .ddb preview
@@ -158,6 +160,8 @@ with `screens/` and, if needed, `widgets/`).
 - `lib/features/settings/widgets/import_dive_tile.dart` -> checkbox row for the import lists (ddb and SSI)
 - `lib/features/settings/screens/trash_screen.dart` -> trash: lists deleted dives (Status=2) and restores them (undelete)
 - `lib/features/settings/screens/debug_sync_screen.dart` -> debug: set sync point and delete later dives
+- `lib/features/settings/widgets/update_card.dart` -> "new version" card: download+install the APK (Android) or open the release page
+- `lib/features/settings/widgets/update_indicator.dart` -> app bar icon while an update is available (opens About)
 - `lib/features/settings/widgets/text_scale_control.dart` -> text size control (slider + −/+)
 - `lib/features/settings/widgets/export_tools.dart` -> export to DiveMate (.ddb)/Subsurface (.ssrf)/all sites (JSON) with notice/progress bar, and import from Subsurface / SSI CSV
 - `lib/features/settings/widgets/language_theme_selectors.dart` -> language and theme radios

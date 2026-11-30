@@ -478,5 +478,14 @@
   "departurePortNone": "Puerto de salida (ninguno: viaje desde tierra)",
   "arrivalPortNone": "Puerto de llegada (ninguno)",
   "arrivalSameAsDeparture": "El puerto de llegada es el mismo que el de salida",
-  "unreadableFile": "No se pudo leer el archivo: {error}"
+  "unreadableFile": "No se pudo leer el archivo: {error}",
+  "aboutSourceCode": "Código fuente",
+  "aboutReleases": "Descargas y actualizaciones",
+  "aboutReleasesHint": "Todas las versiones, con el APK para instalar",
+  "updateAvailable": "Nueva versión {version} disponible",
+  "updateInstall": "Descargar e instalar",
+  "updateOpenRelease": "Ver la nueva versión",
+  "updateDownloading": "Descargando la actualización…",
+  "updateNeedsPermission": "Permite a PanDive instalar aplicaciones en la pantalla que se ha abierto y vuelve a pulsar \"Descargar e instalar\".",
+  "updateFailed": "No se pudo actualizar: {error}"
 }

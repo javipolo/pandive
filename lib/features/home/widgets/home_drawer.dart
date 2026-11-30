@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/core/models/models.dart';
 import 'package:pandive/core/platform.dart';
+import 'package:pandive/core/services/app_update.dart';
 import 'package:pandive/core/settings/settings.dart';
 import 'package:pandive/features/backup/screens/backup_screen.dart';
 import 'package:pandive/features/documents/screens/documents_screen.dart';
@@ -79,7 +80,8 @@ class HomeDrawer extends StatelessWidget {
             _push(context, Icons.settings_outlined, t.settings,
                 (_) => SettingsScreen(
                     settings: settings, db: db, onChangeDb: onChangeDb)),
-            _push(context, Icons.info_outline, t.about, (_) => const AboutScreen()),
+            _push(context, Icons.info_outline, t.about, (_) => const AboutScreen(),
+                alert: availableUpdate.value != null),
           ],
         ),
       ),

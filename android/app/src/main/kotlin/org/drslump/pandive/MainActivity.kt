@@ -47,6 +47,18 @@ class MainActivity : FlutterActivity() {
                 result.notImplemented()
             }
         }
+        MethodChannel(messenger, "pandive/update").setMethodCallHandler { call, result ->
+            if (call.method == "install") {
+                try {
+                    result.success(
+                        UpdateInstaller.install(this, call.argument<String>("path") ?: ""))
+                } catch (e: Exception) {
+                    result.error("install", e.message, null)
+                }
+            } else {
+                result.notImplemented()
+            }
+        }
         EventChannel(messenger, "pandive/open/events").setStreamHandler(
             object : EventChannel.StreamHandler {
                 override fun onListen(a: Any?, e: EventChannel.EventSink?) { openSink = e }

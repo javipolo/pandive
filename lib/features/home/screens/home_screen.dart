@@ -4,6 +4,7 @@ library;
 import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:pandive/core/db/divemate_db.dart';
+import 'package:pandive/core/services/app_update.dart';
 import 'package:pandive/core/services/doc_notifications.dart';
 import 'package:pandive/core/services/home_navigation.dart';
 import 'package:pandive/core/services/opened_file.dart';
@@ -71,6 +72,7 @@ class _HomeScreenState extends State<HomeScreen> {
     // Notification tapped with the app open/in the background.
     tappedDocId.addListener(_onTappedDoc);
     homeSectionRequest.addListener(_onSectionRequest);
+    checkForUpdate(); // newer release on GitHub? (once per run, silent)
   }
   void _onSectionRequest() {
     final i = homeSectionRequest.value;

@@ -478,5 +478,14 @@
   "departurePortNone": "Irteera portua (bat ere ez: lehorreko bidaia)",
   "arrivalPortNone": "Iritsiera portua (bat ere ez)",
   "arrivalSameAsDeparture": "Iritsiera portua irteerakoa bera da",
-  "unreadableFile": "Ezin izan da fitxategia irakurri: {error}"
+  "unreadableFile": "Ezin izan da fitxategia irakurri: {error}",
+  "aboutSourceCode": "Iturburu-kodea",
+  "aboutReleases": "Deskargak eta eguneratzeak",
+  "aboutReleasesHint": "Bertsio guztiak, instalatzeko APKarekin",
+  "updateAvailable": "{version} bertsio berria eskuragarri",
+  "updateInstall": "Deskargatu eta instalatu",
+  "updateOpenRelease": "Ikusi bertsio berria",
+  "updateDownloading": "Eguneratzea deskargatzen…",
+  "updateNeedsPermission": "Ireki den pantailan, baimendu PanDiveri aplikazioak instalatzea, eta sakatu berriro \"Deskargatu eta instalatu\".",
+  "updateFailed": "Ezin izan da eguneratu: {error}"
 }

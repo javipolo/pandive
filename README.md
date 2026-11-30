@@ -40,6 +40,12 @@ Download the APK from the [Releases](https://github.com/javipolo/pandive/release
 page and install it (you may need to allow installing apps from unknown
 sources). Android 7.0 or newer.
 
+**Updating**: PanDive checks GitHub for a newer release when it starts. If
+there is one, an update icon appears in the top bar and in *About*, where
+*Download and install* fetches the new APK and opens Android's installer (the
+first time Android asks you to allow PanDive to install apps). *About* also
+links to the source code and to the releases page.
+
 ### Linux
 
 There are no prebuilt packages yet: build it from source following the

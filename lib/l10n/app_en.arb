@@ -956,5 +956,28 @@
         "type": "String"
       }
     }
+  },
+  "aboutSourceCode": "Source code",
+  "aboutReleases": "Downloads and updates",
+  "aboutReleasesHint": "All versions, with the APK to install",
+  "updateAvailable": "New version {version} available",
+  "@updateAvailable": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateInstall": "Download and install",
+  "updateOpenRelease": "See the new version",
+  "updateDownloading": "Downloading the update…",
+  "updateNeedsPermission": "Allow PanDive to install apps in the screen that just opened, then tap \"Download and install\" again.",
+  "updateFailed": "Couldn't update: {error}",
+  "@updateFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
   }
 }
