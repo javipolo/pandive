@@ -1,0 +1,8 @@
+PanDive v1.0.4 (2026-12-01)
+
+Changes since v1.0.3 (2 commits).
+
+Fixes
+
+- Saving downloaded dives froze the screen instead of returning to the list
+- Saving a second download from a computer failed on PandiveMeta.Key
