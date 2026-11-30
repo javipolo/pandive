@@ -273,7 +273,7 @@ with `screens/` and, if needed, `widgets/`).
 - `lib/features/dive_computer/widgets/downloaded_dive_tile.dart` -> downloaded dive row
 - `lib/features/dive_computer/widgets/baseline_done.dart` -> "mark as already imported" confirmation
 - `lib/features/dive_computer/widgets/download_result_list.dart` -> selectable list (pick what to save) + mark all
-- `lib/features/dive_computer/widgets/download_items.dart` -> builds items (new+pending) and applies the selection
+- `lib/features/dive_computer/widgets/download_items.dart` -> builds items (new+pending) and applies the selection (chunked transactions + progress)
 
 ### equipment (dive / cylinder types)
 - `lib/features/equipment/screens/equipment_tab.dart` -> hub: dive types + cylinder types

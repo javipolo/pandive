@@ -26,23 +26,36 @@ import 'package:pandive/features/dive_computer/widgets/download_result_list.dart
 /// Applies the selection: saves the ticked ones and DISCARDS the unticked ones at once.
 /// Advances the fingerprint to the device's most recent (so they aren't downloaded again).
 /// Leaving with "back" (without saving) doesn't advance the fingerprint, and the device
-/// offers them again on the next download. Returns how many were added.
-int applyDownloadSelection({
+/// offers them again on the next download. Works in chunks, each in one
+/// transaction, yielding the thread between them (no ANR with many dives);
+/// reports (done, total) through [onProgress]. Returns how many were added.
+Future<int> applyDownloadSelection({
   required DivemateDb db,
   required String deviceId,
   required List<DownloadItem> items,
   required Set<String> selected,
   required List<DownloadedDive> deviceDives,
   String? computer,
-}) {
+  void Function(int done, int total)? onProgress,
+}) async {
+  const chunk = 20;
   var added = 0;
-  for (final it in items) {
-    final fp = it.dive.fingerprint;
-    if (selected.contains(fp) &&
-        db.importDownloaded(it.dive, computer: computer)) {
-      added++;
-    }
-    db.removePending(deviceId, fp); // saved or discarded: out of the cache
+  for (var i = 0; i < items.length; i += chunk) {
+    final part = items.sublist(i, (i + chunk).clamp(0, items.length));
+    added += db.inTransaction(() {
+      var n = 0;
+      for (final it in part) {
+        final fp = it.dive.fingerprint;
+        if (selected.contains(fp) &&
+            db.importDownloaded(it.dive, computer: computer)) {
+          n++;
+        }
+        db.removePending(deviceId, fp); // saved or discarded: out of the cache
+      }
+      return n;
+    });
+    onProgress?.call(i + part.length, items.length);
+    await Future<void>.delayed(Duration.zero);
   }
   if (added > 0) db.autoRenumber();
   if (deviceDives.isNotEmpty) {

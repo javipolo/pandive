@@ -8,6 +8,8 @@ import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/core/services/data_revision.dart';
 import 'package:pandive/core/models/models.dart';
 import 'package:pandive/core/services/dive_computer.dart';
+import 'package:pandive/core/services/home_navigation.dart';
+import 'package:pandive/core/widgets/import_progress.dart';
 import 'package:pandive/core/settings/settings.dart';
 import 'package:pandive/features/dive_computer/widgets/baseline_done.dart';
 import 'package:pandive/features/dive_computer/widgets/download_items.dart';
@@ -86,19 +88,33 @@ class _DownloadScreenState extends State<DownloadScreen> {
   }
   Future<void> _save(Set<String> selected) async {
     setState(() => _saving = true);
+    final t = AppLocalizations.of(context);
+    final nav = Navigator.of(context);
+    final messenger = ScaffoldMessenger.of(context);
     final m = _model;
     final computer = m != null ? '${m.$1} ${m.$2}' : null;
-    final added = applyDownloadSelection(
-      db: widget.db, deviceId: widget.device.id, items: _items!,
-      selected: selected, deviceDives: _deviceDives, computer: computer,
-    );
-    if (!mounted) return;
-    final t = AppLocalizations.of(context);
+    final int added;
+    try {
+      added = await withProgressBar(
+        context,
+        title: t.saving,
+        (p) => applyDownloadSelection(
+          db: widget.db, deviceId: widget.device.id, items: _items!,
+          selected: selected, deviceDives: _deviceDives, computer: computer,
+          onProgress: p,
+        ),
+      );
+    } catch (e) {
+      if (mounted) setState(() => _saving = false);
+      messenger.showSnackBar(SnackBar(content: Text('$e')));
+      return;
+    }
     bumpDataRevision(); // refreshes tabs (without reopening the DB)
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(t.savedNew(added))));
-    Navigator.of(context).popUntil((r) => r.isFirst); // vuelve a inicio
+    requestDivesList();
+    nav.popUntil((r) => r.isFirst); // back to the dives list
+    messenger.showSnackBar(SnackBar(content: Text(t.savedNew(added))));
   }
+
   // By default: new ones ticked, pending ones unticked.
   Set<String> get _defaultSel =>
       {for (final it in _items!) if (!it.pending) it.dive.fingerprint};
