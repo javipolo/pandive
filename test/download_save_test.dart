@@ -31,7 +31,11 @@ void main() {
         datetime: DateTime(2030, 1, 1).add(Duration(hours: i * 3)),
         divetimeSec: 1800,
         maxDepth: 12,
-        samples: const [DiveSample(0, 0, 20), DiveSample(60, 12, 19)],
+        gasmixes: const [GasMix(0.32, 0)],
+        samples: const [
+          DiveSample(0, 0, 20, gasIndex: 0, ppo2: 0.3, cns: 1),
+          DiveSample(60, 12, 19, gasIndex: 0, ppo2: 0.7, cns: 2),
+        ],
       );
 
   test('saves the ticked ones in chunks, reporting progress', () async {
@@ -54,5 +58,17 @@ void main() {
     expect(progress.length, greaterThan(1)); // more than one chunk
     expect(db.listPending('dev'), isEmpty); // saved or discarded
     expect(db.fingerprintFor('dev'), 'fp0');
+  });
+
+  test('a second download from the same device saves (no PandiveMeta clash)',
+      () async {
+    Future<int> save(List<DownloadedDive> ds) => applyDownloadSelection(
+          db: db, deviceId: 'dev',
+          items: [for (final d in ds) (dive: d, pending: false)],
+          selected: {for (final d in ds) d.fingerprint}, deviceDives: ds,
+        );
+    expect(await save([dive(1)]), 1);
+    expect(await save([dive(2)]), 1); // fingerprint row already exists
+    expect(db.fingerprintFor('dev'), 'fp2');
   });
 }

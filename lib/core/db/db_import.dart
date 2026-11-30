@@ -99,12 +99,13 @@ extension DivemateDbImport on DivemateDb {
     return r.isEmpty ? null : r.first['Fingerprint'] as String?;
   }
 
-  /// Stores the fingerprint of [deviceId] (upsert).
+  /// Stores the fingerprint of [deviceId]. INSERT OR REPLACE, not an upsert:
+  /// the DO UPDATE branch fires the last-write trigger under ABORT, which
+  /// overrides the trigger's own OR REPLACE and fails on PandiveMeta.Key.
   void setFingerprintFor(String deviceId, String fingerprint) {
     _db.execute(
-      'INSERT INTO PandiveSync (DeviceId, Fingerprint, Updated) VALUES (?,?,?) '
-      'ON CONFLICT(DeviceId) DO UPDATE SET Fingerprint=excluded.Fingerprint, '
-      'Updated=excluded.Updated',
+      'INSERT OR REPLACE INTO PandiveSync (DeviceId, Fingerprint, Updated) '
+      'VALUES (?,?,?)',
       [deviceId, fingerprint, _nowStamp()],
     );
   }
