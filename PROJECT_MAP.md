@@ -127,7 +127,8 @@ with `screens/` and, if needed, `widgets/`).
 
 ### load_db
 - `lib/features/load_db/screens/load_db_screen.dart` -> pick/create a .ddb or import .ssrf (with enum DbLoadError)
-- `lib/features/load_db/widgets/load_db_buttons.dart` -> buttons: open from Google Drive / open .ddb / create new / import Subsurface
+- `lib/features/load_db/widgets/load_db_buttons.dart` -> buttons: restore from Google Drive (card) / open .ddb / create new / import Subsurface
+- `lib/features/load_db/widgets/drive_restore_card.dart` -> "Already using PanDive?" card: explains PanDive fetches the logbook from Drive + button
 - `lib/features/load_db/logic/open_from_drive.dart` -> openFromDrive: sign in, download the newest of sync logbook / latest backup (sync file -> sync base, sync on); detachWebSync for other logbooks
 - `lib/features/load_db/logic/load_db_files.dart` -> new logbook path (web: the single webDbPath), pick .ddb (own copy: documents dir, or IndexedDB on web), pick text file
 

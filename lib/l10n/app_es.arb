@@ -1,5 +1,5 @@
 {
-  "openFromDrive": "Abrir desde Google Drive",
+  "openFromDrive": "Recuperar mi logbook de Google Drive",
   "driveDownloading": "Descargando el logbook de Google Drive…",
   "driveUnreachable": "No se ha podido conectar con Google Drive.",
   "driveNoLogbook": "Todavía no hay ningún logbook en Google Drive (ni sincronizado ni en copia de seguridad).",
@@ -11,8 +11,8 @@
   "navSites": "Sitios",
   "navStats": "Estadísticas",
   "menuChangeDb": "Cambiar base de datos",
-  "backup": "Copia de seguridad",
-  "backupDrive": "Copia de seguridad (Google Drive)",
+  "backup": "Backup / Sync",
+  "backupDrive": "Backup / Sync (Google Drive)",
   "connectAccount": "Conectar",
   "disconnect": "Desconectar",
   "notConnected": "Sin conectar",
@@ -487,5 +487,8 @@
   "updateOpenRelease": "Ver la nueva versión",
   "updateDownloading": "Descargando la actualización…",
   "updateNeedsPermission": "Permite a PanDive instalar aplicaciones en la pantalla que se ha abierto y vuelve a pulsar \"Descargar e instalar\".",
-  "updateFailed": "No se pudo actualizar: {error}"
+  "updateFailed": "No se pudo actualizar: {error}",
+  "driveRestoreTitle": "¿Ya usas PanDive?",
+  "driveRestoreBody": "Si haces copia o sincronizas con Google Drive, pulsa el botón: PanDive encuentra tu logbook y lo abre. No hace falta que entres tú en Drive.",
+  "loadOtherOptions": "O empieza de otra forma"
 }

@@ -1,5 +1,5 @@
 {
-  "openFromDrive": "Ireki Google Drive-tik",
+  "openFromDrive": "Berreskuratu nire logbook-a Google Drive-tik",
   "driveDownloading": "Logbook-a Google Drive-tik deskargatzen…",
   "driveUnreachable": "Ezin izan da Google Drive-rekin konektatu.",
   "driveNoLogbook": "Oraindik ez dago logbook-ik Google Drive-n (ez sinkronizaturik, ez babeskopian).",
@@ -11,8 +11,8 @@
   "navSites": "Guneak",
   "navStats": "Estatistikak",
   "menuChangeDb": "Aldatu datu-basea",
-  "backup": "Babeskopia",
-  "backupDrive": "Babeskopia (Google Drive)",
+  "backup": "Backup / Sync",
+  "backupDrive": "Backup / Sync (Google Drive)",
   "connectAccount": "Konektatu",
   "disconnect": "Deskonektatu",
   "notConnected": "Konektatu gabe",
@@ -487,5 +487,8 @@
   "updateOpenRelease": "Ikusi bertsio berria",
   "updateDownloading": "Eguneratzea deskargatzen…",
   "updateNeedsPermission": "Ireki den pantailan, baimendu PanDiveri aplikazioak instalatzea, eta sakatu berriro \"Deskargatu eta instalatu\".",
-  "updateFailed": "Ezin izan da eguneratu: {error}"
+  "updateFailed": "Ezin izan da eguneratu: {error}",
+  "driveRestoreTitle": "Dagoeneko PanDive erabiltzen duzu?",
+  "driveRestoreBody": "Google Drive-n babeskopia edo sinkronizazioa egiten baduzu, sakatu botoia: PanDivek zure logbook-a aurkitu eta irekiko du. Ez duzu zuk Drive ireki beharrik.",
+  "loadOtherOptions": "Edo hasi beste modu batean"
 }

@@ -1,9 +1,10 @@
-/// Load screen buttons: open from Google Drive, open .ddb, create new,
-/// import .ssrf.
+/// Load screen buttons: restore from Google Drive (card), open .ddb, create
+/// new, import .ssrf.
 library;
 
 import 'package:material_ui/material_ui.dart';
 
+import 'package:pandive/features/load_db/widgets/drive_restore_card.dart';
 import 'package:pandive/l10n/app_localizations.dart';
 
 class LoadDbButtons extends StatelessWidget {
@@ -28,12 +29,11 @@ class LoadDbButtons extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         if (onDrive != null) ...[
-          FilledButton.icon(
-            onPressed: busy ? null : onDrive,
-            icon: const Icon(Icons.cloud_download_outlined),
-            label: Text(t.openFromDrive),
-          ),
-          const SizedBox(height: 8),
+          DriveRestoreCard(busy: busy, onDrive: onDrive!),
+          const SizedBox(height: 24),
+          Text(t.loadOtherOptions,
+              style: Theme.of(context).textTheme.titleSmall),
+          const SizedBox(height: 12),
         ],
         (onDrive != null ? FilledButton.tonalIcon : FilledButton.icon)(
           onPressed: busy ? null : onPick,

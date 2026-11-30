@@ -69,7 +69,7 @@ An experimental browser version runs at
 <https://javipolo.github.io/pandive/> (or build it with `make web`, see the
 [development guide](docs/DEVELOPMENT.md#web-build)). It opens a
 `.ddb` and keeps it in the browser (until you clear the site data), or, with
-*Open from Google Drive*, the logbook your phone syncs (Backup › Sync between
+*Restore my logbook from Google Drive*, the logbook your phone syncs (Backup / Sync › Sync between
 devices): then your changes also go back to Drive. A file you open is read
 inside your browser; it isn't uploaded anywhere.
 
@@ -77,11 +77,11 @@ inside your browser; it isn't uploaded anywhere.
 
 1. On first launch Pandive creates an empty logbook. You can instead
    (**Settings → Change database**) open an existing DiveMate `.ddb`, import a
-   Subsurface file, or *Open from Google Drive* to get your newest synced
+   Subsurface file, or *Restore my logbook from Google Drive* to get your newest synced
    logbook or backup (handy on a new phone).
 2. **Dives → +** → *Dive transfer (computer)* to scan for your dive computer and
    download new dives.
-3. **Menu → Backup** to connect your Google account. Backups go to a
+3. **Menu → Backup / Sync** to connect your Google account. Backups go to a
    "Pandive Backups" folder; Pandive only sees the files it creates there.
    Turn on *Sync between devices* on each device to share the logbook between
    phone and PC.

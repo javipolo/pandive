@@ -1,5 +1,5 @@
 {
-  "openFromDrive": "Ouvrir depuis Google Drive",
+  "openFromDrive": "Récupérer mon carnet depuis Google Drive",
   "driveDownloading": "Téléchargement du carnet depuis Google Drive…",
   "driveUnreachable": "Impossible de joindre Google Drive.",
   "driveNoLogbook": "Il n'y a pas encore de carnet sur Google Drive (ni synchronisé ni sauvegardé).",
@@ -11,8 +11,8 @@
   "navSites": "Sites",
   "navStats": "Stats",
   "menuChangeDb": "Changer de base de données",
-  "backup": "Sauvegarde",
-  "backupDrive": "Sauvegarde (Google Drive)",
+  "backup": "Backup / Sync",
+  "backupDrive": "Backup / Sync (Google Drive)",
   "connectAccount": "Connecter",
   "disconnect": "Déconnecter",
   "notConnected": "Non connecté",
@@ -487,5 +487,8 @@
   "updateOpenRelease": "Voir la nouvelle version",
   "updateDownloading": "Téléchargement de la mise à jour…",
   "updateNeedsPermission": "Autorisez PanDive à installer des applications dans l'écran qui vient de s'ouvrir, puis appuyez à nouveau sur « Télécharger et installer ».",
-  "updateFailed": "Échec de la mise à jour : {error}"
+  "updateFailed": "Échec de la mise à jour : {error}",
+  "driveRestoreTitle": "Vous utilisez déjà PanDive ?",
+  "driveRestoreBody": "Si vous sauvegardez ou synchronisez avec Google Drive, appuyez sur le bouton : PanDive trouve votre carnet et l'ouvre. Inutile d'ouvrir Drive vous-même.",
+  "loadOtherOptions": "Ou commencez autrement"
 }

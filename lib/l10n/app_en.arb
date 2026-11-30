@@ -1,5 +1,5 @@
 {
-  "openFromDrive": "Open from Google Drive",
+  "openFromDrive": "Restore my logbook from Google Drive",
   "@openFromDrive": {"description": "Load screen button: download the newest logbook (synced or latest backup) from Drive"},
   "driveDownloading": "Downloading the logbook from Google Drive…",
   "@driveDownloading": {"description": "Progress text while downloading the synced logbook"},
@@ -18,8 +18,8 @@
   "navSites": "Sites",
   "navStats": "Stats",
   "menuChangeDb": "Change database",
-  "backup": "Backup",
-  "backupDrive": "Backup (Google Drive)",
+  "backup": "Backup / Sync",
+  "backupDrive": "Backup / Sync (Google Drive)",
   "connectAccount": "Connect",
   "disconnect": "Disconnect",
   "notConnected": "Not connected",
@@ -979,5 +979,8 @@
         "type": "String"
       }
     }
-  }
+  },
+  "driveRestoreTitle": "Already using PanDive?",
+  "driveRestoreBody": "If you back up or sync to Google Drive, tap the button: PanDive finds your logbook and opens it. You don't need to open Drive yourself.",
+  "loadOtherOptions": "Or start another way"
 }

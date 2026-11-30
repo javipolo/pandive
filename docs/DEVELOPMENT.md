@@ -95,7 +95,7 @@ How it differs from the native apps (preview):
   page asks before closing with unsynced changes. The app asks the
   browser for persistent storage so it isn't evicted under pressure. Two
   tabs on the same logbook aren't coordinated: use one.
-- **Google Drive**: *Open from Google Drive* on the load screen (on every
+- **Google Drive**: *Restore my logbook from Google Drive* on the load screen (on every
   platform) signs in (on web: Google Identity Services popup,
   `lib/core/services/web_oauth*.dart`) and downloads the newest of the sync
   file and the latest backup. The sync file becomes the sync base, so the
