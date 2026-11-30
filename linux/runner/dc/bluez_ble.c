@@ -297,18 +297,17 @@ static void on_char_changed(GDBusConnection *bus, const gchar *sender, const gch
                             gpointer ud) {
     (void) bus; (void) sender; (void) iface; (void) signal;
     BleConn *c = ud;
-    gboolean data = !g_strcmp0(path, c->notify_path);
-    gboolean cred = c->credit && !g_strcmp0(path, c->cred_tx_path);
-    if (!data && !cred) return;
+    // Credits the module sends (cred_tx) let US write to it; they are not
+    // part of c->balance (credits we granted it). Counting them inflated the
+    // balance with every command (one per dive), we stopped topping up and
+    // the OSTC went silent after a handful of dives. Our writes are a few
+    // short commands, well within what it grants, so they are ignored.
+    if (g_strcmp0(path, c->notify_path)) return;
     g_autoptr(GVariant) changed = g_variant_get_child_value(params, 1);
     g_autoptr(GVariant) v = g_variant_lookup_value(changed, "Value", G_VARIANT_TYPE("ay"));
     if (!v) return;
     gsize n = 0;
     const guint8 *bytes = g_variant_get_fixed_array(v, &n, 1);
-    if (cred) {
-        if (n > 0) c->balance += bytes[0];
-        return;
-    }
     g_queue_push_tail(&c->queue, g_bytes_new(bytes, n));
     if (c->credit && --c->balance <= MIN_CREDIT) {
         c->balance += MAX_CREDIT - MIN_CREDIT;
