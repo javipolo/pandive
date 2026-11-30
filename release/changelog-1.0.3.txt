@@ -1,0 +1,8 @@
+PanDive v1.0.3 (2026-11-30)
+
+Changes since v1.0.2 (2 commits).
+
+Fixes
+
+- OSTC download stalled after a handful of dives
+- Don't count OSTC-sent credits in the Linux credit balance
