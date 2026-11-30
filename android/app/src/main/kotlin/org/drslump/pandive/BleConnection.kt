@@ -21,8 +21,11 @@ import android.util.Log
 import java.util.UUID
 import java.util.concurrent.ArrayBlockingQueue
 import java.util.concurrent.CountDownLatch
+import java.util.concurrent.Executors
 import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicInteger
 
 /**
  * BLE GATT connection to a dive computer, exposed as a synchronous byte
@@ -67,7 +70,16 @@ class BleConnection(private val context: Context, private val address: String) {
     private var dataRx: BluetoothGattCharacteristic? = null // host->device (write)
     private var credTx: BluetoothGattCharacteristic? = null // device->host (indicate)
     private var credRx: BluetoothGattCharacteristic? = null // host->device (write)
-    @Volatile private var hwCredit = 0
+    // Credits we granted the module that it hasn't used yet (data packets it
+    // may still send). Touched from the GATT callback and the credit thread.
+    private val hwCredit = AtomicInteger(0)
+    private val creditPending = AtomicBoolean(false)
+    private val creditAck = ArrayBlockingQueue<Boolean>(1)
+    // Credit top-ups are written off the GATT callback thread: they must wait
+    // for the gate, and that thread delivers the callback that opens it.
+    private val creditExec = Executors.newSingleThreadExecutor()
+    // One GATT operation at a time (data writes and credit top-ups).
+    private val gate = GattOpGate()
 
     private val incoming = LinkedBlockingQueue<ByteArray>()
     // Write confirmation (with-response): Android only allows one GATT
@@ -167,7 +179,7 @@ class BleConnection(private val context: Context, private val address: String) {
             } else if (d.characteristic.uuid == T_DATA_TX) {
                 // Ready once the initial credit is confirmed (onCharacteristicWrite):
                 // Android only allows one GATT operation at a time.
-                hwCredit = MAX_CREDIT
+                hwCredit.set(MAX_CREDIT)
                 writeCredit(g, MAX_CREDIT)
             }
         }
@@ -184,26 +196,65 @@ class BleConnection(private val context: Context, private val address: String) {
                     }
                     ready = true
                     connectLatch.countDown()
+                    return
                 }
+                creditAck.offer(status == BluetoothGatt.GATT_SUCCESS)
+                gate.end()
                 return
             }
             writeAck.offer(status == BluetoothGatt.GATT_SUCCESS)
+            gate.end()
         }
     }
 
-    // Routes a received packet: data to the queue; credits (Telit) add to the balance.
+    // Routes a received packet: data to the queue, counting it against the
+    // credits we granted. Credits the module sends (T_CRED_TX) let US write to
+    // it; they are not ours to count: adding them to hwCredit (as before)
+    // inflated it with every command we sent (one per dive), so we stopped
+    // topping up and the module went silent after a handful of dives. Our
+    // writes are a few short commands, well within what it grants.
     private fun onData(c: BluetoothGattCharacteristic, value: ByteArray) {
-        if (creditMode && c.uuid == T_CRED_TX) {
-            if (value.isNotEmpty()) hwCredit += value[0].toInt() and 0xFF
-            return
-        }
+        if (creditMode && c.uuid == T_CRED_TX) return
         incoming.put(value)
-        if (creditMode) {
-            hwCredit--
-            if (hwCredit <= MIN_CREDIT) {
-                hwCredit += MAX_CREDIT - MIN_CREDIT
-                gatt?.let { writeCredit(it, MAX_CREDIT - MIN_CREDIT) }
+        if (creditMode && hwCredit.decrementAndGet() <= MIN_CREDIT &&
+                creditPending.compareAndSet(false, true)) {
+            creditExec.execute { topUpCredits() }
+        }
+    }
+
+    // Grants the module credits back up to MAX_CREDIT. Runs on creditExec, in
+    // turn with bleWrite through the gate: a credit write issued while another
+    // GATT operation is pending is dropped by Android, the module runs dry and
+    // stops sending (the download stalled after a handful of dives).
+    @SuppressLint("MissingPermission")
+    private fun topUpCredits() {
+        try {
+            for (attempt in 1..20) {
+                val g = gatt ?: return
+                val c = credRx ?: return
+                if (!gate.begin()) Log.w(TAG, "Credit write: forced the GATT gate")
+                val n = MAX_CREDIT - hwCredit.get()
+                if (n <= 0) { gate.end(); return }
+                creditAck.clear()
+                @Suppress("DEPRECATION")
+                val sent = run {
+                    c.writeType = BluetoothGattCharacteristic.WRITE_TYPE_DEFAULT
+                    c.value = byteArrayOf(n.toByte())
+                    g.writeCharacteristic(c)
+                }
+                if (!sent) {
+                    gate.end()
+                    Thread.sleep(20)
+                    continue
+                }
+                // Counted as granted once sent; an ack timeout releases the gate.
+                hwCredit.addAndGet(n)
+                if (creditAck.poll(2000, TimeUnit.MILLISECONDS) == null) gate.end()
+                return
             }
+            Log.w(TAG, "Could not send credits to the dive computer")
+        } finally {
+            creditPending.set(false)
         }
     }
 
@@ -392,18 +443,32 @@ class BleConnection(private val context: Context, private val address: String) {
             BluetoothGattCharacteristic.PROPERTY_WRITE_NO_RESPONSE != 0
         val mode = if (noResp) BluetoothGattCharacteristic.WRITE_TYPE_NO_RESPONSE
             else BluetoothGattCharacteristic.WRITE_TYPE_DEFAULT
-        writeAck.clear()
-        @Suppress("DEPRECATION")
-        val sent = run { c.writeType = mode; c.value = data; g.writeCharacteristic(c) }
-        if (!sent) return false
-        // Android only allows one GATT operation at a time: wait for it to finish
-        // (also for no-response; avoids losing packets). Timeout -> carry on.
-        return writeAck.poll(2000, TimeUnit.MILLISECONDS) != false
+        // Android only allows one GATT operation at a time: take turns with
+        // the credit top-ups, and retry briefly if the stack is still busy.
+        for (attempt in 1..20) {
+            if (!gate.begin()) Log.w(TAG, "Data write: forced the GATT gate")
+            writeAck.clear()
+            @Suppress("DEPRECATION")
+            val sent = run { c.writeType = mode; c.value = data; g.writeCharacteristic(c) }
+            if (!sent) {
+                gate.end()
+                Thread.sleep(20)
+                continue
+            }
+            // Wait for it to finish (also for no-response; avoids losing
+            // packets). Timeout -> release the gate and carry on.
+            val ack = writeAck.poll(2000, TimeUnit.MILLISECONDS)
+            if (ack == null) gate.end()
+            return ack != false
+        }
+        Log.w(TAG, "Data write failed: GATT busy")
+        return false
     }
 
     @SuppressLint("MissingPermission")
     fun close() {
         unregisterBond()
+        creditExec.shutdownNow()
         try { gatt?.disconnect(); gatt?.close() } catch (_: Exception) {}
         gatt = null
     }

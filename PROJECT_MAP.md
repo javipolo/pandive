@@ -286,7 +286,7 @@ Native (outside lib/), same channels `pandive/dc`, `pandive/dc/scan`,
 `pandive/dc/progress` on both platforms:
 - `native/pandive_dc_core.{c,h}` -> shared core over libdivecomputer (matchName, download to JSON; I/O via `pdc_io_t`)
 - Android: `android/app/src/main/kotlin/org/drslump/pandive/` (DiveComputer,
-  BleScanner, BleConnection, MainActivity) and `android/app/src/main/cpp/pandive_dc.c`
+  BleScanner, BleConnection, GattOpGate = one GATT op at a time, MainActivity) and `android/app/src/main/cpp/pandive_dc.c`
   (JNI adapter for the core).
 - Linux: `linux/runner/dc/dc_plugin.c` (MethodChannel + progress + download thread),
   `dc_scanner.c` (BlueZ scan), `bluez_ble.c` (GATT connection over D-Bus);
