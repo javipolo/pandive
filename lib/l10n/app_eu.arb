@@ -102,7 +102,7 @@
   "textSizeHint": "Murgilketarik sakonena alferrikakoa da zenbakiak irakurri ezin badituzu.",
   "reset": "Berrezarri",
   "loadHeadline": "Kargatu zure murgilketa-koadernoa",
-  "loadSubtitle": "Hautatu PanDive edo DiveMate .ddb fitxategi bat hasteko.",
+  "loadSubtitle": "Berreskuratu zure logbook-a edo hasi berri bat.",
   "pickFile": "Aukeratu .ddb fitxategia",
   "createNewDb": "Sortu murgilketa-koaderno berria (hutsa)",
   "invalidDb": "Fitxategiak ez dirudi baliozko PanDive edo DiveMate datu-base bat.",
@@ -489,6 +489,6 @@
   "updateNeedsPermission": "Ireki den pantailan, baimendu PanDiveri aplikazioak instalatzea, eta sakatu berriro \"Deskargatu eta instalatu\".",
   "updateFailed": "Ezin izan da eguneratu: {error}",
   "driveRestoreTitle": "Dagoeneko PanDive erabiltzen duzu?",
-  "driveRestoreBody": "Google Drive-n babeskopia edo sinkronizazioa egiten baduzu, sakatu botoia: PanDivek zure logbook-a aurkitu eta irekiko du. Ez duzu zuk Drive ireki beharrik.",
+  "driveRestoreBody": "Google Drive-n babeskopia edo sinkronizazioa egiten baduzu, sakatu botoia: PanDivek zure logbook-a aurkitu eta irekiko du.",
   "loadOtherOptions": "Edo hasi beste modu batean"
 }

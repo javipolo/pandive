@@ -1,6 +1,6 @@
 /// Load screen card for people who already use PanDive: one button that
-/// fetches their logbook from Google Drive. Spells out that PanDive does the
-/// finding (users went to Drive themselves, not knowing what to pick).
+/// fetches their logbook from Google Drive, spelling out that PanDive does
+/// the finding.
 library;
 
 import 'package:material_ui/material_ui.dart';

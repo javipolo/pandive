@@ -102,7 +102,7 @@
   "textSizeHint": "La immersió més profunda no serveix de res si no pots llegir els números.",
   "reset": "Restableix",
   "loadHeadline": "Carrega el teu quadern d'immersions",
-  "loadSubtitle": "Tria un fitxer .ddb de PanDive o DiveMate per començar.",
+  "loadSubtitle": "Recupera el teu logbook o comença'n un de nou.",
   "pickFile": "Tria un fitxer .ddb",
   "createNewDb": "Crea un quadern d'immersions nou (buit)",
   "invalidDb": "El fitxer no sembla una base de dades de PanDive o DiveMate vàlida.",
@@ -489,6 +489,6 @@
   "updateNeedsPermission": "Permet a PanDive instal·lar aplicacions a la pantalla que s'ha obert i torna a prémer \"Descarregar i instal·lar\".",
   "updateFailed": "No s'ha pogut actualitzar: {error}",
   "driveRestoreTitle": "Ja fas servir PanDive?",
-  "driveRestoreBody": "Si fas còpia o sincronitzes amb Google Drive, prem el botó: PanDive troba el teu logbook i l'obre. No cal que entris tu a Drive.",
+  "driveRestoreBody": "Si fas còpia o sincronitzes amb Google Drive, prem el botó: PanDive troba el teu logbook i l'obre.",
   "loadOtherOptions": "O comença d'una altra manera"
 }

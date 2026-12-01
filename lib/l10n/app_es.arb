@@ -102,7 +102,7 @@
   "textSizeHint": "La inmersión más profunda no sirve de nada si no ves los números.",
   "reset": "Restablecer",
   "loadHeadline": "Carga tu logbook",
-  "loadSubtitle": "Selecciona un fichero .ddb de PanDive o DiveMate para empezar.",
+  "loadSubtitle": "Recupera tu logbook o empieza uno nuevo.",
   "pickFile": "Elegir fichero .ddb",
   "createNewDb": "Crear logbook nuevo (vacío)",
   "invalidDb": "El fichero no parece una base de datos de PanDive o DiveMate válida.",
@@ -489,6 +489,6 @@
   "updateNeedsPermission": "Permite a PanDive instalar aplicaciones en la pantalla que se ha abierto y vuelve a pulsar \"Descargar e instalar\".",
   "updateFailed": "No se pudo actualizar: {error}",
   "driveRestoreTitle": "¿Ya usas PanDive?",
-  "driveRestoreBody": "Si haces copia o sincronizas con Google Drive, pulsa el botón: PanDive encuentra tu logbook y lo abre. No hace falta que entres tú en Drive.",
+  "driveRestoreBody": "Si haces copia o sincronizas con Google Drive, pulsa el botón: PanDive encuentra tu logbook y lo abre.",
   "loadOtherOptions": "O empieza de otra forma"
 }

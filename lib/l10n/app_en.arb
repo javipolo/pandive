@@ -174,7 +174,7 @@
   "textSizeHint": "The deepest dive is useless if you can't read the numbers.",
   "reset": "Reset",
   "loadHeadline": "Load your logbook",
-  "loadSubtitle": "Pick a PanDive or DiveMate .ddb file to start.",
+  "loadSubtitle": "Restore your logbook or start a new one.",
   "pickFile": "Choose .ddb file",
   "createNewDb": "Create new logbook (empty)",
   "invalidDb": "The file doesn't look like a valid PanDive or DiveMate database.",
@@ -981,6 +981,6 @@
     }
   },
   "driveRestoreTitle": "Already using PanDive?",
-  "driveRestoreBody": "If you back up or sync to Google Drive, tap the button: PanDive finds your logbook and opens it. You don't need to open Drive yourself.",
+  "driveRestoreBody": "If you back up or sync to Google Drive, tap the button: PanDive finds your logbook and opens it.",
   "loadOtherOptions": "Or start another way"
 }

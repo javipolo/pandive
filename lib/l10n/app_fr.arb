@@ -102,7 +102,7 @@
   "textSizeHint": "La plongée la plus profonde ne sert à rien si vous ne pouvez pas lire les chiffres.",
   "reset": "Réinitialiser",
   "loadHeadline": "Chargez votre carnet de plongée",
-  "loadSubtitle": "Choisissez un fichier .ddb PanDive ou DiveMate pour commencer.",
+  "loadSubtitle": "Récupérez votre carnet ou commencez-en un nouveau.",
   "pickFile": "Choisir un fichier .ddb",
   "createNewDb": "Créer un nouveau carnet de plongée (vide)",
   "invalidDb": "Le fichier ne semble pas être une base de données PanDive ou DiveMate valide.",
@@ -489,6 +489,6 @@
   "updateNeedsPermission": "Autorisez PanDive à installer des applications dans l'écran qui vient de s'ouvrir, puis appuyez à nouveau sur « Télécharger et installer ».",
   "updateFailed": "Échec de la mise à jour : {error}",
   "driveRestoreTitle": "Vous utilisez déjà PanDive ?",
-  "driveRestoreBody": "Si vous sauvegardez ou synchronisez avec Google Drive, appuyez sur le bouton : PanDive trouve votre carnet et l'ouvre. Inutile d'ouvrir Drive vous-même.",
+  "driveRestoreBody": "Si vous sauvegardez ou synchronisez avec Google Drive, appuyez sur le bouton : PanDive trouve votre carnet et l'ouvre.",
   "loadOtherOptions": "Ou commencez autrement"
 }
