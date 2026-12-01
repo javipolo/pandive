@@ -1,0 +1,8 @@
+PanDive v1.0.6 (2026-12-01)
+
+Changes since v1.0.5 (2 commits).
+
+New features
+
+- Rename Backup to Backup / Sync; clearer Drive restore on the load screen
+- Neutral load screen subtitle; trim the Drive restore card text
