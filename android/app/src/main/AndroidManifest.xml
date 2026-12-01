@@ -15,10 +15,6 @@
     <!-- Document expiry notifications -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
-    <!-- Timely delivery of expiry reminders (exact alarm). USE_EXACT_ALARM
-         is auto-granted; SCHEDULE_EXACT_ALARM covers earlier versions. -->
-    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
-    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
     <!-- In-app update: install the APK of a newer GitHub release -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 

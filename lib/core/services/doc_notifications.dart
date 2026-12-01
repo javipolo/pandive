@@ -72,7 +72,6 @@ Future<void> syncDocNotifications(DivemateDb db, AppLocalizations t) async {
       AndroidFlutterLocalNotificationsPlugin>();
   final granted = await android?.requestNotificationsPermission() ?? false;
   if (!granted) return;
-  await android?.requestExactAlarmsPermission();
 
   final details = NotificationDetails(
     android: AndroidNotificationDetails('doc_expiry', t.docNotifTitle,
@@ -96,7 +95,9 @@ Future<void> syncDocNotifications(DivemateDb db, AppLocalizations t) async {
         when,
         details,
         payload: '${d.id}',
-        androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
+        // Inexact: no exact-alarm permission (Play restricts it); a reminder
+        // days ahead may arrive a little late, which is fine.
+        androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
         uiLocalNotificationDateInterpretation:
             UILocalNotificationDateInterpretation.absoluteTime,
       );
