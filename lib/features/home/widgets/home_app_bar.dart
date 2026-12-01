@@ -6,7 +6,6 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/features/home/widgets/search_results_bar.dart';
-import 'package:pandive/features/settings/widgets/update_indicator.dart';
 import 'package:pandive/features/sync/widgets/sync_indicator.dart';
 import 'package:pandive/l10n/app_localizations.dart';
 
@@ -78,7 +77,6 @@ class HomeAppBar extends StatelessWidget implements PreferredSizeWidget {
       actions: searching
           ? [IconButton(icon: const Icon(Icons.clear), onPressed: onExitSearch)]
           : [
-              const UpdateIndicator(),
               const SyncIndicator(),
               if (canSearch)
                 IconButton(

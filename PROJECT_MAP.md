@@ -162,7 +162,6 @@ with `screens/` and, if needed, `widgets/`).
 - `lib/features/settings/screens/trash_screen.dart` -> trash: lists deleted dives (Status=2) and restores them (undelete)
 - `lib/features/settings/screens/debug_sync_screen.dart` -> debug: set sync point and delete later dives
 - `lib/features/settings/widgets/update_card.dart` -> "new version" card: download+install the APK (Android) or open the release page
-- `lib/features/settings/widgets/update_indicator.dart` -> app bar icon while an update is available (opens About)
 - `lib/features/settings/widgets/text_scale_control.dart` -> text size control (slider + −/+)
 - `lib/features/settings/widgets/export_tools.dart` -> export to DiveMate (.ddb)/Subsurface (.ssrf)/all sites (JSON) with notice/progress bar, and import from Subsurface / SSI CSV
 - `lib/features/settings/widgets/language_theme_selectors.dart` -> language and theme radios
