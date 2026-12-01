@@ -91,13 +91,15 @@ class _AboutScreenState extends State<AboutScreen> {
               trailing: const Icon(Icons.open_in_new),
               onTap: () => _open(repoUrl),
             ),
-            ListTile(
-              leading: const Icon(Icons.new_releases_outlined),
-              title: Text(t.aboutReleases),
-              subtitle: Text(t.aboutReleasesHint),
-              trailing: const Icon(Icons.open_in_new),
-              onTap: () => _open(releasesUrl),
-            ),
+            // Play builds: no pointer to sideloaded APKs.
+            if (updaterEnabled)
+              ListTile(
+                leading: const Icon(Icons.new_releases_outlined),
+                title: Text(t.aboutReleases),
+                subtitle: Text(t.aboutReleasesHint),
+                trailing: const Icon(Icons.open_in_new),
+                onTap: () => _open(releasesUrl),
+              ),
           ],
         ),
       ),

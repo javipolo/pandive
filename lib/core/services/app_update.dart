@@ -70,10 +70,10 @@ AppUpdate? updateFromReleaseJson(Map<String, dynamic> j, String current) {
 
 bool _checked = false;
 
-/// Checks once per app run (Android and Linux; not web or dev builds).
+/// Checks once per app run (Android and Linux; not web, dev or Play builds).
 /// Silent: any network or parse failure just leaves [availableUpdate] null.
 Future<void> checkForUpdate({bool force = false}) async {
-  if (isWeb || parseVersion(appVersion) == null) return;
+  if (!updaterEnabled || isWeb || parseVersion(appVersion) == null) return;
   if (_checked && !force) return;
   _checked = true;
   try {

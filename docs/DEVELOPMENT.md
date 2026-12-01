@@ -48,6 +48,7 @@ make dc-libs        # cross-compile libdivecomputer for Android (NDK) and copy i
 make deps           # flutter pub get
 make run            # build, install and launch on the connected device
 make apk            # arm64 release APK
+make aab            # Google Play bundle, no in-app updater (see docs/google-play.md)
 make linux          # Linux desktop app (make ldc-linux first)
 make web            # web app into build/web (see Web build)
 make help           # all targets
@@ -164,6 +165,16 @@ storePassword=…
 keyAlias=…
 keyPassword=…
 ```
+
+### In-app updater and Google Play
+
+The sideloaded APK checks GitHub for newer releases and can download and
+install them. `UPDATER=0` (e.g. `make apk UPDATER=0`) builds without it: the
+Dart define `PANDIVE_UPDATER=false` (`core/build_info.dart`) turns off the
+check, and the Gradle property `pandiveNoUpdater` adds the
+`android/app/src/noupdater` manifest overlay, which removes
+`REQUEST_INSTALL_PACKAGES`. `make aab` always builds that way, because Play
+doesn't allow self-updating. Publishing steps: `docs/google-play.md`.
 
 ### Google Drive (OAuth)
 

@@ -85,6 +85,13 @@ android {
         }
     }
 
+    // Builds without the in-app updater (Google Play: `make aab`, or
+    // UPDATER=0): the release manifest overlay removes REQUEST_INSTALL_PACKAGES
+    // and the FileProvider that hands the APK to the installer.
+    if (project.findProperty("pandiveNoUpdater") == "true") {
+        sourceSets.getByName("release").manifest.srcFile("src/noupdater/AndroidManifest.xml")
+    }
+
     buildTypes {
         release {
             // Our own release signing (android/key.properties); if missing, debug.

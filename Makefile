@@ -18,6 +18,13 @@ GDRIVE_CLIENT_ID ?= $(strip $(shell cat android/gdrive_client_id.txt 2>/dev/null
 GDRIVE_NATIVE_CLIENT_ID ?= $(strip $(shell cat android/gdrive_native_client_id.txt 2>/dev/null))
 DART_DEFINES := $(if $(GDRIVE_CLIENT_ID),--dart-define=GDRIVE_SERVER_CLIENT_ID=$(GDRIVE_CLIENT_ID),)
 DART_DEFINES += $(if $(GDRIVE_NATIVE_CLIENT_ID),--dart-define=GDRIVE_NATIVE_CLIENT_ID=$(GDRIVE_NATIVE_CLIENT_ID),)
+# In-app updater (GitHub releases). UPDATER=0 builds without it: no update
+# check in Dart and no REQUEST_INSTALL_PACKAGES / update FileProvider in the
+# manifest (Gradle property pandiveNoUpdater). Google Play builds need it off.
+UPDATER ?= 1
+ifeq ($(UPDATER),0)
+DART_DEFINES += --dart-define=PANDIVE_UPDATER=false --android-project-arg=pandiveNoUpdater=true
+endif
 # Linux app: OAuth "Desktop app" client (same Google Cloud project) for the
 # Google login. linux/gdrive_desktop_client_{id,secret}.txt (not versioned).
 GDRIVE_DESKTOP_CLIENT_ID ?= $(strip $(shell cat linux/gdrive_desktop_client_id.txt 2>/dev/null))
@@ -69,6 +76,18 @@ apk: require-android ## Build an arm64 release APK (sideload)
 	# icons as grey squares (tofu): hamburger, bottom bar, FAB...
 	$(FLUTTER) build apk --release --target-platform android-arm64 \
 		--no-tree-shake-icons $(VERSION_FLAGS) $(DART_DEFINES)
+
+AAB := build/app/outputs/bundle/release/app-release.aab
+
+.PHONY: aab
+aab: require-android ## Build the Google Play bundle (all ABIs, no in-app updater)
+	$(MAKE) _aab UPDATER=0
+
+.PHONY: _aab
+_aab:
+	$(FLUTTER) build appbundle --release --no-tree-shake-icons \
+		$(VERSION_FLAGS) $(DART_DEFINES)
+	@echo "Bundle: $(CURDIR)/$(AAB)"
 
 # Base path the web app is served under (GitHub Pages project page: /pandive/).
 WEB_BASE_HREF ?= /pandive/
