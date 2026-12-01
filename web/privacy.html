@@ -18,7 +18,7 @@
 </head>
 <body>
   <h1>PanDive privacy policy</h1>
-  <p><em>Last updated: 28 November 2026</em></p>
+  <p><em>Last updated: 1 December 2026</em></p>
 
   <p>PanDive is a free, open-source dive logbook for Android, Linux and the
   web, developed by an individual (Javi Polo). The source code is public at
@@ -69,9 +69,36 @@
 
   <h2>Dive computers (Android and Linux)</h2>
   <p>PanDive connects to your dive computer over Bluetooth to download dives.
-  The Bluetooth and location permissions Android asks for are used only to
-  find and talk to the dive computer; PanDive does not record or use your
-  location.</p>
+  The Bluetooth permissions are used only to find and talk to the dive
+  computer. On Android 11 and older, Android also requires the location
+  permission for any Bluetooth scan; PanDive does not use it to read your
+  location there.</p>
+
+  <h2>Location and maps</h2>
+  <p>When you tap "my location" on the map, PanDive reads your device's
+  current position to centre the map. It is used only at that moment, on your
+  device, and is never stored or sent anywhere. The coordinates of dive sites
+  you save are part of your logbook and stay on your device like the rest of
+  it.</p>
+  <p>To draw maps, PanDive downloads map tiles from Esri (ArcGIS Online), and
+  searching for a place by name sends the text you type to OpenStreetMap's
+  Nominatim service. Like any web request, these services see your IP address
+  and the area or place you asked for; PanDive sends them nothing else. See
+  <a href="https://www.esri.com/en-us/privacy/overview">Esri's privacy
+  statement</a> and the
+  <a href="https://osmfoundation.org/wiki/Privacy_Policy">OpenStreetMap
+  Foundation privacy policy</a>.</p>
+
+  <h2>Notifications</h2>
+  <p>If you record documents with an expiry date (certifications, insurance,
+  medicals), PanDive can remind you before they expire. Reminders are
+  scheduled locally on your device; nothing is sent anywhere.</p>
+
+  <h2>Update check (APK from GitHub only)</h2>
+  <p>The APK downloaded from GitHub asks GitHub, when it starts, whether a
+  newer release exists (a request to <code>api.github.com</code>, which sees
+  your IP address). The version installed from Google Play does not do this:
+  it is updated by Google Play.</p>
 
   <h2>Sharing</h2>
   <p>Data only leaves your device when you do it yourself: exporting or
@@ -86,7 +113,8 @@
   with a new date.</p>
 
   <h2>Contact</h2>
-  <p>Questions or requests: open an issue at
+  <p>Questions or requests: write to
+  <a href="mailto:pandive@drslump.org">pandive@drslump.org</a> or open an issue at
   <a href="https://github.com/javipolo/pandive/issues">github.com/javipolo/pandive/issues</a>.</p>
 </body>
 </html>
