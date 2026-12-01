@@ -1,0 +1,32 @@
+PanDive est un carnet de plongée entièrement gratuit et libre (GPL). Importez vos plongées directement depuis votre ordinateur de plongée en Bluetooth, conservez-les dans un seul fichier qui vous appartient et sauvegardez-le sur votre propre Google Drive.
+
+Sans publicité, sans achats intégrés, sans abonnement, sans compte, sans pistage et sans serveur : votre carnet reste sur votre téléphone.
+
+IMPORT DEPUIS VOTRE ORDINATEUR DE PLONGÉE
+• Import en Bluetooth LE depuis tout modèle pris en charge par libdivecomputer (testé avec Shearwater Peregrine et Perdix, Mares Puck 4 et Heinrichs Weikamp OSTC).
+• Seules les nouvelles plongées sont importées à chaque fois.
+
+TOUT LE DÉTAIL DE CHAQUE PLONGÉE
+• Profil de profondeur et de température, gaz, décompression, blocs et consommation (SAC).
+• Sites de plongée avec carte, binômes, étiquettes, voyages, ports et types de plongée.
+• Recherche et filtres ; modification groupée de plusieurs plongées (fusionner, ajuster l'heure, associer un voyage, ajouter ou retirer une étiquette).
+
+STATISTIQUES ET OUTILS
+• Statistiques et records personnels, au total ou pour n'importe quelle sélection de plongées.
+• Planificateur de gaz pour savoir rapidement de combien de gaz vous avez besoin.
+• Documents : conservez vos brevets et votre assurance, avec un rappel avant leur expiration.
+
+VOS DONNÉES, VOTRE FICHIER
+• Ouvre les carnets DiveMate (.ddb) tels quels, sans conversion.
+• Importe depuis Subsurface (.ssrf), l'export CSV de SSI / MySSI et d'autres carnets.
+• Exporte vers Subsurface, DiveMate (.ddb) et JSON.
+• Sauvegarde automatique facultative sur votre propre Google Drive, et synchronisation entre le téléphone et PanDive sur un PC Linux.
+
+CONFORTABLE À LIRE
+• Grand texte par défaut, réglable.
+• Disponible en français, anglais, espagnol, catalan et basque.
+
+LOGICIEL LIBRE
+• Entièrement gratuit : sans publicité, sans achats intégrés, sans abonnement, sans version premium.
+• Logiciel libre et open source sous licence publique générale GNU (GPLv3) : vous pouvez l'utiliser, l'étudier, le partager et l'améliorer.
+• Code source : github.com/javipolo/pandive

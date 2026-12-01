@@ -1,0 +1,32 @@
+PanDive es un logbook de buceo totalmente gratuito y de software libre (GPL). Descarga tus inmersiones directamente desde tu ordenador de buceo por Bluetooth, guárdalas en un único archivo que es tuyo y haz copia de seguridad en tu propio Google Drive.
+
+Sin anuncios, sin compras en la aplicación, sin suscripciones, sin cuenta, sin rastreo y sin servidores: tu logbook se queda en tu móvil.
+
+DESCARGA DESDE TU ORDENADOR DE BUCEO
+• Descarga por Bluetooth LE desde cualquier modelo compatible con libdivecomputer (probado con Shearwater Peregrine y Perdix, Mares Puck 4 y Heinrichs Weikamp OSTC).
+• Cada vez solo se descargan las inmersiones nuevas.
+
+TODO EL DETALLE DE CADA INMERSIÓN
+• Perfil de profundidad y temperatura, gases, descompresión, botellas y consumo (SAC).
+• Puntos de buceo con mapa, compañeros, etiquetas, viajes, puertos y tipos de inmersión.
+• Búsqueda y filtros; edición en lote de varias inmersiones (fusionar, ajustar la hora, asignar un viaje, añadir o quitar una etiqueta).
+
+ESTADÍSTICAS Y HERRAMIENTAS
+• Estadísticas y récords personales, en total o para cualquier selección de inmersiones.
+• Planificador de gas para saber rápidamente cuánto gas necesitas.
+• Documentos: guarda tus titulaciones y tu seguro, con aviso antes de que caduquen.
+
+TUS DATOS, TU ARCHIVO
+• Abre los logbooks de DiveMate (.ddb) tal cual, sin conversión.
+• Importa desde Subsurface (.ssrf), la exportación CSV de SSI / MySSI y otros logbooks.
+• Exporta a Subsurface, DiveMate (.ddb) y JSON.
+• Copia de seguridad automática opcional en tu propio Google Drive, y sincronización entre el móvil y PanDive en un PC con Linux.
+
+CÓMODO DE LEER
+• Texto grande por defecto, ajustable.
+• Disponible en español, inglés, catalán, euskera y francés.
+
+SOFTWARE LIBRE
+• Totalmente gratuito: sin anuncios, sin compras en la aplicación, sin suscripciones, sin versión premium.
+• Software libre y de código abierto bajo la Licencia Pública General de GNU (GPLv3): puedes usarlo, estudiarlo, compartirlo y mejorarlo.
+• Código fuente: github.com/javipolo/pandive

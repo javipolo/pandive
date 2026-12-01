@@ -1,0 +1,32 @@
+PanDive és un logbook de busseig totalment gratuït i de programari lliure (GPL). Baixa les teves immersions directament de l'ordinador de busseig per Bluetooth, desa-les en un únic fitxer que és teu i fes-ne còpia de seguretat al teu propi Google Drive.
+
+Sense anuncis, sense compres a l'aplicació, sense subscripcions, sense compte, sense seguiment i sense servidors: el teu logbook es queda al teu mòbil.
+
+BAIXADA DES DE L'ORDINADOR DE BUSSEIG
+• Baixada per Bluetooth LE des de qualsevol model compatible amb libdivecomputer (provat amb Shearwater Peregrine i Perdix, Mares Puck 4 i Heinrichs Weikamp OSTC).
+• Cada vegada només es baixen les immersions noves.
+
+TOT EL DETALL DE CADA IMMERSIÓ
+• Perfil de profunditat i temperatura, gasos, descompressió, ampolles i consum (SAC).
+• Punts d'immersió amb mapa, companys, etiquetes, viatges, ports i tipus d'immersió.
+• Cerca i filtres; edició en lot de diverses immersions (fusionar, ajustar l'hora, assignar un viatge, afegir o treure una etiqueta).
+
+ESTADÍSTIQUES I EINES
+• Estadístiques i rècords personals, en total o per a qualsevol selecció d'immersions.
+• Planificador de gas per saber ràpidament quant gas necessites.
+• Documents: desa les teves titulacions i l'assegurança, amb avís abans que caduquin.
+
+LES TEVES DADES, EL TEU FITXER
+• Obre els logbooks de DiveMate (.ddb) tal com són, sense conversió.
+• Importa des de Subsurface (.ssrf), l'exportació CSV de SSI / MySSI i altres logbooks.
+• Exporta a Subsurface, DiveMate (.ddb) i JSON.
+• Còpia de seguretat automàtica opcional al teu propi Google Drive, i sincronització entre el mòbil i PanDive en un PC amb Linux.
+
+CÒMODE DE LLEGIR
+• Text gran per defecte, ajustable.
+• Disponible en català, castellà, anglès, basc i francès.
+
+PROGRAMARI LLIURE
+• Totalment gratuït: sense anuncis, sense compres a l'aplicació, sense subscripcions, sense versió prèmium.
+• Programari lliure i de codi obert sota la Llicència Pública General de GNU (GPLv3): el pots fer servir, estudiar, compartir i millorar.
+• Codi font: github.com/javipolo/pandive

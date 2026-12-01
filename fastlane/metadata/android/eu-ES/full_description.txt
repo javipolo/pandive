@@ -1,0 +1,32 @@
+PanDive murgilketa-koaderno guztiz doakoa eta software librea (GPL) da. Deskargatu zure murgilketak zuzenean urpekaritza-ordenagailutik Bluetooth bidez, gorde itzazu zurea den fitxategi bakar batean eta egin babeskopia zure Google Drive-n.
+
+Iragarkirik gabe, aplikazio barneko erosketarik gabe, harpidetzarik gabe, konturik gabe, jarraipenik gabe eta zerbitzaririk gabe: zure koadernoa zure mugikorrean geratzen da.
+
+DESKARGATU URPEKARITZA-ORDENAGAILUTIK
+• Bluetooth LE bidezko deskarga, libdivecomputer-ek onartzen duen edozein modelotatik (Shearwater Peregrine eta Perdix, Mares Puck 4 eta Heinrichs Weikamp OSTC-rekin probatua).
+• Aldi bakoitzean murgilketa berriak bakarrik deskargatzen dira.
+
+MURGILKETA BAKOITZAREN XEHETASUN GUZTIAK
+• Sakoneraren eta tenperaturaren profila, gasak, deskonpresioa, botilak eta kontsumoa (SAC).
+• Murgilketa-guneak maparekin, lagunak, etiketak, bidaiak, portuak eta murgilketa motak.
+• Bilaketa eta iragazkiak; hainbat murgilketa batera editatzea (batu, ordua doitu, bidaia bat esleitu, etiketa bat gehitu edo kendu).
+
+ESTATISTIKAK ETA TRESNAK
+• Estatistikak eta errekor pertsonalak, guztira edo murgilketen edozein hautapenetarako.
+• Gas-planifikatzailea, zenbat gas behar duzun azkar jakiteko.
+• Dokumentuak: gorde zure tituluak eta asegurua, iraungi aurretik abisuarekin.
+
+ZURE DATUAK, ZURE FITXATEGIA
+• DiveMate-ren koadernoak (.ddb) dauden bezala irekitzen ditu, bihurketarik gabe.
+• Inportatu Subsurface-tik (.ssrf), SSI / MySSI-ren CSV esportaziotik eta beste koaderno batzuetatik.
+• Esportatu Subsurface, DiveMate (.ddb) eta JSON formatuetara.
+• Aukerako babeskopia automatikoa zure Google Drive-n, eta sinkronizazioa mugikorraren eta Linux PC bateko PanDive-ren artean.
+
+IRAKURTZEKO EROSOA
+• Testu handia lehenespenez, doigarria.
+• Euskaraz, gaztelaniaz, ingelesez, katalanez eta frantsesez.
+
+SOFTWARE LIBREA
+• Guztiz doakoa: iragarkirik gabe, aplikazio barneko erosketarik gabe, harpidetzarik gabe, premium bertsiorik gabe.
+• Software librea eta kode irekikoa, GNU Lizentzia Publiko Orokorraren (GPLv3) pean: erabili, aztertu, partekatu eta hobetu dezakezu.
+• Iturburu-kodea: github.com/javipolo/pandive

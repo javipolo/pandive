@@ -1,0 +1,32 @@
+PanDive is a dive logbook that is completely free and open source (GPL). Download your dives straight from your dive computer over Bluetooth, keep them in a single file you own, and back it up to your own Google Drive.
+
+No ads, no in-app purchases, no subscriptions, no account, no tracking and no servers: your logbook stays on your phone.
+
+DOWNLOAD FROM YOUR DIVE COMPUTER
+• Bluetooth LE download from any model supported by libdivecomputer (tested with Shearwater Peregrine and Perdix, Mares Puck 4 and Heinrichs Weikamp OSTC).
+• Only new dives are downloaded each time.
+
+FULL DIVE DETAIL
+• Depth and temperature profile, gases, deco, cylinders and SAC.
+• Dive sites with map, buddies, tags, trips, ports and dive types.
+• Search and filters; batch edits on a selection of dives (merge, adjust time, assign a trip, add or remove a tag).
+
+STATISTICS AND TOOLS
+• Statistics and personal records, overall or for any selection of dives.
+• Gas planner for a quick "how much gas do I need" check.
+• Documents: keep your certification cards and insurance, with expiry reminders.
+
+YOUR DATA, YOUR FILE
+• Opens DiveMate logbooks (.ddb) as they are, no conversion needed.
+• Import from Subsurface (.ssrf), the SSI / MySSI CSV export and other logbooks.
+• Export to Subsurface, DiveMate (.ddb) and JSON.
+• Optional automatic backup to your own Google Drive, and sync between your phone and PanDive on a Linux PC.
+
+COMFORTABLE TO READ
+• Large text by default, adjustable.
+• Available in English, Spanish, Catalan, Basque and French.
+
+FREE SOFTWARE
+• Completely free: no ads, no in-app purchases, no subscriptions, no premium version.
+• Free and open-source software under the GNU General Public License (GPLv3): you can use, study, share and improve it.
+• Source code: github.com/javipolo/pandive
