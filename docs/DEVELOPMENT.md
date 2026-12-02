@@ -146,13 +146,16 @@ not behind `origin`, with `gh` logged in. It:
    previous tag, grouped into features (`feat:`), fixes (`fix:`) and other. `chore:`
    commits are left out (they don't change the app).
 3. Commits it (`chore: release vX.Y.Z`) and creates the annotated tag.
-4. Builds the APK from the tagged commit (so `versionName` is exactly
-   `X.Y.Z`) into `release/PanDive-Android-vX.Y.Z.apk`. If the build fails,
-   the commit and tag are undone locally and nothing is pushed.
+4. Builds the APK and the Google Play bundle from the tagged commit (so
+   `versionName` is exactly `X.Y.Z` and both share the `versionCode`) into
+   `release/PanDive-Android-vX.Y.Z.apk` and `.aab`. If a build fails, the
+   commit and tag are undone locally and nothing is pushed.
 5. Pushes `main` and the tag atomically.
 6. Runs `gh release create` with the changelog as notes and the APK attached.
+   The AAB is not attached: upload it to Play Console by hand
+   (`docs/google-play.md`).
 
-APKs in `release/` are gitignored; the changelogs are versioned.
+APKs and AABs in `release/` are gitignored; the changelogs are versioned.
 
 ### Release signing
 

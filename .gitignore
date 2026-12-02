@@ -1,5 +1,6 @@
 # Releases: APKs are ignored, changelogs are versioned
 /release/*.apk
+/release/*.aab
 
 # Build artifacts
 /build/

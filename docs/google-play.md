@@ -27,6 +27,10 @@ an APK without it.
 `versionCode` is the commit count (see the `Makefile`), so every bundle built
 from a newer commit can be uploaded.
 
+`make release` builds the bundle too, right after the APK and from the same
+tagged commit, into `release/PanDive-Android-vX.Y.Z.aab`: the GitHub APK and
+the Play build then have the same version and `versionCode`.
+
 ## App signing (one-time, before the first upload)
 
 Play re-signs the app with the *app signing key*. We give Play **our existing

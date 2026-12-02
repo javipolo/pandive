@@ -114,7 +114,7 @@ APK := build/app/outputs/flutter-apk/app-release.apk
 BUMP ?= patch
 
 .PHONY: release
-release: require-android ## Cut a release: bump tag (BUMP=major|minor|patch), changelog, APK, push, GitHub release
+release: require-android ## Cut a release: bump tag (BUMP=major|minor|patch), changelog, APK + AAB, push, GitHub release
 	./scripts/release.sh $(BUMP)
 
 .PHONY: release-major

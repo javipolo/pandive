@@ -1,14 +1,16 @@
 #!/usr/bin/env bash
 # Cut a release: bump the semver tag, write release/changelog-<version>.txt,
-# commit it, tag, build the APK from the tagged commit, push and create the
-# GitHub release with the APK attached.
+# commit it, tag, build the APK and the Google Play bundle (AAB) from the
+# tagged commit, push and create the GitHub release with the APK attached.
+# The AAB stays in release/ for uploading to Play Console by hand.
 #
 #   scripts/release.sh [major|minor|patch]   (default: minor)
 #   DRY_RUN=1 scripts/release.sh ...         print version + changelog only
 #
-# The APK is built *after* tagging so its versionName (from `git describe`)
-# is the clean tag (1.2.0), not 1.1.0-5-gabc1234. If the build fails, the
-# local commit and tag are undone and nothing is pushed.
+# Both are built *after* tagging so their versionName (from `git describe`)
+# is the clean tag (1.2.0), not 1.1.0-5-gabc1234, and they share the
+# versionCode. If a build fails, the local commit and tag are undone and
+# nothing is pushed.
 set -euo pipefail
 
 BUMP="${1:-minor}"
@@ -17,6 +19,7 @@ REMOTE="${REMOTE:-origin}"
 BRANCH="main"
 RELEASE_DIR="release"
 APK="build/app/outputs/flutter-apk/app-release.apk"
+AAB="build/app/outputs/bundle/release/app-release.aab"
 
 die() { echo "release: $*" >&2; exit 1; }
 
@@ -40,6 +43,7 @@ VERSION="$MAJOR.$MINOR.$PATCH"
 TAG="v$VERSION"
 CHANGELOG="$RELEASE_DIR/changelog-$VERSION.txt"
 APK_OUT="$RELEASE_DIR/PanDive-Android-$TAG.apk"
+AAB_OUT="$RELEASE_DIR/PanDive-Android-$TAG.aab"
 
 git rev-parse -q --verify "refs/tags/$TAG" >/dev/null && die "tag $TAG already exists"
 
@@ -125,8 +129,13 @@ undo() {
 if ! make apk; then undo; exit 1; fi
 cp "$APK" "$APK_OUT"
 echo "APK: $APK_OUT"
+# Google Play bundle: no in-app updater (see docs/google-play.md).
+if ! make aab; then undo; exit 1; fi
+cp "$AAB" "$AAB_OUT"
+echo "AAB: $AAB_OUT"
 
 # --- Push + GitHub release ---------------------------------------------------
 git push --atomic "$REMOTE" "HEAD:$BRANCH" "refs/tags/$TAG"
 gh release create "$TAG" "$APK_OUT" --title "PanDive $TAG" --notes-file "$CHANGELOG" --verify-tag
 echo "Released $TAG"
+echo "Upload $AAB_OUT to Play Console."
