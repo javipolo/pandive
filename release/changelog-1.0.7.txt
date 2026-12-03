@@ -1,0 +1,20 @@
+PanDive v1.0.7 (2026-12-03)
+
+Changes since v1.0.6 (8 commits).
+
+New features
+
+- Show available updates only in the drawer, not the app bar
+- UPDATER=0 build toggle and make aab for Google Play
+
+Fixes
+
+- Schedule expiry reminders as inexact alarms, drop exact-alarm permissions
+- No bottom tab highlighted on drawer sections (stats, tags, equipment)
+- Say logbook instead of cuaderno/quadern in Spanish and Catalan
+
+Other changes
+
+- docs: privacy policy covers maps, place search, reminders and update check
+- docs: Google Play listing, assets and publishing guide
+- docs: Google Play screenshots in every language
