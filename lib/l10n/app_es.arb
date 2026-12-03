@@ -210,7 +210,7 @@
   "actionMarkImportedSub": "Rápido: fija el punto de partida sin descargarlo todo",
   "downloadPrefix": "Descargar",
   "markPrefix": "Marcar importado",
-  "modelNotRecognized": "Modelo no reconocido por el nombre \"{name}\".",
+  "computerNotSupported": "Este ordenador aún no es compatible con PanDive",
   "connecting": "Conectando…",
   "downloadingHint": "Descargando del ordenador.\nMantenlo cerca y encendido.",
   "downloadedSummary": "{total} descargadas · {newCount} nuevas ({existing} ya en la DB)",

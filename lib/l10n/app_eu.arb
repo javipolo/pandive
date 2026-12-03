@@ -210,7 +210,7 @@
   "actionMarkImportedSub": "Azkarra: abiapuntua ezartzen du dena deskargatu gabe",
   "downloadPrefix": "Deskargatu",
   "markPrefix": "Markatu inportatuta",
-  "modelNotRecognized": "Ez da modeloa ezagutu \"{name}\" izenetik.",
+  "computerNotSupported": "Ordenagailu hau ez da oraindik bateragarria PanDiverekin",
   "connecting": "Konektatzen…",
   "downloadingHint": "Ordenagailutik deskargatzen.\nEduki gertu eta piztuta.",
   "downloadedSummary": "{total} deskargatuta · {newCount} berri ({existing} jada DBan)",

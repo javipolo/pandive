@@ -9,24 +9,47 @@ import 'package:pandive/l10n/app_localizations.dart';
 class ScannedDeviceTile extends StatelessWidget {
   final ScannedDevice device;
   final VoidCallback onTap;
-  const ScannedDeviceTile({super.key, required this.device, required this.onTap});
+  /// false: libdivecomputer doesn't recognise it; null: not checked yet.
+  final bool? supported;
+  const ScannedDeviceTile(
+      {super.key, required this.device, required this.onTap, this.supported});
 
   @override
   Widget build(BuildContext context) {
     final d = device;
+    final t = AppLocalizations.of(context);
+    final unsupported = supported == false;
+    final dive = d.likely && !unsupported;
     return ListTile(
       leading: Icon(
         d.likely ? Icons.scuba_diving : Icons.bluetooth,
-        color: d.likely ? Theme.of(context).colorScheme.primary : null,
+        color: dive ? Theme.of(context).colorScheme.primary : null,
       ),
       title: Text(d.name),
-      subtitle: Text('${d.id}   ·   ${d.rssi} dBm'),
-      trailing: d.likely
-          ? Chip(label: Text(AppLocalizations.of(context).diveChip))
-          : null,
+      subtitle: Text(unsupported
+          ? t.computerNotSupported
+          : '${d.id}   ·   ${d.rssi} dBm'),
+      trailing: dive ? Chip(label: Text(t.diveChip)) : null,
       onTap: onTap,
     );
   }
+}
+
+/// Shown when tapping a computer libdivecomputer doesn't recognise.
+Future<void> showComputerNotSupported(BuildContext context, String name) {
+  final t = AppLocalizations.of(context);
+  return showDialog<void>(
+    context: context,
+    builder: (c) => AlertDialog(
+      title: Text(name),
+      content: Text(t.computerNotSupported),
+      actions: [
+        FilledButton(
+            onPressed: () => Navigator.pop(c),
+            child: Text(MaterialLocalizations.of(c).okButtonLabel)),
+      ],
+    ),
+  );
 }
 
 /// Action sheet when tapping a computer. Returns 'download', 'sync', 'mark'

@@ -71,7 +71,7 @@ class _DownloadScreenState extends State<DownloadScreen> {
     if (m == null) {
       if (!mounted) return DownloadResult(error: '');
       return DownloadResult(
-          error: AppLocalizations.of(context).modelNotRecognized(widget.device.name));
+          error: AppLocalizations.of(context).computerNotSupported);
     }
     final res = await _svc.download(
       vendor: m.$1,

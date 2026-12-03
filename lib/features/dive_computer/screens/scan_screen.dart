@@ -19,6 +19,8 @@ class ScanScreen extends StatefulWidget {
 class _ScanScreenState extends State<ScanScreen> {
   final _svc = DiveComputerService();
   final Map<String, ScannedDevice> _devices = {};
+  // By BLE name: does libdivecomputer recognise it? (absent = checking)
+  final Map<String, bool> _supported = {};
   StreamSubscription<ScannedDevice>? _sub;
   String? _error;
   bool _scanning = false;
@@ -56,7 +58,10 @@ class _ScanScreenState extends State<ScanScreen> {
       _scanning = true;
     });
     _sub = _svc.scan().listen(
-      (d) => setState(() => _devices[d.id] = d),
+      (d) {
+        setState(() => _devices[d.id] = d);
+        _checkSupport(d.name);
+      },
       onError: (e) => setState(() {
         _scanning = false;
         _error = t.scanError('$e');
@@ -68,6 +73,12 @@ class _ScanScreenState extends State<ScanScreen> {
     _sub?.cancel();
     super.dispose();
   }
+  Future<void> _checkSupport(String name) async {
+    if (_supported.containsKey(name)) return;
+    _supported[name] = true; // optimistic until the answer, checked once
+    final ok = await _svc.matchModel(name) != null;
+    if (mounted && !ok) setState(() => _supported[name] = false);
+  }
   List<ScannedDevice> get _sorted {
     final list = _devices.values.where((d) => _showAll || d.likely).toList();
     list.sort((a, b) => a.likely != b.likely
@@ -78,14 +89,18 @@ class _ScanScreenState extends State<ScanScreen> {
   Future<void> _onTap(ScannedDevice d) async {
     await _sub?.cancel(); // stop scanning before connecting
     if (mounted) setState(() => _scanning = false);
+    final m = await _svc.matchModel(d.name);
     if (!mounted) return;
+    if (m == null) {
+      setState(() => _supported[d.name] = false);
+      await showComputerNotSupported(context, d.name);
+      return;
+    }
     if (!widget.db.isComputerSaved(d.id)) {
       final save = await showSaveComputerDialog(context, d.name);
       if (save == null || !mounted) return;
       if (save) {
-        final m = await _svc.matchModel(d.name);
-        if (!mounted) return;
-        widget.db.addComputer(d.id, d.name, vendor: m?.$1, product: m?.$2);
+        widget.db.addComputer(d.id, d.name, vendor: m.$1, product: m.$2);
       }
     }
     if (!mounted) return;
@@ -142,7 +157,9 @@ class _ScanScreenState extends State<ScanScreen> {
                         itemCount: devices.length,
                         separatorBuilder: (_, _) => const Divider(height: 1),
                         itemBuilder: (c, i) => ScannedDeviceTile(
-                            device: devices[i], onTap: () => _onTap(devices[i]))),
+                            device: devices[i],
+                            supported: _supported[devices[i].name],
+                            onTap: () => _onTap(devices[i]))),
               ),
             ]),
     );

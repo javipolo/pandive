@@ -210,7 +210,7 @@
   "actionMarkImportedSub": "Ràpid: estableix el punt d'inici sense baixar-ho tot",
   "downloadPrefix": "Baixa",
   "markPrefix": "Marca com a importades",
-  "modelNotRecognized": "No s'ha reconegut el model a partir del nom «{name}».",
+  "computerNotSupported": "Aquest ordinador encara no és compatible amb PanDive",
   "connecting": "S'està connectant…",
   "downloadingHint": "S'està baixant de l'ordinador.\nMantén-lo a prop i encès.",
   "downloadedSummary": "{total} baixades · {newCount} noves ({existing} ja a la BD)",

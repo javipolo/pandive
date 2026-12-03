@@ -328,12 +328,7 @@
   "actionMarkImportedSub": "Fast: sets the starting point without downloading everything",
   "downloadPrefix": "Download",
   "markPrefix": "Mark imported",
-  "modelNotRecognized": "Model not recognized from the name \"{name}\".",
-  "@modelNotRecognized": {
-    "placeholders": {
-      "name": {}
-    }
-  },
+  "computerNotSupported": "This dive computer isn't supported by PanDive yet",
   "connecting": "Connecting…",
   "downloadingHint": "Downloading from the computer.\nKeep it close and on.",
   "downloadedSummary": "{total} downloaded · {newCount} new ({existing} already in DB)",

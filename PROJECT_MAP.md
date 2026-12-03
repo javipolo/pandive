@@ -270,9 +270,9 @@ with `screens/` and, if needed, `widgets/`).
 
 ### dive_computer
 - `lib/features/dive_computer/screens/computer_pick_screen.dart` -> "Dive transfer": tap=download; menu (download all/mark/delete); Search
-- `lib/features/dive_computer/screens/scan_screen.dart` -> BLE scan; on pick, offers to save (checkbox)
+- `lib/features/dive_computer/screens/scan_screen.dart` -> BLE scan; checks each name against libdivecomputer (unsupported ones greyed, tap shows a notice); on pick, offers to save (checkbox)
 - `lib/features/dive_computer/screens/download_screen.dart` -> downloads dives from a device and shows them
-- `lib/features/dive_computer/widgets/scan_widgets.dart` -> device row, error view, action sheet (download/mark)
+- `lib/features/dive_computer/widgets/scan_widgets.dart` -> device row (greyed + note if not supported), not-supported dialog, error view, action sheet (download/mark)
 - `lib/features/dive_computer/widgets/download_progress.dart` -> circular progress indicator with %
 - `lib/features/dive_computer/widgets/downloaded_dive_tile.dart` -> downloaded dive row
 - `lib/features/dive_computer/widgets/baseline_done.dart` -> "mark as already imported" confirmation
