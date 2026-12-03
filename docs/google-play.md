@@ -127,9 +127,13 @@ policy. The app isn't aimed at children.
 - *Does the app collect or share user data?* Yes, collects (the optional Drive
   backup sends data off the device).
 - *Is all data encrypted in transit?* Yes (HTTPS only).
+- *Can users log in with accounts created outside the app?* No: connecting
+  Google Drive authorizes storage, it is not a login to PanDive. *Account
+  creation*: the app doesn't allow users to create an account.
 - *Can users request that data be deleted?* Yes: the data lives on the device
   and in the user's own Drive; disconnecting Drive and deleting PanDive's
-  files there removes it. There is no account to delete.
+  files there removes it. There is no account to delete. Deletion URL:
+  https://javipolo.github.io/pandive/privacy.html#delete-data
 - Data types, all **collected, not shared, optional, purpose: App
   functionality**, none processed ephemerally:
   - *Personal info → Email address*: shows which Google account is
