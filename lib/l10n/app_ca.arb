@@ -279,7 +279,7 @@
   "exportLogbook": "Export DDB. PanDive / DiveMate",
   "exportSubsurface": "Exporta a Subsurface (.ssrf)",
   "importing": "Important…",
-  "importSubsurface": "Importa de Subsurface (.xml / .ssrf)",
+  "importSubsurface": "Importa de Subsurface / UDDF",
   "importSubsurfaceResult": "{count} immersions importades",
   "importSsi": "Importar d'SSI (CSV)",
   "importSites": "Importa llocs (JSON)",

@@ -1,5 +1,7 @@
 /// Imports dives from Subsurface XML (.ssrf) into the logbook. Inverse of
-/// `subsurface_export.dart`. Returns how many new dives were added.
+/// `subsurface_export.dart`. Returns how many new dives were added. A UDDF
+/// document (root `<uddf>`) is handed to `uddf_import.dart`, so every XML
+/// import path (Tools, open with, share) takes both.
 library;
 
 import 'dart:isolate';
@@ -8,6 +10,7 @@ import 'dart:math' show max;
 import 'package:xml/xml.dart';
 
 import 'package:pandive/core/db/divemate_db.dart';
+import 'package:pandive/core/import/uddf_import.dart';
 import 'package:pandive/core/models/models.dart';
 
 /// First number of a value with a unit: "12.3 m" -> 12.3, "32.0%" -> 32.0.
@@ -88,6 +91,9 @@ _Site? _diveSite(XmlElement dive, Map<String, _Site> sites) {
 Future<int> importSubsurfaceXml(DivemateDb db, String xml,
     {void Function(int done, int total)? onProgress}) async {
   final doc = await _parseOffThread(xml);
+  if (doc.rootElement.name.local == 'uddf') {
+    return importUddfDoc(db, doc, onProgress: onProgress);
+  }
   final sites = _readSites(doc);
 
   final dives = doc.findAllElements('dive').toList();

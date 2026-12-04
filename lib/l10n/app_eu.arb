@@ -279,7 +279,7 @@
   "exportLogbook": "Export DDB. PanDive / DiveMate",
   "exportSubsurface": "Esportatu Subsurface-ra (.ssrf)",
   "importing": "Inportatzen…",
-  "importSubsurface": "Subsurface-tik inportatu (.xml / .ssrf)",
+  "importSubsurface": "Subsurface / UDDF-tik inportatu",
   "importSubsurfaceResult": "{count} murgilketa inportatu dira",
   "importSsi": "Inportatu SSItik (CSV)",
   "importSites": "Inportatu lekuak (JSON)",

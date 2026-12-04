@@ -23,7 +23,7 @@ an existing DiveMate logbook as is: no conversion needed.
 - **Gas planner** for a quick "how much gas do I need" check.
 - **Documents**: keep your certification cards and insurance with expiry
   reminders.
-- **Import** from Subsurface (`.xml` / `.ssrf`), the SSI / MySSI CSV export and other
+- **Import** from Subsurface (`.xml` / `.ssrf`), UDDF (`.uddf`), the SSI / MySSI CSV export and other
   DiveMate/Pandive logbooks; **export** to Subsurface, DiveMate (`.ddb`) and
   JSON (sites). See [what each source brings](docs/importing.md).
 - **Google Drive backup** (automatic, also in the background) and **sync

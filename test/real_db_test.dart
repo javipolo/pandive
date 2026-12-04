@@ -158,6 +158,72 @@ void main() {
     }
   });
 
+  test('importSubsurfaceXml importa UDDF', () async {
+    final tmp = File(
+        '${Directory.systemTemp.path}/pandive_uddf_${DateTime.now().microsecondsSinceEpoch}.ddb');
+    addTearDown(() => tmp.existsSync() ? tmp.deleteSync() : null);
+    final w = DivemateDb.createEmpty(tmp.path);
+    try {
+      const xml = '''<?xml version="1.0" encoding="utf-8"?>
+<uddf xmlns="http://www.streit.cc/uddf/3.2/" version="3.2.0">
+  <diver>
+    <owner id="owner"><equipment>
+      <divecomputer id="dc1"><name>Perdix</name><model>Perdix 2</model></divecomputer>
+    </equipment></owner>
+    <buddy id="b1"><personal><firstname>Ana</firstname><lastname>Ruiz</lastname></personal></buddy>
+  </diver>
+  <divesite>
+    <site id="s1"><name>Cala Test</name>
+      <geography><location>Costa</location><address><country>Spain</country></address>
+      <latitude>41.5</latitude><longitude>2.25</longitude></geography>
+    </site>
+  </divesite>
+  <gasdefinitions><mix id="ean32"><o2>0.32</o2><he>0.00</he></mix></gasdefinitions>
+  <profiledata><repetitiongroup id="r1">
+    <dive id="d1">
+      <informationbeforedive>
+        <link ref="s1"/><link ref="b1"/>
+        <datetime>2025-08-30T13:20:17</datetime>
+        <airtemperature>303.15</airtemperature>
+        <equipmentused><link ref="dc1"/></equipmentused>
+      </informationbeforedive>
+      <tankdata><link ref="ean32"/><tankvolume>0.012</tankvolume>
+        <tankpressurebegin>20000000</tankpressurebegin><tankpressureend>5000000</tankpressureend></tankdata>
+      <tankdata><link ref="ean32"/></tankdata>
+      <samples>
+        <waypoint><depth>2.4</depth><divetime>0</divetime><temperature>300.15</temperature></waypoint>
+        <waypoint><depth>13.1</depth><divetime>5</divetime></waypoint>
+      </samples>
+      <informationafterdive>
+        <greatestdepth>13.1</greatestdepth><averagedepth>8.5</averagedepth>
+        <diveduration>3670</diveduration>
+        <notes><para>Summary:</para><para>Buena visibilidad</para></notes>
+      </informationafterdive>
+    </dive>
+  </repetitiongroup></profiledata>
+</uddf>''';
+      expect(await importSubsurfaceXml(w, xml), 1);
+      final d = w.listDives().single;
+      expect(d.place, 'Cala Test');
+      expect(d.country, 'Spain');
+      expect(d.maxDepth, 13.1);
+      expect(d.durationMin, closeTo(61.17, 0.01));
+      expect(d.airTemp, closeTo(30, 1e-9));
+      expect(d.comments, 'Buena visibilidad');
+      expect(d.computer, 'Perdix 2');
+      expect(w.diveBuddies(d.id).single.name, 'Ana Ruiz');
+      final cyl = w.cylinders(d.id).single;
+      expect(cyl.size, closeTo(12, 1e-9));
+      expect(cyl.o2, closeTo(32, 1e-9));
+      expect(cyl.pressureStart, 200);
+      expect(w.diveProfile(d.id)?.temps.last, closeTo(27, 1e-9));
+      expect(w.getSite(d.placeId!)?.lat, 41.5);
+      expect(await importSubsurfaceXml(w, xml), 0);
+    } finally {
+      w.close();
+    }
+  });
+
   test('lee las coordenadas DMS de DiveMate', () {
     final located =
         db.listSites().where((s) => s.lat != null && s.lon != null).length;
