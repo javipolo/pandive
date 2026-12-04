@@ -1,0 +1,12 @@
+PanDive v1.0.8 (2026-12-04)
+
+Changes since v1.0.7 (3 commits).
+
+New features
+
+- Tell the user when a scanned dive computer isn't supported yet
+- Read DiveMate DMS coordinates and convert the logbook's format
+
+Fixes
+
+- Import site names and dive-level depth from current Subsurface XML
