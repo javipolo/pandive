@@ -3,6 +3,7 @@
 library;
 
 import 'dart:isolate';
+import 'dart:math' show max;
 
 import 'package:xml/xml.dart';
 
@@ -35,20 +36,59 @@ int _secs(String? s) {
 Future<XmlDocument> _parseOffThread(String xml) =>
     Isolate.run(() => XmlDocument.parse(xml));
 
+typedef _Site = ({String name, String? country, double? lat, double? lon});
+
+/// "lat lon" -> (lat, lon), or nulls.
+(double?, double?) _gps(String? s) {
+  final g = s?.trim().split(RegExp(r'\s+'));
+  if (g == null || g.length != 2) return (null, null);
+  return (double.tryParse(g[0]), double.tryParse(g[1]));
+}
+
+/// The `<divesites>` table by uuid. Subsurface writes the name as a `name`
+/// attribute (old files, and ours) or as a `<name>` child element (current
+/// Subsurface), and the country as `<geo cat='2'>` (taxonomy "country").
+/// Uuids are `%8x`, so they may carry leading spaces: keys are trimmed.
+Map<String, _Site> _readSites(XmlDocument doc) {
+  final sites = <String, _Site>{};
+  for (final s in doc.findAllElements('site')) {
+    final uuid = s.getAttribute('uuid')?.trim();
+    if (uuid == null || uuid.isEmpty) continue;
+    final name = s.getAttribute('name') ??
+        _first(s.findElements('name'))?.innerText ??
+        '';
+    final country = _first(s
+            .findElements('geo')
+            .where((g) => g.getAttribute('cat')?.trim() == '2'))
+        ?.findElements('value')
+        .map((v) => v.innerText.trim())
+        .firstOrNull;
+    final (lat, lon) = _gps(s.getAttribute('gps'));
+    sites[uuid] = (
+      name: name.trim(),
+      country: (country == null || country.isEmpty) ? null : country,
+      lat: lat,
+      lon: lon,
+    );
+  }
+  return sites;
+}
+
+/// The dive's site: from `divesiteid`, or the old (pre-divesites) format's
+/// `<location gps='…'>Name</location>` inside the dive.
+_Site? _diveSite(XmlElement dive, Map<String, _Site> sites) {
+  final byId = sites[dive.getAttribute('divesiteid')?.trim()];
+  if (byId != null) return byId;
+  final loc = _first(dive.findElements('location'));
+  if (loc == null) return null;
+  final (lat, lon) = _gps(loc.getAttribute('gps'));
+  return (name: loc.innerText.trim(), country: null, lat: lat, lon: lon);
+}
+
 Future<int> importSubsurfaceXml(DivemateDb db, String xml,
     {void Function(int done, int total)? onProgress}) async {
   final doc = await _parseOffThread(xml);
-  final sites = <String, ({String name, double? lat, double? lon})>{};
-  for (final s in doc.findAllElements('site')) {
-    final uuid = s.getAttribute('uuid');
-    if (uuid == null) continue;
-    final gps = s.getAttribute('gps')?.trim().split(RegExp(r'\s+'));
-    sites[uuid] = (
-      name: s.getAttribute('name') ?? '',
-      lat: (gps != null && gps.length == 2) ? double.tryParse(gps[0]) : null,
-      lon: (gps != null && gps.length == 2) ? double.tryParse(gps[1]) : null,
-    );
-  }
+  final sites = _readSites(doc);
 
   final dives = doc.findAllElements('dive').toList();
   var added = 0;
@@ -67,15 +107,14 @@ Future<int> importSubsurfaceXml(DivemateDb db, String xml,
   return added;
 }
 
-bool _importOne(DivemateDb db, XmlElement dive,
-    Map<String, ({String name, double? lat, double? lon})> sites) {
+bool _importOne(DivemateDb db, XmlElement dive, Map<String, _Site> sites) {
   final date = dive.getAttribute('date');
   final time = dive.getAttribute('time') ?? '00:00:00';
   if (date == null) return false;
   final dt = DateTime.tryParse('${date}T$time');
   if (dt == null) return false;
 
-  final site = sites[dive.getAttribute('divesiteid')];
+  final site = _diveSite(dive, sites);
   final dur = dive.getAttribute('duration');
   final tags = (dive.getAttribute('tags') ?? '')
       .split(',')
@@ -102,25 +141,38 @@ bool _importOne(DivemateDb db, XmlElement dive,
   ];
 
   final dc = _first(dive.findElements('divecomputer'));
-  final depth = _first(dc?.findElements('depth') ?? const <XmlElement>[]);
+  // Subsurface only writes a sample's temp when it changes: carry it over.
+  double? temp;
   final samples = [
     for (final s in dc?.findElements('sample') ?? const <XmlElement>[])
       DiveSample(_secs(s.getAttribute('time')) * 1000,
-          _num(s.getAttribute('depth')) ?? 0, _num(s.getAttribute('temp'))),
+          _num(s.getAttribute('depth')) ?? 0,
+          temp = _num(s.getAttribute('temp')) ?? temp),
   ];
+  // `<depth>`/`<temperature>` go in the divecomputer; Subsurface also writes
+  // them in the dive itself when they differ (edited by hand): those win.
+  XmlElement? diveOrDc(String tag) =>
+      _first(dive.findElements(tag)) ??
+      _first(dc?.findElements(tag) ?? const <XmlElement>[]);
+  final depth = diveOrDc('depth');
+  final temps = diveOrDc('temperature');
+  final maxDepth = _num(depth?.getAttribute('max')) ??
+      (samples.isEmpty ? null : samples.map((s) => s.depth).reduce(max));
 
   return db.importExternalDive(
     dateTime: dt,
     placeName: site?.name,
+    country: site?.country,
     lat: site?.lat,
     lon: site?.lon,
     comments: notes.isEmpty ? null : notes,
     buddies: buddies,
     tagNames: tags,
-    maxDepth: _num(depth?.getAttribute('max')),
+    maxDepth: maxDepth,
     avgDepth: _num(depth?.getAttribute('mean')),
     durationMin: dur == null ? null : _secs(dur) / 60.0,
-    waterTemp: _num(_first(dc?.findElements('temperature') ?? const <XmlElement>[])?.getAttribute('water')),
+    waterTemp: _num(temps?.getAttribute('water')),
+    airTemp: _num(temps?.getAttribute('air')),
     computer: dc?.getAttribute('model'),
     o2: cylinders.isNotEmpty ? cylinders.first.o2 : null,
     samples: samples,

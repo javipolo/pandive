@@ -463,7 +463,7 @@
   "exportLogbook": "Export DDB. PanDive / DiveMate",
   "exportSubsurface": "Export to Subsurface (.ssrf)",
   "importing": "Importing…",
-  "importSubsurface": "Import from Subsurface (.ssrf)",
+  "importSubsurface": "Import from Subsurface (.xml / .ssrf)",
   "importSubsurfaceResult": "{count} dives imported",
   "@importSubsurfaceResult": {
     "placeholders": {

@@ -15,8 +15,8 @@ You don't need to find the file in the file picker. In WhatsApp (or the mail
 app, Drive, a file manager…) tap the document and choose **Open with →
 PanDive**, or use **Share → PanDive**. PanDive recognises the file by its
 content and opens the right import: a `.ddb` opens its preview, the SSI CSV
-its review list, the sites JSON its preview and a Subsurface `.ssrf` is
-imported straight away.
+its review list, the sites JSON its preview and a Subsurface `.xml`/`.ssrf`
+is imported straight away.
 
 (Documents received on WhatsApp are not saved to the gallery: they live in
 WhatsApp's own folder, which is why the file picker doesn't show them.)
@@ -26,7 +26,7 @@ WhatsApp's own folder, which is why the file picker doesn't show them.)
 | Source | Where | Profile | Time | Site | Buddies | Duplicates by |
 |---|---|---|---|---|---|---|
 | Dive computer (Bluetooth) | Dives → **+** → Dive transfer (computer) | ✅ | ✅ | — | — | date + time |
-| Subsurface (`.ssrf`) | Tools → Import from Subsurface | ✅ | ✅ | ✅ (with GPS) | ✅ | date + time |
+| Subsurface (`.xml` / `.ssrf`) | Tools → Import from Subsurface | ✅ | ✅ | ✅ (with GPS) | ✅ | date + time |
 | SSI / MySSI (CSV) | Tools → Import from SSI (CSV) | ❌ | only if filled in | ✅ (no GPS) | ✅ | day + depth + duration (+ time) |
 | Another Pandive/DiveMate logbook (`.ddb`) | Open the `.ddb` → Import options | ✅ | ✅ | ✅ | ✅ | date + time |
 | Sites (JSON) | Tools → Import sites (JSON) | — | — | ✅ | — | name (+ country) |
@@ -38,14 +38,18 @@ model supported by libdivecomputer), download, and tick which dives to add.
 It brings the full profile, temperatures, gases and deco data. This is the
 most complete source.
 
-## Subsurface (`.ssrf`)
+## Subsurface (`.xml` / `.ssrf`)
 
-- **Tools → Import from Subsurface (.ssrf)** adds the dives to the current
+In Subsurface use **File → Export → Subsurface XML** (or take the `.ssrf`
+file it saves your logbook in: it's the same XML with Subsurface's own
+extension). UDDF is not supported.
+
+- **Tools → Import from Subsurface** adds the dives to the current
   logbook.
 - On the start screen (no logbook open), *Import from Subsurface* creates a
   new logbook with them.
 
-It brings date and time, site (with GPS coordinates), notes, buddies, tags,
+It brings date and time, site (name, country and GPS coordinates), notes, buddies, tags,
 cylinders (volume, mix and pressures), maximum and average depth, temperature,
 dive computer model and profile.
 

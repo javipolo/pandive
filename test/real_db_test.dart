@@ -202,6 +202,56 @@ void main() {
     }
   });
 
+  test('importSubsurfaceXml lee el formato actual de Subsurface', () async {
+    final tmp = File(
+        '${Directory.systemTemp.path}/pandive_ssrf2_${DateTime.now().microsecondsSinceEpoch}.ddb');
+    addTearDown(() => tmp.existsSync() ? tmp.deleteSync() : null);
+    final w = DivemateDb.createEmpty(tmp.path);
+    try {
+      // Current Subsurface: site name as a <name> child, country as geo
+      // cat 2, uuid padded with a space, depth/temperature at dive level and
+      // temp only on the samples where it changes.
+      const xml = '''
+<divelog program='subsurface' version='3'>
+<divesites>
+<site uuid=' 286f2be'>
+  <name><![CDATA[Siabe Besar]]></name>
+  <geo cat='2' origin='2'><value><![CDATA[Indonésie]]></value></geo>
+  <geo cat='1' origin='2'><value><![CDATA[Komodo]]></value></geo>
+</site>
+</divesites>
+<dives>
+<dive number='364' divesiteid=' 286f2be' date='2025-05-20' time='07:09:00' duration='60:15 min'>
+  <depth max='29.600 m' mean='17.100 m' />
+  <temperature air='30.3 C' water='29.4 C' />
+  <buddy><![CDATA[]]></buddy>
+  <notes><![CDATA[]]></notes>
+  <divecomputer model='Mares Genius'>
+  <sample time='0:00 min' depth='9.3 m' temp='30.3 C' />
+  <sample time='0:05 min' depth='10.7 m' />
+  </divecomputer>
+</dive>
+<dive number='1' date='2010-01-01' time='10:00:00' duration='30:00 min'>
+  <location gps='41.5 2.4'>Old Format Reef</location>
+  <divecomputer><sample time='0:00 min' depth='12.0 m' /></divecomputer>
+</dive>
+</dives>
+</divelog>''';
+      expect(await importSubsurfaceXml(w, xml), 2);
+      final dives = w.listDives();
+      final d = dives.firstWhere((d) => d.place == 'Siabe Besar');
+      expect(d.country, 'Indonésie');
+      expect(d.maxDepth, 29.6);
+      expect(d.waterTemp, 29.4);
+      expect(w.diveBuddies(d.id), isEmpty);
+      expect(w.diveProfile(d.id)?.temps.last, 30.3);
+      final old = dives.firstWhere((d) => d.place == 'Old Format Reef');
+      expect(old.maxDepth, 12.0);
+    } finally {
+      w.close();
+    }
+  });
+
   test('enrich: empareja por fecha (±1h) y copia sitio + buddies', () {
     final sf = File(
         '${Directory.systemTemp.path}/pandive_src_${DateTime.now().microsecondsSinceEpoch}.ddb');
