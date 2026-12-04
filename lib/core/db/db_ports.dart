@@ -16,8 +16,8 @@ extension DivemateDbPorts on DivemateDb {
   Port _portFromRow(Row r) => Port(
     id: r['Id'] as int,
     name: _str(r['Name']) ?? '—',
-    lat: _num(r['Lat']),
-    lon: _num(r['Lon']),
+    lat: parseLat(r['Lat']),
+    lon: parseLon(r['Lon']),
     useCount: (r['uses'] as int?) ?? 0,
   );
 

@@ -490,5 +490,12 @@
   "updateFailed": "Échec de la mise à jour : {error}",
   "driveRestoreTitle": "Vous utilisez déjà PanDive ?",
   "driveRestoreBody": "Si vous sauvegardez ou synchronisez avec Google Drive, appuyez sur le bouton : PanDive trouve votre carnet et l'ouvre.",
-  "loadOtherOptions": "Ou commencez autrement"
+  "loadOtherOptions": "Ou commencez autrement",
+  "coordsTool": "Format des coordonnées",
+  "coordsSummary": "Sites avec coordonnées au format DiveMate (41°43'18.84\"N) : {dms}\nEn degrés décimaux (41.721900) : {decimal}\n\nPanDive lit les deux. Les nouvelles coordonnées sont enregistrées au format utilisé par la plupart des sites. Gardez le format DiveMate si vous ouvrez encore ce carnet dans DiveMate.",
+  "coordsToDecimal": "En décimal",
+  "coordsToDms": "En DiveMate",
+  "coordsConverting": "Conversion des coordonnées…",
+  "coordsResult": "{count, plural, =0{Aucun site à convertir} =1{1 site converti} other{{count} sites convertis}}",
+  "coordsNone": "Aucun site n'a de coordonnées"
 }

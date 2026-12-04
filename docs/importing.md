@@ -196,3 +196,14 @@ To get that file:
   current search) and tap the share icon.
 
 On the phone this opens the share sheet; on the PC, a *Save as…* dialog.
+
+## Site coordinates (DiveMate format)
+
+DiveMate saves coordinates as degrees, minutes and seconds (`41°43'18.84"N`);
+Pandive reads that and decimal degrees (`41.721900`) alike. When you add or
+edit a site, its coordinates are saved in the format most of your sites
+already use, so a DiveMate logbook stays readable in DiveMate.
+
+**Tools → Coordinate format** shows how many sites use each format and
+converts them all to decimal or to DiveMate's format. Keep DiveMate's format
+if you still open the logbook in DiveMate.

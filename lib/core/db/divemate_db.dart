@@ -12,6 +12,7 @@ import 'package:sqlite3/common.dart';
 
 import 'open/sqlite_open.dart';
 
+import '../geo/coords.dart';
 import '../models/models.dart';
 import '../sac.dart';
 import '../text/collate.dart';
@@ -28,6 +29,7 @@ part 'db_buddies_merge.dart';
 part 'db_trips.dart';
 part 'db_ports.dart';
 part 'db_sites.dart';
+part 'db_coords.dart';
 part 'db_tanks.dart';
 part 'db_tags.dart';
 part 'db_bulk.dart';

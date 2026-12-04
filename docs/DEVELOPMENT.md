@@ -227,6 +227,11 @@ files open directly and other tools that read them keep working.
   decimetres), `Profile2` = temperature (11-char records, first 4 = centi-°C),
   `ProfileInt` = sample interval in seconds. Sentinel temperatures like `-300`
   mean "no reading".
+- Site coordinates (`Place.Lat`/`Lon`, TEXT): DiveMate writes DMS
+  (`41°43'18.84"N`, `2°56'21.09"W`) and marks "none" with an out-of-range
+  `189°60'0.00"N` / `170°00'0.00"W`. Read with `parseLat`/`parseLon`
+  (`core/geo/coords.dart`); writes follow the logbook's majority style
+  (`coordStyle`), never a fixed one. Tools → *Coordinate format* converts.
 - Writes keep `UUID`/`Status` and set `Updated` (`YYYY-MM-DDTHH:MM:SS`, local).
   Deleted dives are `Status=2` (trash).
 - `PandiveMeta` stores the last-write timestamp (kept by triggers, used by

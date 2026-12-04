@@ -65,7 +65,8 @@ with `screens/` and, if needed, `widgets/`).
 - `lib/core/db/db_buddies_merge.dart` -> mergeBuddies: merges several buddies into one (reassigns BuddyIDs, deletes the rest)
 - `lib/core/db/db_trips.dart` -> trips: create/rename/delete, assign dives (PandiveTripId), trip buddies
 - `lib/core/db/db_ports.dart` -> ports (PandivePort: name + GPS): CRUD with usage count, findOrCreatePort, trip departure/arrival (PandiveTrip.DeparturePortId/ArrivalPortId; same port = arrival equals departure), per-dive port (Logbook.PandivePortId), portsForDives
-- `lib/core/db/db_sites.dart` -> sites (Place): get/create/update, find-or-create
+- `lib/core/db/db_sites.dart` -> sites (Place): get/create/update, find-or-create (Lat/Lon stored in the logbook's coordinate style)
+- `lib/core/db/db_coords.dart` -> coordinate style of the sites: coordStyleCounts, coordStyle (majority; decimal when none), convertCoordinates (DMS ↔ decimal)
 - `lib/core/db/db_tanks.dart` -> cylinders per dive, "my cylinders" presets, dives per site/buddy, purge of blank cylinders (purgeBlankTanks)
 - `lib/core/db/db_bulk.dart` -> batch edits on a selection: setDivesType, addTagToDives/removeTagFromDives (own link), ownTagCounts (caller wraps in inTransaction)
 - `lib/core/db/db_merge.dart` -> merge dives (concatenated profile, union of data)
@@ -85,6 +86,7 @@ with `screens/` and, if needed, `widgets/`).
 - `lib/core/widgets/import_progress.dart` -> progress-bar dialog for long imports (withProgressBar with optional text format; importSsrfWithProgress)
 - `lib/core/db/db_import_ext.dart` -> inserts an external dive (profile, cylinders, site, buddies, tags) + copyDiveDetailsFrom (copies computer/cylinders/tags/profile between .ddb files)
 - `lib/core/text/collate.dart` -> accent-insensitive alphabetical comparison
+- `lib/core/geo/coords.dart` -> coordinates: parseCoord/parseLat/parseLon (decimal, DiveMate DMS, deg+min; range-checked) and formatCoord (CoordStyle decimal/dms)
 
 ### Core · models (`models.dart` is the barrel)
 - `lib/core/models/models.dart` -> barrel: re-exports all models
@@ -154,6 +156,7 @@ with `screens/` and, if needed, `widgets/`).
 - `lib/features/settings/logic/enrich_logbook.dart` -> matches by date/time and copies data between logbooks
 - `lib/features/settings/logic/cleanup_tools.dart` -> "Cleanup" tools (unused buddies/sites, orphan and blank cylinders): confirm, purge, report count
 - `lib/features/settings/logic/renumber_tool.dart` -> "Renumber dives" tool: preview of changes + confirmation
+- `lib/features/settings/logic/coords_tool.dart` -> "Coordinate format" tool: counts per style, convert all sites to decimal or DiveMate DMS
 - `lib/features/settings/logic/link_buddies_tool.dart` -> tool: fills BuddyIDs of old dives (Buddy text without IDs) so they count
 - `lib/features/settings/screens/preview_ddb_screen.dart` -> previews a .ddb read-only; "Import options" FAB with menu (fill / import dives / replace DB)
 - `lib/features/settings/screens/import_ddb_dives_screen.dart` -> pick dives from the .ddb to import (green new / amber already exists, skipped) + summary dialog

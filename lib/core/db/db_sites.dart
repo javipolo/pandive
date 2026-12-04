@@ -12,8 +12,8 @@ extension DivemateDbSites on DivemateDb {
         country: _str(r['Country']),
         region: _str(r['Region']),
         waterName: _str(r['WaterName']),
-        lat: _num(r['Lat']),
-        lon: _num(r['Lon']),
+        lat: parseLat(r['Lat']),
+        lon: parseLon(r['Lon']),
         maxDepth: _num(r['MaxDepth']),
         difficulty: _str(r['Difficulty']),
         rating: r['Rating'] as int?,
@@ -31,6 +31,7 @@ extension DivemateDbSites on DivemateDb {
   void updateSite(int id, Map<String, Object?> fields) {
     final cols = fields.keys.where(_siteEditable.contains).toList();
     if (cols.isEmpty) return;
+    fields = _withStoredCoords(fields);
     final sets = [for (final c in cols) '$c = ?', 'Updated = ?'];
     final params = <Object?>[for (final c in cols) fields[c], _nowStamp(), id];
     _db.execute('UPDATE Place SET ${sets.join(', ')} WHERE ID=?', params);
@@ -54,7 +55,24 @@ extension DivemateDbSites on DivemateDb {
     return unused.length;
   }
 
-  int createSite(Map<String, Object?> fields) {
+  /// [fields] with Lat/Lon (number or text in any style) as text in [style]
+  /// (default: the logbook's).
+  Map<String, Object?> _withStoredCoords(Map<String, Object?> fields,
+      {CoordStyle? style}) {
+    style ??= coordStyle;
+    return {
+      ...fields,
+      if (fields.containsKey('Lat'))
+        'Lat': _coordOut(fields['Lat'], isLat: true, style: style),
+      if (fields.containsKey('Lon'))
+        'Lon': _coordOut(fields['Lon'], isLat: false, style: style),
+    };
+  }
+
+  /// Creates a site. Lat/Lon are stored in [coordStyle] (default: the
+  /// logbook's).
+  int createSite(Map<String, Object?> fields, {CoordStyle? coordStyle}) {
+    fields = _withStoredCoords(fields, style: coordStyle);
     _db.execute(
       'INSERT INTO Place (Place, Country, WaterName, Region, Lat, Lon, '
       'Difficulty, Rating, UUID, Updated) VALUES (?,?,?,?,?,?,?,?,?,?)',
@@ -69,8 +87,10 @@ extension DivemateDbSites on DivemateDb {
 
   /// Finds a site by name (+optional country) or creates it. Returns its ID. If
   /// it exists without coordinates and [lat]/[lon] are given, fills them in (doesn't
-  /// overwrite existing ones).
-  int findOrCreateSite(String name, {String? country, double? lat, double? lon}) {
+  /// overwrite existing ones). [coordStyle] overrides the logbook's style
+  /// (e.g. an export copying the source logbook's).
+  int findOrCreateSite(String name,
+      {String? country, double? lat, double? lon, CoordStyle? coordStyle}) {
     final rows = _db.select(
       'SELECT ID, Lat, Lon FROM Place WHERE Place = ? COLLATE NOCASE '
       "AND IFNULL(Country,'') = IFNULL(?, '')",
@@ -78,12 +98,12 @@ extension DivemateDbSites on DivemateDb {
     );
     if (rows.isNotEmpty) {
       final id = rows.first['ID'] as int;
-      final hasCoords =
-          _num(rows.first['Lat']) != null && _num(rows.first['Lon']) != null;
+      final hasCoords = parseLat(rows.first['Lat']) != null &&
+          parseLon(rows.first['Lon']) != null;
       if (!hasCoords && lat != null && lon != null) {
         _db.execute('UPDATE Place SET Lat=?, Lon=?, Updated=? WHERE ID=?', [
-          lat.toStringAsFixed(6),
-          lon.toStringAsFixed(6),
+          _coordOut(lat, isLat: true, style: coordStyle),
+          _coordOut(lon, isLat: false, style: coordStyle),
           _nowStamp(),
           id,
         ]);
@@ -91,6 +111,7 @@ extension DivemateDbSites on DivemateDb {
       return id;
     }
     return createSite(
-        {'Place': name.trim(), 'Country': country, 'Lat': lat, 'Lon': lon});
+        {'Place': name.trim(), 'Country': country, 'Lat': lat, 'Lon': lon},
+        coordStyle: coordStyle);
   }
 }

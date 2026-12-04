@@ -490,5 +490,12 @@
   "updateFailed": "No s'ha pogut actualitzar: {error}",
   "driveRestoreTitle": "Ja fas servir PanDive?",
   "driveRestoreBody": "Si fas còpia o sincronitzes amb Google Drive, prem el botó: PanDive troba el teu logbook i l'obre.",
-  "loadOtherOptions": "O comença d'una altra manera"
+  "loadOtherOptions": "O comença d'una altra manera",
+  "coordsTool": "Format de coordenades",
+  "coordsSummary": "Llocs amb coordenades en format DiveMate (41°43'18.84\"N): {dms}\nEn graus decimals (41.721900): {decimal}\n\nPanDive llegeix els dos. Les coordenades noves es desen en el format que fan servir la majoria de llocs. Mantén el format DiveMate si encara obres aquest logbook amb DiveMate.",
+  "coordsToDecimal": "A decimal",
+  "coordsToDms": "A DiveMate",
+  "coordsConverting": "Convertint coordenades…",
+  "coordsResult": "{count, plural, =0{Cap lloc necessitava conversió} =1{1 lloc convertit} other{{count} llocs convertits}}",
+  "coordsNone": "Cap lloc té coordenades"
 }

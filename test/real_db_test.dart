@@ -6,6 +6,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/core/export/subsurface_export.dart';
+import 'package:pandive/core/geo/coords.dart';
 import 'package:pandive/core/import/subsurface_import.dart';
 import 'package:pandive/core/models/models.dart';
 import 'package:pandive/features/settings/logic/enrich_logbook.dart';
@@ -155,6 +156,14 @@ void main() {
     } finally {
       w.close();
     }
+  });
+
+  test('lee las coordenadas DMS de DiveMate', () {
+    final located =
+        db.listSites().where((s) => s.lat != null && s.lon != null).length;
+    // 260 sites; 191 carry DiveMate's "no coordinates" marker (189°60'N).
+    expect(located, 69);
+    expect(db.coordStyle, CoordStyle.dms);
   });
 
   test('importSubsurfaceXml importa sitio, botella, perfil, buddies y tags', () async {

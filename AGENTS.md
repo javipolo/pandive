@@ -104,6 +104,11 @@ See `PROJECT_MAP.md` for every file in `lib/`. Highlights:
   `Logbook.Profile2` = temperature (11-char records, first 4 = centi-°C; 0 = none),
   `Logbook.ProfileInt` = sample interval (s).
 - Sentinel temps like `-300` mean "no reading" — filter them (plausible range only).
+- Site coordinates (`Place.Lat`/`Lon`, TEXT): DiveMate writes DMS
+  (`41°43'18.84"N`, `2°56'21.09"W`) and marks "none" with an out-of-range
+  `189°60'0.00"N` / `170°00'0.00"W`. Read with `parseLat`/`parseLon`
+  (`core/geo/coords.dart`); writes follow the logbook's majority style
+  (`coordStyle`), never a fixed one. Tools → *Coordinate format* converts.
 - Writes: respect `UUID`/`Status`; set `Updated` to `YYYY-MM-DDTHH:MM:SS` (local).
   Only write columns in the allowlist in `divemate_db.dart`.
 - The app edits its **own copy** of the `.ddb` (app documents dir), not the user's

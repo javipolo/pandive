@@ -21,6 +21,7 @@ int? copyDiveToDdb(DivemateDb source, DivemateDb out, Dive d,
       country: site?.country ?? d.country,
       lat: site?.lat,
       lon: site?.lon,
+      coordStyle: source.coordStyle,
     );
   }
   final names = [for (final b in source.diveBuddies(d.id)) b.name];

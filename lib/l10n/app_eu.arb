@@ -490,5 +490,12 @@
   "updateFailed": "Ezin izan da eguneratu: {error}",
   "driveRestoreTitle": "Dagoeneko PanDive erabiltzen duzu?",
   "driveRestoreBody": "Google Drive-n babeskopia edo sinkronizazioa egiten baduzu, sakatu botoia: PanDivek zure logbook-a aurkitu eta irekiko du.",
-  "loadOtherOptions": "Edo hasi beste modu batean"
+  "loadOtherOptions": "Edo hasi beste modu batean",
+  "coordsTool": "Koordenatuen formatua",
+  "coordsSummary": "DiveMate formatuko koordenatuak dituzten tokiak (41°43'18.84\"N): {dms}\nGradu hamartarretan (41.721900): {decimal}\n\nPanDivek biak irakurtzen ditu. Koordenatu berriak toki gehienek erabiltzen duten formatuan gordetzen dira. Mantendu DiveMate formatua logbook hau oraindik DiveMaten irekitzen baduzu.",
+  "coordsToDecimal": "Hamartarrera",
+  "coordsToDms": "DiveMatera",
+  "coordsConverting": "Koordenatuak bihurtzen…",
+  "coordsResult": "{count, plural, =0{Ez zegoen tokirik bihurtzeko} =1{Toki 1 bihurtuta} other{{count} toki bihurtuta}}",
+  "coordsNone": "Ez dago koordenatuak dituen tokirik"
 }

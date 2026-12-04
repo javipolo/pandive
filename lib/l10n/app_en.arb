@@ -977,5 +977,14 @@
   },
   "driveRestoreTitle": "Already using PanDive?",
   "driveRestoreBody": "If you back up or sync to Google Drive, tap the button: PanDive finds your logbook and opens it.",
-  "loadOtherOptions": "Or start another way"
+  "loadOtherOptions": "Or start another way",
+  "coordsTool": "Coordinate format",
+  "coordsSummary": "Sites with coordinates in DiveMate format (41°43'18.84\"N): {dms}\nIn decimal degrees (41.721900): {decimal}\n\nPanDive reads both. New coordinates are saved in the format most sites use. Keep DiveMate format if you still open this logbook in DiveMate.",
+  "@coordsSummary": {"placeholders": {"dms": {"type": "int"}, "decimal": {"type": "int"}}},
+  "coordsToDecimal": "To decimal",
+  "coordsToDms": "To DiveMate",
+  "coordsConverting": "Converting coordinates…",
+  "coordsResult": "{count, plural, =0{No site needed converting} =1{1 site converted} other{{count} sites converted}}",
+  "@coordsResult": {"placeholders": {"count": {"type": "int"}}},
+  "coordsNone": "No site has coordinates"
 }
