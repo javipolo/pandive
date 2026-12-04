@@ -82,6 +82,7 @@ with `screens/` and, if needed, `widgets/`).
 - `lib/core/export/ddb_dive_copy.dart` -> copyDiveToDdb: copies a full dive (data, site, port, buddies, computer, cylinders, tags, optional profile) to an exported .ddb; used by trip and selection export. copyPortToDdb
 - `lib/core/import/subsurface_import.dart` -> imports the Subsurface XML (.xml/.ssrf) into the logbook; hands UDDF documents to uddf_import
 - `lib/core/import/uddf_import.dart` -> imports UDDF 3.x (Subsurface, Shearwater, Suunto…): sites, buddies, mixes/tanks, computer, profile; SI units (K, Pa, m³)
+- `lib/core/import/xml_dive_chunks.dart` -> big XML imports dive by dive: xmlElementRanges/xmlSection + importXmlDives (batches parsed in an isolate, one transaction each); keeps memory low
 - `lib/core/import/ssi_csv_import.dart` -> imports the SSI logbook CSV (columns by position; tags; dedupe by day+depth+duration+time with the closest candidate; can fill matched dives instead of adding them)
 - `lib/core/import/ssi_csv_fields.dart` -> SSI CSV cell parsing: CSV, multi-language dates, duration, depth, glued buddies + center + computer
 - `lib/core/widgets/import_progress.dart` -> progress-bar dialog for long imports (withProgressBar with optional text format; importSsrfWithProgress)

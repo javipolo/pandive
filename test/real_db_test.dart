@@ -190,6 +190,7 @@ void main() {
       <tankdata><link ref="ean32"/><tankvolume>0.012</tankvolume>
         <tankpressurebegin>20000000</tankpressurebegin><tankpressureend>5000000</tankpressureend></tankdata>
       <tankdata><link ref="ean32"/></tankdata>
+      <tankdata><link ref="ean32"/><tankvolume>0.000015</tankvolume></tankdata>
       <samples>
         <waypoint><depth>2.4</depth><divetime>0</divetime><temperature>300.15</temperature></waypoint>
         <waypoint><depth>13.1</depth><divetime>5</divetime></waypoint>
@@ -212,7 +213,11 @@ void main() {
       expect(d.comments, 'Buena visibilidad');
       expect(d.computer, 'Perdix 2');
       expect(w.diveBuddies(d.id).single.name, 'Ana Ruiz');
-      final cyl = w.cylinders(d.id).single;
+      // The empty <tankdata> is dropped; 0.000015 is Subsurface's litres/10⁶.
+      final cyls = w.cylinders(d.id);
+      expect(cyls.length, 2);
+      expect(cyls.last.size, closeTo(15, 1e-9));
+      final cyl = cyls.first;
       expect(cyl.size, closeTo(12, 1e-9));
       expect(cyl.o2, closeTo(32, 1e-9));
       expect(cyl.pressureStart, 200);

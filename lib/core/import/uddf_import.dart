@@ -2,6 +2,7 @@
 /// Subsurface, Shearwater, Suunto DM5, MacDive… Reached through
 /// `importSubsurfaceXml`, which hands over documents whose root is `<uddf>`.
 /// UDDF uses SI units: depth m, time s, temperature K, pressure Pa, volume m³.
+/// Parsed dive by dive (`xml_dive_chunks.dart`): files can be tens of MB.
 library;
 
 import 'dart:math' show max;
@@ -9,6 +10,7 @@ import 'dart:math' show max;
 import 'package:xml/xml.dart';
 
 import 'package:pandive/core/db/divemate_db.dart';
+import 'package:pandive/core/import/xml_dive_chunks.dart';
 import 'package:pandive/core/models/models.dart';
 
 XmlElement? _el(XmlElement? e, String name) => e?.getElement(name);
@@ -22,11 +24,24 @@ double? _num(XmlElement? e, String name) =>
 /// Kelvin -> °C (UDDF is K; tolerate files that already wrote °C).
 double? _celsius(double? k) => k == null ? null : (k > 150 ? k - 273.15 : k);
 
-/// The ids an element links to (`<link ref="…"/>`).
+/// The ids an element links to (`<link ref="…"/>`), trimmed: Subsurface
+/// writes ids as `%8x`, padded with spaces.
 Iterable<String> _links(XmlElement? e) => [
       for (final l in e?.findElements('link') ?? const <XmlElement>[])
-        if ((l.getAttribute('ref') ?? '').isNotEmpty) l.getAttribute('ref')!,
+        if ((l.getAttribute('ref') ?? '').trim().isNotEmpty)
+          l.getAttribute('ref')!.trim(),
     ];
+
+/// A tank volume in litres. UDDF says m³ (0.012), but Subsurface writes
+/// litres / 10⁶ (0.000012) and some tools write litres (12): take the
+/// reading that gives a plausible cylinder.
+double? _litres(double? v) {
+  if (v == null || v <= 0) return null;
+  for (final l in [v * 1000, v * 1e6, v]) {
+    if (l >= 0.5 && l <= 50) return l;
+  }
+  return null;
+}
 
 typedef _Site = ({String? name, String? country, double? lat, double? lon});
 
@@ -36,9 +51,11 @@ class _Refs {
   final mixes = <String, ({double? o2, double? he})>{};
   final computers = <String, String>{};
 
-  _Refs(XmlDocument doc) {
-    for (final s in doc.findAllElements('site')) {
-      final id = s.getAttribute('id');
+  _Refs(List<XmlDocument> docs) {
+    Iterable<XmlElement> all(String tag) =>
+        docs.expand((d) => d.findAllElements(tag));
+    for (final s in all('site')) {
+      final id = s.getAttribute('id')?.trim();
       if (id == null) continue;
       final geo = _el(s, 'geography');
       sites[id] = (
@@ -48,43 +65,40 @@ class _Refs {
         lon: _num(geo, 'longitude'),
       );
     }
-    for (final b in doc.findAllElements('buddy')) {
-      final id = b.getAttribute('id');
+    for (final b in all('buddy')) {
+      final id = b.getAttribute('id')?.trim();
       final p = _el(b, 'personal');
       final name = [_text(p, 'firstname'), _text(p, 'lastname')]
           .whereType<String>()
           .join(' ');
       if (id != null && name.isNotEmpty) buddies[id] = name;
     }
-    for (final m in doc.findAllElements('mix')) {
-      final id = m.getAttribute('id');
+    for (final m in all('mix')) {
+      final id = m.getAttribute('id')?.trim();
       if (id != null) mixes[id] = (o2: _num(m, 'o2'), he: _num(m, 'he'));
     }
-    for (final c in doc.findAllElements('divecomputer')) {
-      final id = c.getAttribute('id');
+    for (final c in all('divecomputer')) {
+      final id = c.getAttribute('id')?.trim();
       final name = _text(c, 'model') ?? _text(c, 'name');
       if (id != null && name != null) computers[id] = name;
     }
   }
 }
 
-/// Imports the dives of a parsed UDDF document. Returns how many were added.
-Future<int> importUddfDoc(DivemateDb db, XmlDocument doc,
-    {void Function(int done, int total)? onProgress}) async {
-  final refs = _Refs(doc);
-  final dives = doc.findAllElements('dive').toList();
-  var added = 0;
-  const chunk = 20; // a transaction per chunk, yielding between them
-  for (var i = 0; i < dives.length; i += chunk) {
-    final part = dives.sublist(i, (i + chunk).clamp(0, dives.length));
-    added += db.inTransaction(
-        () => part.where((d) => _importOne(db, d, refs)).length);
-    onProgress?.call(i + part.length, dives.length);
-    await Future<void>.delayed(Duration.zero);
-  }
-  if (added > 0) db.autoRenumber();
-  return added;
+/// Imports the dives of a UDDF document. Returns how many were added.
+Future<int> importUddf(DivemateDb db, String xml,
+    {void Function(int done, int total)? onProgress}) {
+  final refs = _Refs([
+    for (final tag in ['diver', 'divesite', 'gasdefinitions'])
+      ?xmlSection(xml, tag),
+  ]);
+  return importXmlDives(db, xml, (d) => _importOne(db, d, refs),
+      onProgress: onProgress);
 }
+
+/// Whether [xml] is UDDF (its root element, near the start, is `<uddf`).
+bool isUddf(String xml) =>
+    xml.substring(0, xml.length.clamp(0, 2048)).contains('<uddf');
 
 bool _importOne(DivemateDb db, XmlElement dive, _Refs refs) {
   final before = _el(dive, 'informationbeforedive');
@@ -107,7 +121,7 @@ bool _importOne(DivemateDb db, XmlElement dive, _Refs refs) {
         final begin = _num(t, 'tankpressurebegin');
         final end = _num(t, 'tankpressureend');
         return Cylinder(
-          size: vol == null ? null : (vol < 1 ? vol * 1000 : vol),
+          size: _litres(vol),
           o2: mix?.o2 == null ? null : mix!.o2! * 100,
           he: mix?.he == null ? null : mix!.he! * 100,
           pressureStart: begin == null ? null : begin / 1e5,

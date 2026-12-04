@@ -1,16 +1,17 @@
 /// Imports dives from Subsurface XML (.ssrf) into the logbook. Inverse of
 /// `subsurface_export.dart`. Returns how many new dives were added. A UDDF
 /// document (root `<uddf>`) is handed to `uddf_import.dart`, so every XML
-/// import path (Tools, open with, share) takes both.
+/// import path (Tools, open with, share) takes both. Parsed dive by dive
+/// (`xml_dive_chunks.dart`) so big logbooks don't need one huge DOM.
 library;
 
-import 'dart:isolate';
 import 'dart:math' show max;
 
 import 'package:xml/xml.dart';
 
 import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/core/import/uddf_import.dart';
+import 'package:pandive/core/import/xml_dive_chunks.dart';
 import 'package:pandive/core/models/models.dart';
 
 /// First number of a value with a unit: "12.3 m" -> 12.3, "32.0%" -> 32.0.
@@ -32,12 +33,6 @@ int _secs(String? s) {
   }
   return sec;
 }
-
-// Parses the XML (MBs with thousands of samples) in another isolate so as not
-// to block the UI. Separate function: the closure must only capture [xml] (if
-// it captured the DB, it couldn't be sent to the isolate).
-Future<XmlDocument> _parseOffThread(String xml) =>
-    Isolate.run(() => XmlDocument.parse(xml));
 
 typedef _Site = ({String name, String? country, double? lat, double? lon});
 
@@ -90,27 +85,11 @@ _Site? _diveSite(XmlElement dive, Map<String, _Site> sites) {
 
 Future<int> importSubsurfaceXml(DivemateDb db, String xml,
     {void Function(int done, int total)? onProgress}) async {
-  final doc = await _parseOffThread(xml);
-  if (doc.rootElement.name.local == 'uddf') {
-    return importUddfDoc(db, doc, onProgress: onProgress);
-  }
-  final sites = _readSites(doc);
-
-  final dives = doc.findAllElements('dive').toList();
-  var added = 0;
-  // In chunks: one transaction each (much faster than one commit per
-  // statement) and yield the thread between chunks so the bar advances and
-  // Android doesn't show "app not responding".
-  const chunk = 20;
-  for (var i = 0; i < dives.length; i += chunk) {
-    final part = dives.sublist(i, (i + chunk).clamp(0, dives.length));
-    added += db.inTransaction(
-        () => part.where((d) => _importOne(db, d, sites)).length);
-    onProgress?.call(i + part.length, dives.length);
-    await Future<void>.delayed(Duration.zero);
-  }
-  if (added > 0) db.autoRenumber();
-  return added;
+  if (isUddf(xml)) return importUddf(db, xml, onProgress: onProgress);
+  final sitesDoc = xmlSection(xml, 'divesites');
+  final sites = sitesDoc == null ? <String, _Site>{} : _readSites(sitesDoc);
+  return importXmlDives(db, xml, (d) => _importOne(db, d, sites),
+      onProgress: onProgress);
 }
 
 bool _importOne(DivemateDb db, XmlElement dive, Map<String, _Site> sites) {
