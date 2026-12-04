@@ -1,0 +1,11 @@
+PanDive v1.0.9 (2026-12-04)
+
+Changes since v1.0.8 (2 commits).
+
+New features
+
+- Import UDDF files
+
+Fixes
+
+- Import big Subsurface/UDDF files dive by dive, and Subsurface's UDDF tank sizes
