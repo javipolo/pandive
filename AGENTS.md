@@ -68,6 +68,9 @@ DiveMate logbooks open as is and other tools that read them keep working.
 - Run `make test` and `make analyze` before committing; don't commit red.
 - Commit messages: short imperative subject (`feat:`, `fix:`, `docs:`, `chore:`),
   body only if it adds something. Do **not** add a Co-Authored-By trailer.
+  The prefix decides the release changelog: `chore`, `ci`, `docs`, `test`,
+  `build` and `refactor` are left out of it, so use them only for changes the
+  user doesn't see.
 - **Build after every commit.** Right after committing, run `make apk`
   (arm64 release APK for sideload) so it is ready to install. This overrides the
   "no `flutter build`" rule above, but only for the post-commit build.

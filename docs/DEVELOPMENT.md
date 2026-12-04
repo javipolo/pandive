@@ -143,8 +143,9 @@ not behind `origin`, with `gh` logged in. It:
 
 1. Takes the latest `vX.Y.Z` tag and bumps it.
 2. Writes `release/changelog-X.Y.Z.txt` from the commit subjects since the
-   previous tag, grouped into features (`feat:`), fixes (`fix:`) and other. `chore:`
-   commits are left out (they don't change the app).
+   previous tag, grouped into features (`feat:`), fixes (`fix:`) and other.
+   Commits that don't change the app are left out: `chore:`, `ci:`, `docs:`,
+   `test:`, `build:` and `refactor:` (`HIDDEN_TYPES` in `scripts/release.sh`).
 3. Commits it (`chore: release vX.Y.Z`) and creates the annotated tag.
 4. Builds the APK and the Google Play bundle from the tagged commit (so
    `versionName` is exactly `X.Y.Z` and both share the `versionCode`) into

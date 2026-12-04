@@ -49,10 +49,13 @@ git rev-parse -q --verify "refs/tags/$TAG" >/dev/null && die "tag $TAG already e
 
 # --- Changelog ---------------------------------------------------------------
 RANGE="${PREV_TAG:+$PREV_TAG..}HEAD"
-# Subjects without merges or chores (release commits included: they don't
-# change the app), oldest first.
+# Subjects of changes to the app itself, oldest first: merges and the types
+# that don't change what the user gets are left out (chore, release commits
+# included; ci; docs; test; build; refactor). style/perf/i18n stay: here they
+# are visible changes.
+HIDDEN_TYPES='chore|ci|docs|test|build|refactor'
 mapfile -t SUBJECTS < <(git log --no-merges --reverse --format='%s' "$RANGE" \
-  | grep -Ev '^chore(\(.*\))?!?:' || true)
+  | grep -Ev "^($HIDDEN_TYPES)(\(.*\))?!?:" || true)
 [[ ${#SUBJECTS[@]} -gt 0 ]] || die "no changes since ${PREV_TAG:-the beginning}"
 
 section() {  # section <title> <regex of conventional prefixes>
