@@ -1,0 +1,12 @@
+PanDive v1.0.10 (2026-12-06)
+
+Changes since v1.0.9 (6 commits).
+
+New features
+
+- Stats button in trip detail for all the trip's dives
+- Surface interval in dive detail; dive type and tags under buddy
+- Show the logbook-only tools on web
+- Tool to fill missing surface intervals from the previous dive
+- Fill the surface interval on import, relative to the logbook
+- Import the surface interval from Subsurface, UDDF and .ddb files; compute it only for dive computer downloads
