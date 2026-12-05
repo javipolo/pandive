@@ -92,6 +92,7 @@ bool _importOne(DivemateDb target, DivemateDb source, Dive d) {
     o2: d.o2,
     samples: _samples(source, d.id),
     cylinders: source.cylinders(d.id),
+    surfaceInterval: d.surfaceInterval,
   );
 }
 

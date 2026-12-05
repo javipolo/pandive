@@ -75,7 +75,7 @@ with `screens/` and, if needed, `widgets/`).
 - `lib/core/db/db_computers.dart` -> saved dive computers (by MAC)
 - `lib/core/db/db_meta.dart` -> UTC last-write stamp (PandiveMeta + per-table triggers); lastWriteUtc / lastWriteUtcOf(path); key/value in PandiveMeta
 - `lib/core/db/db_numbering.dart` -> automatic numbering (consecutive, chronological, from a first number; config in PandiveMeta): renumberPlan/renumberDives/autoRenumber, isOutOfOrder, numberForNewDive
-- `lib/core/db/db_surfint.dart` -> surface interval on import: nextDive, linkSurfint (fills the new dive's Surfint from the previous logbook dive and recounts the next one if it was counted from that same dive); called by importDownloaded/importExternalDive
+- `lib/core/db/db_surfint.dart` -> surface interval on dive computer download: nextDive, linkSurfint (fills the new dive's Surfint from the previous logbook dive and recounts the next one if it was counted from that same dive); called by importDownloaded. File imports pass the file's own value to importExternalDive (surfaceInterval)
 - `lib/core/db/db_documents.dart` -> documents (PandiveDocument): metadata CRUD (image on disk)
 - `lib/core/sac.dart` -> SAC/RMV calculation (l/min)
 - `lib/core/surface_interval.dart` -> surface interval basics: parseSurfint / formatSurfint ("H:MM") and gapMinutes (end of previous dive -> start)

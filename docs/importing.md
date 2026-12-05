@@ -31,12 +31,20 @@ WhatsApp's own folder, which is why the file picker doesn't show them.)
 | Another Pandive/DiveMate logbook (`.ddb`) | Open the `.ddb` → Import options | ✅ | ✅ | ✅ | ✅ | date + time |
 | Sites (JSON) | Tools → Import sites (JSON) | — | — | ✅ | — | name (+ country) |
 
-Every imported dive gets its **surface interval** worked out from the dive
-right before it **in your logbook**, not from the file or the computer: if
-you leave a dive out (say a 2-minute bounce before the real dive), the
-interval counts from the last dive you actually have. The dive after an
-imported one is recounted too, if its interval was counted from the same
-earlier dive. Not for SSI dives without a time (it would be made up).
+**Surface interval:**
+
+- **Dive computer**: worked out from the dive right before it **in your
+  logbook**, not from the computer: if you leave a dive out (say a 2-minute
+  bounce before the real dive), the interval counts from the last dive you
+  actually have. The dive after a downloaded one is recounted too, if its
+  interval was counted from the same earlier dive.
+- **Subsurface / UDDF / another `.ddb`**: the file's own value, if it has
+  one (UDDF `surfaceintervalbeforedive`, `<surfacetime>` in older Subsurface
+  files, `Surfint` in a `.ddb`). Otherwise it stays empty.
+- **SSI**: the CSV doesn't have it, so it stays empty.
+
+Empty ones can be filled later with **Tools → Fill surface intervals** (see
+[the SSI section](#what-is-not-imported-not-in-the-csv)).
 
 ## Dive computer (Bluetooth)
 

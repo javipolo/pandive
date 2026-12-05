@@ -12,6 +12,7 @@ import 'package:xml/xml.dart';
 import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/core/import/xml_dive_chunks.dart';
 import 'package:pandive/core/models/models.dart';
+import 'package:pandive/core/surface_interval.dart';
 
 XmlElement? _el(XmlElement? e, String name) => e?.getElement(name);
 String? _text(XmlElement? e, String name) {
@@ -151,6 +152,9 @@ bool _importOne(DivemateDb db, XmlElement dive, _Refs refs) {
       // Subsurface opens its notes with a bare "Summary:" heading.
       .where((p) => p.isNotEmpty && p != 'Summary:')
       .join('\n');
+  // Surface interval: <passedtime> in seconds (<infinity/> = first dive).
+  final surfSecs =
+      _num(_el(before, 'surfaceintervalbeforedive'), 'passedtime');
   final secs = _num(after, 'diveduration') ??
       (samples.isEmpty ? null : samples.last.timeMs / 1000);
 
@@ -172,5 +176,8 @@ bool _importOne(DivemateDb db, XmlElement dive, _Refs refs) {
     o2: cylinders.isNotEmpty ? cylinders.first.o2 : null,
     samples: samples,
     cylinders: cylinders,
+    surfaceInterval: (surfSecs == null || surfSecs <= 0)
+        ? null
+        : formatSurfint(surfSecs ~/ 60),
   );
 }

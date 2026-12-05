@@ -13,6 +13,7 @@ import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/core/import/uddf_import.dart';
 import 'package:pandive/core/import/xml_dive_chunks.dart';
 import 'package:pandive/core/models/models.dart';
+import 'package:pandive/core/surface_interval.dart';
 
 /// First number of a value with a unit: "12.3 m" -> 12.3, "32.0%" -> 32.0.
 double? _num(String? s) {
@@ -101,6 +102,10 @@ bool _importOne(DivemateDb db, XmlElement dive, Map<String, _Site> sites) {
 
   final site = _diveSite(dive, sites);
   final dur = dive.getAttribute('duration');
+  // Older Subsurface versions saved <surfacetime>"mm:ss min"</surfacetime>.
+  final surf = dive.getAttribute('surfacetime') ??
+      _first(dive.findElements('surfacetime'))?.innerText;
+  final surfSecs = (surf == null || surf.trim().isEmpty) ? 0 : _secs(surf);
   final tags = (dive.getAttribute('tags') ?? '')
       .split(',')
       .map((e) => e.trim())
@@ -162,5 +167,6 @@ bool _importOne(DivemateDb db, XmlElement dive, Map<String, _Site> sites) {
     o2: cylinders.isNotEmpty ? cylinders.first.o2 : null,
     samples: samples,
     cylinders: cylinders,
+    surfaceInterval: surfSecs > 0 ? formatSurfint(surfSecs ~/ 60) : null,
   );
 }

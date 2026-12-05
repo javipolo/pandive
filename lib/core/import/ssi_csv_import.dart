@@ -235,8 +235,6 @@ bool _insert(DivemateDb db, SsiDive d) {
     buddies: d.buddies,
     tagNames: d.tags,
     computer: d.computer,
-    // Without a time the dive sits at 12:00: an interval would be made up.
-    surfint: d.hasTime,
   );
 }
 

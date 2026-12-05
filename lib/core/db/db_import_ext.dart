@@ -4,9 +4,9 @@ part of 'divemate_db.dart';
 /// site, buddies and tags.
 extension DivemateDbImportExt on DivemateDb {
   /// Inserts an external dive. Dedupe by date/time (ignores those already
-  /// present, except deleted ones). Returns true if it inserted it. With
-  /// [surfint] it also fills the surface interval from the logbook
-  /// (linkSurfint); off when the time is made up (SSI without time).
+  /// present, except deleted ones). Returns true if it inserted it.
+  /// [surfaceInterval] is the file's own value (Surfint, "H:MM"), if it has
+  /// one; otherwise it stays empty (Tools → Fill surface intervals).
   bool importExternalDive({
     required DateTime dateTime,
     String? placeName,
@@ -25,7 +25,7 @@ extension DivemateDbImportExt on DivemateDb {
     double? o2,
     List<DiveSample> samples = const [],
     List<Cylinder> cylinders = const [],
-    bool surfint = true,
+    String? surfaceInterval,
   }) {
     if (hasDiveAt(dateTime)) return false;
     final owner = ownerId ?? 1;
@@ -59,12 +59,14 @@ extension DivemateDbImportExt on DivemateDb {
       'INSERT INTO Logbook (Number, Divedate, Entrytime, DiverID, UUID, Updated, '
       'Status, Place, Country, PlaceID, Depth, DepthAvg, Divetime, Watertemp, '
       'PandiveAvgTemp, Airtemp, Computer, O2, ProfileInt, Profile, Profile2, '
-      'Comments, Buddy, BuddyIDs) VALUES (?,?,?,?,?,?,1,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
+      'Comments, Buddy, BuddyIDs, Surfint) '
+      'VALUES (?,?,?,?,?,?,1,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
       [
         nextDiveNumber(), date, time, owner, _uuid(), now,
         placeName, country, placeId, maxDepth, avg, durationMin, minTemp,
         avgTemp, airTemp, computer, o2, interval, prof, prof2, comments,
         buddyText.isEmpty ? null : buddyText, ids.isEmpty ? null : ids.join(','),
+        surfaceInterval,
       ],
     );
     final id = _db.lastInsertRowId;
@@ -75,7 +77,6 @@ extension DivemateDbImportExt on DivemateDb {
         if (n.trim().isNotEmpty) Tag(id: findOrCreateTag(n.trim()), name: n.trim())
     ];
     if (tags.isNotEmpty) setDiveTags(id, tags);
-    if (surfint) linkSurfint(id);
     return true;
   }
 
