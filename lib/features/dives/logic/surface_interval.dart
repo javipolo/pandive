@@ -18,16 +18,24 @@ int? parseSurfint(String? s) {
 int? surfaceIntervalMinutes(DivemateDb db, Dive dive) {
   final stored = parseSurfint(dive.surfaceInterval);
   if (stored != null) return stored;
-  final start = dive.date;
-  if (start == null) return null;
   final prev = db.previousDive(dive.id);
-  final prevStart = prev?.date;
-  if (prevStart == null) return null;
+  return prev == null ? null : gapMinutes(prev, dive);
+}
+
+/// Minutes from the end of [prev] to the start of [dive], or null when a date
+/// is missing or they overlap.
+int? gapMinutes(Dive prev, Dive dive) {
+  final start = dive.date, prevStart = prev.date;
+  if (start == null || prevStart == null) return null;
   final prevEnd = prevStart
-      .add(Duration(seconds: ((prev!.durationMin ?? 0) * 60).round()));
+      .add(Duration(seconds: ((prev.durationMin ?? 0) * 60).round()));
   final gap = start.difference(prevEnd).inMinutes;
   return gap < 0 ? null : gap;
 }
+
+/// DiveMate's Surfint text: "H:MM" (hours can exceed 24).
+String formatSurfint(int minutes) =>
+    '${minutes ~/ 60}:${(minutes % 60).toString().padLeft(2, '0')}';
 
 /// Readable interval: "42 min", "3 h 36 min", "6 d 23 h".
 String formatInterval(int minutes) {

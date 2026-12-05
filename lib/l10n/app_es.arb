@@ -497,5 +497,12 @@
   "coordsToDms": "A DiveMate",
   "coordsConverting": "Convirtiendo coordenadas…",
   "coordsResult": "{count, plural, =0{Ningún lugar necesitaba conversión} =1{1 lugar convertido} other{{count} lugares convertidos}}",
-  "coordsNone": "Ningún lugar tiene coordenadas"
+  "coordsNone": "Ningún lugar tiene coordenadas",
+  "fillSurfint": "Rellenar intervalos de superficie",
+  "fillSurfintNone": "Todas las inmersiones ya tienen intervalo de superficie (o no se puede calcular)",
+  "fillSurfintHeader": "{count, plural, =1{1 inmersión no tiene intervalo de superficie. Se calcula desde el final de la inmersión anterior; desmárcala para dejarla como está.} other{{count} inmersiones no tienen intervalo de superficie. Se calcula desde el final de la inmersión anterior; desmarca las que quieras dejar como están.}}",
+  "fillSurfintAction": "Rellenar",
+  "fillSurfintResult": "{count, plural, =0{Ningún intervalo de superficie rellenado} =1{1 intervalo de superficie rellenado} other{{count} intervalos de superficie rellenados}}",
+  "fillSurfintApprox": "Hora desconocida: valor aproximado",
+  "fillSurfintApproxHint": "{count, plural, =1{En ámbar, 1 inmersión sin hora conocida (p. ej. de SSI sin hora, puesta a las 12:00): su valor es solo una estimación, por eso está desmarcada.} other{En ámbar, {count} inmersiones sin hora conocida (p. ej. de SSI sin hora, puestas a las 12:00): su valor es solo una estimación, por eso están desmarcadas.}}"
 }

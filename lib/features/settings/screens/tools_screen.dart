@@ -14,6 +14,7 @@ import 'package:pandive/core/settings/settings.dart';
 import 'package:pandive/core/widgets/option_dialog.dart';
 import 'package:pandive/features/settings/screens/debug_sync_screen.dart';
 import 'package:pandive/features/settings/screens/fill_from_ddb_screen.dart';
+import 'package:pandive/features/settings/screens/fill_surfint_screen.dart';
 import 'package:pandive/features/settings/logic/cleanup_tools.dart';
 import 'package:pandive/features/settings/logic/coords_tool.dart';
 import 'package:pandive/features/settings/logic/import_from_file.dart';
@@ -128,6 +129,11 @@ class ToolsScreen extends StatelessWidget {
             leading: const Icon(Icons.format_list_numbered),
             title: Text(t.renumberDives),
             onTap: () => runRenumberTool(context, db),
+          ),
+          ListTile(
+            leading: const Icon(Icons.timer_outlined),
+            title: Text(t.fillSurfint),
+            onTap: () => openFillSurfint(context, db),
           ),
           ListTile(
             leading: const Icon(Icons.explore_outlined),

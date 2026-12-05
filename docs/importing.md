@@ -112,6 +112,15 @@ If you want that data, add it by editing the dive. If you have the profile
 elsewhere (the dive computer or Subsurface), import it from there: the SSI
 dive will be detected as a duplicate.
 
+The surface interval isn't in the CSV either, but it can be worked out:
+**Tools → Fill surface intervals** lists the dives that have none, each with
+the time since the end of the previous dive. Untick the ones you want to
+leave as they are and tap **Fill**. It works for any dive without a surface
+interval, not only SSI ones (dives downloaded from a computer don't carry it
+either). If the CSV had no times, the dives were placed at 12:00, so the
+interval is only a guess: those rows are shown in amber and unticked (tick
+them if a rough value is good enough).
+
 ### How duplicates are detected
 
 Since the CSV almost never has the time, dives can't be compared by date and

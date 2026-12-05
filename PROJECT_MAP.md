@@ -150,12 +150,13 @@ with `screens/` and, if needed, `widgets/`).
 
 ### settings
 - `lib/features/settings/screens/settings_screen.dart` -> settings: language, theme, text size, numbering, merge gap, night, DB
-- `lib/features/settings/screens/tools_screen.dart` -> tools: renumber dives, import hashtags, export DDB/Subsurface, import SSI CSV, Cleanup section, trash, debug sync (from drawer; on web only the logbook-only tools, no import/export, fill from .ddb or debug)
+- `lib/features/settings/screens/tools_screen.dart` -> tools: renumber dives, fill surface intervals, import hashtags, export DDB/Subsurface, import SSI CSV, Cleanup section, trash, debug sync (from drawer; on web only the logbook-only tools, no import/export, fill from .ddb or debug)
 - `lib/features/settings/screens/about_screen.dart` -> about / contact: description + report email (mailto, from drawer), links to repo and releases, update card
 - `lib/features/settings/screens/fill_from_ddb_screen.dart` -> fills own dives by matching against a buddy's .ddb (site/notes/buddies)
 - `lib/features/settings/logic/import_dives.dart` -> plan (new/duplicate by date/time) + copy of selected dives from another .ddb (profile/site/buddies/tags/cylinders) with summary (DdbImportResult)
 - `lib/features/settings/logic/import_from_file.dart` -> imports from a path (SSI CSV / sites JSON / .ssrf), detectIncomingKind (by content) + openIncomingFile: routes a shared/opened file to its import or the .ddb preview
 - `lib/features/settings/logic/enrich_logbook.dart` -> matches by date/time and copies data between logbooks
+- `lib/features/settings/logic/surfint_fill.dart` -> "Fill surface intervals" tool: plan dives without Surfint (gap from the previous dive; approx when a time looks like a placeholder: 00:00 or SSI 12:0x) + apply in chunks as "H:MM"
 - `lib/features/settings/logic/cleanup_tools.dart` -> "Cleanup" tools (unused buddies/sites, orphan and blank cylinders): confirm, purge, report count
 - `lib/features/settings/logic/renumber_tool.dart` -> "Renumber dives" tool: preview of changes + confirmation
 - `lib/features/settings/logic/coords_tool.dart` -> "Coordinate format" tool: counts per style, convert all sites to decimal or DiveMate DMS
@@ -164,6 +165,7 @@ with `screens/` and, if needed, `widgets/`).
 - `lib/features/settings/screens/import_ddb_dives_screen.dart` -> pick dives from the .ddb to import (green new / amber already exists, skipped) + summary dialog
 - `lib/features/settings/screens/import_ssi_screen.dart` -> review the SSI CSV before importing (green new / amber seems to exist, tickable; "fill in existing" switch completes the matched dives), imports with a bar and goes back to the dive list
 - `lib/features/settings/widgets/import_dive_tile.dart` -> checkbox row for the import lists (ddb and SSI)
+- `lib/features/settings/screens/fill_surfint_screen.dart` -> review list for "Fill surface intervals" (dive + new value, untick to skip; approx in amber, unticked) + openFillSurfint
 - `lib/features/settings/screens/trash_screen.dart` -> trash: lists deleted dives (Status=2) and restores them (undelete)
 - `lib/features/settings/screens/debug_sync_screen.dart` -> debug: set sync point and delete later dives
 - `lib/features/settings/widgets/update_card.dart` -> "new version" card: download+install the APK (Android) or open the release page
@@ -210,7 +212,7 @@ with `screens/` and, if needed, `widgets/`).
 - `lib/features/dives/widgets/profile_section.dart` -> profile section: compact chart + share / full-screen buttons
 - `lib/features/dives/logic/share_profile.dart` -> PNG image of the profile (ProfileShareCard: title, chart and footer with duration/min temp/depths/deco; same on all platforms): share (mobile) or copy to clipboard (Linux)
 - `lib/features/dives/logic/dive_facts.dart` -> DiveFacts: duration, max/avg depth, min temp, deco (TTS/max ceiling, time with ceiling) from the record + profile; used by the detail and the exported image
-- `lib/features/dives/logic/surface_interval.dart` -> surface interval: stored Surfint ("H:MM") or computed from the previous dive end; readable format
+- `lib/features/dives/logic/surface_interval.dart` -> surface interval: stored Surfint ("H:MM") or computed from the previous dive end (gapMinutes); readable and Surfint formats
 - `lib/features/dives/logic/apply_dive_type.dart` -> apply type: drops empty cylinders (no pressures) and adds the type's not already filled (same size+material)
 - `lib/features/dives/logic/renumber_after_save.dart` -> after create/edit: renumbers (automatic) or offers to renumber if the dive is out of order
 - `lib/features/dives/logic/dive_search.dart` -> accent-insensitive dive search filter (foldContains)

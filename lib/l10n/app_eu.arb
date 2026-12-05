@@ -497,5 +497,12 @@
   "coordsToDms": "DiveMatera",
   "coordsConverting": "Koordenatuak bihurtzen…",
   "coordsResult": "{count, plural, =0{Ez zegoen tokirik bihurtzeko} =1{Toki 1 bihurtuta} other{{count} toki bihurtuta}}",
-  "coordsNone": "Ez dago koordenatuak dituen tokirik"
+  "coordsNone": "Ez dago koordenatuak dituen tokirik",
+  "fillSurfint": "Bete azaleko tarteak",
+  "fillSurfintNone": "Murgilketa guztiek badute azaleko tartea (edo ezin da kalkulatu)",
+  "fillSurfintHeader": "{count, plural, =1{Murgilketa batek ez du azaleko tarterik. Aurreko murgilketaren amaieratik kalkulatzen da; kendu marka dagoen bezala uzteko.} other{{count} murgilketak ez dute azaleko tarterik. Aurreko murgilketaren amaieratik kalkulatzen da; kendu marka dauden bezala utzi nahi dituzunei.}}",
+  "fillSurfintAction": "Bete",
+  "fillSurfintResult": "{count, plural, =0{Ez da azaleko tarterik bete} =1{Azaleko tarte bat bete da} other{{count} azaleko tarte bete dira}}",
+  "fillSurfintApprox": "Ordu ezezaguna: gutxi gorabeherako balioa",
+  "fillSurfintApproxHint": "{count, plural, =1{Anbarez, ordu ezaguna ez duen murgilketa bat (adib. SSIkoa ordurik gabe, 12:00etan jarria): bere balioa estimazio bat besterik ez da, horregatik dago markatu gabe.} other{Anbarez, ordu ezaguna ez duten {count} murgilketa (adib. SSIkoak ordurik gabe, 12:00etan jarriak): haien balioa estimazio bat besterik ez da, horregatik daude markatu gabe.}}"
 }

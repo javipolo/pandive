@@ -497,5 +497,12 @@
   "coordsToDms": "En DiveMate",
   "coordsConverting": "Conversion des coordonnées…",
   "coordsResult": "{count, plural, =0{Aucun site à convertir} =1{1 site converti} other{{count} sites convertis}}",
-  "coordsNone": "Aucun site n'a de coordonnées"
+  "coordsNone": "Aucun site n'a de coordonnées",
+  "fillSurfint": "Remplir les intervalles de surface",
+  "fillSurfintNone": "Toutes les plongées ont déjà un intervalle de surface (ou il ne peut pas être calculé)",
+  "fillSurfintHeader": "{count, plural, =1{1 plongée n'a pas d'intervalle de surface. Il est calculé depuis la fin de la plongée précédente ; décochez-la pour la laisser telle quelle.} other{{count} plongées n'ont pas d'intervalle de surface. Il est calculé depuis la fin de la plongée précédente ; décochez celles à laisser telles quelles.}}",
+  "fillSurfintAction": "Remplir",
+  "fillSurfintResult": "{count, plural, =0{Aucun intervalle de surface rempli} =1{1 intervalle de surface rempli} other{{count} intervalles de surface remplis}}",
+  "fillSurfintApprox": "Heure inconnue : valeur approximative",
+  "fillSurfintApproxHint": "{count, plural, =1{En ambre, 1 plongée sans heure connue (p. ex. SSI sans heure, placée à 12:00) : sa valeur n'est qu'une estimation, elle est donc décochée.} other{En ambre, {count} plongées sans heure connue (p. ex. SSI sans heure, placées à 12:00) : leur valeur n'est qu'une estimation, elles sont donc décochées.}}"
 }

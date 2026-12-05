@@ -986,5 +986,15 @@
   "coordsConverting": "Converting coordinates…",
   "coordsResult": "{count, plural, =0{No site needed converting} =1{1 site converted} other{{count} sites converted}}",
   "@coordsResult": {"placeholders": {"count": {"type": "int"}}},
-  "coordsNone": "No site has coordinates"
+  "coordsNone": "No site has coordinates",
+  "fillSurfint": "Fill surface intervals",
+  "fillSurfintNone": "All dives already have a surface interval (or it can't be worked out)",
+  "fillSurfintHeader": "{count, plural, =1{1 dive has no surface interval. It is worked out from the end of the previous dive; untick it to leave it as is.} other{{count} dives have no surface interval. Each is worked out from the end of the previous dive; untick the ones to leave as they are.}}",
+  "@fillSurfintHeader": {"placeholders": {"count": {"type": "int"}}},
+  "fillSurfintAction": "Fill",
+  "fillSurfintResult": "{count, plural, =0{No surface interval filled} =1{1 surface interval filled} other{{count} surface intervals filled}}",
+  "@fillSurfintResult": {"placeholders": {"count": {"type": "int"}}},
+  "fillSurfintApprox": "Time unknown: approximate value",
+  "fillSurfintApproxHint": "{count, plural, =1{In amber, 1 dive whose time isn't known (e.g. SSI without time, placed at 12:00): its value is only a guess, so it's unticked.} other{In amber, {count} dives whose time isn't known (e.g. SSI without time, placed at 12:00): their value is only a guess, so they're unticked.}}",
+  "@fillSurfintApproxHint": {"placeholders": {"count": {"type": "int"}}}
 }

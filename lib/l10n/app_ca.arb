@@ -497,5 +497,12 @@
   "coordsToDms": "A DiveMate",
   "coordsConverting": "Convertint coordenades…",
   "coordsResult": "{count, plural, =0{Cap lloc necessitava conversió} =1{1 lloc convertit} other{{count} llocs convertits}}",
-  "coordsNone": "Cap lloc té coordenades"
+  "coordsNone": "Cap lloc té coordenades",
+  "fillSurfint": "Omplir intervals de superfície",
+  "fillSurfintNone": "Totes les immersions ja tenen interval de superfície (o no es pot calcular)",
+  "fillSurfintHeader": "{count, plural, =1{1 immersió no té interval de superfície. Es calcula des del final de la immersió anterior; desmarca-la per deixar-la com està.} other{{count} immersions no tenen interval de superfície. Es calcula des del final de la immersió anterior; desmarca les que vulguis deixar com estan.}}",
+  "fillSurfintAction": "Omplir",
+  "fillSurfintResult": "{count, plural, =0{Cap interval de superfície omplert} =1{1 interval de superfície omplert} other{{count} intervals de superfície omplerts}}",
+  "fillSurfintApprox": "Hora desconeguda: valor aproximat",
+  "fillSurfintApproxHint": "{count, plural, =1{En ambre, 1 immersió sense hora coneguda (p. ex. de SSI sense hora, posada a les 12:00): el seu valor és només una estimació, per això està desmarcada.} other{En ambre, {count} immersions sense hora coneguda (p. ex. de SSI sense hora, posades a les 12:00): el seu valor és només una estimació, per això estan desmarcades.}}"
 }
