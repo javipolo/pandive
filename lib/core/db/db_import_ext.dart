@@ -4,7 +4,9 @@ part of 'divemate_db.dart';
 /// site, buddies and tags.
 extension DivemateDbImportExt on DivemateDb {
   /// Inserts an external dive. Dedupe by date/time (ignores those already
-  /// present, except deleted ones). Returns true if it inserted it.
+  /// present, except deleted ones). Returns true if it inserted it. With
+  /// [surfint] it also fills the surface interval from the logbook
+  /// (linkSurfint); off when the time is made up (SSI without time).
   bool importExternalDive({
     required DateTime dateTime,
     String? placeName,
@@ -23,6 +25,7 @@ extension DivemateDbImportExt on DivemateDb {
     double? o2,
     List<DiveSample> samples = const [],
     List<Cylinder> cylinders = const [],
+    bool surfint = true,
   }) {
     if (hasDiveAt(dateTime)) return false;
     final owner = ownerId ?? 1;
@@ -72,6 +75,7 @@ extension DivemateDbImportExt on DivemateDb {
         if (n.trim().isNotEmpty) Tag(id: findOrCreateTag(n.trim()), name: n.trim())
     ];
     if (tags.isNotEmpty) setDiveTags(id, tags);
+    if (surfint) linkSurfint(id);
     return true;
   }
 

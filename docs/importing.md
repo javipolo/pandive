@@ -31,6 +31,13 @@ WhatsApp's own folder, which is why the file picker doesn't show them.)
 | Another Pandive/DiveMate logbook (`.ddb`) | Open the `.ddb` → Import options | ✅ | ✅ | ✅ | ✅ | date + time |
 | Sites (JSON) | Tools → Import sites (JSON) | — | — | ✅ | — | name (+ country) |
 
+Every imported dive gets its **surface interval** worked out from the dive
+right before it **in your logbook**, not from the file or the computer: if
+you leave a dive out (say a 2-minute bounce before the real dive), the
+interval counts from the last dive you actually have. The dive after an
+imported one is recounted too, if its interval was counted from the same
+earlier dive. Not for SSI dives without a time (it would be made up).
+
 ## Dive computer (Bluetooth)
 
 **Dives → + button** → *Dive transfer (computer)*. Pick the computer (any
@@ -116,8 +123,8 @@ The surface interval isn't in the CSV either, but it can be worked out:
 **Tools → Fill surface intervals** lists the dives that have none, each with
 the time since the end of the previous dive. Untick the ones you want to
 leave as they are and tap **Fill**. It works for any dive without a surface
-interval, not only SSI ones (dives downloaded from a computer don't carry it
-either). If the CSV had no times, the dives were placed at 12:00, so the
+interval, not only SSI ones (e.g. dives downloaded or imported before Pandive
+filled it in). If the CSV had no times, the dives were placed at 12:00, so the
 interval is only a guess: those rows are shown in amber and unticked (tick
 them if a rough value is good enough).
 

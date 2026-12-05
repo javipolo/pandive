@@ -75,8 +75,10 @@ with `screens/` and, if needed, `widgets/`).
 - `lib/core/db/db_computers.dart` -> saved dive computers (by MAC)
 - `lib/core/db/db_meta.dart` -> UTC last-write stamp (PandiveMeta + per-table triggers); lastWriteUtc / lastWriteUtcOf(path); key/value in PandiveMeta
 - `lib/core/db/db_numbering.dart` -> automatic numbering (consecutive, chronological, from a first number; config in PandiveMeta): renumberPlan/renumberDives/autoRenumber, isOutOfOrder, numberForNewDive
+- `lib/core/db/db_surfint.dart` -> surface interval on import: nextDive, linkSurfint (fills the new dive's Surfint from the previous logbook dive and recounts the next one if it was counted from that same dive); called by importDownloaded/importExternalDive
 - `lib/core/db/db_documents.dart` -> documents (PandiveDocument): metadata CRUD (image on disk)
 - `lib/core/sac.dart` -> SAC/RMV calculation (l/min)
+- `lib/core/surface_interval.dart` -> surface interval basics: parseSurfint / formatSurfint ("H:MM") and gapMinutes (end of previous dive -> start)
 - `lib/core/gas_plan.dart` -> gas planning: gas needed, end pressure, max time (pure logic)
 - `lib/core/export/subsurface_export.dart` -> generates the Subsurface XML (.ssrf)
 - `lib/core/export/ddb_dive_copy.dart` -> copyDiveToDdb: copies a full dive (data, site, port, buddies, computer, cylinders, tags, optional profile) to an exported .ddb; used by trip and selection export. copyPortToDdb
@@ -212,7 +214,7 @@ with `screens/` and, if needed, `widgets/`).
 - `lib/features/dives/widgets/profile_section.dart` -> profile section: compact chart + share / full-screen buttons
 - `lib/features/dives/logic/share_profile.dart` -> PNG image of the profile (ProfileShareCard: title, chart and footer with duration/min temp/depths/deco; same on all platforms): share (mobile) or copy to clipboard (Linux)
 - `lib/features/dives/logic/dive_facts.dart` -> DiveFacts: duration, max/avg depth, min temp, deco (TTS/max ceiling, time with ceiling) from the record + profile; used by the detail and the exported image
-- `lib/features/dives/logic/surface_interval.dart` -> surface interval: stored Surfint ("H:MM") or computed from the previous dive end (gapMinutes); readable and Surfint formats
+- `lib/features/dives/logic/surface_interval.dart` -> surface interval for the UI: stored Surfint or computed from the previous dive (re-exports core/surface_interval.dart); readable format
 - `lib/features/dives/logic/apply_dive_type.dart` -> apply type: drops empty cylinders (no pressures) and adds the type's not already filled (same size+material)
 - `lib/features/dives/logic/renumber_after_save.dart` -> after create/edit: renumbers (automatic) or offers to renumber if the dive is out of order
 - `lib/features/dives/logic/dive_search.dart` -> accent-insensitive dive search filter (foldContains)

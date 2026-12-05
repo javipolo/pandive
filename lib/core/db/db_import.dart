@@ -207,6 +207,7 @@ extension DivemateDbImport on DivemateDb {
           [id, jsonEncode([for (final s in d.samples) s.gasIndex])]);
     }
     storeSampleExtra(id, d.samples);
+    linkSurfint(id);
     return true;
   }
 }

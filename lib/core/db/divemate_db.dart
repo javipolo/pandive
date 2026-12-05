@@ -15,6 +15,7 @@ import 'open/sqlite_open.dart';
 import '../geo/coords.dart';
 import '../models/models.dart';
 import '../sac.dart';
+import '../surface_interval.dart';
 import '../text/collate.dart';
 
 part 'db_queries.dart';
@@ -43,6 +44,7 @@ part 'db_import_ext.dart';
 part 'db_documents.dart';
 part 'db_meta.dart';
 part 'db_numbering.dart';
+part 'db_surfint.dart';
 
 class DivemateDb {
   final CommonDatabase _db;
