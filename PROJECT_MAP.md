@@ -51,7 +51,7 @@ with `screens/` and, if needed, `widgets/`).
 - `lib/core/db/open/sqlite_open.dart` -> conditional export of the SQLite backend: initSqlite/openSqlite + DB file helpers (dbFileExists/readDbFile/writeDbFile/deleteDbFile/tempDbPath: disk or IndexedDB)
 - `lib/core/db/open/sqlite_open_io.dart` -> native backend (FFI, file on disk)
 - `lib/core/db/open/sqlite_open_web.dart` -> web backend (WASM sqlite3.wasm + IndexedDB file system, survives reloads)
-- `lib/core/db/db_queries.dart` -> reads: list/get dives, cylinders, next number
+- `lib/core/db/db_queries.dart` -> reads: list/get dives, previousDive, cylinders, next number
 - `lib/core/db/db_profile.dart` -> profile decode (depth/temperature)
 - `lib/core/db/db_stats.dart` -> dive sites and aggregate stats + personalRecords
 - `lib/core/db/db_writes.dart` -> writes: edit and create dives
@@ -206,10 +206,11 @@ with `screens/` and, if needed, `widgets/`).
 - `lib/features/dives/widgets/dives_action_list.dart` -> dive list with batch selection + actions (stats/merge/time/export/trip/dive type/tags/delete); used by the tab and filtered lists
 - `lib/features/dives/logic/export_selection.dart` -> exports the selected dives to a full .ddb (optional profiles) and shares it; works for "Import dives" and "Fill"
 - `lib/features/dives/widgets/export_selection_dialog.dart` -> dialog: logbook name + "also export profiles" checkbox
-- `lib/features/dives/widgets/dive_detail_body.dart` -> detail body by sections (number/date, site, profile+metrics, gases, deco, cylinders)
+- `lib/features/dives/widgets/dive_detail_body.dart` -> detail body by sections (number/date, site, buddy + dive type + tags, profile + surface interval + metrics, gases, deco, cylinders)
 - `lib/features/dives/widgets/profile_section.dart` -> profile section: compact chart + share / full-screen buttons
 - `lib/features/dives/logic/share_profile.dart` -> PNG image of the profile (ProfileShareCard: title, chart and footer with duration/min temp/depths/deco; same on all platforms): share (mobile) or copy to clipboard (Linux)
 - `lib/features/dives/logic/dive_facts.dart` -> DiveFacts: duration, max/avg depth, min temp, deco (TTS/max ceiling, time with ceiling) from the record + profile; used by the detail and the exported image
+- `lib/features/dives/logic/surface_interval.dart` -> surface interval: stored Surfint ("H:MM") or computed from the previous dive end; readable format
 - `lib/features/dives/logic/apply_dive_type.dart` -> apply type: drops empty cylinders (no pressures) and adds the type's not already filled (same size+material)
 - `lib/features/dives/logic/renumber_after_save.dart` -> after create/edit: renumbers (automatic) or offers to renumber if the dive is out of order
 - `lib/features/dives/logic/dive_search.dart` -> accent-insensitive dive search filter (foldContains)

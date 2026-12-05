@@ -1,5 +1,5 @@
 /// Body of a dive's detail: compact sections (no./date, site + port,
-/// buddy, profile + metrics, gases, deco, cylinders, computer).
+/// buddy + dive type + tags, profile + surface interval + metrics, gases, deco, cylinders, computer).
 library;
 
 import 'package:material_ui/material_ui.dart';
@@ -9,6 +9,7 @@ import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/core/models/models.dart';
 import 'package:pandive/core/sac.dart';
 import 'package:pandive/features/dives/logic/dive_facts.dart';
+import 'package:pandive/features/dives/logic/surface_interval.dart';
 import 'package:pandive/features/dives/widgets/cylinder_tile.dart';
 import 'package:pandive/features/dives/widgets/dive_detail_fields.dart';
 import 'package:pandive/features/dives/widgets/profile_section.dart';
@@ -38,6 +39,7 @@ class DiveDetailBody extends StatelessWidget {
     final inherited =
         db.inheritedTags(placeId: dive.placeId, diveType: dive.diveType);
 
+    final surfint = surfaceIntervalMinutes(db, dive);
     final facts = DiveFacts.of(dive, profile);
     final avg = facts.avgDepth;
     final temps = profile?.temps.whereType<double>().toList() ?? const <double>[];
@@ -73,11 +75,17 @@ class DiveDetailBody extends StatelessWidget {
         if (port != null) LabeledValue(t.port, port.name),
         sectionLine(),
         LabeledValue(t.fieldBuddy, buddies),
+        LabeledValue(t.diveType, dive.diveType),
+        if (tags.isNotEmpty || inherited.isNotEmpty) ...[
+          const SizedBox(height: 4),
+          TagChips(own: tags, inherited: inherited),
+        ],
         sectionLine(),
         if (profile != null && !profile.isEmpty)
           ProfileSection(db: db, dive: dive, profile: profile),
         twoCol(
-            LabeledValue(t.diveType, dive.diveType),
+            LabeledValue(t.fieldSurfaceInt,
+                surfint == null ? null : formatInterval(surfint)),
             LabeledValue(t.statDuration,
                 dive.durationMin == null ? null : '${dive.durationMin!.round()} min')),
         twoCol(LabeledValue(t.statAvgDepth, _m(avg)),
@@ -113,10 +121,6 @@ class DiveDetailBody extends StatelessWidget {
         ...cyls.map((c) => CylinderTile(cylinder: c)),
         sectionLine(),
         LabeledValue(t.statComputer, dive.computer),
-        if (tags.isNotEmpty || inherited.isNotEmpty) ...[
-          const SizedBox(height: 12),
-          TagChips(own: tags, inherited: inherited),
-        ],
         if (dive.comments != null) ...[
           sectionLine(),
           LabeledValue(t.notes, dive.comments),

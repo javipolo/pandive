@@ -65,6 +65,24 @@ extension DivemateDbQueries on DivemateDb {
     return _diveFromRow(rows.first);
   }
 
+  /// The owner's dive right before [id] in time (not deleted), or null.
+  /// Used to work out the surface interval when Surfint is empty.
+  Dive? previousDive(int id) {
+    final owner = ownerId;
+    final rows = _db.select(
+      'SELECT $_diveColumns FROM Logbook L, '
+      "(SELECT Divedate || ' ' || IFNULL(Entrytime, '') k FROM Logbook "
+      'WHERE ID = ?) C '
+      'WHERE (Status IS NULL OR Status != 2) AND ID != ? '
+      "AND (L.Divedate || ' ' || IFNULL(L.Entrytime, '')) < C.k "
+      '${owner != null ? 'AND DiverID = ? ' : ''}'
+      'ORDER BY Divedate DESC, Entrytime DESC LIMIT 1',
+      [id, id, ?owner],
+    );
+    if (rows.isEmpty) return null;
+    return _diveFromRow(rows.first);
+  }
+
   int countDives() {
     final owner = ownerId;
     final base =
