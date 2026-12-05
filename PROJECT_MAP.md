@@ -127,7 +127,7 @@ with `screens/` and, if needed, `widgets/`).
 - `lib/features/home/widgets/home_nav_bar.dart` -> bottom bar (Dives/Sites/Buddies)
 - `lib/features/home/widgets/home_app_bar.dart` -> AppBar: title/search + actions (sync, search, map/sort, collapse)
 - `lib/features/home/widgets/home_tabs.dart` -> tabs (IndexedStack); listens to data_revision for soft refresh
-- `lib/features/home/widgets/home_drawer.dart` -> side menu (Tags/Equipment/Stats + Trips/Documents/Tools/Backup/Settings)
+- `lib/features/home/widgets/home_drawer.dart` -> side menu (Tags/Equipment/Stats + Trips/Documents/Tools/Backup/Settings; no Documents on web)
 
 ### load_db
 - `lib/features/load_db/screens/load_db_screen.dart` -> pick/create a .ddb or import .ssrf (with enum DbLoadError)
@@ -150,7 +150,7 @@ with `screens/` and, if needed, `widgets/`).
 
 ### settings
 - `lib/features/settings/screens/settings_screen.dart` -> settings: language, theme, text size, numbering, merge gap, night, DB
-- `lib/features/settings/screens/tools_screen.dart` -> tools: renumber dives, import hashtags, export DDB/Subsurface, import SSI CSV, Cleanup section, trash, debug sync (from drawer)
+- `lib/features/settings/screens/tools_screen.dart` -> tools: renumber dives, import hashtags, export DDB/Subsurface, import SSI CSV, Cleanup section, trash, debug sync (from drawer; on web only the logbook-only tools, no import/export, fill from .ddb or debug)
 - `lib/features/settings/screens/about_screen.dart` -> about / contact: description + report email (mailto, from drawer), links to repo and releases, update card
 - `lib/features/settings/screens/fill_from_ddb_screen.dart` -> fills own dives by matching against a buddy's .ddb (site/notes/buddies)
 - `lib/features/settings/logic/import_dives.dart` -> plan (new/duplicate by date/time) + copy of selected dives from another .ddb (profile/site/buddies/tags/cylinders) with summary (DdbImportResult)

@@ -15,7 +15,8 @@ want that later. Nothing here is planned.
    and trigger a browser download. Cheapest and most useful item.
 2. **Imports** (Subsurface `.ssrf`, SSI CSV, sites JSON) — the parsers could
    work on bytes (`FilePicker` with `withData: true`, as the `.ddb` loader
-   already does). Needs the tools screen to stop assuming file paths.
+   already does). Needs the tools screen to stop assuming file paths (its import/export
+   section is hidden on web; the logbook-only tools are already shown).
 3. **Export / share** (selected dives, profile image, sites, trips) — replace
    share sheets with browser downloads.
 4. **Drive backup / restore** — only sync is shown. Restore already works from

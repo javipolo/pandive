@@ -1,11 +1,14 @@
 /// Tools: import/export, tags, cleanup and debug utilities.
+/// On web only the ones that work on the logbook itself are shown: no files
+/// on disk there (import/export, fill from .ddb) and no dive computer (debug
+/// sync point).
 library;
-
 
 import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:pandive/core/db/divemate_db.dart';
+import 'package:pandive/core/platform.dart';
 import 'package:pandive/core/services/data_revision.dart';
 import 'package:pandive/core/settings/settings.dart';
 import 'package:pandive/core/widgets/option_dialog.dart';
@@ -70,37 +73,39 @@ class ToolsScreen extends StatelessWidget {
       appBar: AppBar(title: Text(t.tools)),
       body: ListView(
         children: [
-          _header(context, t.sectionExportImport),
-          ListTile(
-            leading: const Icon(Icons.ios_share),
-            title: Text(t.exportLogbook),
-            onTap: () => exportDdb(context, settings),
-          ),
-          ListTile(
-            leading: const Icon(Icons.ios_share),
-            title: Text(t.exportSubsurface),
-            onTap: () => exportSubsurface(context, db),
-          ),
-          ListTile(
-            leading: const Icon(Icons.file_download_outlined),
-            title: Text(t.importSubsurface),
-            onTap: () => _importSubsurface(context),
-          ),
-          ListTile(
-            leading: const Icon(Icons.file_download_outlined),
-            title: Text(t.importSsi),
-            onTap: () => importSsi(context, db),
-          ),
-          ListTile(
-            leading: const Icon(Icons.ios_share),
-            title: Text(t.exportSites),
-            onTap: () => exportAllSites(context, db),
-          ),
-          ListTile(
-            leading: const Icon(Icons.place_outlined),
-            title: Text(t.importSites),
-            onTap: () => _importSites(context),
-          ),
+          if (!isWeb) ...[
+            _header(context, t.sectionExportImport),
+            ListTile(
+              leading: const Icon(Icons.ios_share),
+              title: Text(t.exportLogbook),
+              onTap: () => exportDdb(context, settings),
+            ),
+            ListTile(
+              leading: const Icon(Icons.ios_share),
+              title: Text(t.exportSubsurface),
+              onTap: () => exportSubsurface(context, db),
+            ),
+            ListTile(
+              leading: const Icon(Icons.file_download_outlined),
+              title: Text(t.importSubsurface),
+              onTap: () => _importSubsurface(context),
+            ),
+            ListTile(
+              leading: const Icon(Icons.file_download_outlined),
+              title: Text(t.importSsi),
+              onTap: () => importSsi(context, db),
+            ),
+            ListTile(
+              leading: const Icon(Icons.ios_share),
+              title: Text(t.exportSites),
+              onTap: () => exportAllSites(context, db),
+            ),
+            ListTile(
+              leading: const Icon(Icons.place_outlined),
+              title: Text(t.importSites),
+              onTap: () => _importSites(context),
+            ),
+          ],
           _header(context, t.tags),
           ListTile(
             leading: const Icon(Icons.tag),
@@ -129,11 +134,12 @@ class ToolsScreen extends StatelessWidget {
             title: Text(t.coordsTool),
             onTap: () => runCoordsTool(context, db),
           ),
-          ListTile(
-            leading: const Icon(Icons.group_add_outlined),
-            title: Text(t.fillFromDdb),
-            onTap: () => openFillFromDdb(context, db),
-          ),
+          if (!isWeb)
+            ListTile(
+              leading: const Icon(Icons.group_add_outlined),
+              title: Text(t.fillFromDdb),
+              onTap: () => openFillFromDdb(context, db),
+            ),
           ListTile(
             leading: const Icon(Icons.group_outlined),
             title: Text(t.linkBuddies),
@@ -152,13 +158,15 @@ class ToolsScreen extends StatelessWidget {
               title: Text(tool.title(t)),
               onTap: () => runCleanupTool(context, db, tool),
             ),
-          _header(context, t.sectionDebug),
-          ListTile(
-            leading: const Icon(Icons.bug_report_outlined),
-            title: Text(t.debugSyncPoint),
-            onTap: () => Navigator.of(context).push(MaterialPageRoute(
-                builder: (_) => DebugSyncScreen(db: db))),
-          ),
+          if (!isWeb) ...[
+            _header(context, t.sectionDebug),
+            ListTile(
+              leading: const Icon(Icons.bug_report_outlined),
+              title: Text(t.debugSyncPoint),
+              onTap: () => Navigator.of(context).push(MaterialPageRoute(
+                  builder: (_) => DebugSyncScreen(db: db))),
+            ),
+          ],
         ],
       ),
     );

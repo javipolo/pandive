@@ -116,9 +116,11 @@ How it differs from the native apps (preview):
   `isLinux`), never `dart:io`'s `Platform`, which throws in the browser.
   Importing `dart:io` compiles on web, but nothing that touches files may
   run there.
-- **Hidden on web** (see [web-todo.md](web-todo.md)): dive computer download, documents, tools
-  (import/export), Drive backup/restore (sync stays), and every share/export
-  button.
+- **Hidden on web** (see [web-todo.md](web-todo.md)): dive computer download, documents, the
+  file-based tools (import/export, fill from `.ddb`) and the debug sync point,
+  Drive backup/restore (sync stays), and every share/export button. Tools
+  that only work on the logbook (tags, planner, renumber, coordinates, link
+  buddies, trash, cleanup) are shown on web too.
 
 ### Releases
 
