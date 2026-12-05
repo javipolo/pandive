@@ -12,6 +12,7 @@ import 'package:pandive/core/widgets/progress_dialog.dart';
 import 'package:pandive/features/buddies/screens/buddy_picker_screen.dart';
 import 'package:pandive/features/dives/screens/filtered_dives_screen.dart';
 import 'package:pandive/features/sites/screens/sites_map_screen.dart';
+import 'package:pandive/features/stats/screens/selection_stats_screen.dart';
 import 'package:pandive/features/trips/logic/export_trip.dart';
 import 'package:pandive/features/trips/widgets/export_trips_dialog.dart';
 import 'package:pandive/features/trips/widgets/trip_ports_section.dart';
@@ -92,6 +93,14 @@ class _TripDetailScreenState extends State<TripDetailScreen> {
     ));
   }
 
+  void _openStats() {
+    final dives = widget.db.listDivesByTrip(widget.trip.id);
+    Navigator.of(context).push(MaterialPageRoute(
+      builder: (_) => SelectionStatsScreen(
+          db: widget.db, dives: dives, title: widget.trip.name),
+    ));
+  }
+
   void _fromDives() {
     final ids = <int>{for (final b in _buddies) b.id};
     for (final d in widget.db.listDivesByTrip(widget.trip.id)) {
@@ -148,6 +157,13 @@ class _TripDetailScreenState extends State<TripDetailScreen> {
             title: Text(t.viewOnMap),
             trailing: const Icon(Icons.chevron_right),
             onTap: _openMap,
+          ),
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: const Icon(Icons.bar_chart),
+            title: Text(t.navStats),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: _openStats,
           ),
           const Divider(),
           TripPortsSection(db: widget.db, tripId: widget.trip.id),

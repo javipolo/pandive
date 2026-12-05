@@ -246,7 +246,7 @@ with `screens/` and, if needed, `widgets/`).
 
 ### trips
 - `lib/features/trips/screens/trips_screen.dart` -> trip list (create/rename/delete)
-- `lib/features/trips/screens/trip_detail_screen.dart` -> detail: view dives, map (sites numbered + ports as boats, route departure → sites → arrival), ports, buddies (edit/from dives)
+- `lib/features/trips/screens/trip_detail_screen.dart` -> detail: view dives, stats (SelectionStatsScreen over the trip dives), map (sites numbered + ports as boats, route departure → sites → arrival), ports, buddies (edit/from dives)
 - `lib/features/trips/widgets/trip_ports_section.dart` -> optional departure/arrival port + "same as departure" checkbox (saves on change)
 - `lib/features/trips/logic/assign_trip_action.dart` -> dialog to assign the selection to a trip (pick/create)
 - `lib/features/trips/logic/export_trip.dart` -> exports/shares trips as .ddb (trip+ports+dives+buddies+cylinders+tags, optional profiles; name Year-Name-PanDive)

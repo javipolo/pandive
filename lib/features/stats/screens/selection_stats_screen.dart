@@ -14,7 +14,11 @@ import 'package:pandive/l10n/app_localizations.dart';
 class SelectionStatsScreen extends StatelessWidget {
   final DivemateDb db;
   final List<Dive> dives;
-  const SelectionStatsScreen({super.key, required this.db, required this.dives});
+
+  /// AppBar title; defaults to "Selection stats".
+  final String? title;
+  const SelectionStatsScreen(
+      {super.key, required this.db, required this.dives, this.title});
 
   @override
   Widget build(BuildContext context) {
@@ -27,7 +31,7 @@ class SelectionStatsScreen extends StatelessWidget {
     final rule = isCave ? ReserveRule.thirds : ReserveRule.bar35;
     return Scaffold(
       appBar: AppBar(
-        title: Text(t.statsSelectedTitle),
+        title: Text(title ?? t.statsSelectedTitle),
         actions: [
           IconButton(
             icon: const Icon(Icons.calculate_outlined),
