@@ -21,6 +21,13 @@ class WebPreviewBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // The strip sits above the Navigator (MaterialApp.builder), so there's no
+    // Overlay for the buttons' tooltips: without its own one the build throws
+    // and the whole page turns grey.
+    return Overlay.wrap(child: _content());
+  }
+
+  Widget _content() {
     return ListenableBuilder(
       listenable: Listenable.merge(
           [syncController, settings, DriveWebSession.connected]),
