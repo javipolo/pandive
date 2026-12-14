@@ -111,11 +111,15 @@ char *pdc_match_name(const char *name) {
                 const char *v = dc_descriptor_get_vendor(desc);
                 const char *p = dc_descriptor_get_product(desc);
                 // The filter matches at brand level; disambiguate by name:
-                // prefer the descriptor whose product is a prefix of the name.
-                char np[160];
+                // prefer the descriptor whose product is a prefix of the name,
+                // skipping the brand if the name carries it ("Mares Genius").
+                char np[160], nv[160];
                 normalize_alnum(p ? p : "", np, sizeof(np));
-                size_t nl = strlen(np);
-                int score = (nl > 0 && strncmp(nname, np, nl) == 0) ? (int) nl : 0;
+                normalize_alnum(v ? v : "", nv, sizeof(nv));
+                size_t nl = strlen(np), vl = strlen(nv);
+                const char *bare = strncmp(nname, nv, vl) == 0 ? nname + vl : nname;
+                int score = (nl > 0 && (strncmp(nname, np, nl) == 0 ||
+                                        strncmp(bare, np, nl) == 0)) ? (int) nl : 0;
                 if (score > best) {
                     best = score;
                     snprintf(out, sizeof(out), "%s\t%s", v ? v : "", p ? p : "");
