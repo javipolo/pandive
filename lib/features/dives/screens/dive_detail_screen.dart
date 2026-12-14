@@ -6,7 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/core/models/models.dart';
-import 'package:pandive/features/dives/logic/export_dive_pdf.dart';
+import 'package:pandive/features/dives/logic/export_dive.dart';
 import 'package:pandive/features/dives/widgets/dive_detail_body.dart';
 import 'package:pandive/features/sites/screens/site_info_screen.dart';
 import 'package:pandive/features/sites/screens/sites_map_screen.dart';
@@ -119,11 +119,11 @@ class _DiveDetailScreenState extends State<DiveDetailScreen> {
               tooltip: t.viewOnMap,
               icon: const Icon(Icons.map_outlined),
               onPressed: () => _openSiteMap(dive)),
-          if (canExportDivePdf)
+          if (canExportDive)
             IconButton(
-                tooltip: t.exportPdf,
-                icon: const Icon(Icons.picture_as_pdf_outlined),
-                onPressed: () => exportDivePdf(context, db, dive)),
+                tooltip: t.exportDive,
+                icon: const Icon(Icons.ios_share),
+                onPressed: () => exportDive(context, db, dive)),
           IconButton(
               tooltip: t.edit, icon: const Icon(Icons.edit), onPressed: _edit),
         ],

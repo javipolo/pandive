@@ -19,7 +19,7 @@ import 'package:pandive/core/widgets/profile_chart.dart';
 import 'package:pandive/core/widgets/render_png.dart';
 import 'package:pandive/features/dives/logic/dive_pdf.dart';
 import 'package:pandive/features/dives/logic/dive_pdf_parts.dart';
-import 'package:pandive/features/dives/logic/export_dive_pdf.dart';
+import 'package:pandive/features/dives/logic/dive_file_name.dart';
 import 'package:pandive/features/dives/screens/dive_detail_screen.dart';
 import 'package:pandive/features/dives/widgets/gas_segments.dart';
 import 'package:pandive/l10n/app_localizations.dart';
@@ -91,12 +91,29 @@ void main() {
     expect(isPdf(await buildDivePdf(db: db, dive: dive, t: t)), isTrue);
   });
 
+  test('table of samples longer than 20 pages', () async {
+    db.importExternalDive(
+      dateTime: DateTime(2026, 6, 2, 9),
+      maxDepth: 20,
+      durationMin: 60,
+      samples: [
+        for (var i = 0; i < 1800; i++) DiveSample(i * 2000, 20, 15, ndl: 40),
+      ],
+    );
+    final dive = db.listDives().first;
+    final without = await buildDivePdf(db: db, dive: dive, t: t);
+    final withData = await buildDivePdf(db: db, dive: dive, t: t, withData: true);
+    expect(db.diveProfile(dive.id)!.depths, hasLength(1800));
+    expect(withData.length, greaterThan(without.length * 2));
+  });
+
   test('file name, coordinates and unsupported characters', () {
     expect(
-        divePdfName(
-            Dive(id: 1, date: DateTime(2026, 4, 15), place: 'El Fitó / Nord')),
+        diveFileName(
+            Dive(id: 1, date: DateTime(2026, 4, 15), place: 'El Fitó / Nord'),
+            'pdf'),
         'pandive_2026-04-15_El_Fitó_Nord.pdf');
-    expect(divePdfName(const Dive(id: 1, number: 7)), 'pandive_7.pdf');
+    expect(diveFileName(const Dive(id: 1, number: 7), 'csv'), 'pandive_7.csv');
     expect(coordsText(42.0469, -3.2264),
         '42°02\'48.84"N  3°13\'35.04"W\n42.046900, -3.226400');
     expect(coordsText(null, 3), isNull);
@@ -159,7 +176,11 @@ void main() {
       supportedLocales: AppLocalizations.supportedLocales,
       home: DiveDetailScreen(db: db, dives: db.listDives(), initialIndex: 0),
     ));
-    await tester.tap(find.byTooltip(t.exportPdf));
+    await tester.tap(find.byTooltip(t.exportDive));
+    await tester.pumpAndSettle();
+    expect(find.text(t.exportCsv), findsOneWidget);
+    await tester.tap(find.text(t.exportPdfData));
+    await tester.pump();
     await tester.pump();
     expect(find.text(t.exporting), findsOneWidget);
     await tester.runAsync(() async {

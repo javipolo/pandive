@@ -5,28 +5,25 @@ library;
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
 
 import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/core/models/models.dart';
-import 'package:pandive/core/platform.dart';
 import 'package:pandive/core/services/map_snapshot.dart';
 import 'package:pandive/core/services/share_file.dart';
 import 'package:pandive/core/theme/app_theme.dart';
 import 'package:pandive/core/widgets/profile_chart.dart';
 import 'package:pandive/core/widgets/progress_dialog.dart';
 import 'package:pandive/core/widgets/render_png.dart';
+import 'package:pandive/features/dives/logic/dive_file_name.dart';
 import 'package:pandive/features/dives/logic/dive_pdf.dart';
 import 'package:pandive/features/dives/widgets/gas_segments.dart';
 import 'package:pandive/l10n/app_localizations.dart';
 
-/// Whether the export is offered (web: not yet, no files).
-bool get canExportDivePdf => !isWeb;
-
-Future<void> exportDivePdf(
-    BuildContext context, DivemateDb db, Dive dive) async {
+/// [withData] adds the table with every sample of the profile.
+Future<void> exportDivePdf(BuildContext context, DivemateDb db, Dive dive,
+    {bool withData = false}) async {
   final t = AppLocalizations.of(context);
   final messenger = ScaffoldMessenger.of(context);
   final site = dive.placeId == null ? null : db.getSite(dive.placeId!);
@@ -41,9 +38,10 @@ Future<void> exportDivePdf(
       final chart = await _chartPng(context, db, dive, t);
       map = await mapJob;
       final bytes = await buildDivePdf(
-          db: db, dive: dive, t: t, chartPng: chart, mapPng: map);
+          db: db, dive: dive, t: t, chartPng: chart, mapPng: map,
+          withData: withData);
       final dir = await getTemporaryDirectory();
-      return File('${dir.path}/${divePdfName(dive)}')
+      return File('${dir.path}/${diveFileName(dive, 'pdf')}')
           .writeAsBytes(bytes, flush: true);
     });
   } catch (e) {
@@ -55,18 +53,6 @@ Future<void> exportDivePdf(
     messenger.showSnackBar(SnackBar(content: Text(t.pdfWithoutMap)));
   }
   await shareOrSaveFile(file);
-}
-
-/// "pandive_2026-04-15_El_Fitó.pdf".
-String divePdfName(Dive dive) {
-  final place = (dive.place ?? '')
-      .replaceAll(RegExp(r'[^\p{L}\p{N}-]+', unicode: true), '_')
-      .replaceAll(RegExp(r'^_+|_+$'), '');
-  return '${[
-    'pandive',
-    if (dive.date != null) DateFormat('yyyy-MM-dd', 'en').format(dive.date!),
-    if (place.isNotEmpty) place else '${dive.number ?? dive.id}',
-  ].join('_')}.pdf';
 }
 
 // The chart on white paper: always light theme and unscaled text, whatever

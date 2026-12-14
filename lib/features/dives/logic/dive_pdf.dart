@@ -15,6 +15,7 @@ import 'package:pandive/core/models/models.dart';
 import 'package:pandive/core/widgets/site_map.dart' show esriAttribution;
 import 'package:pandive/features/dives/logic/dive_metrics.dart';
 import 'package:pandive/features/dives/logic/dive_pdf_parts.dart';
+import 'package:pandive/features/dives/logic/profile_table.dart';
 import 'package:pandive/features/dives/logic/surface_interval.dart';
 import 'package:pandive/l10n/app_localizations.dart';
 
@@ -28,18 +29,21 @@ String? coordsText(double? lat, double? lon) {
   return '$dms\n${lat.toStringAsFixed(6)}, ${lon.toStringAsFixed(6)}';
 }
 
-/// Builds the PDF. [chartPng] and [mapPng] are optional images.
+/// Builds the PDF. [chartPng] and [mapPng] are optional images; [withData]
+/// adds the table with every sample of the profile.
 Future<Uint8List> buildDivePdf({
   required DivemateDb db,
   required Dive dive,
   required AppLocalizations t,
   Uint8List? chartPng,
   Uint8List? mapPng,
+  bool withData = false,
 }) async {
+  final profile = db.diveProfile(dive.id);
   final site = dive.placeId == null ? null : db.getSite(dive.placeId!);
   final port = db.portForDive(dive.id);
   final cyls = db.cylinders(dive.id);
-  final m = DiveMetrics.of(db, dive, db.diveProfile(dive.id), cyls);
+  final m = DiveMetrics.of(db, dive, profile, cyls);
   final facts = m.facts;
   final surfint = surfaceIntervalMinutes(db, dive);
   final place = dive.place ?? site?.name;
@@ -71,6 +75,10 @@ Future<Uint8List> buildDivePdf({
     ),
   ], columns: mapPng == null ? 3 : 1);
 
+  final data = !withData || profile == null
+      ? null
+      : ProfileTable.of(profile, db.gasPerSample(dive.id), cyls, t);
+
   final pdf = pw.Document(
     title: title,
     creator: 'PanDive',
@@ -82,6 +90,7 @@ Future<Uint8List> buildDivePdf({
   pdf.addPage(pw.MultiPage(
     pageFormat: PdfPageFormat.a4,
     margin: const pw.EdgeInsets.all(32),
+    maxPages: 1000, // default 20: not enough for the data table
     crossAxisAlignment: pw.CrossAxisAlignment.start,
     footer: (c) => pw.Container(
       alignment: pw.Alignment.centerRight,
@@ -145,6 +154,11 @@ Future<Uint8List> buildDivePdf({
         pw.Text(pdfText(dive.comments!),
             overflow: pw.TextOverflow.span,
             style: const pw.TextStyle(fontSize: 10.5)),
+      ],
+      if (data != null) ...[
+        pw.NewPage(),
+        pdfHeading(t.profileData),
+        pdfSamples(data),
       ],
     ],
   ));

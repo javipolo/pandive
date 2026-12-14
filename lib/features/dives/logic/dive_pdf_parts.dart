@@ -1,11 +1,12 @@
 /// Building blocks of the dive PDF: section heading, label/value grid, key
-/// figures strip and cylinder table.
+/// figures strip, cylinder table and profile samples table.
 library;
 
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
 import 'package:pandive/core/models/models.dart';
+import 'package:pandive/features/dives/logic/profile_table.dart';
 import 'package:pandive/l10n/app_localizations.dart';
 
 const pdfAccent = PdfColor.fromInt(0xFF00677E);
@@ -122,6 +123,44 @@ pw.Widget pdfCylinders(List<Cylinder> cyls, AppLocalizations t) {
           n(c.pressureStart),
           n(c.pressureEnd),
         ],
+    ],
+  );
+}
+
+/// One row per profile sample; the header repeats on every page.
+pw.Widget pdfSamples(ProfileTable data) {
+  // Built by hand (not TableHelper) to share one style object per cell: a
+  // long dive has thousands of them.
+  const style = pw.TextStyle(fontSize: 8);
+  final bold = pw.TextStyle(fontSize: 8, fontWeight: pw.FontWeight.bold);
+  pw.Widget cell(String s, pw.TextStyle style) => pw.Padding(
+        padding: const pw.EdgeInsets.symmetric(horizontal: 4, vertical: 1.5),
+        child: pw.Text(s, style: style),
+      );
+  return pw.Table(
+    // Fixed shares: measuring every cell on every page would be very slow.
+    defaultColumnWidth: const pw.FlexColumnWidth(),
+    columnWidths: {
+      for (final (i, c) in data.columns.indexed)
+        if (c.values.any((v) => v is String)) // gas names need more room
+          i + 1: const pw.FlexColumnWidth(1.6),
+    },
+    border: const pw.TableBorder(
+        horizontalInside: pw.BorderSide(color: _line, width: 0.4)),
+    children: [
+      pw.TableRow(
+        repeat: true,
+        decoration: const pw.BoxDecoration(color: _tint),
+        children: [
+          cell(data.timeLabel, bold),
+          for (final c in data.columns) cell(c.header, bold),
+        ],
+      ),
+      for (var i = 0; i < data.length; i++)
+        pw.TableRow(children: [
+          cell(minSec(data.seconds[i]), style),
+          for (final c in data.columns) cell(c.text(i), style),
+        ]),
     ],
   );
 }
