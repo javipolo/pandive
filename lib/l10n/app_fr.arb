@@ -509,5 +509,6 @@
   "dcDebugLogHint": "Enregistre tous les messages échangés avec l'ordinateur, pour comprendre pourquoi un téléchargement échoue. Il peut contenir son numéro de série et des données de vos plongées.",
   "dcDebugLogSend": "Envoyer le journal",
   "dcDebugLogSendHint": "Activez le journal, relancez le téléchargement qui échoue, puis revenez ici pour l’envoyer",
-  "dcDebugLogEmpty": "Pas encore de journal : relancez d’abord le téléchargement"
+  "dcDebugLogEmpty": "Pas encore de journal : relancez d’abord le téléchargement",
+  "gasAir": "Air"
 }

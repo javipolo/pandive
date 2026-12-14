@@ -125,7 +125,7 @@ void main() {
       final cyls = w.cylinders(id);
       expect(cyls, hasLength(1));
       expect(cyls.first.size, 12);
-      expect(cyls.first.gasLabel, 'Nitrox EAN32');
+      expect(cyls.first.gasLabel('Air'), 'Nitrox EAN32');
     } finally {
       w.close();
     }

@@ -22,13 +22,13 @@ class Cylinder {
     this.material,
   });
 
-  /// Mix name: Air / Nitrox EANxx / Trimix.
-  String get gasLabel {
+  /// Mix name: Nitrox EANxx / Trimix, or [air] (the translated word).
+  String gasLabel(String air) {
     final o = o2;
     final h = he;
-    if (o == null || o <= 0) return 'Aire';
+    if (o == null || o <= 0) return air;
     if (h != null && h > 0) return 'Trimix ${o.round()}/${h.round()}';
-    if (o.round() == 21) return 'Aire';
+    if (o.round() == 21) return air;
     return 'Nitrox EAN${o.round()}';
   }
 }

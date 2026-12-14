@@ -509,5 +509,6 @@
   "dcDebugLogHint": "Ordenagailuarekin trukatutako mezu guztiak gordetzen ditu, deskarga batek zergatik huts egiten duen jakiteko. Haren serie-zenbakia eta zure murgiltzeen datuak izan ditzake.",
   "dcDebugLogSend": "Bidali erregistroa",
   "dcDebugLogSendHint": "Aktibatu erregistroa, errepikatu huts egiten duen deskarga eta itzuli hona bidaltzeko",
-  "dcDebugLogEmpty": "Oraindik ez dago erregistrorik: errepikatu lehenengo deskarga"
+  "dcDebugLogEmpty": "Oraindik ez dago erregistrorik: errepikatu lehenengo deskarga",
+  "gasAir": "Airea"
 }

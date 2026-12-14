@@ -32,7 +32,8 @@ class ProfileSection extends StatelessWidget {
         : title;
     final facts = DiveFacts.of(dive, profile);
     final gasChanges = buildGasChanges(
-        db.gasPerSample(dive.id), profile.timesMinutes, db.cylinders(dive.id));
+        db.gasPerSample(dive.id), profile.timesMinutes, db.cylinders(dive.id),
+        t.gasAir);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [

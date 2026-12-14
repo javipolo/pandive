@@ -7,10 +7,10 @@ import 'package:pandive/features/stats/widgets/stats_buckets.dart';
 
 void main() {
   test('gasLabel identifica mezclas', () {
-    expect(const Cylinder(o2: 21).gasLabel, 'Aire');
-    expect(const Cylinder(o2: 32).gasLabel, 'Nitrox EAN32');
-    expect(const Cylinder(o2: 18, he: 45).gasLabel, 'Trimix 18/45');
-    expect(const Cylinder().gasLabel, 'Aire');
+    expect(const Cylinder(o2: 21).gasLabel('Air'), 'Air');
+    expect(const Cylinder(o2: 32).gasLabel('Air'), 'Nitrox EAN32');
+    expect(const Cylinder(o2: 18, he: 45).gasLabel('Air'), 'Trimix 18/45');
+    expect(const Cylinder().gasLabel('Air'), 'Air');
   });
 
   test('backupFileName da nombre con timestamp', () {

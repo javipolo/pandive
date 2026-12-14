@@ -73,7 +73,7 @@ class TanksEditor extends StatelessWidget {
     final c = tanks[i];
     final t = AppLocalizations.of(context);
     final parts = <String>[
-      c.gasLabel,
+      c.gasLabel(t.gasAir),
       if (c.size != null) '${c.size!.toStringAsFixed(0)} L',
       if (c.material != null)
         (c.material == TankMaterial.steel ? t.steel : t.aluminium),

@@ -509,5 +509,6 @@
   "dcDebugLogHint": "Desa tots els missatges intercanviats amb l'ordinador, per esbrinar per què falla una descàrrega. Pot incloure el seu número de sèrie i dades de les teves immersions.",
   "dcDebugLogSend": "Envia el registre",
   "dcDebugLogSendHint": "Activa el registre, repeteix la descàrrega que falla i torna aquí per enviar-lo",
-  "dcDebugLogEmpty": "Encara no hi ha registre: repeteix abans la descàrrega"
+  "dcDebugLogEmpty": "Encara no hi ha registre: repeteix abans la descàrrega",
+  "gasAir": "Aire"
 }

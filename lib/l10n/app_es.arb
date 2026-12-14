@@ -509,5 +509,6 @@
   "dcDebugLogHint": "Guarda todos los mensajes intercambiados con el ordenador, para averiguar por qué falla una descarga. Puede incluir su número de serie y datos de tus inmersiones.",
   "dcDebugLogSend": "Enviar el log",
   "dcDebugLogSendHint": "Activa el log, repite la descarga que falla y vuelve aquí para enviarlo",
-  "dcDebugLogEmpty": "Aún no hay log: repite antes la descarga"
+  "dcDebugLogEmpty": "Aún no hay log: repite antes la descarga",
+  "gasAir": "Aire"
 }

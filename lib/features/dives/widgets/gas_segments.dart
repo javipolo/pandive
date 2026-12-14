@@ -24,8 +24,8 @@ const _palette = [
 
 Color gasColor(int index) => _palette[index % _palette.length];
 
-String _label(List<Cylinder> cyls, int idx) {
-  final gas = (idx >= 0 && idx < cyls.length) ? cyls[idx].gasLabel : 'Gas ${idx + 1}';
+String _label(List<Cylinder> cyls, int idx, String air) {
+  final gas = (idx >= 0 && idx < cyls.length) ? cyls[idx].gasLabel(air) : 'Gas ${idx + 1}';
   final size = (idx >= 0 && idx < cyls.length) ? cyls[idx].size : null;
   return size != null ? '${size.toStringAsFixed(0)}L $gas' : gas;
 }
@@ -48,15 +48,16 @@ List<VerticalLine> gasVerticalLines(List<GasChange> changes) => [
     ];
 
 /// List of gas switches from the per-sample index. Empty if none.
-List<GasChange> buildGasChanges(
-    List<int?>? perSample, List<double> timesMin, List<Cylinder> cyls) {
+/// [air] is the translated name of air (`t.gasAir`).
+List<GasChange> buildGasChanges(List<int?>? perSample, List<double> timesMin,
+    List<Cylinder> cyls, String air) {
   if (perSample == null) return const [];
   final out = <GasChange>[];
   int? prev;
   for (var i = 0; i < perSample.length && i < timesMin.length; i++) {
     final g = perSample[i];
     if (g != null && g != prev) {
-      out.add(GasChange(timesMin[i], _label(cyls, g), gasColor(g)));
+      out.add(GasChange(timesMin[i], _label(cyls, g, air), gasColor(g)));
       prev = g;
     }
   }
