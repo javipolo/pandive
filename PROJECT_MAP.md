@@ -217,8 +217,9 @@ with `screens/` and, if needed, `widgets/`).
 - `lib/features/dives/logic/share_profile.dart` -> PNG image of the profile (ProfileShareCard: title, chart and footer with duration/min temp/depths/deco; same on all platforms): share (mobile) or copy to clipboard (Linux)
 - `lib/features/dives/logic/dive_facts.dart` -> DiveFacts: duration, max/avg depth, min temp, deco (TTS/max ceiling, time with ceiling) from the record + profile; used by the detail and the exported image
 - `lib/features/dives/logic/dive_metrics.dart` -> DiveMetrics: DiveFacts + avg temp, SAC/RMV, max ppO2/ppHe; used by the detail and the PDF
-- `lib/features/dives/logic/export_dive.dart` -> exportDive: "Export dive" button of the detail, picks PDF / PDF with data table / CSV; writes the CSV
-- `lib/features/dives/logic/profile_table.dart` -> ProfileTable: every profile sample in columns (only those with data), and its CSV; used by the PDF table and the CSV
+- `lib/features/dives/logic/export_dive.dart` -> exportDive: "Export dive" button of the detail, picks PDF / PDF with data table / CSV, then the sample period; writes the CSV
+- `lib/features/dives/logic/profile_table.dart` -> ProfileTable: every profile sample in columns (only those with data), and its CSV; `every(step)` thins it (keeps the last row, carries sparse readings); used by the PDF table and the CSV
+- `lib/features/dives/logic/sample_period.dart` -> periods offered to thin the exported samples (whole multiples of the interval), their labels and row counts
 - `lib/features/dives/logic/dive_file_name.dart` -> diveFileName: "pandive_<date>_<site>.<ext>"
 - `lib/features/dives/logic/export_dive_pdf.dart` -> exportDivePdf: downloads the map, builds the PDF of a dive and shares/saves it
 - `lib/features/dives/logic/dive_pdf.dart` -> buildDivePdf: PDF document of a dive (data, profile, cylinders, location with map, notes, optional samples table)

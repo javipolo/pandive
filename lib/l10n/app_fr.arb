@@ -528,5 +528,9 @@
   "sampleDepth": "Prof.",
   "sampleTemp": "Temp.",
   "sampleCeiling": "Plafond",
-  "samplePressure": "Pression"
+  "samplePressure": "Pression",
+  "samplePeriod": "Période des échantillons",
+  "samplePeriodOriginal": "Originale (toutes les {seconds} s)",
+  "everySeconds": "Toutes les {seconds} s",
+  "everyMinutes": "Toutes les {minutes} min"
 }

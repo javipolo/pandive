@@ -1020,5 +1020,12 @@
   "sampleDepth": "Depth",
   "sampleTemp": "Temp.",
   "sampleCeiling": "Ceiling",
-  "samplePressure": "Pressure"
+  "samplePressure": "Pressure",
+  "samplePeriod": "Sample period",
+  "samplePeriodOriginal": "Original (every {seconds} s)",
+  "@samplePeriodOriginal": {"placeholders": {"seconds": {"type": "int"}}},
+  "everySeconds": "Every {seconds} s",
+  "@everySeconds": {"placeholders": {"seconds": {"type": "int"}}},
+  "everyMinutes": "Every {minutes} min",
+  "@everyMinutes": {"placeholders": {"minutes": {"type": "int"}}}
 }

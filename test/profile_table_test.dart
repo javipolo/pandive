@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart' show Locale;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pandive/core/models/models.dart';
 import 'package:pandive/features/dives/logic/profile_table.dart';
+import 'package:pandive/features/dives/logic/sample_period.dart';
 import 'package:pandive/l10n/app_localizations.dart';
 
 void main() {
@@ -39,5 +40,38 @@ void main() {
   test('times', () {
     expect(minSec(4510), '75:10');
     expect(hourMinSec(4510), '1:15:10');
+  });
+
+  test('thinned: one row of every step, the last kept, sparse carried', () {
+    final t = lookupAppLocalizations(const Locale('en'));
+    const p = DiveProfile(
+      intervalSeconds: 10,
+      timesMinutes: [],
+      depths: [0, 5, 10, 12, 10, 5, 0],
+      temps: [20, null, null, 18, null, 17, null],
+      ndl: [99, 50, null, null, 40, 60, 99],
+    );
+    final table = ProfileTable.of(p, null, const [], t).every(3);
+    expect(table.seconds, [0, 30, 60]);
+    expect(table.columns[0].values, [0, 12, 0]);
+    // Temperature: the latest reading since the previous row (17 at 50 s for
+    // the last one). NDL null (in deco) is not filled in.
+    expect(table.columns[1].values, [20, 18, 17]);
+    final half = ProfileTable.of(p, null, const [], t).every(2);
+    expect(half.seconds, [0, 20, 40, 60]);
+    expect(half.columns[2].values, [99, null, 40, 99]);
+    expect(thinnedCount(7, 3), 3);
+    expect(thinnedCount(7, 2), 4);
+    expect(thinnedCount(8, 2), 5);
+    expect(thinnedCount(0, 2), 0);
+  });
+
+  test('periods offered: whole multiples of the interval, no repeats', () {
+    final t = lookupAppLocalizations(const Locale('es'));
+    expect(samplePeriodSteps(10), [2, 3, 6, 12, 30, 60]);
+    expect(samplePeriodSteps(20), [2, 3, 6, 15, 30]);
+    expect(samplePeriodSteps(0), isEmpty);
+    expect(samplePeriodLabel(40, t), 'Cada 40 s');
+    expect(samplePeriodLabel(120, t), 'Cada 2 min');
   });
 }

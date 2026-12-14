@@ -15,6 +15,7 @@ import 'package:pandive/core/widgets/progress_dialog.dart';
 import 'package:pandive/features/dives/logic/dive_file_name.dart';
 import 'package:pandive/features/dives/logic/export_dive_pdf.dart';
 import 'package:pandive/features/dives/logic/profile_table.dart';
+import 'package:pandive/features/dives/logic/sample_period.dart';
 import 'package:pandive/features/dives/widgets/choice_sheet.dart';
 import 'package:pandive/l10n/app_localizations.dart';
 
@@ -38,9 +39,11 @@ Future<void> exportDive(BuildContext context, DivemateDb db, Dive dive) async {
         subtitle: t.exportCsvHint),
   ]);
   if (format == null || !context.mounted) return;
-  if (format != _Format.csv) {
-    return exportDivePdf(context, db, dive,
-        withData: format == _Format.pdfData);
+  if (format == _Format.pdf) return exportDivePdf(context, db, dive);
+  final step = await _pickStep(context, profile);
+  if (step == null || !context.mounted) return;
+  if (format == _Format.pdfData) {
+    return exportDivePdf(context, db, dive, withData: true, sampleStep: step);
   }
   final messenger = ScaffoldMessenger.of(context);
   final File file;
@@ -48,6 +51,7 @@ Future<void> exportDive(BuildContext context, DivemateDb db, Dive dive) async {
     file = await withProgress(context, t.exporting, () async {
       final csv = ProfileTable.of(profile, db.gasPerSample(dive.id),
               db.cylinders(dive.id), t)
+          .every(step)
           .toCsv(t.localeName);
       final dir = await getTemporaryDirectory();
       // With a BOM: without it Excel garbles the accents.
@@ -60,4 +64,24 @@ Future<void> exportDive(BuildContext context, DivemateDb db, Dive dive) async {
     return;
   }
   await shareOrSaveFile(file);
+}
+
+/// Asks how often to take a sample: the original interval or a longer one,
+/// with how many rows each gives. 1 = every sample; null if dismissed.
+Future<int?> _pickStep(BuildContext context, DiveProfile profile) {
+  final t = AppLocalizations.of(context);
+  final interval = profile.intervalSeconds;
+  final n = profile.depths.length;
+  final steps = [
+    for (final s in samplePeriodSteps(interval))
+      if (thinnedCount(n, s) < n) s,
+  ];
+  if (steps.isEmpty) return Future.value(1);
+  return showChoiceSheet(context, t.samplePeriod, [
+    Choice(Icons.timeline, t.samplePeriodOriginal(interval), 1,
+        subtitle: t.samplesCount(n)),
+    for (final s in steps)
+      Choice(Icons.more_time, samplePeriodLabel(s * interval, t), s,
+          subtitle: t.samplesCount(thinnedCount(n, s))),
+  ]);
 }

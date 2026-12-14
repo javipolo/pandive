@@ -528,5 +528,9 @@
   "sampleDepth": "Sakonera",
   "sampleTemp": "Tenp.",
   "sampleCeiling": "Sabaia",
-  "samplePressure": "Presioa"
+  "samplePressure": "Presioa",
+  "samplePeriod": "Laginen maiztasuna",
+  "samplePeriodOriginal": "Jatorrizkoa ({seconds} s-ro)",
+  "everySeconds": "{seconds} s-ro",
+  "everyMinutes": "{minutes} min-ro"
 }

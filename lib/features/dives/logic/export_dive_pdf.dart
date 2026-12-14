@@ -16,9 +16,10 @@ import 'package:pandive/features/dives/logic/dive_file_name.dart';
 import 'package:pandive/features/dives/logic/dive_pdf.dart';
 import 'package:pandive/l10n/app_localizations.dart';
 
-/// [withData] adds the table with every sample of the profile.
+/// [withData] adds the table with the samples of the profile, one of every
+/// [sampleStep].
 Future<void> exportDivePdf(BuildContext context, DivemateDb db, Dive dive,
-    {bool withData = false}) async {
+    {bool withData = false, int sampleStep = 1}) async {
   final t = AppLocalizations.of(context);
   final messenger = ScaffoldMessenger.of(context);
   final site = dive.placeId == null ? null : db.getSite(dive.placeId!);
@@ -29,7 +30,8 @@ Future<void> exportDivePdf(BuildContext context, DivemateDb db, Dive dive,
     file = await withProgress(context, t.exporting, () async {
       if (hasCoords) map = await siteMapPng(site.lat!, site.lon!);
       final bytes = await buildDivePdf(
-          db: db, dive: dive, t: t, mapPng: map, withData: withData);
+          db: db, dive: dive, t: t, mapPng: map, withData: withData,
+          sampleStep: sampleStep);
       final dir = await getTemporaryDirectory();
       return File('${dir.path}/${diveFileName(dive, 'pdf')}')
           .writeAsBytes(bytes, flush: true);

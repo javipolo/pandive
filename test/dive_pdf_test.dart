@@ -190,6 +190,12 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text(t.exportCsv), findsOneWidget);
     await tester.tap(find.text(t.exportPdfData));
+    await tester.pumpAndSettle();
+    // 31 samples every minute: no shorter period is offered than the original.
+    expect(find.text(t.samplePeriodOriginal(60)), findsOneWidget);
+    expect(find.text(t.everyMinutes(2)), findsOneWidget);
+    expect(find.text(t.samplesCount(16)), findsOneWidget);
+    await tester.tap(find.text(t.everyMinutes(2)));
     await tester.pump();
     await tester.pump();
     expect(find.text(t.exporting), findsOneWidget);

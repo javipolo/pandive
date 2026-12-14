@@ -528,5 +528,9 @@
   "sampleDepth": "Prof.",
   "sampleTemp": "Temp.",
   "sampleCeiling": "Sostre",
-  "samplePressure": "Pressió"
+  "samplePressure": "Pressió",
+  "samplePeriod": "Període de les mostres",
+  "samplePeriodOriginal": "Original (cada {seconds} s)",
+  "everySeconds": "Cada {seconds} s",
+  "everyMinutes": "Cada {minutes} min"
 }

@@ -17,6 +17,7 @@ import 'package:pandive/features/dives/logic/dive_metrics.dart';
 import 'package:pandive/features/dives/logic/dive_pdf_chart.dart';
 import 'package:pandive/features/dives/logic/dive_pdf_parts.dart';
 import 'package:pandive/features/dives/logic/profile_table.dart';
+import 'package:pandive/features/dives/logic/sample_period.dart';
 import 'package:pandive/features/dives/logic/surface_interval.dart';
 import 'package:pandive/features/dives/widgets/gas_segments.dart';
 import 'package:pandive/l10n/app_localizations.dart';
@@ -32,13 +33,14 @@ String? coordsText(double? lat, double? lon) {
 }
 
 /// Builds the PDF. [mapPng] is an optional image; [withData]
-/// adds the table with every sample of the profile.
+/// adds the table with the samples of the profile, one of every [sampleStep].
 Future<Uint8List> buildDivePdf({
   required DivemateDb db,
   required Dive dive,
   required AppLocalizations t,
   Uint8List? mapPng,
   bool withData = false,
+  int sampleStep = 1,
 }) async {
   final profile = db.diveProfile(dive.id);
   final site = dive.placeId == null ? null : db.getSite(dive.placeId!);
@@ -80,7 +82,8 @@ Future<Uint8List> buildDivePdf({
 
   final data = !withData || profile == null
       ? null
-      : ProfileTable.of(profile, db.gasPerSample(dive.id), cyls, t);
+      : ProfileTable.of(profile, db.gasPerSample(dive.id), cyls, t)
+          .every(sampleStep);
 
   final pdf = pw.Document(
     title: title,
@@ -166,7 +169,10 @@ Future<Uint8List> buildDivePdf({
       ],
       if (data != null) ...[
         pw.NewPage(),
-        pdfHeading(t.profileData),
+        pdfHeading(sampleStep <= 1
+            ? t.profileData
+            : '${t.profileData} · '
+                '${samplePeriodLabel(sampleStep * profile!.intervalSeconds, t)}'),
         pdfSamples(data),
       ],
     ],
