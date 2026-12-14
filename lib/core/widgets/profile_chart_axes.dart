@@ -27,6 +27,15 @@ double niceStep(double range, int target) {
   return (lo - pad, hi + pad);
 }
 
+/// Whether the label at [v] would run into its neighbour: fl_chart also labels
+/// the end of the axis, which may fall right next to the last multiple of
+/// [step] (120 and 123 min).
+bool crowdedLabel(double v, double step) {
+  final gap = v.abs() % step;
+  final onStep = gap < step * 0.001 || step - gap < step * 0.001;
+  return !onStep && gap < step / 2;
+}
+
 // Labels with a unit suffix (no axis title): "-5m", "15°C", "15min".
 AxisTitles depthAxis(BuildContext c, double step) => AxisTitles(
       sideTitles: SideTitles(
@@ -41,28 +50,35 @@ AxisTitles depthAxis(BuildContext c, double step) => AxisTitles(
 AxisTitles tempAxis(double minY, double tLo, double tHi) {
   final span = tHi - tLo;
   final tempStep = (span / 5).ceil().clamp(1, 1000);
+  final step = (-minY) * tempStep / span;
   return AxisTitles(
     sideTitles: SideTitles(
       showTitles: true,
-      interval: (-minY) * tempStep / span,
+      interval: step,
       reservedSize: 44,
-      getTitlesWidget: (v, m) => Text(
-        '${(tLo + (v - minY) / (-minY) * span).round()}°C',
-        style: const TextStyle(color: Colors.red, fontSize: 11),
-      ),
+      getTitlesWidget: (v, m) => crowdedLabel(v, step)
+          ? const SizedBox.shrink()
+          : Text(
+              '${(tLo + (v - minY) / (-minY) * span).round()}°C',
+              style: const TextStyle(color: Colors.red, fontSize: 11),
+            ),
     ),
   );
 }
 
-AxisTitles timeAxis(BuildContext c, double maxTime) => AxisTitles(
-      sideTitles: SideTitles(
-        showTitles: true,
-        interval: niceStep(maxTime, 6),
-        reservedSize: 28,
-        getTitlesWidget: (v, m) =>
-            Text('${v.round()}min', style: Theme.of(c).textTheme.bodySmall),
-      ),
-    );
+AxisTitles timeAxis(BuildContext c, double maxTime) {
+  final step = niceStep(maxTime, 6);
+  return AxisTitles(
+    sideTitles: SideTitles(
+      showTitles: true,
+      interval: step,
+      reservedSize: 28,
+      getTitlesWidget: (v, m) => crowdedLabel(v, step)
+          ? const SizedBox.shrink()
+          : Text('${v.round()}min', style: Theme.of(c).textTheme.bodySmall),
+    ),
+  );
+}
 
 LineTouchTooltipData profileTooltip(
   List<double> times,
