@@ -1,0 +1,178 @@
+/// PDF document of a dive: all its data, the profile chart, the cylinders,
+/// the location of the site (coordinates + map) and the notes.
+library;
+
+import 'dart:typed_data';
+
+import 'package:flutter/services.dart' show rootBundle;
+import 'package:intl/intl.dart';
+import 'package:pdf/pdf.dart';
+import 'package:pdf/widgets.dart' as pw;
+
+import 'package:pandive/core/db/divemate_db.dart';
+import 'package:pandive/core/geo/coords.dart';
+import 'package:pandive/core/models/models.dart';
+import 'package:pandive/core/widgets/site_map.dart' show esriAttribution;
+import 'package:pandive/features/dives/logic/dive_metrics.dart';
+import 'package:pandive/features/dives/logic/dive_pdf_parts.dart';
+import 'package:pandive/features/dives/logic/surface_interval.dart';
+import 'package:pandive/l10n/app_localizations.dart';
+
+/// Coordinates for people: DMS plus decimal degrees, or null without them.
+String? coordsText(double? lat, double? lon) {
+  if (lat == null || lon == null) return null;
+  final dms = [
+    formatCoord(lat, isLat: true, style: CoordStyle.dms),
+    formatCoord(lon, isLat: false, style: CoordStyle.dms),
+  ].join('  ');
+  return '$dms\n${lat.toStringAsFixed(6)}, ${lon.toStringAsFixed(6)}';
+}
+
+/// Builds the PDF. [chartPng] and [mapPng] are optional images.
+Future<Uint8List> buildDivePdf({
+  required DivemateDb db,
+  required Dive dive,
+  required AppLocalizations t,
+  Uint8List? chartPng,
+  Uint8List? mapPng,
+}) async {
+  final site = dive.placeId == null ? null : db.getSite(dive.placeId!);
+  final port = db.portForDive(dive.id);
+  final cyls = db.cylinders(dive.id);
+  final m = DiveMetrics.of(db, dive, db.diveProfile(dive.id), cyls);
+  final facts = m.facts;
+  final surfint = surfaceIntervalMinutes(db, dive);
+  final place = dive.place ?? site?.name;
+
+  String? f(double? v, String unit, [int digits = 1]) =>
+      v == null ? null : '${v.toStringAsFixed(digits)} $unit';
+  final duration =
+      dive.durationMin == null ? null : '${dive.durationMin!.round()} min';
+
+  final title = pdfText([
+    if (dive.number != null) '#${dive.number}',
+    place ?? t.dive,
+  ].join('  '));
+  final date = dive.date == null
+      ? ''
+      : DateFormat('dd/MM/yyyy HH:mm', t.localeName).format(dive.date!);
+
+  final siteFields = pdfFields([
+    (t.fieldSite, place),
+    (t.fieldCountry, dive.country ?? site?.country),
+    (t.fieldRegion, site?.region),
+    (t.fieldStretchOfWater, site?.waterName),
+    (t.coordinates, coordsText(site?.lat, site?.lon)),
+    (
+      t.port,
+      port == null
+          ? null
+          : [port.name, ?coordsText(port.lat, port.lon)].join('\n')
+    ),
+  ], columns: mapPng == null ? 3 : 1);
+
+  final pdf = pw.Document(
+    title: title,
+    creator: 'PanDive',
+    theme: pw.ThemeData.withFont(
+      base: pw.Font.ttf(await rootBundle.load('assets/fonts/Roboto-Regular.ttf')),
+      bold: pw.Font.ttf(await rootBundle.load('assets/fonts/Roboto-Bold.ttf')),
+    ),
+  );
+  pdf.addPage(pw.MultiPage(
+    pageFormat: PdfPageFormat.a4,
+    margin: const pw.EdgeInsets.all(32),
+    crossAxisAlignment: pw.CrossAxisAlignment.start,
+    footer: (c) => pw.Container(
+      alignment: pw.Alignment.centerRight,
+      padding: const pw.EdgeInsets.only(top: 6),
+      child: pw.Text('PanDive · ${c.pageNumber}/${c.pagesCount}',
+          style: const pw.TextStyle(fontSize: 8, color: pdfMuted)),
+    ),
+    build: (_) => [
+      pw.Text(title,
+          style: pw.TextStyle(
+              fontSize: 20, color: pdfAccent, fontWeight: pw.FontWeight.bold)),
+      if (date.isNotEmpty)
+        pw.Text(date, style: const pw.TextStyle(fontSize: 11, color: pdfMuted)),
+      pdfKeyFigures([
+        (t.statMaxDepth, f(facts.maxDepth, 'm')),
+        (t.statAvgDepth, f(facts.avgDepth, 'm')),
+        (t.statDuration, duration),
+        (t.statTempMin, f(facts.minTemp, '°C')),
+      ]),
+      if (chartPng != null) pw.Image(pw.MemoryImage(chartPng)),
+      pdfHeading(t.dive),
+      ...pdfFields([
+        (t.buddies, _buddies(db, dive)),
+        (t.fieldDiveMaster, dive.diveMaster),
+        (t.diveType, dive.diveType),
+        (t.trip, db.tripNameForDive(dive.id)),
+        (t.tags, db.effectiveTagsForDive(dive.id).map((x) => x.name).join(', ')),
+        (t.fieldSurfaceInt, surfint == null ? null : formatInterval(surfint)),
+        (t.statTempAvg, f(m.avgTemp, '°C')),
+        (t.fieldAirTempC, f(dive.airTemp, '', 1)),
+        (t.statWeight, (dive.weight ?? 0) > 0 ? f(dive.weight, 'kg') : null),
+        (t.ratingLabel, (dive.rating ?? 0) > 0 ? '${dive.rating}/5' : null),
+        (t.statComputer, dive.computer),
+      ]),
+      pdfHeading(t.gas),
+      if (cyls.isNotEmpty) ...[
+        pdfCylinders(cyls, t),
+        pw.SizedBox(height: 6),
+      ],
+      ...pdfFields([
+        (t.sacBarLabel, f(m.sacBar, 'bar/min')),
+        (t.rmvLabel, f(m.rmv, 'l/min')),
+        (t.ppo2Max, f(m.maxPpO2, 'bar', 2)),
+        (t.ppheMax, f(m.maxPpHe, 'bar', 2)),
+        (t.decoLabel, facts.isDeco ? t.decoYes : t.decoNo),
+        if (facts.isDeco) ...[
+          (t.statsMaxTts, facts.maxTts == null ? null : '${facts.maxTts} min'),
+          (t.statsMaxCeiling, f(facts.maxCeiling, 'm')),
+          (t.statsMaxCeilingTime, f(facts.ceilingMinutes, 'min')),
+        ],
+      ], columns: 4),
+      if (place != null || site != null || port != null)
+        pw.Inseparable(
+          child: pw.Column(children: [
+            pdfHeading(t.location),
+            if (mapPng == null) ...siteFields else _besideMap(siteFields, mapPng),
+          ]),
+        ),
+      if (pdfText(dive.comments ?? '').isNotEmpty) ...[
+        pdfHeading(t.notes),
+        pw.Text(pdfText(dive.comments!),
+            overflow: pw.TextOverflow.span,
+            style: const pw.TextStyle(fontSize: 10.5)),
+      ],
+    ],
+  ));
+  return pdf.save();
+}
+
+// Site data on the left, small map on the right.
+pw.Widget _besideMap(List<pw.Widget> fields, Uint8List mapPng) => pw.Row(
+      crossAxisAlignment: pw.CrossAxisAlignment.start,
+      children: [
+        pw.Expanded(
+          child: pw.Column(
+              crossAxisAlignment: pw.CrossAxisAlignment.start,
+              children: fields),
+        ),
+        pw.Column(
+          crossAxisAlignment: pw.CrossAxisAlignment.start,
+          children: [
+            pw.Image(pw.MemoryImage(mapPng), width: 240),
+            pw.Text(esriAttribution,
+                style: const pw.TextStyle(fontSize: 6, color: pdfMuted)),
+          ],
+        ),
+      ],
+    );
+
+// Linked buddies or, in old logbooks without links, the plain text.
+String? _buddies(DivemateDb db, Dive dive) {
+  final linked = db.diveBuddies(dive.id).map((b) => b.name).join(', ');
+  return linked.isEmpty ? dive.buddy : linked;
+}

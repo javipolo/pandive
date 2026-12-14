@@ -7,11 +7,14 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 
-const _esriUrl =
+const esriImageryUrl =
     'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
 // Reference layer (transparent): names of countries, regions and towns.
-const _esriLabels =
+const esriLabelsUrl =
     'https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}';
+/// Credit the tiles require wherever they are shown.
+const esriAttribution =
+    'Esri, Maxar, Earthstar Geographics, GIS User Community';
 
 class SiteMap extends StatelessWidget {
   final LatLng center;
@@ -52,12 +55,12 @@ class SiteMap extends StatelessWidget {
       ),
       children: [
         TileLayer(
-          urlTemplate: _esriUrl,
+          urlTemplate: esriImageryUrl,
           userAgentPackageName: 'org.drslump.pandive',
           maxNativeZoom: 19,
         ),
         TileLayer(
-          urlTemplate: _esriLabels,
+          urlTemplate: esriLabelsUrl,
           userAgentPackageName: 'org.drslump.pandive',
           maxNativeZoom: 19,
           tileDisplay: const TileDisplay.fadeIn(),
@@ -72,8 +75,7 @@ class SiteMap extends StatelessWidget {
         if (markers.isNotEmpty) MarkerLayer(markers: markers),
         const RichAttributionWidget(
           attributions: [
-            TextSourceAttribution(
-                'Esri, Maxar, Earthstar Geographics, GIS User Community'),
+            TextSourceAttribution(esriAttribution),
           ],
         ),
       ],

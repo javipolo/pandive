@@ -510,5 +510,12 @@
   "dcDebugLogSend": "Bidali erregistroa",
   "dcDebugLogSendHint": "Aktibatu erregistroa, errepikatu huts egiten duen deskarga eta itzuli hona bidaltzeko",
   "dcDebugLogEmpty": "Oraindik ez dago erregistrorik: errepikatu lehenengo deskarga",
-  "gasAir": "Airea"
+  "gasAir": "Airea",
+  "exportPdf": "Esportatu PDFra",
+  "exportPdfFailed": "Ezin izan da PDFa sortu",
+  "pdfWithoutMap": "Ezin izan da mapa deskargatu: PDFak ez dauka",
+  "fieldDiveMaster": "Gida",
+  "coordinates": "Koordenatuak",
+  "trip": "Bidaia",
+  "gas": "Gasa"
 }

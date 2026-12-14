@@ -7,8 +7,7 @@ import 'package:intl/intl.dart';
 
 import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/core/models/models.dart';
-import 'package:pandive/core/sac.dart';
-import 'package:pandive/features/dives/logic/dive_facts.dart';
+import 'package:pandive/features/dives/logic/dive_metrics.dart';
 import 'package:pandive/features/dives/logic/surface_interval.dart';
 import 'package:pandive/features/dives/widgets/cylinder_tile.dart';
 import 'package:pandive/features/dives/widgets/dive_detail_fields.dart';
@@ -40,20 +39,8 @@ class DiveDetailBody extends StatelessWidget {
         db.inheritedTags(placeId: dive.placeId, diveType: dive.diveType);
 
     final surfint = surfaceIntervalMinutes(db, dive);
-    final facts = DiveFacts.of(dive, profile);
-    final avg = facts.avgDepth;
-    final temps = profile?.temps.whereType<double>().toList() ?? const <double>[];
-    final avgTemp = db.diveAvgTemp(dive.id) ?? _avg(temps);
-
-    final fO2 = (cyls.isNotEmpty && cyls.first.o2 != null
-            ? cyls.first.o2!
-            : (dive.o2 ?? 21)) /
-        100;
-    final fHe = (cyls.isNotEmpty ? (cyls.first.he ?? 0) : 0) / 100;
-    final ata = dive.maxDepth != null ? dive.maxDepth! / 10 + 1 : null;
-    final rmv = computeSac(cyls, divetimeMin: dive.durationMin, avgDepthM: avg);
-    final sac =
-        computeSacBar(cyls, divetimeMin: dive.durationMin, avgDepthM: avg);
+    final metrics = DiveMetrics.of(db, dive, profile, cyls);
+    final facts = metrics.facts;
 
     String? f1(double? v, String u) => v == null ? null : '${v.toStringAsFixed(1)} $u';
 
@@ -88,17 +75,17 @@ class DiveDetailBody extends StatelessWidget {
                 surfint == null ? null : formatInterval(surfint)),
             LabeledValue(t.statDuration,
                 dive.durationMin == null ? null : '${dive.durationMin!.round()} min')),
-        twoCol(LabeledValue(t.statAvgDepth, _m(avg)),
+        twoCol(LabeledValue(t.statAvgDepth, _m(facts.avgDepth)),
             LabeledValue(t.statMaxDepth, _m(dive.maxDepth))),
-        twoCol(LabeledValue(t.statTempAvg, _c(avgTemp)),
+        twoCol(LabeledValue(t.statTempAvg, _c(metrics.avgTemp)),
             LabeledValue(t.statTempMin, _c(facts.minTemp))),
         sectionLine(),
-        twoCol(LabeledValue(t.sacBarLabel, f1(sac, 'bar/min')),
-            LabeledValue(t.rmvLabel, f1(rmv, 'l/min'))),
+        twoCol(LabeledValue(t.sacBarLabel, f1(metrics.sacBar, 'bar/min')),
+            LabeledValue(t.rmvLabel, f1(metrics.rmv, 'l/min'))),
         twoCol(
-            LabeledValue(t.ppo2Max, ata == null ? null : ff(fO2 * ata)),
+            LabeledValue(t.ppo2Max, ff(metrics.maxPpO2)),
             LabeledValue(
-                t.ppheMax, (ata == null || fHe <= 0) ? null : ff(fHe * ata))),
+                t.ppheMax, ff(metrics.maxPpHe))),
         if (dive.weight != null && dive.weight! > 0) ...[
           sectionLine(),
           LabeledValue(
@@ -129,9 +116,5 @@ class DiveDetailBody extends StatelessWidget {
     );
   }
 
-  String ff(double v) => v.toStringAsFixed(2);
-  double? _avg(Iterable<double>? xs) {
-    final l = xs?.toList() ?? const [];
-    return l.isEmpty ? null : l.reduce((a, b) => a + b) / l.length;
-  }
+  String? ff(double? v) => v?.toStringAsFixed(2);
 }

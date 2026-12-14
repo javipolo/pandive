@@ -25,7 +25,8 @@ an existing DiveMate logbook as is: no conversion needed.
   reminders.
 - **Import** from Subsurface (`.xml` / `.ssrf`), UDDF (`.uddf`), the SSI / MySSI CSV export and other
   DiveMate/Pandive logbooks; **export** to Subsurface, DiveMate (`.ddb`) and
-  JSON (sites). See [what each source brings](docs/importing.md).
+  JSON (sites). A single dive can also be exported to **PDF**, with its
+  profile, all its data and a map of the site. See [what each source brings](docs/importing.md).
 - **Google Drive backup** (automatic, also in the background) and **sync
   between phone and PC**, without ever silently losing data.
 - Large text by default, adjustable. Available in English, Spanish, Catalan,

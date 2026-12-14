@@ -121,6 +121,8 @@ with `screens/` and, if needed, `widgets/`).
 - `lib/core/widgets/scroll_helpers.dart` -> scrollToHighlight: scrolls the list to the newly added item
 - `lib/core/widgets/progress_dialog.dart` -> modal progress dialog (withProgress) for long export/import
 - `lib/core/widgets/site_map.dart` -> reusable map (Esri satellite tiles + attribution)
+- `lib/core/widgets/render_png.dart` -> renderWidgetPng: paints a widget off-screen and captures it as PNG (shared profile image, dive PDF chart)
+- `lib/core/services/map_snapshot.dart` -> siteMapPng: still map image around a point (Esri tiles + pin), null offline; used by the dive PDF
 
 ## Features
 
@@ -215,6 +217,10 @@ with `screens/` and, if needed, `widgets/`).
 - `lib/features/dives/widgets/profile_section.dart` -> profile section: compact chart + share / full-screen buttons
 - `lib/features/dives/logic/share_profile.dart` -> PNG image of the profile (ProfileShareCard: title, chart and footer with duration/min temp/depths/deco; same on all platforms): share (mobile) or copy to clipboard (Linux)
 - `lib/features/dives/logic/dive_facts.dart` -> DiveFacts: duration, max/avg depth, min temp, deco (TTS/max ceiling, time with ceiling) from the record + profile; used by the detail and the exported image
+- `lib/features/dives/logic/dive_metrics.dart` -> DiveMetrics: DiveFacts + avg temp, SAC/RMV, max ppO2/ppHe; used by the detail and the PDF
+- `lib/features/dives/logic/export_dive_pdf.dart` -> exportDivePdf: renders chart and map, builds the PDF of a dive and shares/saves it
+- `lib/features/dives/logic/dive_pdf.dart` -> buildDivePdf: PDF document of a dive (data, profile, cylinders, location with map, notes)
+- `lib/features/dives/logic/dive_pdf_parts.dart` -> PDF pieces: headings, label/value grid, key figures, cylinder table
 - `lib/features/dives/logic/surface_interval.dart` -> surface interval for the UI: stored Surfint or computed from the previous dive (re-exports core/surface_interval.dart); readable format
 - `lib/features/dives/logic/apply_dive_type.dart` -> apply type: drops empty cylinders (no pressures) and adds the type's not already filled (same size+material)
 - `lib/features/dives/logic/renumber_after_save.dart` -> after create/edit: renumbers (automatic) or offers to renumber if the dive is out of order

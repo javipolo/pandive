@@ -110,6 +110,7 @@ flutter:
   generate: true   # generates AppLocalizations from lib/l10n/*.arb
   assets:
     - assets/logo/pandive_splash.png
+    - assets/fonts/ # Roboto, embedded in the exported PDFs
 
 # App icon (diving panda). Generate with:
 #   dart run flutter_launcher_icons

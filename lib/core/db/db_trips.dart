@@ -38,6 +38,16 @@ extension DivemateDbTrips on DivemateDb {
     ];
   }
 
+  /// Name of the trip the dive belongs to, or null.
+  String? tripNameForDive(int diveId) {
+    if (!_hasTrips) return null;
+    final r = _db.select(
+        'SELECT T.Name n FROM Logbook L '
+        'JOIN PandiveTrip T ON T.Id = L.PandiveTripId WHERE L.ID = ?',
+        [diveId]);
+    return r.isEmpty ? null : _str(r.first['n']);
+  }
+
   int createTrip(String name) {
     _db.execute('INSERT INTO PandiveTrip (Name, Updated) VALUES (?, ?)',
         [name.trim(), _nowStamp()]);

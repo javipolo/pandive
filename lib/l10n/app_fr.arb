@@ -510,5 +510,12 @@
   "dcDebugLogSend": "Envoyer le journal",
   "dcDebugLogSendHint": "Activez le journal, relancez le téléchargement qui échoue, puis revenez ici pour l’envoyer",
   "dcDebugLogEmpty": "Pas encore de journal : relancez d’abord le téléchargement",
-  "gasAir": "Air"
+  "gasAir": "Air",
+  "exportPdf": "Exporter en PDF",
+  "exportPdfFailed": "Impossible de créer le PDF",
+  "pdfWithoutMap": "Impossible de télécharger la carte : le PDF ne la contient pas",
+  "fieldDiveMaster": "Guide",
+  "coordinates": "Coordonnées",
+  "trip": "Voyage",
+  "gas": "Gaz"
 }

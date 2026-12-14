@@ -510,5 +510,12 @@
   "dcDebugLogSend": "Envia el registre",
   "dcDebugLogSendHint": "Activa el registre, repeteix la descàrrega que falla i torna aquí per enviar-lo",
   "dcDebugLogEmpty": "Encara no hi ha registre: repeteix abans la descàrrega",
-  "gasAir": "Aire"
+  "gasAir": "Aire",
+  "exportPdf": "Exporta a PDF",
+  "exportPdfFailed": "No s'ha pogut crear el PDF",
+  "pdfWithoutMap": "No s'ha pogut baixar el mapa: el PDF no l'inclou",
+  "fieldDiveMaster": "Guia",
+  "coordinates": "Coordenades",
+  "trip": "Viatge",
+  "gas": "Gas"
 }

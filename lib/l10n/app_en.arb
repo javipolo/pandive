@@ -1002,5 +1002,12 @@
   "dcDebugLogSend": "Send the log",
   "dcDebugLogSendHint": "Turn the log on, repeat the download that fails, then come back here to send it",
   "dcDebugLogEmpty": "No log yet: repeat the download first",
-  "gasAir": "Air"
+  "gasAir": "Air",
+  "exportPdf": "Export to PDF",
+  "exportPdfFailed": "Couldn't create the PDF",
+  "pdfWithoutMap": "Couldn't download the map: the PDF doesn't include it",
+  "fieldDiveMaster": "Divemaster",
+  "coordinates": "Coordinates",
+  "trip": "Trip",
+  "gas": "Gas"
 }
