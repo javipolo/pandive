@@ -26,6 +26,10 @@ String pdfText(String s) => s
         '')
     .trim();
 
+/// Only the [fields] that have a value.
+List<PdfField> pdfOptional(List<PdfField> fields) =>
+    fields.where(_filled).toList();
+
 bool _filled(PdfField f) => f.$2 != null && pdfText(f.$2!).isNotEmpty;
 
 pw.Widget pdfHeading(String text) => pw.Container(
@@ -43,13 +47,14 @@ pw.Widget _field(PdfField f) => pw.Column(
       crossAxisAlignment: pw.CrossAxisAlignment.start,
       children: [
         pw.Text(f.$1, style: const pw.TextStyle(fontSize: 8, color: pdfMuted)),
-        pw.Text(pdfText(f.$2!), style: const pw.TextStyle(fontSize: 10.5)),
+        pw.Text(_filled(f) ? pdfText(f.$2!) : '—',
+            style: const pw.TextStyle(fontSize: 10.5)),
       ],
     );
 
-/// Rows of [columns] label/value cells; empty fields are left out.
-List<pw.Widget> pdfFields(List<PdfField> fields, {int columns = 3}) {
-  final shown = fields.where(_filled).toList();
+/// Rows of [columns] label/value cells; "—" without a value, like the detail
+/// screen (see [pdfOptional] to leave them out).
+List<pw.Widget> pdfFields(List<PdfField> shown, {int columns = 3}) {
   return [
     for (var i = 0; i < shown.length; i += columns)
       pw.Padding(
@@ -78,10 +83,10 @@ pw.Widget pdfKeyFigures(List<PdfField> fields) => pw.Container(
           color: _tint,
           borderRadius: pw.BorderRadius.all(pw.Radius.circular(6))),
       child: pw.Row(children: [
-        for (final f in fields.where(_filled))
+        for (final f in fields)
           pw.Expanded(
             child: pw.Column(children: [
-              pw.Text(f.$2!,
+              pw.Text(f.$2 ?? '—',
                   style: pw.TextStyle(
                       fontSize: 15, fontWeight: pw.FontWeight.bold)),
               pw.Text(f.$1,

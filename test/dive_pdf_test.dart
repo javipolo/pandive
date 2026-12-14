@@ -15,27 +15,22 @@ import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/core/models/models.dart';
 import 'package:pandive/core/services/map_snapshot.dart';
 import 'package:pandive/core/theme/app_theme.dart';
-import 'package:pandive/core/widgets/profile_chart.dart';
-import 'package:pandive/core/widgets/render_png.dart';
 import 'package:pandive/features/dives/logic/dive_pdf.dart';
+import 'package:pandive/features/dives/logic/dive_pdf_chart.dart';
 import 'package:pandive/features/dives/logic/dive_pdf_parts.dart';
 import 'package:pandive/features/dives/logic/dive_file_name.dart';
 import 'package:pandive/features/dives/screens/dive_detail_screen.dart';
 import 'package:pandive/features/dives/widgets/gas_segments.dart';
 import 'package:pandive/l10n/app_localizations.dart';
+import 'package:pdf/widgets.dart' as pw;
 import 'package:sqlite3/open.dart';
 
-const _n = 50;
-final _profile = DiveProfile(
-  intervalSeconds: 60,
-  timesMinutes: [for (var i = 0; i < _n; i++) i.toDouble()],
-  depths: [
-    for (var i = 0; i < _n; i++) i < 4 ? i * 8.0 : (_n - i) * 0.62,
-  ],
-  temps: [for (var i = 0; i < _n; i++) 15.0 + (i < 5 ? 5 - i : 0)],
-  ceiling: [for (var i = 0; i < _n; i++) i > 25 && i < 40 ? 4.0 : 0],
-  tts: [for (var i = 0; i < _n; i++) i > 25 && i < 40 ? 12 : null],
-);
+// Ascending dive with deco and a switch to the second gas.
+final _samples = [
+  for (var i = 0; i < 50; i++)
+    DiveSample(i * 60000, i < 4 ? i * 8.0 : (49 - i) * 0.62, i < 5 ? 20.0 - i : 15,
+        ceiling: i > 25 && i < 40 ? 4 : 0, tts: i > 25 && i < 40 ? 12 : null),
+];
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -67,6 +62,7 @@ void main() {
       tagNames: ['cueva', 'reserva'],
       maxDepth: 28.5,
       durationMin: 49,
+      samples: _samples,
       airTemp: 22,
       country: 'España',
       computer: 'Shearwater Peregrine',
@@ -84,6 +80,20 @@ void main() {
     expect(isPdf(await buildDivePdf(db: db, dive: fullDive(), t: t)), isTrue);
     expect(isPdf(await buildDivePdf(db: db, dive: const Dive(id: 999), t: t)),
         isTrue);
+  });
+
+  test('the profile chart is in the PDF', () async {
+    // Compressed content: can only compare sizes with a dive without profile.
+    final plain = await buildDivePdf(
+        db: db, dive: const Dive(id: 999, number: 1), t: t);
+    final dive = fullDive();
+    expect(db.diveProfile(dive.id), isNotNull);
+    final chart = pdfProfileChart(
+        db.diveProfile(dive.id)!, const [GasChange(38, 'EAN50', Colors.green)]);
+    final doc = pw.Document()..addPage(pw.Page(build: (_) => chart));
+    expect(isPdf(await doc.save()), isTrue);
+    expect((await buildDivePdf(db: db, dive: dive, t: t)).length,
+        greaterThan(plain.length));
   });
 
   test('notes longer than a page', () async {
@@ -198,53 +208,11 @@ void main() {
     expect(find.text(t.exporting), findsNothing);
   });
 
-  testWidgets('review PDF', (tester) async {
-    final out = Platform.environment['PANDIVE_PDF']!;
-    final font = FontLoader('Roboto')
-      ..addFont(rootBundle.load('assets/fonts/Roboto-Regular.ttf'));
-    await tester.runAsync(font.load);
-    await tester.pumpWidget(MaterialApp(
-      theme: appTheme(Brightness.dark),
-      locale: const Locale('es'),
-      localizationsDelegates: const [
-        AppLocalizations.delegate,
-        ...GlobalMaterialLocalizations.delegates,
-      ],
-      supportedLocales: AppLocalizations.supportedLocales,
-      home: const Scaffold(),
-    ));
-    final context = tester.element(find.byType(Scaffold));
-    Uint8List? chart;
-    var done = false;
-    await tester.runAsync(() async {
-      final job = renderWidgetPng(
-        context,
-        Container(
-          width: 760,
-          height: 285,
-          color: Colors.white,
-          padding: const EdgeInsets.only(top: 8),
-          child: ProfileChart(
-              profile: _profile,
-              gasChanges: const [GasChange(38, '11L Nitrox EAN50', Colors.green)]),
-        ),
-        theme: appTheme(Brightness.light),
-        pixelRatio: 2.5,
-      ).then((v) {
-        chart = v;
-        done = true;
-      });
-      while (!done) {
-        await tester.pump(const Duration(milliseconds: 50));
-        await Future<void>.delayed(const Duration(milliseconds: 10));
-      }
-      await job;
-      HttpOverrides.global = null;
-      final map = await siteMapPng(42.0469, 3.2264);
-      expect(chart, isNotNull);
-      expect(map, isNotNull);
-      File(out).writeAsBytesSync(await buildDivePdf(
-          db: db, dive: fullDive(), t: t, chartPng: chart, mapPng: map));
-    });
+  test('review PDF', () async {
+    HttpOverrides.global = null;
+    final map = await siteMapPng(42.0469, 3.2264);
+    expect(map, isNotNull);
+    File(Platform.environment['PANDIVE_PDF']!).writeAsBytesSync(
+        await buildDivePdf(db: db, dive: fullDive(), t: t, mapPng: map));
   }, skip: Platform.environment['PANDIVE_PDF'] == null);
 }

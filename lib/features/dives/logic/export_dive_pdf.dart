@@ -1,5 +1,4 @@
-/// Exports a dive to PDF: draws the profile chart, downloads the map of the
-/// site, builds the document and shares it (or saves it, on Linux).
+/// Exports a dive to PDF: downloads the map of the site, builds the document and shares it (or saves it, on Linux).
 library;
 
 import 'dart:io';
@@ -12,13 +11,9 @@ import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/core/models/models.dart';
 import 'package:pandive/core/services/map_snapshot.dart';
 import 'package:pandive/core/services/share_file.dart';
-import 'package:pandive/core/theme/app_theme.dart';
-import 'package:pandive/core/widgets/profile_chart.dart';
 import 'package:pandive/core/widgets/progress_dialog.dart';
-import 'package:pandive/core/widgets/render_png.dart';
 import 'package:pandive/features/dives/logic/dive_file_name.dart';
 import 'package:pandive/features/dives/logic/dive_pdf.dart';
-import 'package:pandive/features/dives/widgets/gas_segments.dart';
 import 'package:pandive/l10n/app_localizations.dart';
 
 /// [withData] adds the table with every sample of the profile.
@@ -32,14 +27,9 @@ Future<void> exportDivePdf(BuildContext context, DivemateDb db, Dive dive,
   final File file;
   try {
     file = await withProgress(context, t.exporting, () async {
-      final mapJob = hasCoords
-          ? siteMapPng(site.lat!, site.lon!)
-          : Future<Uint8List?>.value();
-      final chart = await _chartPng(context, db, dive, t);
-      map = await mapJob;
+      if (hasCoords) map = await siteMapPng(site.lat!, site.lon!);
       final bytes = await buildDivePdf(
-          db: db, dive: dive, t: t, chartPng: chart, mapPng: map,
-          withData: withData);
+          db: db, dive: dive, t: t, mapPng: map, withData: withData);
       final dir = await getTemporaryDirectory();
       return File('${dir.path}/${diveFileName(dive, 'pdf')}')
           .writeAsBytes(bytes, flush: true);
@@ -53,28 +43,4 @@ Future<void> exportDivePdf(BuildContext context, DivemateDb db, Dive dive,
     messenger.showSnackBar(SnackBar(content: Text(t.pdfWithoutMap)));
   }
   await shareOrSaveFile(file);
-}
-
-// The chart on white paper: always light theme and unscaled text, whatever
-// the app's settings.
-Future<Uint8List?> _chartPng(BuildContext context, DivemateDb db, Dive dive,
-    AppLocalizations t) async {
-  final profile = db.diveProfile(dive.id);
-  if (profile == null || profile.isEmpty || !context.mounted) return null;
-  final gasChanges = buildGasChanges(db.gasPerSample(dive.id),
-      profile.timesMinutes, db.cylinders(dive.id), t.gasAir);
-  return renderWidgetPng(
-    context,
-    MediaQuery.withNoTextScaling(
-      child: Container(
-        width: 760,
-        height: 285,
-        color: Colors.white,
-        padding: const EdgeInsets.only(top: 8),
-        child: ProfileChart(profile: profile, gasChanges: gasChanges),
-      ),
-    ),
-    theme: appTheme(Brightness.light),
-    pixelRatio: 2.5,
-  );
 }

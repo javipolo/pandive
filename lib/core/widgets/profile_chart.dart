@@ -50,16 +50,7 @@ class _ProfileChartState extends State<ProfileChart> {
     var tLo = 0.0, tHi = 5.0;
     List<FlSpot> tempSpots = [];
     if (hasTemp) {
-      final ts = profile.temps.whereType<double>();
-      tLo = ts.reduce((a, b) => a < b ? a : b).floorToDouble();
-      tHi = ts.reduce((a, b) => a > b ? a : b).ceilToDouble();
-      if (tHi - tLo < 5) {
-        tLo = ((tHi + tLo) / 2 - 2.5).floorToDouble();
-        tHi = tLo + 5;
-      }
-      final pad = ((tHi - tLo) / 5).ceil().toDouble();
-      tLo -= pad;
-      tHi += pad;
+      (tLo, tHi) = tempRange(profile.temps.whereType<double>());
       double tempY(double v) => minY + (v - tLo) / (tHi - tLo) * (maxY - minY);
       tempSpots = [
         for (var i = 0; i < profile.temps.length; i++)

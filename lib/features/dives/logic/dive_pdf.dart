@@ -14,9 +14,11 @@ import 'package:pandive/core/geo/coords.dart';
 import 'package:pandive/core/models/models.dart';
 import 'package:pandive/core/widgets/site_map.dart' show esriAttribution;
 import 'package:pandive/features/dives/logic/dive_metrics.dart';
+import 'package:pandive/features/dives/logic/dive_pdf_chart.dart';
 import 'package:pandive/features/dives/logic/dive_pdf_parts.dart';
 import 'package:pandive/features/dives/logic/profile_table.dart';
 import 'package:pandive/features/dives/logic/surface_interval.dart';
+import 'package:pandive/features/dives/widgets/gas_segments.dart';
 import 'package:pandive/l10n/app_localizations.dart';
 
 /// Coordinates for people: DMS plus decimal degrees, or null without them.
@@ -29,13 +31,12 @@ String? coordsText(double? lat, double? lon) {
   return '$dms\n${lat.toStringAsFixed(6)}, ${lon.toStringAsFixed(6)}';
 }
 
-/// Builds the PDF. [chartPng] and [mapPng] are optional images; [withData]
+/// Builds the PDF. [mapPng] is an optional image; [withData]
 /// adds the table with every sample of the profile.
 Future<Uint8List> buildDivePdf({
   required DivemateDb db,
   required Dive dive,
   required AppLocalizations t,
-  Uint8List? chartPng,
   Uint8List? mapPng,
   bool withData = false,
 }) async {
@@ -65,14 +66,16 @@ Future<Uint8List> buildDivePdf({
     (t.fieldSite, place),
     (t.fieldCountry, dive.country ?? site?.country),
     (t.fieldRegion, site?.region),
-    (t.fieldStretchOfWater, site?.waterName),
     (t.coordinates, coordsText(site?.lat, site?.lon)),
-    (
-      t.port,
-      port == null
-          ? null
-          : [port.name, ?coordsText(port.lat, port.lon)].join('\n')
-    ),
+    ...pdfOptional([
+      (t.fieldStretchOfWater, site?.waterName),
+      (
+        t.port,
+        port == null
+            ? null
+            : [port.name, ?coordsText(port.lat, port.lon)].join('\n')
+      ),
+    ]),
   ], columns: mapPng == null ? 3 : 1);
 
   final data = !withData || profile == null
@@ -110,20 +113,27 @@ Future<Uint8List> buildDivePdf({
         (t.statDuration, duration),
         (t.statTempMin, f(facts.minTemp, '°C')),
       ]),
-      if (chartPng != null) pw.Image(pw.MemoryImage(chartPng)),
+      if (profile != null && !profile.isEmpty)
+        pdfProfileChart(
+            profile,
+            buildGasChanges(db.gasPerSample(dive.id), profile.timesMinutes,
+                cyls, t.gasAir)),
       pdfHeading(t.dive),
       ...pdfFields([
-        (t.buddies, _buddies(db, dive)),
-        (t.fieldDiveMaster, dive.diveMaster),
+        (t.fieldBuddy, _buddies(db, dive)),
         (t.diveType, dive.diveType),
-        (t.trip, db.tripNameForDive(dive.id)),
         (t.tags, db.effectiveTagsForDive(dive.id).map((x) => x.name).join(', ')),
         (t.fieldSurfaceInt, surfint == null ? null : formatInterval(surfint)),
         (t.statTempAvg, f(m.avgTemp, '°C')),
-        (t.fieldAirTempC, f(dive.airTemp, '', 1)),
-        (t.statWeight, (dive.weight ?? 0) > 0 ? f(dive.weight, 'kg') : null),
-        (t.ratingLabel, (dive.rating ?? 0) > 0 ? '${dive.rating}/5' : null),
         (t.statComputer, dive.computer),
+        // Not in the detail, or only there when set.
+        ...pdfOptional([
+          (t.statWeight, (dive.weight ?? 0) > 0 ? f(dive.weight, 'kg') : null),
+          (t.fieldAirTempC, dive.airTemp?.toStringAsFixed(1)),
+          (t.fieldDiveMaster, dive.diveMaster),
+          (t.trip, db.tripNameForDive(dive.id)),
+          (t.ratingLabel, (dive.rating ?? 0) > 0 ? '${dive.rating}/5' : null),
+        ]),
       ]),
       pdfHeading(t.gas),
       if (cyls.isNotEmpty) ...[
@@ -142,13 +152,12 @@ Future<Uint8List> buildDivePdf({
           (t.statsMaxCeilingTime, f(facts.ceilingMinutes, 'min')),
         ],
       ], columns: 4),
-      if (place != null || site != null || port != null)
-        pw.Inseparable(
-          child: pw.Column(children: [
-            pdfHeading(t.location),
-            if (mapPng == null) ...siteFields else _besideMap(siteFields, mapPng),
-          ]),
-        ),
+      pw.Inseparable(
+        child: pw.Column(children: [
+          pdfHeading(t.location),
+          if (mapPng == null) ...siteFields else _besideMap(siteFields, mapPng),
+        ]),
+      ),
       if (pdfText(dive.comments ?? '').isNotEmpty) ...[
         pdfHeading(t.notes),
         pw.Text(pdfText(dive.comments!),

@@ -121,7 +121,6 @@ with `screens/` and, if needed, `widgets/`).
 - `lib/core/widgets/scroll_helpers.dart` -> scrollToHighlight: scrolls the list to the newly added item
 - `lib/core/widgets/progress_dialog.dart` -> modal progress dialog (withProgress) for long export/import
 - `lib/core/widgets/site_map.dart` -> reusable map (Esri satellite tiles + attribution)
-- `lib/core/widgets/render_png.dart` -> renderWidgetPng: paints a widget off-screen and captures it as PNG (shared profile image, dive PDF chart)
 - `lib/core/services/map_snapshot.dart` -> siteMapPng: still map image around a point (Esri tiles + pin), null offline; used by the dive PDF
 
 ## Features
@@ -221,8 +220,9 @@ with `screens/` and, if needed, `widgets/`).
 - `lib/features/dives/logic/export_dive.dart` -> exportDive: "Export dive" button of the detail, picks PDF / PDF with data table / CSV; writes the CSV
 - `lib/features/dives/logic/profile_table.dart` -> ProfileTable: every profile sample in columns (only those with data), and its CSV; used by the PDF table and the CSV
 - `lib/features/dives/logic/dive_file_name.dart` -> diveFileName: "pandive_<date>_<site>.<ext>"
-- `lib/features/dives/logic/export_dive_pdf.dart` -> exportDivePdf: renders chart and map, builds the PDF of a dive and shares/saves it
+- `lib/features/dives/logic/export_dive_pdf.dart` -> exportDivePdf: downloads the map, builds the PDF of a dive and shares/saves it
 - `lib/features/dives/logic/dive_pdf.dart` -> buildDivePdf: PDF document of a dive (data, profile, cylinders, location with map, notes, optional samples table)
+- `lib/features/dives/logic/dive_pdf_chart.dart` -> pdfProfileChart: profile chart drawn as PDF vectors (same scales as ProfileChart)
 - `lib/features/dives/logic/dive_pdf_parts.dart` -> PDF pieces: headings, label/value grid, key figures, cylinder table, profile samples table
 - `lib/features/dives/logic/surface_interval.dart` -> surface interval for the UI: stored Surfint or computed from the previous dive (re-exports core/surface_interval.dart); readable format
 - `lib/features/dives/logic/apply_dive_type.dart` -> apply type: drops empty cylinders (no pressures) and adds the type's not already filled (same size+material)

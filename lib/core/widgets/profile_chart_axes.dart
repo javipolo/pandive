@@ -15,6 +15,18 @@ double niceStep(double range, int target) {
   return 100;
 }
 
+/// Temperature axis limits: at least 5 °C, with some air above and below.
+(double, double) tempRange(Iterable<double> temps) {
+  var lo = temps.reduce((a, b) => a < b ? a : b).floorToDouble();
+  var hi = temps.reduce((a, b) => a > b ? a : b).ceilToDouble();
+  if (hi - lo < 5) {
+    lo = ((hi + lo) / 2 - 2.5).floorToDouble();
+    hi = lo + 5;
+  }
+  final pad = ((hi - lo) / 5).ceil().toDouble();
+  return (lo - pad, hi + pad);
+}
+
 // Labels with a unit suffix (no axis title): "-5m", "15°C", "15min".
 AxisTitles depthAxis(BuildContext c, double step) => AxisTitles(
       sideTitles: SideTitles(
