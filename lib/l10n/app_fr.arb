@@ -504,5 +504,10 @@
   "fillSurfintAction": "Remplir",
   "fillSurfintResult": "{count, plural, =0{Aucun intervalle de surface rempli} =1{1 intervalle de surface rempli} other{{count} intervalles de surface remplis}}",
   "fillSurfintApprox": "Heure inconnue : valeur approximative",
-  "fillSurfintApproxHint": "{count, plural, =1{En ambre, 1 plongée sans heure connue (p. ex. SSI sans heure, placée à 12:00) : sa valeur n'est qu'une estimation, elle est donc décochée.} other{En ambre, {count} plongées sans heure connue (p. ex. SSI sans heure, placées à 12:00) : leur valeur n'est qu'une estimation, elles sont donc décochées.}}"
+  "fillSurfintApproxHint": "{count, plural, =1{En ambre, 1 plongée sans heure connue (p. ex. SSI sans heure, placée à 12:00) : sa valeur n'est qu'une estimation, elle est donc décochée.} other{En ambre, {count} plongées sans heure connue (p. ex. SSI sans heure, placées à 12:00) : leur valeur n'est qu'une estimation, elles sont donc décochées.}}",
+  "dcDebugLog": "Journal de débogage de l'ordinateur de plongée",
+  "dcDebugLogHint": "Enregistre tous les messages échangés avec l'ordinateur, pour comprendre pourquoi un téléchargement échoue. Il peut contenir son numéro de série et des données de vos plongées.",
+  "dcDebugLogSend": "Envoyer le journal",
+  "dcDebugLogSendHint": "Activez le journal, relancez le téléchargement qui échoue, puis revenez ici pour l’envoyer",
+  "dcDebugLogEmpty": "Pas encore de journal : relancez d’abord le téléchargement"
 }

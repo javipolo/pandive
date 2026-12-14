@@ -30,6 +30,9 @@ char *pdc_supported_list(void);
 // "Vendor\tProduct" of the model that recognises the BLE name, or "". malloc'd.
 char *pdc_match_name(const char *name);
 
+// Logs libdivecomputer's messages and packets in the next downloads (off by default).
+void pdc_set_debug(int on);
+
 // Opens model vendor/product over io and downloads the dives newer
 // than fingerprint_hex ("" = all), at most max_dives (0 = all).
 // Returns the JSON {"dives":[...],"count":n[,"error":...]}. malloc'd.

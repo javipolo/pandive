@@ -35,6 +35,14 @@ class MainActivity : FlutterActivity() {
                         DiveComputer.nativeMatchName(call.argument<String>("name") ?: ""))
                     "btEnabled" -> result.success(isBluetoothOn())
                     "enableBt" -> { requestEnableBt(); result.success(null) }
+                    "setDebug" -> {
+                        val on = call.argument<Boolean>("on") ?: false
+                        DiveComputer.nativeSetDebug(on)
+                        DebugLog.enabled = on
+                        if (!on) DebugLog.clear(this)
+                        result.success(null)
+                    }
+                    "debugLogPath" -> result.success(DebugLog.path(this))
                     "download" -> handleDownload(call, result)
                     else -> result.notImplemented()
                 }
@@ -92,7 +100,9 @@ class MainActivity : FlutterActivity() {
         val maxDives = call.argument<Int>("maxDives") ?: 0
         Thread {
             val json = try {
-                DiveComputer.download(this, vendor, product, address, fingerprint, maxDives)
+                DebugLog.record(this, "$vendor $product") {
+                    DiveComputer.download(this, vendor, product, address, fingerprint, maxDives)
+                }
             } catch (e: Exception) {
                 "{\"error\":\"${(e.message ?: "failed").replace("\"", "'")}\"}"
             }

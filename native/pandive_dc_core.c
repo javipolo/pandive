@@ -6,6 +6,7 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include <stdarg.h>
+#include <stdatomic.h>
 #include <unistd.h>
 
 #include <libdivecomputer/common.h>
@@ -349,6 +350,25 @@ static void event_cb(dc_device_t *device, dc_event_type_t event,
 }
 
 // ---------------------------------------------------------------------------
+// libdivecomputer log
+// ---------------------------------------------------------------------------
+
+static atomic_int debug_log = 0;
+
+void pdc_set_debug(int on) { debug_log = on; }
+
+// libdivecomputer messages (errors, packet dumps...) -> our log.
+static void dc_log_cb(dc_context_t *context, dc_loglevel_t level, const char *file,
+                      unsigned int line, const char *function, const char *msg, void *ud) {
+    (void) context; (void) file; (void) ud;
+    if (level <= DC_LOGLEVEL_WARNING)
+        LOG("%s: %s [%s:%u]", level == DC_LOGLEVEL_ERROR ? "ERROR" : "WARNING",
+            msg, function, line);
+    else
+        LOG("%s", msg);
+}
+
+// ---------------------------------------------------------------------------
 // Main download
 // ---------------------------------------------------------------------------
 
@@ -394,6 +414,10 @@ char *pdc_download(const char *vendor, const char *product,
     if (dc_context_new(&ctx) != DC_STATUS_SUCCESS) {
         sb_puts(&out, "{\"error\":\"Could not create the context\"}");
         dc_descriptor_free(desc); goto done;
+    }
+    if (debug_log) {
+        dc_context_set_loglevel(ctx, DC_LOGLEVEL_DEBUG);
+        dc_context_set_logfunc(ctx, dc_log_cb, NULL);
     }
 
     ble_io_t bio = {0};

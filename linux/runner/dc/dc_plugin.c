@@ -150,6 +150,11 @@ static void on_method(FlMethodChannel *ch, FlMethodCall *call, gpointer ud) {
         g_autoptr(GDBusConnection) bus = g_bus_get_sync(G_BUS_TYPE_SYSTEM, NULL, NULL);
         if (bus) bluez_power_on(bus);
         fl_method_call_respond_success(call, NULL, NULL);
+    } else if (g_strcmp0(name, "setDebug") == 0) {
+        FlValue *args = fl_method_call_get_args(call);
+        FlValue *on = args ? fl_value_lookup_string(args, "on") : NULL;
+        pdc_set_debug(on && fl_value_get_type(on) == FL_VALUE_TYPE_BOOL && fl_value_get_bool(on));
+        fl_method_call_respond_success(call, NULL, NULL);
     } else if (g_strcmp0(name, "download") == 0) {
         start_download(call);
     } else {

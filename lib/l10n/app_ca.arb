@@ -504,5 +504,10 @@
   "fillSurfintAction": "Omplir",
   "fillSurfintResult": "{count, plural, =0{Cap interval de superfície omplert} =1{1 interval de superfície omplert} other{{count} intervals de superfície omplerts}}",
   "fillSurfintApprox": "Hora desconeguda: valor aproximat",
-  "fillSurfintApproxHint": "{count, plural, =1{En ambre, 1 immersió sense hora coneguda (p. ex. de SSI sense hora, posada a les 12:00): el seu valor és només una estimació, per això està desmarcada.} other{En ambre, {count} immersions sense hora coneguda (p. ex. de SSI sense hora, posades a les 12:00): el seu valor és només una estimació, per això estan desmarcades.}}"
+  "fillSurfintApproxHint": "{count, plural, =1{En ambre, 1 immersió sense hora coneguda (p. ex. de SSI sense hora, posada a les 12:00): el seu valor és només una estimació, per això està desmarcada.} other{En ambre, {count} immersions sense hora coneguda (p. ex. de SSI sense hora, posades a les 12:00): el seu valor és només una estimació, per això estan desmarcades.}}",
+  "dcDebugLog": "Registre de depuració de l'ordinador de busseig",
+  "dcDebugLogHint": "Desa tots els missatges intercanviats amb l'ordinador, per esbrinar per què falla una descàrrega. Pot incloure el seu número de sèrie i dades de les teves immersions.",
+  "dcDebugLogSend": "Envia el registre",
+  "dcDebugLogSendHint": "Activa el registre, repeteix la descàrrega que falla i torna aquí per enviar-lo",
+  "dcDebugLogEmpty": "Encara no hi ha registre: repeteix abans la descàrrega"
 }

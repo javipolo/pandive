@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 import 'package:pandive/core/models/models.dart';
+import 'package:pandive/core/settings/settings.dart';
 import '../platform.dart';
 
 /// A BLE device found during the scan.
@@ -63,6 +64,11 @@ class DiveComputerService {
     return modelForDeviceName(name);
   }
 
+  /// File with the debug log of the last downloads (Android, with
+  /// [Settings.dcDebugLog] on), or null if there is none.
+  Future<String?> debugLogPath() =>
+      _channel.invokeMethod<String>('debugLogPath');
+
   /// Is Bluetooth on (phone or PC adapter)?
   Future<bool> isBluetoothOn() async =>
       await _channel.invokeMethod<bool>('btEnabled') ?? false;
@@ -108,6 +114,8 @@ class DiveComputerService {
     String fingerprint = '',
     int maxDives = 0, // 0 = all; 1 = only the most recent (fingerprint)
   }) async {
+    final settings = await Settings.load();
+    await _channel.invokeMethod<void>('setDebug', {'on': settings.dcDebugLog});
     final raw = await _channel.invokeMethod<String>('download', {
       'vendor': vendor,
       'product': product,

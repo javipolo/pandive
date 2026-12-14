@@ -218,6 +218,16 @@ skipped if it is absent. Tests that write always work on a temporary copy.
 On Linux hosts with only `libsqlite3.so.0` (no `sqlite-devel`), the tests
 override the SQLite library path.
 
+### Debugging a dive computer download
+
+Turn on Settings → Debug → *Dive computer debug log* (off by default): the native
+core then forwards libdivecomputer's errors, warnings and packet dumps. The dumps
+may contain the computer's serial number and dive data.
+
+- Android: saved to a file during each download (`DebugLog.kt`); share it with
+  *Send the log*, right below the setting. Or `adb logcat -s PandiveDC PandiveBLE`
+- Linux: stderr of the app
+
 ## Database
 
 Pandive reads and writes the **DiveMate `.ddb`** schema unchanged, so DiveMate

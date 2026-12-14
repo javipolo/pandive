@@ -504,5 +504,10 @@
   "fillSurfintAction": "Rellenar",
   "fillSurfintResult": "{count, plural, =0{Ningún intervalo de superficie rellenado} =1{1 intervalo de superficie rellenado} other{{count} intervalos de superficie rellenados}}",
   "fillSurfintApprox": "Hora desconocida: valor aproximado",
-  "fillSurfintApproxHint": "{count, plural, =1{En ámbar, 1 inmersión sin hora conocida (p. ej. de SSI sin hora, puesta a las 12:00): su valor es solo una estimación, por eso está desmarcada.} other{En ámbar, {count} inmersiones sin hora conocida (p. ej. de SSI sin hora, puestas a las 12:00): su valor es solo una estimación, por eso están desmarcadas.}}"
+  "fillSurfintApproxHint": "{count, plural, =1{En ámbar, 1 inmersión sin hora conocida (p. ej. de SSI sin hora, puesta a las 12:00): su valor es solo una estimación, por eso está desmarcada.} other{En ámbar, {count} inmersiones sin hora conocida (p. ej. de SSI sin hora, puestas a las 12:00): su valor es solo una estimación, por eso están desmarcadas.}}",
+  "dcDebugLog": "Log de depuración del ordenador de buceo",
+  "dcDebugLogHint": "Guarda todos los mensajes intercambiados con el ordenador, para averiguar por qué falla una descarga. Puede incluir su número de serie y datos de tus inmersiones.",
+  "dcDebugLogSend": "Enviar el log",
+  "dcDebugLogSendHint": "Activa el log, repite la descarga que falla y vuelve aquí para enviarlo",
+  "dcDebugLogEmpty": "Aún no hay log: repite antes la descarga"
 }

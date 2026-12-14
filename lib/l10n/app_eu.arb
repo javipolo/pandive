@@ -504,5 +504,10 @@
   "fillSurfintAction": "Bete",
   "fillSurfintResult": "{count, plural, =0{Ez da azaleko tarterik bete} =1{Azaleko tarte bat bete da} other{{count} azaleko tarte bete dira}}",
   "fillSurfintApprox": "Ordu ezezaguna: gutxi gorabeherako balioa",
-  "fillSurfintApproxHint": "{count, plural, =1{Anbarez, ordu ezaguna ez duen murgilketa bat (adib. SSIkoa ordurik gabe, 12:00etan jarria): bere balioa estimazio bat besterik ez da, horregatik dago markatu gabe.} other{Anbarez, ordu ezaguna ez duten {count} murgilketa (adib. SSIkoak ordurik gabe, 12:00etan jarriak): haien balioa estimazio bat besterik ez da, horregatik daude markatu gabe.}}"
+  "fillSurfintApproxHint": "{count, plural, =1{Anbarez, ordu ezaguna ez duen murgilketa bat (adib. SSIkoa ordurik gabe, 12:00etan jarria): bere balioa estimazio bat besterik ez da, horregatik dago markatu gabe.} other{Anbarez, ordu ezaguna ez duten {count} murgilketa (adib. SSIkoak ordurik gabe, 12:00etan jarriak): haien balioa estimazio bat besterik ez da, horregatik daude markatu gabe.}}",
+  "dcDebugLog": "Urpekaritza-ordenagailuaren arazketa-erregistroa",
+  "dcDebugLogHint": "Ordenagailuarekin trukatutako mezu guztiak gordetzen ditu, deskarga batek zergatik huts egiten duen jakiteko. Haren serie-zenbakia eta zure murgiltzeen datuak izan ditzake.",
+  "dcDebugLogSend": "Bidali erregistroa",
+  "dcDebugLogSendHint": "Aktibatu erregistroa, errepikatu huts egiten duen deskarga eta itzuli hona bidaltzeko",
+  "dcDebugLogEmpty": "Oraindik ez dago erregistrorik: errepikatu lehenengo deskarga"
 }

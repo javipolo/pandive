@@ -23,7 +23,7 @@ with `screens/` and, if needed, `widgets/`).
 - `lib/core/services/opened_file.dart` -> incoming file (open with / share; .ddb, SSI CSV, sites JSON, .ssrf): consume + stream
 - `lib/core/services/data_revision.dart` -> global signal for soft tab refresh (without reopening the DB)
 - `lib/core/theme/app_theme.dart` -> Material 3 theme (dive blue)
-- `lib/core/settings/settings.dart` -> preferences: text scale, DB path, language, theme, night hours, merge gap
+- `lib/core/settings/settings.dart` -> preferences: text scale, DB path, language, theme, night hours, merge gap, dive computer debug log
 - `lib/l10n/app_<code>.arb` -> translations (EN template + ES/CA/EU/FR); `AppLocalizations` is generated with `flutter gen-l10n`
 - `lib/core/services/dive_computer.dart` -> libdivecomputer bridge: models, BLE scan, permissions
 - `lib/core/services/drive_backup.dart` -> Google Drive backup/restore: native OAuth (flutter_appauth + refresh token in secure_storage, headless), folder, hash (parts)
@@ -151,7 +151,7 @@ with `screens/` and, if needed, `widgets/`).
 - `lib/features/backup/widgets/restore_list.dart` -> list of Drive backups to restore; warns if the local DB is newer than the backup
 
 ### settings
-- `lib/features/settings/screens/settings_screen.dart` -> settings: language, theme, text size, numbering, merge gap, night, DB
+- `lib/features/settings/screens/settings_screen.dart` -> settings: language, theme, text size, numbering, merge gap, night, DB, dive computer debug log
 - `lib/features/settings/screens/tools_screen.dart` -> tools: renumber dives, fill surface intervals, import hashtags, export DDB/Subsurface, import SSI CSV, Cleanup section, trash, debug sync (from drawer; on web only the logbook-only tools, no import/export, fill from .ddb or debug)
 - `lib/features/settings/screens/about_screen.dart` -> about / contact: description + report email (mailto, from drawer), links to repo and releases, update card
 - `lib/features/settings/screens/fill_from_ddb_screen.dart` -> fills own dives by matching against a buddy's .ddb (site/notes/buddies)
@@ -175,6 +175,7 @@ with `screens/` and, if needed, `widgets/`).
 - `lib/features/settings/widgets/export_tools.dart` -> export to DiveMate (.ddb)/Subsurface (.ssrf)/all sites (JSON) with notice/progress bar, and import from Subsurface / SSI CSV
 - `lib/features/settings/widgets/language_theme_selectors.dart` -> language and theme radios
 - `lib/features/settings/widgets/merge_gap_control.dart` -> merge gap control (slider + visible value)
+- `lib/features/settings/widgets/debug_log_control.dart` -> dive computer debug log: on/off + send the saved file (Android)
 - `lib/features/settings/widgets/numbering_control.dart` -> numbering settings: automatic on/off + first number (renumbers)
 - `lib/features/settings/widgets/night_hours_control.dart` -> night dive time window (from/to)
 
@@ -300,7 +301,7 @@ Native (outside lib/), same channels `pandive/dc`, `pandive/dc/scan`,
 `pandive/dc/progress` on both platforms:
 - `native/pandive_dc_core.{c,h}` -> shared core over libdivecomputer (matchName, download to JSON; I/O via `pdc_io_t`)
 - Android: `android/app/src/main/kotlin/org/drslump/pandive/` (DiveComputer,
-  BleScanner, BleConnection, GattOpGate = one GATT op at a time, MainActivity) and `android/app/src/main/cpp/pandive_dc.c`
+  BleScanner, BleConnection, GattOpGate = one GATT op at a time, DebugLog = saves the download log to a file, MainActivity) and `android/app/src/main/cpp/pandive_dc.c`
   (JNI adapter for the core).
 - Linux: `linux/runner/dc/dc_plugin.c` (MethodChannel + progress + download thread),
   `dc_scanner.c` (BlueZ scan), `bluez_ble.c` (GATT connection over D-Bus);

@@ -25,6 +25,7 @@ class Settings extends ChangeNotifier {
   static const _kDeviceId = 'device_id';
   static const _kBackupWifi = 'backup_wifi_only';
   static const _kSyncWifi = 'sync_wifi_only';
+  static const _kDcDebugLog = 'dc_debug_log';
   static const _kWebNoticeOff = 'web_notice_dismissed';
 
   /// Large by default (use without glasses). Configurable from 1.0 to 2.2.
@@ -125,6 +126,13 @@ class Settings extends ChangeNotifier {
   bool get syncWifiOnly => _prefs.getBool(_kSyncWifi) ?? true;
   Future<void> setSyncWifiOnly(bool v) async {
     await _prefs.setBool(_kSyncWifi, v);
+    notifyListeners();
+  }
+
+  /// Log libdivecomputer's messages and packets when downloading dives.
+  bool get dcDebugLog => _prefs.getBool(_kDcDebugLog) ?? false;
+  Future<void> setDcDebugLog(bool v) async {
+    await _prefs.setBool(_kDcDebugLog, v);
     notifyListeners();
   }
 

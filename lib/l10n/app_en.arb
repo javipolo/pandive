@@ -996,5 +996,10 @@
   "@fillSurfintResult": {"placeholders": {"count": {"type": "int"}}},
   "fillSurfintApprox": "Time unknown: approximate value",
   "fillSurfintApproxHint": "{count, plural, =1{In amber, 1 dive whose time isn't known (e.g. SSI without time, placed at 12:00): its value is only a guess, so it's unticked.} other{In amber, {count} dives whose time isn't known (e.g. SSI without time, placed at 12:00): their value is only a guess, so they're unticked.}}",
-  "@fillSurfintApproxHint": {"placeholders": {"count": {"type": "int"}}}
+  "@fillSurfintApproxHint": {"placeholders": {"count": {"type": "int"}}},
+  "dcDebugLog": "Dive computer debug log",
+  "dcDebugLogHint": "Saves every message exchanged with the dive computer, to find out why a download fails. It may include its serial number and your dive data.",
+  "dcDebugLogSend": "Send the log",
+  "dcDebugLogSendHint": "Turn the log on, repeat the download that fails, then come back here to send it",
+  "dcDebugLogEmpty": "No log yet: repeat the download first"
 }

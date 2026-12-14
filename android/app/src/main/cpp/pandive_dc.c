@@ -36,6 +36,12 @@ Java_org_drslump_pandive_DiveComputer_nativeMatchName(JNIEnv *env, jobject thiz,
     return take_string(env, r);
 }
 
+JNIEXPORT void JNICALL
+Java_org_drslump_pandive_DiveComputer_nativeSetDebug(JNIEnv *env, jobject thiz, jboolean on) {
+    (void) env; (void) thiz;
+    pdc_set_debug(on);
+}
+
 // ---------------------------------------------------------------------------
 // I/O: BleConnection.bleRead(int): ByteArray? / bleWrite(ByteArray): Boolean
 // ---------------------------------------------------------------------------
