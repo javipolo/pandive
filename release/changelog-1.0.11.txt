@@ -1,0 +1,18 @@
+PanDive v1.0.11 (2026-12-14)
+
+Changes since v1.0.10 (9 commits).
+
+New features
+
+- Dive computer debug log setting, with a button to send the log
+- Export a dive to PDF, with its profile, all its data and a map of the site
+- Export every profile sample of a dive, as a table in the PDF or as CSV
+
+Fixes
+
+- Web page turning grey when the 'only in this browser' notice shows
+- Recognise the Mares Genius (and Suunto D5) by their Bluetooth name
+- Name of the air mix in the app's language (was always in Spanish)
+- Profile missing from the dive PDF; show every field of the dive detail
+- Garbled profile image when sharing it (Impeller off again on Android)
+- Overlapping labels at the end of the profile chart axes
