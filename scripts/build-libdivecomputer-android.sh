@@ -46,6 +46,8 @@ for ABI in "${ABIS[@]}"; do
   export RANLIB="$TOOLCHAIN/bin/llvm-ranlib"
   export STRIP="$TOOLCHAIN/bin/llvm-strip"
   export CFLAGS="-O2 -fPIC"
+  # 16 KB page alignment, required by Google Play for 64-bit ABIs
+  export LDFLAGS="-Wl,-z,max-page-size=16384 -Wl,-z,common-page-size=16384"
 
   BUILDDIR="$OUT/$ABI/build"
   PREFIX="$OUT/$ABI/install"
