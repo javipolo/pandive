@@ -18,6 +18,7 @@ import 'package:pandive/core/widgets/selection_bar.dart';
 import 'package:pandive/features/buddies/logic/buddy_sort.dart';
 import 'package:pandive/features/buddies/logic/merge_buddies_action.dart';
 import 'package:pandive/features/buddies/widgets/buddy_tile.dart';
+import 'package:pandive/features/buddies/widgets/buddy_sort_menu.dart';
 import 'package:pandive/l10n/app_localizations.dart';
 
 class BuddiesTab extends StatefulWidget {
@@ -64,11 +65,7 @@ class _BuddiesTabState extends State<BuddiesTab>
         () => mounted ? setState(() => _highlightId = null) : null);
   }
   Future<void> _deleteSel() async {
-    final t = AppLocalizations.of(context);
-    if (!await confirmDialog(context, t.deleteConfirm(selected.length),
-        confirmLabel: t.delete)) {
-      return;
-    }
+    if (!await confirmDeleteSelected(context, selected.length)) return;
     for (final id in selected) {
       widget.db.deleteBuddy(id);
     }
@@ -172,12 +169,6 @@ class _BuddiesTabState extends State<BuddiesTab>
     );
   }
 
-  String _sortLabel(AppLocalizations t) => switch (_sort) {
-        BuddySort.name => t.sortByName,
-        BuddySort.dives => t.sortByDives,
-        BuddySort.recent => t.sortRecent,
-      };
-
   Widget _controls(AppLocalizations t) => Padding(
         padding: const EdgeInsets.fromLTRB(8, 4, 8, 0),
         child: Row(children: [
@@ -187,20 +178,15 @@ class _BuddiesTabState extends State<BuddiesTab>
             onSelected: (v) => setState(() => _showStale = _lastShowStale = v),
           ),
           const Spacer(),
-          PopupMenuButton<BuddySort>(
-            initialValue: _sort,
+          BuddySortMenu(
+            value: _sort,
             onSelected: (v) => setState(() => _sort = _lastSort = v),
-            itemBuilder: (_) => [
-              PopupMenuItem(value: BuddySort.name, child: Text(t.sortByName)),
-              PopupMenuItem(value: BuddySort.dives, child: Text(t.sortByDives)),
-              PopupMenuItem(value: BuddySort.recent, child: Text(t.sortRecent)),
-            ],
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
               child: Row(mainAxisSize: MainAxisSize.min, children: [
                 const Icon(Icons.sort, size: 20),
                 const SizedBox(width: 6),
-                Text(_sortLabel(t)),
+                Text(buddySortLabel(t, _sort)),
                 const Icon(Icons.arrow_drop_down),
               ]),
             ),

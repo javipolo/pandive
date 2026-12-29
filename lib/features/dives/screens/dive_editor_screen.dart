@@ -12,12 +12,12 @@ import 'package:pandive/features/buddies/screens/buddy_picker_screen.dart';
 import 'package:pandive/features/dives/logic/apply_dive_type.dart';
 import 'package:pandive/features/dives/logic/renumber_after_save.dart';
 import 'package:pandive/features/tags/screens/tag_picker_screen.dart';
-import 'package:pandive/features/dives/widgets/buddies_picker_field.dart';
-import 'package:pandive/features/dives/widgets/dive_form.dart';
-import 'package:pandive/features/dives/widgets/dive_type_picker_field.dart';
-import 'package:pandive/features/dives/widgets/site_picker_field.dart';
+import 'package:pandive/features/dives/widgets/editor/buddies_picker_field.dart';
+import 'package:pandive/features/dives/widgets/editor/dive_form.dart';
+import 'package:pandive/features/dives/widgets/editor/dive_type_picker_field.dart';
+import 'package:pandive/features/dives/widgets/editor/site_picker_field.dart';
 import 'package:pandive/features/tags/widgets/tags_picker_field.dart';
-import 'package:pandive/features/dives/widgets/tanks_editor.dart';
+import 'package:pandive/features/dives/widgets/editor/tanks_editor.dart';
 import 'package:pandive/features/ports/widgets/port_picker_field.dart';
 import 'package:pandive/features/sites/screens/site_picker_screen.dart';
 import 'package:pandive/l10n/app_localizations.dart';
@@ -110,8 +110,7 @@ class _DiveEditorScreenState extends State<DiveEditorScreen> {
   }
 
   Future<void> _pickTags() async {
-    final r = await _push<List<Tag>>(
-        TagPickerScreen(db: _db, selectedIds: [for (final t in _tags) t.id]));
+    final r = await pickTags(context, _db, _tags);
     if (r != null && mounted) setState(() => _tags = r);
   }
 

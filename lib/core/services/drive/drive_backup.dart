@@ -19,11 +19,12 @@ import 'package:pandive/core/platform.dart';
 import 'package:pandive/core/settings/settings.dart';
 import 'package:pandive/core/storage/documents_storage.dart';
 import 'package:pandive/core/services/drive/backup_util.dart';
-import 'package:pandive/core/services/drive/drive_auth.dart';
+import 'package:pandive/core/services/drive/auth/drive_auth.dart';
+import 'package:pandive/core/services/drive/auth/platform_drive_auth.dart';
 import 'package:pandive/core/services/drive/network.dart';
 import 'package:pandive/core/services/drive/snapshot.dart';
 
-export 'package:pandive/core/services/drive/drive_auth.dart'
+export 'package:pandive/core/services/drive/auth/drive_auth.dart'
     show DriveSignInCancelled;
 
 part 'drive_backup_ops.dart';
@@ -64,7 +65,7 @@ class DriveBackupService {
 
   static const _folderName = 'Pandive Backups';
 
-  final _auth = DriveAuth.forPlatform();
+  final _auth = platformDriveAuth();
   String? _folderId;
 
   String? get email => _auth.email;

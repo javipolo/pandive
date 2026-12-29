@@ -48,10 +48,8 @@ class _SiteEditScreenState extends State<SiteEditScreen> {
       c.text.trim().isEmpty ? null : c.text.trim();
 
   Future<void> _pickTags() async {
-    final r = await Navigator.of(context).push<List<Tag>>(MaterialPageRoute(
-        builder: (_) => TagPickerScreen(
-            db: widget.db, selectedIds: [for (final t in _tags) t.id])));
-    if (r != null) setState(() => _tags = r);
+    final r = await pickTags(context, widget.db, _tags);
+    if (r != null && mounted) setState(() => _tags = r);
   }
 
   void _save() {

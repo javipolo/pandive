@@ -119,7 +119,7 @@ See `PROJECT_MAP.md` for every file in `lib/`. Highlights:
 
 ## Testing
 
-- `test/real_db_test.dart` runs against a `DiveMate.ddb` at the repo root
+- `test/db/real_db_test.dart` runs against a `DiveMate.ddb` at the repo root
   (skipped if absent).
 - Write tests must operate on a **temp copy**, never the original `.ddb`.
 - The `sqlite3` package brings its own SQLite (build hook) on every platform,

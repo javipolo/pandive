@@ -213,8 +213,8 @@ make test       # unit tests + tests against a real logbook
 make analyze
 ```
 
-Tests create their own logbooks (`tempLogbook()` in `test/temp_logbook.dart`),
-so they run anywhere. The exception is `test/real_db_test.dart`, which compares
+Tests create their own logbooks (`tempLogbook()` in `test/support/temp_logbook.dart`),
+so they run anywhere. The exception is `test/db/real_db_test.dart`, which compares
 against a `DiveMate.ddb` at the repo root and is skipped if there is none.
 Write tests always work on a temp copy, never on the original.
 

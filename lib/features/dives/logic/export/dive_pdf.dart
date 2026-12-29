@@ -19,7 +19,7 @@ import 'package:pandive/features/dives/logic/export/dive_pdf_parts.dart';
 import 'package:pandive/features/dives/logic/export/profile_table.dart';
 import 'package:pandive/features/dives/logic/export/sample_period.dart';
 import 'package:pandive/features/dives/logic/surface_interval.dart';
-import 'package:pandive/features/dives/widgets/gas_segments.dart';
+import 'package:pandive/features/dives/widgets/detail/gas_segments.dart';
 import 'package:pandive/l10n/app_localizations.dart';
 
 /// Coordinates for people: DMS plus decimal degrees, or null without them.

@@ -7,7 +7,7 @@ import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/core/services/app_update.dart';
 import 'package:pandive/core/services/doc_notifications.dart';
 import 'package:pandive/core/services/home_navigation.dart';
-import 'package:pandive/core/services/opened_file.dart';
+import 'package:pandive/features/home/logic/opened_file.dart';
 import 'package:pandive/core/settings/settings.dart';
 import 'package:pandive/core/storage/documents_storage.dart';
 import 'package:pandive/features/dives/screens/filtered_dives_screen.dart';

@@ -8,6 +8,13 @@ import 'package:pandive/core/models/models.dart';
 import 'package:pandive/core/widgets/name_dialog.dart';
 import 'package:pandive/l10n/app_localizations.dart';
 
+/// Opens the picker with [current] ticked. The new choice, or null if cancelled.
+Future<List<Tag>?> pickTags(
+        BuildContext context, DivemateDb db, List<Tag> current) =>
+    Navigator.of(context).push<List<Tag>>(MaterialPageRoute(
+        builder: (_) => TagPickerScreen(
+            db: db, selectedIds: [for (final t in current) t.id])));
+
 class TagPickerScreen extends StatefulWidget {
   final DivemateDb db;
   final List<int> selectedIds;

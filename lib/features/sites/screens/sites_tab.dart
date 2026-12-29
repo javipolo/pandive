@@ -62,11 +62,7 @@ class _SitesTabState extends State<SitesTab>
   }
 
   Future<void> _deleteSel() async {
-    final t = AppLocalizations.of(context);
-    if (!await confirmDialog(context, t.deleteConfirm(selected.length),
-        confirmLabel: t.delete)) {
-      return;
-    }
+    if (!await confirmDeleteSelected(context, selected.length)) return;
     for (final id in selected) {
       widget.db.deleteSite(id);
     }

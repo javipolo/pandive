@@ -13,6 +13,7 @@ import 'package:pandive/core/widgets/confirm_dialog.dart';
 import 'package:pandive/core/widgets/progress_dialog.dart';
 import 'package:pandive/features/import/logic/ddb_fill.dart';
 import 'package:pandive/features/import/widgets/fill_dive_checklist.dart';
+import 'package:pandive/core/widgets/multi_select.dart';
 import 'package:pandive/l10n/app_localizations.dart';
 Future<void> openFillFromDdb(BuildContext context, DivemateDb db,
     {String? sourcePath}) async {
@@ -83,13 +84,8 @@ class _FillFromDdbScreenState extends State<FillFromDdbScreen> {
         }
       });
 
-  void _toggleAll() => setState(() {
-        if (_selected.length == widget.dives.length) {
-          _selected.clear();
-        } else {
-          _selected.addAll(List.generate(widget.dives.length, (i) => i));
-        }
-      });
+  void _toggleAll() => setState(
+      () => toggleAllIn(_selected, Iterable.generate(widget.dives.length)));
 
   Future<void> _apply() async {
     final t = AppLocalizations.of(context);

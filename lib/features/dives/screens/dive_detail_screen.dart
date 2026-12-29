@@ -7,7 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/core/models/models.dart';
 import 'package:pandive/features/dives/logic/export/export_dive.dart';
-import 'package:pandive/features/dives/widgets/dive_detail_body.dart';
+import 'package:pandive/features/dives/widgets/detail/dive_detail_body.dart';
 import 'package:pandive/features/sites/screens/site_info_screen.dart';
 import 'package:pandive/features/sites/screens/sites_map_screen.dart';
 import 'package:pandive/l10n/app_localizations.dart';

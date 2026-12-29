@@ -4,6 +4,10 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+/// Ticks all of [ids], or unticks them if they already are.
+void toggleAllIn(Set<int> ticked, Iterable<int> ids) =>
+    ids.every(ticked.contains) ? ticked.removeAll(ids) : ticked.addAll(ids);
+
 mixin MultiSelect<T extends StatefulWidget> on State<T> {
   /// What is ticked: ids, or whatever int identifies a row in that list.
   final Set<int> selected = {};
@@ -25,7 +29,7 @@ mixin MultiSelect<T extends StatefulWidget> on State<T> {
 
   /// Ticks all of [ids], or unticks them if they already are.
   void toggleAll(Iterable<int> ids) => _change(() =>
-      allSelected(ids) ? selected.removeAll(ids) : selected.addAll(ids));
+      toggleAllIn(selected, ids));
 
   void clearSelection() => _change(selected.clear);
 

@@ -5,6 +5,7 @@ library;
 import 'package:material_ui/material_ui.dart';
 
 import 'package:pandive/core/models/models.dart';
+import 'package:pandive/core/widgets/export_profiles_tile.dart';
 import 'package:pandive/l10n/app_localizations.dart';
 
 /// Returns null if cancelled; otherwise, whether to also export profiles.
@@ -49,13 +50,9 @@ class _ExportTripsDialogState extends State<_ExportTripsDialog> {
             ),
           ),
           const SizedBox(height: 8),
-          CheckboxListTile(
-            contentPadding: EdgeInsets.zero,
-            controlAffinity: ListTileControlAffinity.leading,
-            value: _profiles,
-            onChanged: (v) => setState(() => _profiles = v ?? false),
-            title: Text(t.exportWithProfiles),
-          ),
+          ExportProfilesTile(
+              value: _profiles,
+              onChanged: (v) => setState(() => _profiles = v)),
         ],
       ),
       actions: [

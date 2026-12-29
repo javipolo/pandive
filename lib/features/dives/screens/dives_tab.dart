@@ -10,8 +10,8 @@ import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/core/models/models.dart';
 import 'package:pandive/core/settings/settings.dart';
 import 'package:pandive/features/dives/logic/dive_search.dart';
-import 'package:pandive/features/dives/widgets/add_dive_sheet.dart';
-import 'package:pandive/features/dives/widgets/dives_action_list.dart';
+import 'package:pandive/features/dives/widgets/list/add_dive_sheet.dart';
+import 'package:pandive/features/dives/widgets/list/dives_action_list.dart';
 import 'package:pandive/l10n/app_localizations.dart';
 
 class DivesTab extends StatefulWidget {

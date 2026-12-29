@@ -13,6 +13,7 @@ import 'package:pandive/core/widgets/progress_dialog.dart';
 import 'package:pandive/core/widgets/review_list_scaffold.dart';
 import 'package:pandive/features/dives/logic/surface_interval.dart';
 import 'package:pandive/features/tools/logic/surfint_fill.dart';
+import 'package:pandive/core/widgets/multi_select.dart';
 import 'package:pandive/l10n/app_localizations.dart';
 
 /// Plans (with a "working" notice) and opens the review list, or says there
@@ -47,13 +48,8 @@ class _FillSurfintScreenState extends State<FillSurfintScreen> {
       if (!e.approx) e.dive.id
   };
 
-  void _toggleAll() => setState(() {
-        if (_sel.length == _entries.length) {
-          _sel.clear();
-        } else {
-          _sel.addAll([for (final e in _entries) e.dive.id]);
-        }
-      });
+  void _toggleAll() => setState(
+      () => toggleAllIn(_sel, _entries.map((e) => e.dive.id)));
 
   Future<void> _apply() async {
     final t = AppLocalizations.of(context);

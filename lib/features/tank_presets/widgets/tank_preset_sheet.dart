@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:pandive/core/text/decimal.dart';
 import 'package:pandive/core/models/models.dart';
 import 'package:pandive/core/widgets/labeled_field.dart';
+import 'package:pandive/features/tank_presets/widgets/tank_material_toggle.dart';
 import 'package:pandive/l10n/app_localizations.dart';
 
 typedef TankPresetData = ({String name, double litres, TankMaterial material});
@@ -68,15 +69,9 @@ class _SheetState extends State<_Sheet> {
                   controller: _litres, label: t.liters, number: true)),
           const SizedBox(width: 12),
           Expanded(
-            child: SegmentedButton<TankMaterial>(
-              segments: [
-                ButtonSegment(
-                    value: TankMaterial.aluminium, label: Text(t.aluminium)),
-                ButtonSegment(value: TankMaterial.steel, label: Text(t.steel)),
-              ],
-              selected: {_material},
-              onSelectionChanged: (s) => setState(() => _material = s.first),
-            ),
+            child: TankMaterialToggle(
+                  value: _material,
+                  onChanged: (m) => setState(() => _material = m)),
           ),
         ]),
         const SizedBox(height: 12),

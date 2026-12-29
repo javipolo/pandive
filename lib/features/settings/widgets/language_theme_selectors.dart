@@ -4,6 +4,7 @@ library;
 import 'package:material_ui/material_ui.dart';
 
 import 'package:pandive/core/settings/settings.dart';
+import 'package:pandive/core/widgets/section_header.dart';
 import 'package:pandive/l10n/app_localizations.dart';
 
 class LanguageThemeSelectors extends StatelessWidget {
@@ -17,7 +18,7 @@ class LanguageThemeSelectors extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _header(context, t.language),
+        SectionHeader(t.language),
         RadioGroup<String?>(
           groupValue: current,
           onChanged: (v) => settings.setLocale(v),
@@ -34,7 +35,7 @@ class LanguageThemeSelectors extends StatelessWidget {
           ]),
         ),
         const Divider(),
-        _header(context, t.theme),
+        SectionHeader(t.theme),
         RadioGroup<ThemeMode>(
           groupValue: settings.themeMode,
           onChanged: (v) => v == null ? null : settings.setThemeMode(v),
@@ -50,13 +51,4 @@ class LanguageThemeSelectors extends StatelessWidget {
       ],
     );
   }
-
-  Widget _header(BuildContext context, String text) => Padding(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
-        child: Text(text,
-            style: Theme.of(context)
-                .textTheme
-                .titleSmall
-                ?.copyWith(color: Theme.of(context).colorScheme.primary)),
-      );
 }

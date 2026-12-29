@@ -12,6 +12,8 @@ import 'package:pandive/features/settings/widgets/merge_gap_control.dart';
 import 'package:pandive/features/settings/widgets/night_hours_control.dart';
 import 'package:pandive/features/settings/widgets/numbering_control.dart';
 import 'package:pandive/features/settings/widgets/text_scale_control.dart';
+import 'package:pandive/core/widgets/section_header.dart';
+import 'package:pandive/core/widgets/confirm_dialog.dart';
 import 'package:pandive/l10n/app_localizations.dart';
 
 class SettingsScreen extends StatelessWidget {
@@ -27,22 +29,9 @@ class SettingsScreen extends StatelessWidget {
 
   Future<void> _confirmChangeDb(BuildContext context) async {
     final t = AppLocalizations.of(context);
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (_) => AlertDialog(
-        title: Text(t.menuChangeDb),
-        content: Text(t.changeDbWarning),
-        actions: [
-          TextButton(
-              onPressed: () => Navigator.pop(context, false),
-              child: Text(t.cancel)),
-          FilledButton(
-              onPressed: () => Navigator.pop(context, true),
-              child: Text(t.menuChangeDb)),
-        ],
-      ),
-    );
-    if (ok == true && context.mounted) {
+    final ok = await confirmDialog(context, t.changeDbWarning,
+        title: t.menuChangeDb, confirmLabel: t.menuChangeDb);
+    if (ok && context.mounted) {
       Navigator.pop(context); // close settings
       onChangeDb();
     }
@@ -60,7 +49,7 @@ class SettingsScreen extends StatelessWidget {
             children: [
               LanguageThemeSelectors(settings: settings),
               const Divider(),
-              _header(context, t.textSize),
+              SectionHeader(t.textSize),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: Text(t.textSizeHint,
@@ -75,16 +64,16 @@ class SettingsScreen extends StatelessWidget {
                 ),
               ),
               const Divider(),
-              _header(context, t.diveNumbering),
+              SectionHeader(t.diveNumbering),
               NumberingControl(db: db),
               const Divider(),
-              _header(context, t.mergeGapSetting),
+              SectionHeader(t.mergeGapSetting),
               MergeGapControl(settings: settings),
               const Divider(),
-              _header(context, t.nightDiveHours),
+              SectionHeader(t.nightDiveHours),
               NightHoursControl(settings: settings),
               const Divider(),
-              _header(context, t.database),
+              SectionHeader(t.database),
               ListTile(
                 leading: Icon(Icons.swap_horiz,
                     color: Theme.of(context).colorScheme.error),
@@ -94,7 +83,7 @@ class SettingsScreen extends StatelessWidget {
               ),
               if (!isWeb) ...[
                 const Divider(),
-                _header(context, t.sectionDebug),
+                SectionHeader(t.sectionDebug),
                 DebugLogControl(settings: settings),
               ],
             ],
@@ -103,13 +92,4 @@ class SettingsScreen extends StatelessWidget {
       },
     );
   }
-
-  Widget _header(BuildContext context, String text) => Padding(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
-        child: Text(text,
-            style: Theme.of(context)
-                .textTheme
-                .titleSmall
-                ?.copyWith(color: Theme.of(context).colorScheme.primary)),
-      );
 }

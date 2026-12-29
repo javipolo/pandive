@@ -22,6 +22,7 @@ import 'package:pandive/features/tools/logic/renumber_tool.dart';
 import 'package:pandive/features/plan/screens/plan_dive_screen.dart';
 import 'package:pandive/features/tools/screens/trash_screen.dart';
 import 'package:pandive/features/tools/logic/export_logbook.dart';
+import 'package:pandive/core/widgets/section_header.dart';
 import 'package:pandive/l10n/app_localizations.dart';
 
 class ToolsScreen extends StatelessWidget {
@@ -59,7 +60,7 @@ class ToolsScreen extends StatelessWidget {
       body: ListView(
         children: [
           if (!isWeb) ...[
-            _header(context, t.sectionExportImport),
+            SectionHeader(t.sectionExportImport),
             ListTile(
               leading: const Icon(Icons.ios_share),
               title: Text(t.exportLogbook),
@@ -91,7 +92,7 @@ class ToolsScreen extends StatelessWidget {
               onTap: () => pickAndImport(context, db, importSitesFile),
             ),
           ],
-          _header(context, t.tags),
+          SectionHeader(t.tags),
           ListTile(
             leading: const Icon(Icons.tag),
             title: Text(t.importHashtags),
@@ -102,7 +103,7 @@ class ToolsScreen extends StatelessWidget {
             title: Text(t.tagsToHashtags),
             onTap: () => _tagsToHashtags(context),
           ),
-          _header(context, t.sectionOther),
+          SectionHeader(t.sectionOther),
           ListTile(
             leading: const Icon(Icons.calculate_outlined),
             title: Text(t.planTitle),
@@ -141,7 +142,7 @@ class ToolsScreen extends StatelessWidget {
             onTap: () => Navigator.of(context).push(MaterialPageRoute(
                 builder: (_) => TrashScreen(db: db))),
           ),
-          _header(context, t.sectionCleanup),
+          SectionHeader(t.sectionCleanup),
           for (final tool in cleanupTools)
             ListTile(
               leading: Icon(tool.icon),
@@ -149,7 +150,7 @@ class ToolsScreen extends StatelessWidget {
               onTap: () => runCleanupTool(context, db, tool),
             ),
           if (!isWeb) ...[
-            _header(context, t.sectionDebug),
+            SectionHeader(t.sectionDebug),
             ListTile(
               leading: const Icon(Icons.bug_report_outlined),
               title: Text(t.debugSyncPoint),
@@ -161,12 +162,4 @@ class ToolsScreen extends StatelessWidget {
       ),
     );
   }
-
-  Widget _header(BuildContext context, String text) => Padding(
-        padding: const EdgeInsets.fromLTRB(16, 20, 16, 4),
-        child: Text(text,
-            style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                color: Theme.of(context).colorScheme.primary,
-                fontWeight: FontWeight.bold)),
-      );
 }

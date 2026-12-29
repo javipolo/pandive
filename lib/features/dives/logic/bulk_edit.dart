@@ -12,7 +12,7 @@ import 'package:pandive/core/widgets/confirm_dialog.dart';
 import 'package:pandive/core/widgets/name_dialog.dart';
 import 'package:pandive/core/widgets/progress_dialog.dart';
 import 'package:pandive/features/dives/logic/apply_dive_type.dart';
-import 'package:pandive/features/dives/widgets/choice_sheet.dart';
+import 'package:pandive/features/dives/widgets/list/choice_sheet.dart';
 import 'package:pandive/l10n/app_localizations.dart';
 
 /// Sets a dive type on all [diveIds] (adding its cylinders as the editor

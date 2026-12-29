@@ -15,11 +15,11 @@ import 'package:path_provider/path_provider.dart';
 
 import 'package:pandive/core/services/share_file.dart';
 import 'package:pandive/core/models/models.dart';
-import 'package:pandive/core/services/image_clipboard.dart';
-import 'package:pandive/features/dives/widgets/profile_chart.dart';
+import 'package:pandive/features/dives/logic/export/image_clipboard.dart';
+import 'package:pandive/features/dives/widgets/detail/profile_chart.dart';
 import 'package:pandive/core/platform.dart';
 import 'package:pandive/features/dives/logic/dive_facts.dart';
-import 'package:pandive/features/dives/widgets/gas_segments.dart';
+import 'package:pandive/features/dives/widgets/detail/gas_segments.dart';
 import 'package:pandive/l10n/app_localizations.dart';
 
 /// Whether the share/copy button is shown (web: not yet, no files).

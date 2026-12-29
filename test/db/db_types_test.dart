@@ -1,0 +1,125 @@
+// Dive types, tank types, tags, and renames that reach the dives.
+import 'package:flutter_test/flutter_test.dart';
+import 'package:pandive/core/db/divemate_db.dart';
+import 'package:pandive/core/models/models.dart';
+import '../support/new_dive.dart';
+import '../support/temp_logbook.dart';
+
+void main() {
+  test('importHashtagsFromComments crea y asigna tags', () {
+    final w = tempLogbook();
+    final id = newDive(w, DateTime(2030, 1, 1, 10, 0),
+      comments: 'Buceo guapo #sidemount en #cueva',
+    );
+    final added = w.importHashtagsFromComments();
+    expect(added, 2);
+    final names = w.diveTags(id).map((t) => t.name).toSet();
+    expect(names, {'sidemount', 'cueva'});
+    // idempotente
+    expect(w.importHashtagsFromComments(), 0);
+  });
+
+  test('tipos de buceo: tags heredados por sus buceos (dinámicos)', () {
+    final w = tempLogbook();
+    final tagId = w.findOrCreateTag('cave');
+    final own = Tag(id: w.findOrCreateTag('fun'), name: 'fun');
+    final tag = Tag(id: tagId, name: 'cave');
+    final typeId = w.addDiveType('Sidemount', const [], tags: [tag]);
+    expect(w.listDiveTypes().single.tags.map((t) => t.id), [tagId]);
+    final diveId = newDive(w, DateTime(2024, 1, 1, 10));
+    w.updateDive(diveId, {'Divetype': 'sidemount'}); // case-insensitive
+    w.setDiveTags(diveId, [own]);
+
+    expect(w.effectiveTagsForDive(diveId).map((t) => t.name),
+        ['cave', 'fun']);
+    expect(w.diveTags(diveId).map((t) => t.name), ['fun']);
+    expect(w.listDivesByTag(tagId).map((d) => d.id), [diveId]);
+    expect(w.diveIdsWithTag('CAVE'), {diveId});
+    final inh = w.inheritedTags(diveType: 'Sidemount');
+    expect(inh.single.tag.id, tagId);
+    expect(inh.single.source, TagSource.diveType);
+
+    // Removing it from the type drops it from the dive.
+    w.updateDiveType(typeId, 'Sidemount', const [], tags: const []);
+    expect(w.effectiveTagsForDive(diveId).map((t) => t.name), ['fun']);
+    expect(w.listDivesByTag(tagId), isEmpty);
+
+    // deleteTag / deleteDiveType clean the link.
+    w.updateDiveType(typeId, 'Sidemount', const [], tags: [tag]);
+    w.deleteTag(tagId);
+    expect(w.diveTypeTags(typeId), isEmpty);
+    w.deleteDiveType(typeId);
+    expect(w.listDiveTypes(), isEmpty);
+  });
+
+  test('tipos de buceo: CRUD + plantilla de botellas', () {
+    final w = tempLogbook();
+    final id = w.addDiveType('Sidemount', const [
+      Cylinder(name: 'Izquierda', size: 11.1, material: TankMaterial.aluminium),
+      Cylinder(name: 'Derecha', size: 11.1, material: TankMaterial.aluminium),
+    ]);
+    var types = w.listDiveTypes();
+    expect(types, hasLength(1));
+    expect(types.first.name, 'Sidemount');
+    expect(types.first.tanks, hasLength(2));
+    expect(types.first.tanks.first.name, 'Izquierda');
+    expect(types.first.tanks.first.size, 11.1);
+    expect(types.first.tanks.first.material, TankMaterial.aluminium);
+    // Templates carry no pressures.
+    expect(types.first.tanks.first.pressureStart, isNull);
+
+    w.updateDiveType(id, 'Monobotella 15L',
+        const [Cylinder(size: 15, material: TankMaterial.steel)], tags: const []);
+    types = w.listDiveTypes();
+    expect(types.first.name, 'Monobotella 15L');
+    expect(types.first.tanks, hasLength(1));
+    expect(types.first.tanks.first.material, TankMaterial.steel);
+
+    w.deleteDiveType(id);
+    expect(w.listDiveTypes(), isEmpty);
+    expect(w.diveTypeTanks(id), isEmpty);
+  });
+
+  test('updateTankPreset modifica un tipo de botella', () {
+    final w = tempLogbook();
+    final id = w.addTankPreset('S80', 11.1, TankMaterial.aluminium);
+    w.updateTankPreset(id, '15L', 15, TankMaterial.steel);
+    final p = w.listTankPresets().firstWhere((e) => e.id == id);
+    expect(p.name, '15L');
+    expect(p.litres, 15);
+    expect(p.material, TankMaterial.steel);
+  });
+
+  test('renombrar sitio se propaga a las inmersiones existentes', () {
+    final w = tempLogbook();
+    final sid = w.createSite(SiteDraft(name: 'Cala Vella', country: 'España'));
+    final did = newDive(w, DateTime(2030, 7, 1, 10, 0),
+        place: 'Cala Vella',
+        country: 'España',
+        placeId: sid);
+    w.updateSite(
+        sid, const SiteDraft(name: 'Cala Nova', country: 'España'));
+    final d = w.getDive(did)!;
+    expect(d.place, 'Cala Nova');
+  });
+
+  test('renombrar buddy se propaga al texto Buddy de las inmersiones', () {
+    final w = tempLogbook();
+    final bid = w.findOrCreateBuddy('Marina');
+    final did = newDive(w, DateTime(2030, 8, 1, 10, 0),
+        buddy: 'Marina',
+        buddyIds: '$bid');
+    w.renameBuddy(bid, 'Marina López');
+    final d = w.getDive(did)!;
+    expect(d.buddy, 'Marina López');
+  });
+
+  test('buddies se ordenan ignorando acentos (Àliga/Álvaro antes que Baliza)', () {
+    final w = tempLogbook();
+    w.findOrCreateBuddy('Baliza');
+    w.findOrCreateBuddy('Álvaro');
+    w.findOrCreateBuddy('Àliga');
+    final names = w.listBuddies().map((b) => b.name).toList();
+    expect(names, ['Àliga', 'Álvaro', 'Baliza']);
+  });
+}

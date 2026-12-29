@@ -77,11 +77,7 @@ class _DocumentsScreenState extends State<DocumentsScreen>
   }
 
   Future<void> _deleteSel() async {
-    final t = AppLocalizations.of(context);
-    if (!await confirmDialog(context, t.deleteConfirm(selected.length),
-        confirmLabel: t.delete)) {
-      return;
-    }
+    if (!await confirmDeleteSelected(context, selected.length)) return;
     for (final d in _docs.where((d) => selected.contains(d.id))) {
       widget.db.deleteDocument(d.id);
       await deleteDocFile(d.fileName);

@@ -16,7 +16,7 @@ import 'package:pandive/features/dives/logic/export/dive_file_name.dart';
 import 'package:pandive/features/dives/logic/export/export_dive_pdf.dart';
 import 'package:pandive/features/dives/logic/export/profile_table.dart';
 import 'package:pandive/features/dives/logic/export/sample_period.dart';
-import 'package:pandive/features/dives/widgets/choice_sheet.dart';
+import 'package:pandive/features/dives/widgets/list/choice_sheet.dart';
 import 'package:pandive/l10n/app_localizations.dart';
 
 enum _Format { pdf, pdfData, csv }

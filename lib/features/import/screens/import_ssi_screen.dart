@@ -15,6 +15,7 @@ import 'package:pandive/core/widgets/import_progress.dart';
 import 'package:pandive/core/widgets/report_errors.dart';
 import 'package:pandive/core/widgets/review_list_scaffold.dart';
 import 'package:pandive/features/import/widgets/import_dive_tile.dart';
+import 'package:pandive/core/widgets/multi_select.dart';
 import 'package:pandive/l10n/app_localizations.dart';
 
 class ImportSsiScreen extends StatefulWidget {
@@ -43,13 +44,8 @@ class _ImportSsiScreenState extends State<ImportSsiScreen> {
         }
       });
 
-  void _toggleAll() => setState(() {
-        if (_sel.length == _entries.length) {
-          _sel.clear();
-        } else {
-          _sel.addAll(List.generate(_entries.length, (i) => i));
-        }
-      });
+  void _toggleAll() => setState(
+      () => toggleAllIn(_sel, Iterable.generate(_entries.length)));
 
   Future<void> _apply() async {
     final t = AppLocalizations.of(context);

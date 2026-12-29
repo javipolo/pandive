@@ -20,30 +20,31 @@ with `screens/` and, if needed, `widgets/`).
 - `lib/core/services/apk_update_install.dart` -> downloads the release APK to cache/updates and opens the installer (channel pandive/update, UpdateInstaller.kt)
 - `lib/core/services/home_navigation.dart` -> section requests to HomeScreen (requestDivesList) + showImportedDives: how every import ends (refresh, pop to root, dive list)
 - `lib/core/services/share_file.dart` -> shareOrSaveFile: share (mobile) or "Save as…" (Linux) a generated file + appMessengerKey (snackbars without context)
-- `lib/core/services/opened_file.dart` -> incoming file (open with / share; .ddb, SSI CSV, sites JSON, .ssrf): consume + stream
+- `lib/features/home/logic/opened_file.dart` -> incoming file (open with / share; .ddb, SSI CSV, sites JSON, .ssrf): consume + stream
 - `lib/core/services/data_revision.dart` -> global signal for soft tab refresh (without reopening the DB)
 - `lib/core/theme/app_theme.dart` -> Material 3 theme (dive blue)
 - `lib/core/settings/settings.dart` -> preferences: text scale, DB path, language, theme, night hours, merge gap, dive computer debug log
 - `lib/l10n/app_<code>.arb` -> translations (EN template + ES/CA/EU/FR); `AppLocalizations` is generated with `flutter gen-l10n`
 - `lib/core/services/dive_computer.dart` -> libdivecomputer bridge: models, BLE scan, permissions
 - `lib/core/services/drive/drive_backup.dart` -> DriveBackupService: the Drive client and its folder; operations in the parts, sign-in in drive_auth
-- `lib/core/services/drive/drive_auth.dart` -> DriveAuth: interface of the Google session, picks the platform's (forPlatform); DriveSignInCancelled
-- `lib/core/services/drive/stored_drive_auth.dart` -> StoredDriveAuth: session kept between runs (refresh token in secure storage; Android, Linux)
-- `lib/core/services/drive/oauth_tokens.dart` -> OAuthTokens, OAuthGrants (who gets them: AppAuthGrants, DesktopOAuth), GrantRefused
-- `lib/core/services/drive/app_auth_grants.dart` -> AppAuthGrants: Google OAuth on Android (flutter_appauth)
-- `lib/core/services/drive/web_drive_auth.dart` -> WebDriveAuth: session on web, ~1 h token in memory + remembered email as login hint
-- `lib/core/services/drive/web_oauth.dart` -> conditional export: browser Google OAuth (initWebOAuth/requestWebToken/revokeWebToken)
-- `lib/core/services/drive/web_oauth_web.dart` -> Google Identity Services token client (popup)
-- `lib/core/services/drive/web_oauth_stub.dart` -> native stub of web_oauth
+- `lib/core/services/drive/auth/drive_auth.dart` -> DriveAuth: interface of the Google session; DriveSignInCancelled
+- `lib/core/services/drive/auth/platform_drive_auth.dart` -> platformDriveAuth: which DriveAuth each platform uses
+- `lib/core/services/drive/auth/stored_drive_auth.dart` -> StoredDriveAuth: session kept between runs (refresh token in secure storage; Android, Linux)
+- `lib/core/services/drive/auth/oauth_tokens.dart` -> OAuthTokens, OAuthGrants (who gets them: AppAuthGrants, DesktopOAuth), GrantRefused
+- `lib/core/services/drive/auth/app_auth_grants.dart` -> AppAuthGrants: Google OAuth on Android (flutter_appauth)
+- `lib/core/services/drive/auth/web_drive_auth.dart` -> WebDriveAuth: session on web, ~1 h token in memory + remembered email as login hint
+- `lib/core/services/drive/auth/web_oauth.dart` -> conditional export: browser Google OAuth (initWebOAuth/requestWebToken/revokeWebToken)
+- `lib/core/services/drive/auth/web_oauth_web.dart` -> Google Identity Services token client (popup)
+- `lib/core/services/drive/auth/web_oauth_stub.dart` -> native stub of web_oauth
 - `lib/core/services/drive/unload_guard.dart` -> conditional export: installUnloadGuard (web: ask before closing with unsynced changes)
 - `lib/core/services/drive/unload_guard_web.dart` -> beforeunload listener
 - `lib/core/services/drive/unload_guard_stub.dart` -> native no-op
-- `lib/core/services/drive/desktop_oauth.dart` -> DesktopOAuth (OAuthGrants): Google OAuth on Linux, loopback + PKCE in the system browser
+- `lib/core/services/drive/auth/desktop_oauth.dart` -> DesktopOAuth (OAuthGrants): Google OAuth on Linux, loopback + PKCE in the system browser
 - `lib/core/services/drive/drive_backup_ops.dart` -> operations: backupNow/backupIfNeeded/backupIfChanged/list/downloadBackup/pruning
 - `lib/core/services/drive/drive_sync_ops.dart` -> Drive for sync: sync-logbook.ddb.gz file (gzip, md5), discarded version as backup, documents zip if changed, per-device presence
 - `lib/core/services/drive/network.dart` -> onUnmeteredNetwork (WiFi/ethernet vs mobile data) for the "WiFi only" options; isOfflineError
 - `lib/core/services/drive/sync_logic.dart` -> pure sync decision (none/upload/download/diverged) from remote md5 + local stamp vs base
-- `lib/core/services/image_clipboard.dart` -> copy PNG to the clipboard (Linux: native channel `pandive/clipboard`, GTK)
+- `lib/features/dives/logic/export/image_clipboard.dart` -> copy PNG to the clipboard (Linux: native channel `pandive/clipboard`, GTK)
 - `lib/core/services/drive/sync_controller.dart` -> global SyncController (syncController) + SyncHost (what AppRoot gives it): state, triggers (open/resume, after editing, ~2 min, exit), upload/download/resolve divergence
 - `lib/core/services/drive/sync_upload.dart` -> sync upload shared by the controller and the worker: observeSync, uploadSnapshot, saveBaseCopy, syncUploadInBackground
 - `lib/core/services/drive/snapshot.dart` -> snapshotBytes: consistent copy of an open logbook + its last-write stamp
@@ -130,14 +131,16 @@ with `screens/` and, if needed, `widgets/`).
 ### Core · shared widgets
 - `lib/core/widgets/save_action.dart` -> AppBar Save button
 - `lib/core/widgets/labeled_field.dart` -> text field with label/border
-- `lib/core/widgets/star_rating.dart` -> star rating selector
-- `lib/core/widgets/date_time_field.dart` -> date+time picker (ListTile)
+- `lib/features/dives/widgets/editor/star_rating.dart` -> star rating selector
+- `lib/features/dives/widgets/editor/date_time_field.dart` -> date+time picker (ListTile)
 - `lib/core/widgets/selection_bar.dart` -> action bar in selection (batch) mode
 - `lib/core/widgets/option_dialog.dart` -> confirmation dialog with an optional checkbox
 - `lib/core/widgets/multi_select.dart` -> MultiSelect mixin: selection mode of a list (start/toggle/all/clear)
 - `lib/core/widgets/rename_delete_menu.dart` -> "⋮" row menu with rename and delete
 - `lib/core/widgets/confirm_dialog.dart` -> confirmation dialog; confirmDelete (one item, by name)
 - `lib/core/widgets/name_dialog.dart` -> reusable single-field dialogs (name, whole number)
+- `lib/core/widgets/section_header.dart` -> title of a group of rows (tools, settings)
+- `lib/core/widgets/export_profiles_tile.dart` -> "also export the profiles" checkbox of the export dialogs
 - `lib/core/widgets/scroll_helpers.dart` -> scrollToHighlight: scrolls the list to the newly added item
 - `lib/core/widgets/progress_dialog.dart` -> modal progress dialog (withProgress) for long export/import
 - `lib/core/widgets/site_map.dart` -> reusable map (Esri satellite tiles + attribution)
@@ -214,6 +217,7 @@ with `screens/` and, if needed, `widgets/`).
 ### buddies
 - `lib/features/buddies/screens/buddies_tab.dart` -> buddy list (add/rename/delete/batch merge); in-tab sort (name/dives/recent) + toggle for collapsed ">2 years" section at the end
 - `lib/features/buddies/widgets/buddy_tile.dart` -> buddy row (avatar, dive count, menu, opens their dives)
+- `lib/features/buddies/widgets/buddy_sort_menu.dart` -> menu with the orders of the buddy list
 - `lib/features/buddies/logic/merge_buddies_action.dart` -> dialog to pick which one to keep + merge
 - `lib/features/buddies/logic/buddy_sort.dart` -> enum BuddySort {name,dives,recent} + sortBuddiesBy
 - `lib/features/buddies/screens/buddy_picker_screen.dart` -> buddy multi-select (for editing a dive): search, dive count, sort (alphabetical/dives/recent)
@@ -224,22 +228,22 @@ with `screens/` and, if needed, `widgets/`).
 - `lib/features/dives/screens/filtered_dives_screen.dart` -> filtered list (site/buddy/tag) with batch actions + inner search
 - `lib/features/dives/screens/dive_editor_screen.dart` -> dive editor: new (manual entry) or existing; saves a DiveDraft
 - `lib/features/dives/screens/profile_fullscreen_screen.dart` -> full-screen profile (landscape)
-- `lib/features/dives/widgets/cylinder_tile.dart` -> cylinder card in the detail
-- `lib/features/dives/widgets/month_grouped_dives.dart` -> dive list by year and month (collapsible, selectable)
-- `lib/features/dives/widgets/dive_group_header.dart` -> group header (year/month) collapsible/selectable
-- `lib/features/dives/widgets/dive_row.dart` -> DiveMate-style dive row (big number + 2 lines)
-- `lib/features/dives/widgets/add_dive_sheet.dart` -> "add" sheet: manual entry or transfer
-- `lib/features/dives/widgets/dives_selection_bar.dart` -> selection bar: icons (select all/stats) + overflow menu (dive type/add tag/remove tag/adjust time/trip/merge/export/delete)
-- `lib/features/dives/widgets/choice_sheet.dart` -> showChoiceSheet: generic titled bottom-sheet list of options (batch pickers)
+- `lib/features/dives/widgets/detail/cylinder_tile.dart` -> cylinder card in the detail
+- `lib/features/dives/widgets/list/month_grouped_dives.dart` -> dive list by year and month (collapsible, selectable)
+- `lib/features/dives/widgets/list/dive_group_header.dart` -> group header (year/month) collapsible/selectable
+- `lib/features/dives/widgets/list/dive_row.dart` -> DiveMate-style dive row (big number + 2 lines)
+- `lib/features/dives/widgets/list/add_dive_sheet.dart` -> "add" sheet: manual entry or transfer
+- `lib/features/dives/widgets/list/dives_selection_bar.dart` -> selection bar: icons (select all/stats) + overflow menu (dive type/add tag/remove tag/adjust time/trip/merge/export/delete)
+- `lib/features/dives/widgets/list/choice_sheet.dart` -> showChoiceSheet: generic titled bottom-sheet list of options (batch pickers)
 - `lib/features/dives/logic/bulk_edit.dart` -> batch actions on the selection: set/clear dive type (+ type cylinders like the editor), add tag (existing/new), remove own tag (reports those still inheriting it)
 - `lib/features/dives/logic/adjust_time.dart` -> batch time adjustment: new time of the first dive, same offset to all
-- `lib/features/dives/widgets/dive_type_picker_field.dart` -> field + picker sheet for dive type
-- `lib/features/dives/widgets/gas_segments.dart` -> gas switches (color/label) for the enlarged chart
-- `lib/features/dives/widgets/dives_action_list.dart` -> dive list with batch selection + actions (stats/merge/time/export/trip/dive type/tags/delete); used by the tab and filtered lists
+- `lib/features/dives/widgets/editor/dive_type_picker_field.dart` -> field + picker sheet for dive type
+- `lib/features/dives/widgets/detail/gas_segments.dart` -> gas switches (color/label) for the enlarged chart
+- `lib/features/dives/widgets/list/dives_action_list.dart` -> dive list with batch selection + actions (stats/merge/time/export/trip/dive type/tags/delete); used by the tab and filtered lists
 - `lib/features/dives/logic/export/export_selection.dart` -> exports the selected dives to a full .ddb (optional profiles) and shares it; works for "Import dives" and "Fill"
-- `lib/features/dives/widgets/export_selection_dialog.dart` -> dialog: logbook name + "also export profiles" checkbox
-- `lib/features/dives/widgets/dive_detail_body.dart` -> detail body by sections (number/date, site, buddy + dive type + tags, profile + surface interval + metrics, gases, deco, cylinders)
-- `lib/features/dives/widgets/profile_section.dart` -> profile section: compact chart + share / full-screen buttons
+- `lib/features/dives/widgets/list/export_selection_dialog.dart` -> dialog: logbook name + "also export profiles" checkbox
+- `lib/features/dives/widgets/detail/dive_detail_body.dart` -> detail body by sections (number/date, site, buddy + dive type + tags, profile + surface interval + metrics, gases, deco, cylinders)
+- `lib/features/dives/widgets/detail/profile_section.dart` -> profile section: compact chart + share / full-screen buttons
 - `lib/features/dives/logic/export/share_profile.dart` -> PNG image of the profile (ProfileShareCard: title, chart and footer with duration/min temp/depths/deco; same on all platforms): share (mobile) or copy to clipboard (Linux)
 - `lib/features/dives/logic/dive_facts.dart` -> DiveFacts: duration, max/avg depth, min temp, deco (TTS/max ceiling, time with ceiling) from the record + profile; used by the detail and the exported image
 - `lib/features/dives/logic/dive_metrics.dart` -> DiveMetrics: DiveFacts + avg temp, SAC/RMV, max ppO2/ppHe; used by the detail and the PDF
@@ -255,13 +259,13 @@ with `screens/` and, if needed, `widgets/`).
 - `lib/features/dives/logic/apply_dive_type.dart` -> apply type: drops empty cylinders (no pressures) and adds the type's not already filled (same size+material)
 - `lib/features/dives/logic/renumber_after_save.dart` -> after create/edit: renumbers (automatic) or offers to renumber if the dive is out of order
 - `lib/features/dives/logic/dive_search.dart` -> accent-insensitive dive search filter (foldContains)
-- `lib/features/dives/widgets/dive_form.dart` -> editable scalar fields (+ controllers)
-- `lib/features/dives/widgets/site_picker_field.dart` -> chosen site field
-- `lib/features/dives/widgets/buddies_picker_field.dart` -> chosen buddies field (chips)
-- `lib/features/dives/widgets/tanks_editor.dart` -> cylinder editor + SAC
-- `lib/features/dives/widgets/tank_edit_sheet.dart` -> sheet to add/edit a cylinder
-- `lib/features/dives/widgets/profile_chart.dart` -> profile chart (depth + temp on right axis, touch line)
-- `lib/features/dives/widgets/profile_chart_axes.dart` -> profile chart axes and tooltip
+- `lib/features/dives/widgets/editor/dive_form.dart` -> editable scalar fields (+ controllers)
+- `lib/features/dives/widgets/editor/site_picker_field.dart` -> chosen site field
+- `lib/features/dives/widgets/editor/buddies_picker_field.dart` -> chosen buddies field (chips)
+- `lib/features/dives/widgets/editor/tanks_editor.dart` -> cylinder editor + SAC
+- `lib/features/dives/widgets/editor/tank_edit_sheet.dart` -> sheet to add/edit a cylinder
+- `lib/features/dives/widgets/detail/profile_chart.dart` -> profile chart (depth + temp on right axis, touch line)
+- `lib/features/dives/widgets/detail/profile_chart_axes.dart` -> profile chart axes and tooltip
 
 ### plan (gas planner)
 - `lib/features/plan/screens/plan_dive_screen.dart` -> interactive planner: preloads averages, recalculates live
@@ -336,6 +340,7 @@ with `screens/` and, if needed, `widgets/`).
 - `lib/features/dive_types/screens/dive_type_edit_screen.dart` -> create/edit type (name + tags + cylinders)
 - `lib/features/tank_presets/screens/tank_presets_screen.dart` -> cylinder type management (presets)
 - `lib/features/tank_presets/widgets/tank_preset_sheet.dart` -> create/edit cylinder type sheet
+- `lib/features/tank_presets/widgets/tank_material_toggle.dart` -> aluminium/steel selector
 
 Native (outside lib/), same channels `pandive/dc`, `pandive/dc/scan`,
 `pandive/dc/progress` on both platforms:

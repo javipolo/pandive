@@ -11,7 +11,7 @@ import 'package:pandive/core/widgets/labeled_field.dart';
 import 'package:pandive/core/widgets/save_action.dart';
 import 'package:pandive/features/tags/screens/tag_picker_screen.dart';
 import 'package:pandive/features/tags/widgets/tags_picker_field.dart';
-import 'package:pandive/features/dives/widgets/tank_edit_sheet.dart';
+import 'package:pandive/features/dives/widgets/editor/tank_edit_sheet.dart';
 import 'package:pandive/l10n/app_localizations.dart';
 
 class DiveTypeEditScreen extends StatefulWidget {
@@ -41,10 +41,8 @@ class _DiveTypeEditScreenState extends State<DiveTypeEditScreen> {
   }
 
   Future<void> _pickTags() async {
-    final r = await Navigator.of(context).push<List<Tag>>(MaterialPageRoute(
-        builder: (_) => TagPickerScreen(
-            db: widget.db, selectedIds: [for (final t in _tags) t.id])));
-    if (r != null) setState(() => _tags = r);
+    final r = await pickTags(context, widget.db, _tags);
+    if (r != null && mounted) setState(() => _tags = r);
   }
 
   void _save() {

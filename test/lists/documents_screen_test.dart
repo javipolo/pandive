@@ -1,0 +1,85 @@
+// Diver's documents: the list, one document and its expiry.
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:pandive/core/db/divemate_db.dart';
+import 'package:pandive/features/documents/screens/documents_screen.dart';
+import 'package:pandive/l10n/app_localizations_en.dart';
+
+import '../support/pump_screen.dart';
+import '../support/temp_logbook.dart';
+import '../support/wait_for.dart';
+
+void main() {
+  final t = AppLocalizationsEn();
+  late DivemateDb db;
+  late Directory dir;
+
+  setUp(() {
+    db = tempLogbook();
+    dir = Directory.systemTemp.createTempSync('pandive_docs');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    useAppDir(dir);
+  });
+
+  int add(String title, {DateTime? expires}) {
+    File('${dir.path}/documents/$title.jpg')
+      ..createSync(recursive: true)
+      ..writeAsBytesSync(const [0]);
+    return db.insertDocument(
+        title: title,
+        expires: expires != null,
+        expiryDate: expires,
+        fileName: '$title.jpg');
+  }
+
+  bool stored(String title) =>
+      File('${dir.path}/documents/$title.jpg').existsSync();
+
+  Future<void> open(WidgetTester tester) async {
+    // Not settled yet: a spinner turns until the images' folder is known.
+    await pumpScreen(tester, DocumentsScreen(db: db), settle: false);
+    await waitUntil(tester,
+        () => find.byType(CircularProgressIndicator).evaluate().isEmpty);
+  }
+
+  testWidgets('says which ones have expired', (tester) async {
+    final now = DateTime.now();
+    add('Insurance', expires: DateTime(now.year - 1));
+    add('Nitrox');
+    await open(tester);
+    expect(find.text('Insurance'), findsOneWidget);
+    expect(find.text('Nitrox'), findsOneWidget);
+    expect(find.textContaining(RegExp('expired', caseSensitive: false)), findsWidgets);
+  }, variant: onLinux);
+
+  testWidgets('a document can be edited, but not left without a title',
+      (tester) async {
+    final id = add('Nitrox');
+    await open(tester);
+    await tapText(tester, 'Nitrox');
+    await tapOn(tester, find.byTooltip(t.edit));
+    final title = find.widgetWithText(TextField, t.docTitle);
+    await tester.enterText(title, ' ');
+    await tapText(tester, t.save);
+    expect(find.text(t.docTitleRequired), findsOneWidget);
+    await tester.enterText(title, 'Trimix');
+    await tapText(tester, t.save);
+    expect(db.getDocument(id)!.title, 'Trimix');
+    expect(find.text('Trimix'), findsWidgets);
+  }, variant: onLinux);
+
+  testWidgets('deleting some deletes their images too', (tester) async {
+    add('Insurance');
+    add('Nitrox');
+    await open(tester);
+    await tester.longPress(find.text('Nitrox'));
+    await tester.pumpAndSettle();
+    await tapOn(tester, find.byTooltip(t.delete));
+    await tester.tap(find.widgetWithText(FilledButton, t.delete));
+    await waitUntil(tester, () => !stored('Nitrox'));
+    expect([for (final d in db.listDocuments()) d.title], ['Insurance']);
+    expect(stored('Insurance'), isTrue);
+  }, variant: onLinux);
+}

@@ -7,8 +7,8 @@ import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
 import 'package:pandive/core/models/models.dart';
-import 'package:pandive/features/dives/widgets/profile_chart_axes.dart';
-import 'package:pandive/features/dives/widgets/gas_segments.dart';
+import 'package:pandive/features/dives/widgets/detail/profile_chart_axes.dart';
+import 'package:pandive/features/dives/widgets/detail/gas_segments.dart';
 
 const _depth = PdfColor.fromInt(0xFF00677E);
 const _water = PdfColor.fromInt(0xFFBAD3D9);

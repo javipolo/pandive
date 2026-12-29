@@ -5,10 +5,10 @@ library;
 import 'package:material_ui/material_ui.dart';
 
 import 'package:pandive/core/models/models.dart';
-import 'package:pandive/features/dives/widgets/profile_chart.dart';
+import 'package:pandive/features/dives/widgets/detail/profile_chart.dart';
 import 'package:pandive/features/dives/logic/dive_facts.dart';
 import 'package:pandive/features/dives/logic/export/share_profile.dart';
-import 'package:pandive/features/dives/widgets/gas_segments.dart';
+import 'package:pandive/features/dives/widgets/detail/gas_segments.dart';
 import 'package:pandive/l10n/app_localizations.dart';
 
 class ProfileFullscreenScreen extends StatelessWidget {

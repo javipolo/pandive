@@ -9,6 +9,7 @@ import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/core/models/models.dart';
 import 'package:pandive/core/services/data_revision.dart';
 import 'package:pandive/core/widgets/confirm_dialog.dart';
+import 'package:pandive/core/widgets/multi_select.dart';
 import 'package:pandive/l10n/app_localizations.dart';
 
 class TrashScreen extends StatefulWidget {
@@ -45,13 +46,8 @@ class _TrashScreenState extends State<TrashScreen> {
     _refresh();
   }
 
-  void _toggleAll() => setState(() {
-        if (_selected.length == _dives.length) {
-          _selected.clear();
-        } else {
-          _selected.addAll(_dives.map((d) => d.id));
-        }
-      });
+  void _toggleAll() => setState(
+      () => toggleAllIn(_selected, _dives.map((d) => d.id)));
 
   @override
   Widget build(BuildContext context) {

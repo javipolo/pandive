@@ -10,6 +10,7 @@ import 'package:pandive/core/models/models.dart';
 import 'package:pandive/core/text/collate.dart';
 import 'package:pandive/core/widgets/name_dialog.dart';
 import 'package:pandive/features/buddies/logic/buddy_sort.dart';
+import 'package:pandive/features/buddies/widgets/buddy_sort_menu.dart';
 import 'package:pandive/l10n/app_localizations.dart';
 
 class BuddyPickerScreen extends StatefulWidget {
@@ -75,15 +76,9 @@ class _BuddyPickerScreenState extends State<BuddyPickerScreen> {
       appBar: AppBar(
         title: Text(t.selectBuddies),
         actions: [
-          PopupMenuButton<BuddySort>(
-            icon: const Icon(Icons.sort),
-            initialValue: _sort,
+          BuddySortMenu(
+            value: _sort,
             onSelected: (v) => setState(() => _sort = _lastSort = v),
-            itemBuilder: (_) => [
-              PopupMenuItem(value: BuddySort.name, child: Text(t.sortByName)),
-              PopupMenuItem(value: BuddySort.dives, child: Text(t.sortByDives)),
-              PopupMenuItem(value: BuddySort.recent, child: Text(t.sortRecent)),
-            ],
           ),
           TextButton.icon(
             onPressed: _confirm,

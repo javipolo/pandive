@@ -12,7 +12,7 @@ import 'package:pandive/core/services/share_file.dart';
 import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/core/models/models.dart';
 import 'package:pandive/core/widgets/progress_dialog.dart';
-import 'package:pandive/features/dives/widgets/export_selection_dialog.dart';
+import 'package:pandive/features/dives/widgets/list/export_selection_dialog.dart';
 import 'package:pandive/l10n/app_localizations.dart';
 
 /// Asks for a name (and whether to include profiles), creates a temp .ddb
