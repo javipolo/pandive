@@ -537,5 +537,6 @@
   "samplePeriodOriginal": "Original (cada {seconds} s)",
   "everySeconds": "Cada {seconds} s",
   "everyMinutes": "Cada {minutes} min",
-  "deleteNamedConfirm": "Vols esborrar \"{name}\"? Això no es pot desfer."
+  "deleteNamedConfirm": "Vols esborrar \"{name}\"? Això no es pot desfer.",
+  "nameRequired": "El nom és obligatori"
 }

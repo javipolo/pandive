@@ -4,6 +4,8 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pandive/core/db/divemate_db.dart';
 
+import 'new_dive.dart';
+
 void main() {
   late Directory tmp;
   late DivemateDb db;
@@ -21,7 +23,7 @@ void main() {
 
   List<int> dives(int n) => [
         for (var i = 1; i <= n; i++)
-          db.createDive(dateTime: DateTime(2024, 1, i, 10))
+          newDive(db, DateTime(2024, 1, i, 10))
       ];
   String? typeOf(int id) => db.getDive(id)?.diveType;
 

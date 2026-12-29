@@ -7,6 +7,8 @@ import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/core/geo/coords.dart';
 import 'package:pandive/core/models/models.dart';
 
+import 'new_dive.dart';
+
 void main() {
   final dbFile = File('DiveMate.ddb');
   if (!dbFile.existsSync()) {
@@ -90,8 +92,7 @@ void main() {
       final nextNum = w.nextDiveNumber();
       expect(nextNum, 731); // owner had up to 730
 
-      final id = w.createDive(
-        dateTime: DateTime(2026, 11, 12, 10, 30),
+      final id = newDive(w, DateTime(2026, 11, 12, 10, 30),
         place: 'Sitio de prueba',
         country: 'España',
         maxDepth: 30.5,

@@ -49,7 +49,11 @@ class _DiveTypeEditScreenState extends State<DiveTypeEditScreen> {
 
   void _save() {
     final name = _name.text.trim();
-    if (name.isEmpty) return;
+    if (name.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text(AppLocalizations.of(context).nameRequired)));
+      return;
+    }
     if (widget.type == null) {
       widget.db.addDiveType(name, _tanks, tags: _tags);
     } else {

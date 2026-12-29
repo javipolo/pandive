@@ -12,6 +12,7 @@ library;
 import 'package:pandive/core/db/chunked_writes.dart';
 import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/core/import/ssi_csv_fields.dart';
+import 'package:pandive/core/models/models.dart';
 
 export 'package:pandive/core/import/ssi_csv_fields.dart';
 
@@ -197,15 +198,19 @@ Future<({int added, int filled})> applySsiChanges(DivemateDb db,
 bool _fill(DivemateDb db, SsiPlanEntry e) {
   final d = e.dive;
   return e.matchId != null &&
-      db.fillDiveFromImport(e.matchId!,
-          placeName: d.site,
-          country: d.country,
-          maxDepth: d.depth,
-          durationMin: d.minutes,
-          computer: d.computer,
-          buddies: d.buddies,
-          tagNames: d.tags);
+      db.fillDiveFromImport(e.matchId!, _external(d, d.date));
 }
+
+ExternalDive _external(SsiDive d, DateTime when) => ExternalDive(
+      when: when,
+      place: d.site,
+      country: d.country,
+      maxDepth: d.depth,
+      durationMin: d.minutes,
+      buddies: d.buddies,
+      tags: d.tags,
+      computer: d.computer,
+    );
 
 bool _insert(DivemateDb db, SsiDive d) {
   var when = d.date;
@@ -214,16 +219,7 @@ bool _insert(DivemateDb db, SsiDive d) {
   while (!d.hasTime && db.hasDiveAt(when)) {
     when = when.add(const Duration(minutes: 1));
   }
-  return db.importExternalDive(
-    dateTime: when,
-    placeName: d.site,
-    country: d.country,
-    maxDepth: d.depth,
-    durationMin: d.minutes,
-    buddies: d.buddies,
-    tagNames: d.tags,
-    computer: d.computer,
-  );
+  return db.importExternalDive(_external(d, when));
 }
 
 /// Plan + import the new ones, headless (tests and scripts).

@@ -36,18 +36,16 @@ extension DivemateDbCopy on DivemateDb {
         for (final b in source.diveBuddies(id))
           if (b.name != _noName) b.name,
       ];
-      final newId = createDive(
-        dateTime: when,
-        number: number,
-        placeId: placeId,
-        place: place,
-        country: country,
+      final newId = _insertDive(when, number: number, {
+        'PlaceID': placeId,
+        'Place': place,
+        'Country': country,
         // The text may name buddies that aren't linked (old DiveMate dives).
-        buddy: dive.buddy ?? (buddies.isEmpty ? null : buddies.join(', ')),
-        buddyIds: buddies.isEmpty
+        'Buddy': dive.buddy ?? (buddies.isEmpty ? null : buddies.join(', ')),
+        'BuddyIDs': buddies.isEmpty
             ? null
             : buddies.map(findOrCreateBuddy).join(','),
-      );
+      });
       _copyColumns(source, 'Logbook', 'ID', id, newId,
           [..._dataColumns, if (withProfile) ..._profileColumns]);
       _copyTanks(source, id, newId);

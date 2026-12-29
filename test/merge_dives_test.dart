@@ -7,6 +7,8 @@ import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/core/models/models.dart';
 import 'package:sqlite3/sqlite3.dart';
 
+import 'new_dive.dart';
+
 void main() {
   late Directory tmp;
   late String path;
@@ -84,11 +86,9 @@ void main() {
   });
 
   test('dives without a profile keep average depth and temperature', () {
-    final a = db.createDive(
-        dateTime: DateTime(2024, 5, 1, 10),
+    final a = newDive(db, DateTime(2024, 5, 1, 10),
         durationMin: 30, avgDepth: 10, maxDepth: 20, waterTemp: 18);
-    final b = db.createDive(
-        dateTime: DateTime(2024, 5, 1, 10, 35),
+    final b = newDive(db, DateTime(2024, 5, 1, 10, 35),
         durationMin: 10, avgDepth: 6, maxDepth: 8, waterTemp: 16);
     final d = db.getDive(db.mergeDives([a, b], maxGapMin: 15))!;
     expect(d.avgDepth, closeTo(9, 0.01)); // weighted by time
@@ -98,10 +98,8 @@ void main() {
 
   test('buddies written as text are kept next to the linked ones', () {
     final bob = db.findOrCreateBuddy('Bob');
-    final a = db.createDive(
-        dateTime: DateTime(2024, 5, 1, 10), durationMin: 30, buddy: 'Anna');
-    final b = db.createDive(
-        dateTime: DateTime(2024, 5, 1, 10, 35),
+    final a = newDive(db, DateTime(2024, 5, 1, 10), durationMin: 30, buddy: 'Anna');
+    final b = newDive(db, DateTime(2024, 5, 1, 10, 35),
         durationMin: 10, buddy: 'Bob', buddyIds: '$bob');
     final id = db.mergeDives([a, b], maxGapMin: 15);
     expect(db.getDive(id)!.buddy, allOf(contains('Anna'), contains('Bob')));
@@ -113,10 +111,8 @@ void main() {
   });
 
   test('if it fails halfway nothing changes', () {
-    final a = db.createDive(
-        dateTime: DateTime(2024, 5, 1, 10), durationMin: 30, maxDepth: 5);
-    final b = db.createDive(
-        dateTime: DateTime(2024, 5, 1, 10, 35), durationMin: 10, maxDepth: 9);
+    final a = newDive(db, DateTime(2024, 5, 1, 10), durationMin: 30, maxDepth: 5);
+    final b = newDive(db, DateTime(2024, 5, 1, 10, 35), durationMin: 10, maxDepth: 9);
     sqlite3.open(path)
       ..execute('CREATE TRIGGER boom BEFORE UPDATE OF Status ON Logbook '
           "BEGIN SELECT RAISE(ABORT, 'boom'); END")

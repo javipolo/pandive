@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pandive/core/db/divemate_db.dart';
+import 'package:pandive/core/models/models.dart';
 import 'package:pandive/core/geo/coords.dart';
 import 'package:sqlite3/sqlite3.dart';
 
@@ -89,7 +90,7 @@ void main() {
             as String?);
 
     test('empty logbook writes decimal', () {
-      final id = db.createSite({'Place': 'A', 'Lat': 41.5, 'Lon': 2.5});
+      final id = db.createSite(SiteDraft(name: 'A', lat: 41.5, lon: 2.5));
       expect(rawLat(id), '41.500000');
       expect(db.coordStyle, CoordStyle.decimal);
     });
@@ -103,9 +104,10 @@ void main() {
       expect(db.coordStyle, CoordStyle.dms);
 
       // New site from the editor (decimal text) and an edit: stored as DMS.
-      final id = db.createSite({'Place': 'B', 'Lat': '41.7219', 'Lon': '-2.5'});
+      final id = db.createSite(SiteDraft(name: 'B', lat: 41.7219, lon: -2.5));
       expect(rawLat(id), '41°43\'18.84"N');
-      db.updateSite(id, {'Lat': '-8.5'});
+      db.updateSite(
+          id, SiteDraft.of(db.getSite(id)!).copyWith(lat: -8.5));
       expect(rawLat(id), '8°30\'0.00"S');
       // findOrCreateSite doesn't mistake DMS for "no coordinates".
       db.findOrCreateSite('Medes', lat: 1, lon: 1);
@@ -117,7 +119,7 @@ void main() {
       expect(parseLat('189°59\'60.00"N'), isNull);
       expect(parseLon('170°00\'0.00"W'), -170);
       expect(coordStyleOf('189°60\'0.00"N'), isNull);
-      final id = db.createSite({'Place': 'Real', 'Lat': 41.5, 'Lon': 2.5});
+      final id = db.createSite(SiteDraft(name: 'Real', lat: 41.5, lon: 2.5));
       db.convertCoordinates(CoordStyle.dms);
       raw((c) => c.execute('INSERT INTO Place (Place, Lat, Lon) VALUES (?,?,?)',
           ['Unknown', '189°60\'0.00"N', '170°00\'0.00"W']));
@@ -130,9 +132,9 @@ void main() {
     });
 
     test('convertCoordinates both ways', () {
-      db.createSite({'Place': 'A', 'Lat': 41.7219, 'Lon': -2.939192});
-      db.createSite({'Place': 'B', 'Lat': 10.0, 'Lon': 20.0});
-      db.createSite({'Place': 'No coords'});
+      db.createSite(SiteDraft(name: 'A', lat: 41.7219, lon: -2.939192));
+      db.createSite(SiteDraft(name: 'B', lat: 10.0, lon: 20.0));
+      db.createSite(SiteDraft(name: 'No coords'));
       expect(db.convertCoordinates(CoordStyle.dms), 2);
       expect(db.coordStyleCounts(),
           {CoordStyle.dms: 2, CoordStyle.decimal: 0});

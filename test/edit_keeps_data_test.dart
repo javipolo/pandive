@@ -14,6 +14,8 @@ import 'package:pandive/features/sites/screens/site_edit_screen.dart';
 import 'package:pandive/l10n/app_localizations.dart';
 import 'package:sqlite3/sqlite3.dart';
 
+import 'new_dive.dart';
+
 void main() {
   late Directory tmp;
   late DivemateDb db;
@@ -56,30 +58,29 @@ void main() {
 
   group('sites', () {
     test('changing only the country keeps the place on its dives', () {
-      final site = db.createSite({'Place': 'Medes', 'Country': 'X'});
-      final dive = db.createDive(
-          dateTime: DateTime(2024, 6, 1, 10),
+      final site = db.createSite(SiteDraft(name: 'Medes', country: 'X'));
+      final dive = newDive(db, DateTime(2024, 6, 1, 10),
           place: 'Medes', country: 'X', placeId: site);
-      db.updateSite(site, {'Country': 'Spain'});
+      SiteDraft stored() => SiteDraft.of(db.getSite(site)!);
+      db.updateSite(site, stored().copyWith(country: 'Spain'));
       expect(db.getDive(dive)!.place, 'Medes');
       expect(db.getDive(dive)!.country, 'Spain');
-      db.updateSite(site, {'Place': 'Illes Medes'});
+      db.updateSite(site, stored().copyWith(name: 'Illes Medes'));
       expect(db.getDive(dive)!.place, 'Illes Medes');
       expect(db.getDive(dive)!.country, 'Spain');
     });
 
     test('the list carries every field the editor writes back', () {
-      db.createSite({
-        'Place': 'Medes', 'WaterName': 'Mediterranean', 'Difficulty': '3',
-      });
+      db.createSite(SiteDraft(
+        name: 'Medes', waterName: 'Mediterranean',
+      ));
       final listed = db.listSites().single;
       expect(listed.waterName, 'Mediterranean');
-      expect(listed.difficulty, '3');
     });
 
     testWidgets('a coordinate typed with a decimal comma is saved',
         (tester) async {
-      final id = db.createSite({'Place': 'Medes'});
+      final id = db.createSite(SiteDraft(name: 'Medes'));
       await show(tester, SiteEditScreen(db: db, site: db.getSite(id)));
       await tester.enterText(find.byType(TextField).at(4), '42,05');
       await tester.enterText(find.byType(TextField).at(5), '3,22');
@@ -88,8 +89,18 @@ void main() {
       expect(db.getSite(id)!.lon, closeTo(3.22, 1e-6));
     });
 
+    testWidgets('a site needs a name: clearing it stops the save',
+        (tester) async {
+      final id = db.createSite(const SiteDraft(name: 'Medes'));
+      await show(tester, SiteEditScreen(db: db, site: db.getSite(id)));
+      await tester.enterText(find.byType(TextField).first, ' ');
+      await save(tester);
+      expect(find.byType(SiteEditScreen), findsOneWidget);
+      expect(db.getSite(id)!.name, 'Medes');
+    });
+
     testWidgets('an unreadable coordinate stops the save', (tester) async {
-      final id = db.createSite({'Place': 'Medes', 'Lat': 42.05, 'Lon': 3.22});
+      final id = db.createSite(SiteDraft(name: 'Medes', lat: 42.05, lon: 3.22));
       await show(tester, SiteEditScreen(db: db, site: db.getSite(id)));
       await tester.enterText(find.byType(TextField).at(4), 'north');
       await save(tester);
@@ -113,8 +124,7 @@ void main() {
   group('dives', () {
     testWidgets('editing keeps place and buddy text that is not linked',
         (tester) async {
-      final id = db.createDive(
-          dateTime: DateTime(2024, 6, 1, 10),
+      final id = newDive(db, DateTime(2024, 6, 1, 10),
           place: 'Old reef', country: 'Spain', buddy: 'Anna');
       await show(tester, DiveEditorScreen(db: db, dive: db.getDive(id)!));
       await save(tester);
@@ -143,9 +153,8 @@ void main() {
 
     testWidgets('saving without changes leaves the dive as it was',
         (tester) async {
-      final site = db.createSite({'Place': 'Medes'});
-      final id = db.createDive(
-          dateTime: DateTime(2024, 6, 1, 10),
+      final site = db.createSite(SiteDraft(name: 'Medes'));
+      final id = newDive(db, DateTime(2024, 6, 1, 10),
           place: 'Medes', placeId: site, maxDepth: 21.37, avgDepth: 11.123,
           durationMin: 56.78, waterTemp: 17.5, weight: 6, rating: 4);
       db.setDiveTanks(id, const [Cylinder(size: 12, pressureStart: 200)]);
@@ -165,7 +174,7 @@ void main() {
     testWidgets('editing from the detail screen shows the change',
         (tester) async {
       final id =
-          db.createDive(dateTime: DateTime(2024, 6, 1, 10), maxDepth: 20);
+          newDive(db, DateTime(2024, 6, 1, 10), maxDepth: 20);
       await show(tester,
           DiveDetailScreen(db: db, dives: [db.getDive(id)!], initialIndex: 0));
       await tester.tap(find.byIcon(Icons.edit));
@@ -180,7 +189,7 @@ void main() {
     });
 
     testWidgets('a dive without a date is not given one', (tester) async {
-      final id = db.createDive(dateTime: DateTime(2024, 6, 1, 10));
+      final id = newDive(db, DateTime(2024, 6, 1, 10));
       sqlite3.open('${tmp.path}/a.ddb')
         ..execute('UPDATE Logbook SET Divedate=NULL, Entrytime=NULL')
         ..dispose();
@@ -190,8 +199,7 @@ void main() {
     });
 
     testWidgets('a changed field is saved and the rest stays', (tester) async {
-      final id = db.createDive(
-          dateTime: DateTime(2024, 6, 1, 10), maxDepth: 20, durationMin: 56.78);
+      final id = newDive(db, DateTime(2024, 6, 1, 10), maxDepth: 20, durationMin: 56.78);
       await show(tester, DiveEditorScreen(db: db, dive: db.getDive(id)!));
       final label = AppLocalizations.of(
               tester.element(find.byType(DiveEditorScreen))).fieldMaxDepthM;
@@ -202,7 +210,7 @@ void main() {
     });
 
     testWidgets('if saving fails nothing is half written', (tester) async {
-      final id = db.createDive(dateTime: DateTime(2024, 6, 1, 10), maxDepth: 20);
+      final id = newDive(db, DateTime(2024, 6, 1, 10), maxDepth: 20);
       final tag = db.findOrCreateTag('wreck');
       db.setDiveTags(id, [Tag(id: tag, name: 'wreck')]);
       sqlite3.open('${tmp.path}/a.ddb')

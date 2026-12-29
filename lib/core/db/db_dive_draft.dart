@@ -2,10 +2,10 @@ part of 'divemate_db.dart';
 
 /// Saving what the dive editor produces ([DiveDraft]). All or nothing.
 extension DivemateDbDiveDraft on DivemateDb {
-  /// Creates a dive from [d] and returns its ID.
-  int createDiveFromDraft(DiveDraft d, {int? number}) => inTransaction(() {
-        final id = createDive(dateTime: d.when, number: number);
-        updateDive(id, _draftColumns(d));
+  /// Creates a dive from [d] ([number] defaults to the next one) and returns
+  /// its ID.
+  int createDive(DiveDraft d, {int? number}) => inTransaction(() {
+        final id = _insertDive(d.when, _draftColumns(d), number: number);
         setDivePort(id, d.port?.id);
         setDiveTags(id, d.tags);
         setDiveTanks(id, d.tanks);

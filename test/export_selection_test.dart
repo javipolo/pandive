@@ -15,14 +15,13 @@ void main() {
   setUp(() {
     tmp = Directory.systemTemp.createTempSync('pandive_expsel');
     src = DivemateDb.createEmpty('${tmp.path}/src.ddb');
-    src.importExternalDive(
-      dateTime: DateTime(2025, 6, 1, 10, 30),
-      placeName: 'Medas',
+    src.importExternalDive(ExternalDive(when: DateTime(2025, 6, 1, 10, 30),
+      place: 'Medas',
       lat: 42.05,
       lon: 3.22,
       comments: 'Mero enorme',
       buddies: ['Ana'],
-      tagNames: ['cueva'],
+      tags: ['cueva'],
       maxDepth: 25.7,
       durationMin: 50,
       waterTemp: 18,
@@ -31,9 +30,8 @@ void main() {
         for (var i = 0; i <= 10; i++)
           DiveSample(i * 60000, i == 0 || i == 10 ? 0 : 20, 18),
       ],
-      cylinders: const [Cylinder(size: 12)],
-    );
-    src.importExternalDive(dateTime: DateTime(2025, 6, 2, 10), placeName: 'X');
+      cylinders: const [Cylinder(size: 12)]));
+    src.importExternalDive(ExternalDive(when: DateTime(2025, 6, 2, 10), place: 'X'));
   });
   tearDown(() {
     src.close();

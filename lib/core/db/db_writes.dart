@@ -2,8 +2,9 @@ part of 'divemate_db.dart';
 
 /// Writes: editing and creating dives (follows DiveMate conventions).
 extension DivemateDbWrites on DivemateDb {
-  /// Updates editable fields of a dive. Sets `Updated` to the current
-  /// date. Respects UUID and Status. Ignores columns outside the allowlist.
+  /// Updates raw Logbook columns of a dive and its `Updated`. Ignores those
+  /// outside the allowlist. Screens go through [updateDiveFromDraft] or a
+  /// setter instead.
   void updateDive(int id, Map<String, Object?> fields) {
     final cols = fields.keys.where(_editableColumns.contains).toList();
     if (cols.isEmpty) return;
@@ -66,44 +67,26 @@ extension DivemateDbWrites on DivemateDb {
     }
   }
 
-  /// Creates a new dive (manual entry). Returns the generated ID. Generates
-  /// Number (if not given), UUID v4, Updated and Status=1, with the owner's DiverID.
-  /// Cylinders are added separately with setDiveTanks.
-  int createDive({
-    required DateTime dateTime,
-    int? number,
-    String? place,
-    String? country,
-    int? placeId,
-    double? maxDepth,
-    double? avgDepth,
-    double? durationMin,
-    double? waterTemp,
-    double? airTemp,
-    double? weight,
-    String? surfaceInterval,
-    int rating = 0,
-    String? buddy,
-    String? buddyIds,
-    String? comments,
-  }) {
-    final owner = ownerId ?? 1;
-    final num = number ?? nextDiveNumber();
-    final now = _nowStamp();
-
+  /// Inserts a dive with its identity (number, by default the next one; owner,
+  /// UUID, stamps) and the given data [columns]. Returns its ID. The one insert
+  /// that the editor, the download, the imports and the copies go through.
+  int _insertDive(DateTime? when, Map<String, Object?> columns, {int? number}) {
+    final all = <String, Object?>{
+      'Number': number ?? nextDiveNumber(),
+      'Divedate': when == null ? null : _sqlDate(when),
+      'Entrytime': when == null ? null : _sqlTime(when),
+      'DiverID': ownerId ?? 1,
+      'UUID': _uuid(),
+      'Updated': _nowStamp(),
+      'Status': 1,
+      ...columns,
+    };
     _db.execute(
-      'INSERT INTO Logbook (Number, Divedate, Entrytime, DiverID, UUID, '
-      'Updated, Status, Place, Country, PlaceID, Depth, DepthAvg, Divetime, '
-      'Watertemp, Airtemp, Weight, Surfint, Rating, Buddy, BuddyIDs, Comments) '
-      'VALUES (?,?,?,?,?,?,1,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
-      [
-        num, _sqlDate(dateTime), _sqlTime(dateTime), owner, _uuid(), now,
-        place, country, placeId, maxDepth, avgDepth, durationMin, waterTemp,
-        airTemp, weight, surfaceInterval, rating, buddy, buddyIds, comments,
-      ],
-    );
+        'INSERT INTO Logbook (${all.keys.join(', ')}) '
+        'VALUES (${List.filled(all.length, '?').join(', ')})',
+        [...all.values]);
     final id = _db.lastInsertRowId;
-    clearDiveAssoc(id); // in case an ID with orphan rows is reused
+    clearDiveAssoc(id); // SQLite may reuse an ID that left orphan rows
     return id;
   }
 }

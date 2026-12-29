@@ -537,5 +537,6 @@
   "samplePeriodOriginal": "Jatorrizkoa ({seconds} s-ro)",
   "everySeconds": "{seconds} s-ro",
   "everyMinutes": "{minutes} min-ro",
-  "deleteNamedConfirm": "\"{name}\" ezabatu? Ezin da desegin."
+  "deleteNamedConfirm": "\"{name}\" ezabatu? Ezin da desegin.",
+  "nameRequired": "Izena beharrezkoa da"
 }

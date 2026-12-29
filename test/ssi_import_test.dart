@@ -6,6 +6,8 @@ import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/core/import/ssi_csv_import.dart';
 import 'package:pandive/core/models/models.dart';
 
+import 'new_dive.dart';
+
 const _header = '"inmersión #","Lugar de buceo","País","Fecha / Tiempo",'
     '"Tipo de actividad de buceo","Inmersión de especialidad",'
     '"Tipo de inmersión","Duración","Profundidad",'
@@ -147,7 +149,7 @@ void main() {
     });
 
     test('no duplica un buceo descargado del ordenador (con hora real)', () async {
-      db.createDive(dateTime: DateTime(2026, 4, 15, 10, 12));
+      newDive(db, DateTime(2026, 4, 15, 10, 12));
       final id = db.listDives().single.id;
       db.updateDive(id, {'Depth': 21.3, 'Divetime': 57.0});
       final r = await importSsiCsv(
@@ -160,7 +162,7 @@ void main() {
     });
 
     test('con hora: igual perfil pero a horas lejanas no es duplicado', () async {
-      db.createDive(dateTime: DateTime(2026, 4, 15, 10, 12));
+      newDive(db, DateTime(2026, 4, 15, 10, 12));
       db.updateDive(db.listDives().single.id, {'Depth': 21.0, 'Divetime': 56.0});
       String row(String t) =>
           _row(1, 'X', '15. Apr 2026 $t', '56 min', '21 m');
@@ -173,8 +175,8 @@ void main() {
     test('desfase de ~1 h y diferencias entre ordenadores; elige la más parecida', () async {
       // Two of your dives that day; the CSV has the 10:31 one with a 1 h
       // offset (11:32) and readings from another computer.
-      db.createDive(dateTime: DateTime(2025, 11, 20, 9, 5));
-      db.createDive(dateTime: DateTime(2025, 11, 20, 10, 31));
+      newDive(db, DateTime(2025, 11, 20, 9, 5));
+      newDive(db, DateTime(2025, 11, 20, 10, 31));
       final ds = db.listDives(); // most recent first
       db.updateDive(ds[0].id, {'Depth': 32.2, 'Divetime': 83.8});
       db.updateDive(ds[1].id, {'Depth': 31.0, 'Divetime': 80.0});
@@ -188,7 +190,7 @@ void main() {
     });
 
     test('plan: marca existentes sin escribir; importa solo lo elegido', () async {
-      db.createDive(dateTime: DateTime(2026, 4, 15, 10, 12));
+      newDive(db, DateTime(2026, 4, 15, 10, 12));
       db.updateDive(db.listDives().single.id, {'Depth': 21.0, 'Divetime': 56.0});
       final csv = _header +
           _row(1, 'A', '15. Apr 2026 10:10', '56 min', '21 m') +
@@ -208,7 +210,7 @@ void main() {
 
     test('completar: rellena lo vacío, suma compañeros/tags y mantiene el resto',
         () async {
-      final id = db.createDive(dateTime: DateTime(2026, 4, 15, 10, 12));
+      final id = newDive(db, DateTime(2026, 4, 15, 10, 12));
       db.updateDive(id, {'Depth': 22.4, 'Divetime': 55.0, 'Buddy': 'Luis',
           'BuddyIDs': '${db.findOrCreateBuddy('Luis')}'});
       db.setDiveTanks(id, [const Cylinder(size: 15, pressureStart: 200, o2: 32)]);

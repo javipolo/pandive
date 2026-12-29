@@ -92,12 +92,8 @@ int applyEnrich(DivemateDb db, Map<int, DiveMatch> matches, Set<int> selected,
     final m = matches[id];
     if (m == null) continue;
     if (m.place != null && m.place!.trim().isNotEmpty) {
-      db.updateDive(id, {
-        'PlaceID': db.findOrCreateSite(m.place!,
-            country: m.country, lat: m.lat, lon: m.lon),
-        'Place': m.place,
-        'Country': m.country,
-      });
+      db.setDivePlace(id, m.place!,
+          country: m.country, lat: m.lat, lon: m.lon);
     }
     if (buddy != null && buddy.trim().isNotEmpty) {
       db.addDiveBuddies(id, [buddy]);

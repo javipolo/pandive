@@ -9,6 +9,7 @@ import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/core/geo/coords.dart';
 import 'package:pandive/core/models/models.dart';
 import 'package:pandive/core/widgets/labeled_field.dart';
+import 'package:pandive/core/widgets/save_action.dart';
 import 'package:pandive/features/dives/screens/tag_picker_screen.dart';
 import 'package:pandive/features/dives/widgets/tags_picker_field.dart';
 import 'package:pandive/features/sites/screens/map_picker_screen.dart';
@@ -54,26 +55,31 @@ class _SiteEditScreenState extends State<SiteEditScreen> {
   }
 
   void _save() {
+    final t = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    if (_s(_name) == null) {
+      messenger.showSnackBar(SnackBar(content: Text(t.nameRequired)));
+      return;
+    }
     final lat = parseLat(_lat.text), lon = parseLon(_lon.text);
     // Not readable as a coordinate: say so instead of saving it as empty.
     if ((lat == null && _s(_lat) != null) || (lon == null && _s(_lon) != null)) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text(AppLocalizations.of(context).invalidCoordinates)));
+      messenger.showSnackBar(SnackBar(content: Text(t.invalidCoordinates)));
       return;
     }
-    final map = <String, Object?>{
-      'Place': _s(_name),
-      'Country': _s(_country),
-      'WaterName': _s(_water),
-      'Region': _s(_region),
-      'Lat': lat,
-      'Lon': lon,
-    };
+    final draft = SiteDraft(
+      name: _s(_name),
+      country: _s(_country),
+      waterName: _s(_water),
+      region: _s(_region),
+      lat: lat,
+      lon: lon,
+    );
     final int id;
     if (widget.site == null) {
-      id = widget.db.createSite(map);
+      id = widget.db.createSite(draft);
     } else {
-      widget.db.updateSite(widget.site!.id, map);
+      widget.db.updateSite(widget.site!.id, draft);
       id = widget.site!.id;
     }
     widget.db.setSiteTags(id, _tags);
@@ -87,13 +93,7 @@ class _SiteEditScreenState extends State<SiteEditScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(site == null ? t.newSite : t.editSite),
-        actions: [
-          TextButton.icon(
-            onPressed: _save,
-            icon: const Icon(Icons.check),
-            label: Text(t.save),
-          ),
-        ],
+        actions: [SaveAction(saving: false, onSave: _save)],
       ),
       body: ListView(
         padding: const EdgeInsets.all(16),

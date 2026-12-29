@@ -48,7 +48,9 @@ extension DivemateDbPorts on DivemateDb {
     return _db.lastInsertRowId;
   }
 
-  void updatePort(int id, String name, {double? lat, double? lon}) =>
+  /// Replaces the port's data (null coordinates clear them).
+  void updatePort(int id, String name,
+          {required double? lat, required double? lon}) =>
       _db.execute(
         'UPDATE PandivePort SET Name=?, Lat=?, Lon=?, Updated=? WHERE Id=?',
         [name.trim(), lat, lon, _nowStamp(), id],

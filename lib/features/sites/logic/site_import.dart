@@ -15,17 +15,17 @@ class SiteImport {
   final String name;
   final SiteImportAction action;
   final int? existingId; // site to modify (null if add)
-  final Map<String, Object?> fields; // Place columns to write
+  final SiteDraft site; // the site as it will be left
+  final List<SiteField> changed; // what the file adds or changes, for display
   const SiteImport(
       {required this.name,
       required this.action,
       this.existingId,
-      required this.fields});
-
-  /// Labels of the fields that change (for display), without "Place".
-  List<String> get changedKeys =>
-      fields.keys.where((k) => k != 'Place').toList();
+      required this.site,
+      required this.changed});
 }
+
+enum SiteField { country, region, latitude, longitude }
 
 String _norm(String? s) => foldAccents((s ?? '').trim().toLowerCase());
 bool _sameNum(double? a, double? b) =>
@@ -57,40 +57,34 @@ List<SiteImport> planSiteImport(DivemateDb db, String jsonStr) {
           : matches.first;
     }
 
-    if (target == null) {
-      final fields = <String, Object?>{'Place': name};
-      if (country != null && country.isNotEmpty) fields['Country'] = country;
-      if (region != null && region.isNotEmpty) fields['Region'] = region;
-      if (lat != null) fields['Lat'] = lat.toStringAsFixed(6);
-      if (lon != null) fields['Lon'] = lon.toStringAsFixed(6);
-      out.add(SiteImport(
-          name: name, action: SiteImportAction.add, fields: fields));
-    } else {
-      final fields = <String, Object?>{};
-      if (country != null &&
-          country.isNotEmpty &&
-          _norm(country) != _norm(target.country)) {
-        fields['Country'] = country;
-      }
-      if (region != null &&
-          region.isNotEmpty &&
-          _norm(region) != _norm(target.region)) {
-        fields['Region'] = region;
-      }
-      if (lat != null && !_sameNum(lat, target.lat)) {
-        fields['Lat'] = lat.toStringAsFixed(6);
-      }
-      if (lon != null && !_sameNum(lon, target.lon)) {
-        fields['Lon'] = lon.toStringAsFixed(6);
-      }
-      if (fields.isNotEmpty) {
-        out.add(SiteImport(
-            name: name,
-            action: SiteImportAction.modify,
-            existingId: target.id,
-            fields: fields));
-      }
-    }
+    // Only what the file has and differs from the site as it is.
+    String? newText(String? v, String? old) =>
+        v == null || v.isEmpty || _norm(v) == _norm(old) ? null : v;
+    double? newCoord(double? v, double? old) => v == null || _sameNum(v, old)
+        ? null
+        : double.parse(v.toStringAsFixed(6));
+    final newCountry = newText(country, target?.country);
+    final newRegion = newText(region, target?.region);
+    final newLat = newCoord(lat, target?.lat);
+    final newLon = newCoord(lon, target?.lon);
+    final changed = [
+      if (newCountry != null) SiteField.country,
+      if (newRegion != null) SiteField.region,
+      if (newLat != null) SiteField.latitude,
+      if (newLon != null) SiteField.longitude,
+    ];
+    if (target != null && changed.isEmpty) continue;
+    out.add(SiteImport(
+        name: name,
+        action: target == null ? SiteImportAction.add : SiteImportAction.modify,
+        existingId: target?.id,
+        site: (target == null ? SiteDraft(name: name) : SiteDraft.of(target))
+            .copyWith(
+                country: newCountry,
+                region: newRegion,
+                lat: newLat,
+                lon: newLon),
+        changed: changed));
   }
   return out;
 }
@@ -100,9 +94,9 @@ int applySiteImport(DivemateDb db, Iterable<SiteImport> selected) {
   var n = 0;
   for (final si in selected) {
     if (si.action == SiteImportAction.add) {
-      db.createSite(si.fields);
+      db.createSite(si.site);
     } else if (si.existingId != null) {
-      db.updateSite(si.existingId!, si.fields);
+      db.updateSite(si.existingId!, si.site);
     }
     n++;
   }

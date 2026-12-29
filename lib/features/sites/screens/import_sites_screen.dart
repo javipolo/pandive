@@ -36,12 +36,11 @@ class _ImportSitesScreenState extends State<ImportSitesScreen> {
   List<SiteImport> get _chosen =>
       [for (final i in _visibleIdx) if (_sel.contains(i)) widget.entries[i]];
 
-  String _fieldLabel(String key, AppLocalizations t) => switch (key) {
-        'Country' => t.fieldCountry,
-        'Region' => t.fieldRegion,
-        'Lat' => t.latitude,
-        'Lon' => t.longitude,
-        _ => key,
+  String _fieldLabel(SiteField f, AppLocalizations t) => switch (f) {
+        SiteField.country => t.fieldCountry,
+        SiteField.region => t.fieldRegion,
+        SiteField.latitude => t.latitude,
+        SiteField.longitude => t.longitude,
       };
 
   Future<void> _apply() async {
@@ -103,7 +102,7 @@ class _ImportSitesScreenState extends State<ImportSitesScreen> {
                             title: Text(e.name),
                             subtitle: Text(
                                 '${isAdd ? t.importAdd : t.importModify} · '
-                                '${e.changedKeys.map((k) => _fieldLabel(k, t)).join(', ')}'),
+                                '${e.changed.map((k) => _fieldLabel(k, t)).join(', ')}'),
                             secondary: Icon(isAdd
                                 ? Icons.add_location_alt
                                 : Icons.edit_location_alt),

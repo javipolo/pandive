@@ -537,5 +537,6 @@
   "samplePeriodOriginal": "Original (cada {seconds} s)",
   "everySeconds": "Cada {seconds} s",
   "everyMinutes": "Cada {minutes} min",
-  "deleteNamedConfirm": "¿Eliminar \"{name}\"? No se puede deshacer."
+  "deleteNamedConfirm": "¿Eliminar \"{name}\"? No se puede deshacer.",
+  "nameRequired": "El nombre es obligatorio"
 }

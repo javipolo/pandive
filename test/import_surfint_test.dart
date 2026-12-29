@@ -57,10 +57,9 @@ void main() {
     test('external import keeps the given value or leaves it empty', () {
       final d0 = DateTime(2024, 1, 1, 10), d1 = DateTime(2024, 1, 2, 9);
       final d2 = DateTime(2024, 1, 3, 9);
-      db.importExternalDive(dateTime: d0, durationMin: 60);
-      db.importExternalDive(
-          dateTime: d1, durationMin: 60, surfaceInterval: '22:00');
-      db.importExternalDive(dateTime: d2, durationMin: 60);
+      db.importExternalDive(ExternalDive(when: d0, durationMin: 60));
+      db.importExternalDive(ExternalDive(when: d1, durationMin: 60, surfaceInterval: '22:00'));
+      db.importExternalDive(ExternalDive(when: d2, durationMin: 60));
       expect(si(d1), '22:00');
       expect(si(d2), isNull); // not computed: Tools → Fill surface intervals
     });

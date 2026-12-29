@@ -89,16 +89,17 @@ Future<int> importSubsurfaceXml(DivemateDb db, String xml,
   if (isUddf(xml)) return importUddf(db, xml, onProgress: onProgress);
   final sitesDoc = xmlSection(xml, 'divesites');
   final sites = sitesDoc == null ? <String, _Site>{} : _readSites(sitesDoc);
-  return importXmlDives(db, xml, (d) => _importOne(db, d, sites),
+  return importXmlDives(db, xml, (d) => _readDive(d, sites),
       onProgress: onProgress);
 }
 
-bool _importOne(DivemateDb db, XmlElement dive, Map<String, _Site> sites) {
+/// The dive as read; null if it has no usable date.
+ExternalDive? _readDive(XmlElement dive, Map<String, _Site> sites) {
   final date = dive.getAttribute('date');
   final time = dive.getAttribute('time') ?? '00:00:00';
-  if (date == null) return false;
+  if (date == null) return null;
   final dt = DateTime.tryParse('${date}T$time');
-  if (dt == null) return false;
+  if (dt == null) return null;
 
   final site = _diveSite(dive, sites);
   final dur = dive.getAttribute('duration');
@@ -149,22 +150,21 @@ bool _importOne(DivemateDb db, XmlElement dive, Map<String, _Site> sites) {
   final maxDepth = _num(depth?.getAttribute('max')) ??
       (samples.isEmpty ? null : samples.map((s) => s.depth).reduce(max));
 
-  return db.importExternalDive(
-    dateTime: dt,
-    placeName: site?.name,
+  return ExternalDive(
+    when: dt,
+    place: site?.name,
     country: site?.country,
     lat: site?.lat,
     lon: site?.lon,
     comments: notes.isEmpty ? null : notes,
     buddies: buddies,
-    tagNames: tags,
+    tags: tags,
     maxDepth: maxDepth,
     avgDepth: _num(depth?.getAttribute('mean')),
     durationMin: dur == null ? null : _secs(dur) / 60.0,
     waterTemp: _num(temps?.getAttribute('water')),
     airTemp: _num(temps?.getAttribute('air')),
     computer: dc?.getAttribute('model'),
-    o2: cylinders.isNotEmpty ? cylinders.first.o2 : null,
     samples: samples,
     cylinders: cylinders,
     surfaceInterval: surfSecs > 0 ? formatSurfint(surfSecs ~/ 60) : null,

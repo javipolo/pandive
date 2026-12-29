@@ -58,7 +58,7 @@ with `screens/` and, if needed, `widgets/`).
 - `lib/core/db/db_profile.dart` -> profile decode (depth/temperature)
 - `lib/core/db/db_stats.dart` -> aggregate stats + personalRecords
 - `lib/core/db/db_writes.dart` -> writes: edit and create dives
-- `lib/core/db/db_dive_draft.dart` -> save the dive editor's DiveDraft: create, or write only what changed
+- `lib/core/db/db_dive_draft.dart` -> createDive / updateDiveFromDraft (DiveDraft): writes only what changed
 - `lib/core/db/db_import.dart` -> import downloaded dives (dedupe, Profile4 deco, gas)
 - `lib/core/db/db_encode.dart` -> encode profiles to DiveMate format (Profile/Profile2/Profile4); _decoFlag (Logbook.Deco)
 - `lib/core/db/db_sync.dart` -> per-dive fingerprint + sync point (debug) +
@@ -104,9 +104,13 @@ with `screens/` and, if needed, `widgets/`).
 - `lib/core/models/models.dart` -> barrel: re-exports all models
 - `lib/core/models/dive.dart` -> dive (Logbook row)
 - `lib/core/models/dive_draft.dart` -> DiveDraft: the editable part of a dive, as the editor handles it
+- `lib/core/models/external_dive.dart` -> ExternalDive: a dive read from another program's file, before importing it
 - `lib/core/models/dive_profile.dart` -> sampled profile (times/depths/temps)
 - `lib/core/models/cylinder.dart` -> cylinder/mix (+ gas label)
 - `lib/core/models/dive_site.dart` -> dive site with dive count
+- `lib/core/models/site_draft.dart` -> SiteDraft: the editable part of a site
+- `lib/core/models/buddy.dart` -> buddy (name, dive count, last dive)
+- `lib/core/models/tank_preset.dart` -> reusable cylinder type (name, litres, material)
 - `lib/core/models/dive_computer_ref.dart` -> saved dive computer (MAC+name+model)
 - `lib/core/models/dive_type.dart` -> dive type (name + cylinder template + inherited tags)
 - `lib/core/models/tag.dart` -> tag + InheritedTag/TagSource (tag a dive gets from its site or dive type)
@@ -125,6 +129,7 @@ with `screens/` and, if needed, `widgets/`).
 - `lib/core/widgets/star_rating.dart` -> star rating selector
 - `lib/core/widgets/date_time_field.dart` -> date+time picker (ListTile)
 - `lib/core/widgets/selection_bar.dart` -> action bar in selection (batch) mode
+- `lib/core/widgets/option_dialog.dart` -> confirmation dialog with an optional checkbox
 - `lib/core/widgets/multi_select.dart` -> MultiSelect mixin: selection mode of a list (start/toggle/all/clear)
 - `lib/core/widgets/rename_delete_menu.dart` -> "⋮" row menu with rename and delete
 - `lib/core/widgets/confirm_dialog.dart` -> confirmation dialog; confirmDelete (one item, by name)
@@ -140,6 +145,7 @@ with `screens/` and, if needed, `widgets/`).
 - `lib/features/home/screens/home_screen.dart` -> shell with tabs and menu
 - `lib/features/home/widgets/home_nav_bar.dart` -> bottom bar (Dives/Sites/Buddies)
 - `lib/features/home/widgets/home_app_bar.dart` -> AppBar: title/search + actions (sync, search, map/sort, collapse)
+- `lib/features/home/widgets/search_results_bar.dart` -> result count of the current tab under the search bar
 - `lib/features/home/widgets/home_tabs.dart` -> tabs (IndexedStack); listens to data_revision for soft refresh
 - `lib/features/home/widgets/home_drawer.dart` -> side menu (Tags/Equipment/Stats + Trips/Documents/Tools/Backup/Settings; no Documents on web)
 
@@ -167,6 +173,7 @@ with `screens/` and, if needed, `widgets/`).
 - `lib/features/settings/screens/tools_screen.dart` -> tools: renumber dives, fill surface intervals, import hashtags, export DDB/Subsurface, import SSI CSV, Cleanup section, trash, debug sync (from drawer; on web only the logbook-only tools, no import/export, fill from .ddb or debug)
 - `lib/features/settings/screens/about_screen.dart` -> about / contact: description + report email (mailto, from drawer), links to repo and releases, update card
 - `lib/features/settings/screens/fill_from_ddb_screen.dart` -> fills own dives by matching against a buddy's .ddb (site + a chosen buddy)
+- `lib/features/settings/widgets/fill_dive_checklist.dart` -> grouped list of our dives with the matching one, to tick
 - `lib/features/settings/logic/import_dives.dart` -> plan (new/duplicate by date/time) + copy of selected dives from another .ddb (profile/site/buddies/tags/cylinders) with summary (DdbImportResult)
 - `lib/features/settings/logic/import_from_file.dart` -> imports from a path (SSI CSV / sites JSON / .ssrf), detectIncomingKind (by content) + openIncomingFile: routes a shared/opened file to its import or the .ddb preview
 - `lib/features/settings/logic/enrich_logbook.dart` -> matches by date/time with a buddy's .ddb; copies the site and adds a buddy

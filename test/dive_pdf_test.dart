@@ -48,14 +48,13 @@ void main() {
   });
 
   Dive fullDive({String notes = 'Mero enorme a 25 m 🐟\r\nCorriente suave.'}) {
-    db.importExternalDive(
-      dateTime: DateTime(2026, 6, 1, 10, 30),
-      placeName: 'Medas · El Dofí',
+    db.importExternalDive(ExternalDive(when: DateTime(2026, 6, 1, 10, 30),
+      place: 'Medas · El Dofí',
       lat: 42.0469,
       lon: 3.2264,
       comments: notes,
       buddies: ['Ana', 'Iñaki'],
-      tagNames: ['cueva', 'reserva'],
+      tags: ['cueva', 'reserva'],
       maxDepth: 28.5,
       durationMin: 49,
       samples: _samples,
@@ -65,8 +64,7 @@ void main() {
       cylinders: const [
         Cylinder(size: 15, pressureStart: 210, pressureEnd: 60, o2: 32),
         Cylinder(size: 11.1, o2: 50, name: 'Deco', material: TankMaterial.aluminium),
-      ],
-    );
+      ]));
     return db.listDives().first;
   }
 
@@ -98,14 +96,12 @@ void main() {
   });
 
   test('table of samples longer than 20 pages', () async {
-    db.importExternalDive(
-      dateTime: DateTime(2026, 6, 2, 9),
+    db.importExternalDive(ExternalDive(when: DateTime(2026, 6, 2, 9),
       maxDepth: 20,
       durationMin: 60,
       samples: [
         for (var i = 0; i < 1800; i++) DiveSample(i * 2000, 20, 15, ndl: 40),
-      ],
-    );
+      ]));
     final dive = db.listDives().first;
     final without = await buildDivePdf(db: db, dive: dive, t: t);
     final withData = await buildDivePdf(db: db, dive: dive, t: t, withData: true);
@@ -150,9 +146,8 @@ void main() {
   });
 
   testWidgets('from the detail button, offline', (tester) async {
-    db.importExternalDive(
-      dateTime: DateTime(2026, 6, 1, 10, 30),
-      placeName: 'Medas',
+    db.importExternalDive(ExternalDive(when: DateTime(2026, 6, 1, 10, 30),
+      place: 'Medas',
       lat: 42.0469,
       lon: 3.2264,
       maxDepth: 20,
@@ -161,8 +156,7 @@ void main() {
         for (var i = 0; i <= 30; i++)
           DiveSample(
               i * 60000, i == 0 || i == 30 ? 0 : 20, 15),
-      ],
-    );
+      ]));
     final shared = <Object?>[];
     final messenger = tester.binding.defaultBinaryMessenger;
     const share = MethodChannel('dev.fluttercommunity.plus/share');

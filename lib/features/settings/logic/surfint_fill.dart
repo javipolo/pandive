@@ -49,6 +49,6 @@ List<SurfintFillEntry> planSurfintFill(DivemateDb db) {
 Future<int> applySurfintFill(DivemateDb db, List<SurfintFillEntry> entries,
         {void Function(int done, int total)? onProgress}) =>
     writeInChunks(db, entries, chunk: 100, onProgress: onProgress, (e) {
-      db.updateDive(e.dive.id, {'Surfint': formatSurfint(e.minutes)});
+      db.setSurfaceInterval(e.dive.id, e.minutes);
       return true;
     });

@@ -6,6 +6,7 @@ import 'package:archive/archive.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pandive/core/db/divemate_db.dart';
+import 'package:pandive/core/models/models.dart';
 import 'package:pandive/core/services/backup_util.dart';
 import 'package:pandive/core/services/drive_backup.dart';
 import 'package:pandive/core/services/sync_controller.dart';
@@ -13,6 +14,7 @@ import 'package:pandive/core/settings/settings.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqlite3/sqlite3.dart';
 
+import 'new_dive.dart';
 import 'fake_drive.dart';
 
 void main() {
@@ -33,7 +35,7 @@ void main() {
     path = '${tmp.path}/logbook.ddb';
     DivemateDb.createEmpty(path).close();
     db = DivemateDb.open(path);
-    db.createDive(dateTime: DateTime(2024, 1, 1, 10), place: 'Mine');
+    newDive(db, DateTime(2024, 1, 1, 10), place: 'Mine');
     SharedPreferences.setMockInitialValues({});
     settings = await Settings.load();
     await settings.setDbPath(path);
@@ -50,7 +52,8 @@ void main() {
   List<int> logbook(String place) {
     final p = '${tmp.path}/other.ddb';
     final other = DivemateDb.createEmpty(p)
-      ..createDive(dateTime: DateTime(2024, 2, 2, 10), place: place)
+      ..importExternalDive(
+          ExternalDive(when: DateTime(2024, 2, 2, 10), place: place))
       ..close();
     expect(other, isNotNull);
     final bytes = File(p).readAsBytesSync();
@@ -118,7 +121,7 @@ void main() {
     test('only backs up again if the logbook changed', () async {
       expect(await svc.backupIfChanged(settings), isTrue);
       expect(await svc.backupIfChanged(settings), isFalse);
-      db.createDive(dateTime: DateTime(2024, 1, 2, 10));
+      newDive(db, DateTime(2024, 1, 2, 10));
       expect(await svc.backupIfChanged(settings), isTrue);
     });
 
@@ -135,7 +138,7 @@ void main() {
       await c.sync();
       expect(c.status, SyncStatus.synced);
       final first = fake.named(syncFileName)!.bytes;
-      db.createDive(dateTime: DateTime(2024, 1, 2, 10));
+      newDive(db, DateTime(2024, 1, 2, 10));
       await c.sync();
       expect(c.status, SyncStatus.synced);
       expect(fake.named(syncFileName)!.bytes, isNot(first));
@@ -208,7 +211,7 @@ void main() {
       await c.sync();
       fake.named(syncFileName)!.bytes = GZipEncoder().encodeBytes(logbook('Theirs'));
       onDownload(syncFileName,
-          () => db.createDive(dateTime: DateTime(2024, 1, 3, 10), place: 'New'));
+          () => newDive(db, DateTime(2024, 1, 3, 10), place: 'New'));
       await c.sync();
       expect(c.status, SyncStatus.diverged);
       expect(places(), containsAll(['Mine', 'New']));

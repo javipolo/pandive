@@ -6,6 +6,8 @@ import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/core/models/models.dart';
 import 'package:sqlite3/sqlite3.dart';
 
+import 'new_dive.dart';
+
 void main() {
   late Directory tmp;
   late String path;
@@ -26,7 +28,7 @@ void main() {
   const real = Cylinder(size: 15, pressureStart: 200, pressureEnd: 70, o2: 32);
 
   int dive(int day, List<Cylinder> tanks) {
-    final id = db.createDive(dateTime: DateTime(2024, 1, day, 10));
+    final id = newDive(db, DateTime(2024, 1, day, 10));
     db.setDiveTanks(id, tanks);
     return id;
   }

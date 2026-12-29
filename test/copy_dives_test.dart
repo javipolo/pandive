@@ -11,6 +11,7 @@ import 'package:pandive/core/export/ddb_export.dart';
 import 'package:pandive/features/settings/logic/import_dives.dart';
 import 'package:sqlite3/sqlite3.dart' show sqlite3;
 
+import 'new_dive.dart';
 import 'original_ddb.dart';
 
 void main() {
@@ -156,9 +157,9 @@ void main() {
   test('trip dates, port uses and tagged dives only count live dives', () {
     final db = DivemateDb.createEmpty(srcPath);
     addTearDown(db.close);
-    final kept = db.createDive(dateTime: DateTime(2024, 6, 2, 10));
-    final other = db.createDive(dateTime: DateTime(2024, 6, 3, 10));
-    final gone = db.createDive(dateTime: DateTime(2020, 1, 1, 10));
+    final kept = newDive(db, DateTime(2024, 6, 2, 10));
+    final other = newDive(db, DateTime(2024, 6, 3, 10));
+    final gone = newDive(db, DateTime(2020, 1, 1, 10));
     final trip = db.createTrip('Medes');
     final port = db.createPort('Estartit');
     final tag = db.findOrCreateTag('cave');
@@ -179,10 +180,9 @@ void main() {
   test('cleaning up unused sites and buddies keeps those still referenced', () {
     final db = DivemateDb.createEmpty(srcPath);
     addTearDown(db.close);
-    final site = db.createSite({'Place': 'Medes'});
+    final site = db.createSite(SiteDraft(name: 'Medes'));
     final ana = db.findOrCreateBuddy('Ana');
-    final id = db.createDive(
-        dateTime: DateTime(2024, 6, 2, 10),
+    final id = newDive(db, DateTime(2024, 6, 2, 10),
         place: 'Medes',
         placeId: site,
         buddy: 'Ana',
@@ -190,7 +190,7 @@ void main() {
     final trip = db.createTrip('Medes');
     db.setTripBuddies(trip, [db.findOrCreateBuddy('Luis')]);
     db
-      ..createSite({'Place': 'Unused'})
+      ..createSite(SiteDraft(name: 'Unused'))
       ..findOrCreateBuddy('Unused')
       ..deleteDives([id]); // in the trash: it can still be restored
     expect(db.purgeUnusedSites(), 1);

@@ -10,6 +10,7 @@ import 'package:pandive/core/services/home_navigation.dart';
 import 'package:pandive/features/settings/screens/import_ssi_screen.dart';
 import 'package:pandive/l10n/app_localizations.dart';
 
+import 'new_dive.dart';
 import 'wait_for.dart';
 
 void main() {
@@ -63,7 +64,7 @@ void main() {
 
   testWidgets('completar existentes: la amarilla completa en vez de duplicar',
       (tester) async {
-    final id = db.createDive(dateTime: DateTime(2026, 4, 10, 10));
+    final id = newDive(db, DateTime(2026, 4, 10, 10));
     final entries = [
       SsiPlanEntry(
           SsiDive(date: DateTime(2026, 4, 10, 10), site: 'Medas',

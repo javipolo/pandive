@@ -7,6 +7,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/core/models/models.dart';
 
+import 'new_dive.dart';
+
 void main() {
   late Directory tmp;
   late String path;
@@ -21,19 +23,17 @@ void main() {
   test('reabrir no cambia el sello (SAC no calculable, perfiles)', () async {
     var db = DivemateDb.open(path);
     // No duration: there are pressures but the SAC can't be computed.
-    db.createDive(dateTime: DateTime(2024, 1, 1, 10));
+    newDive(db, DateTime(2024, 1, 1, 10));
     final id = db.listDives().single.id;
     db.setDiveTanks(id, const [
       Cylinder(size: 12, pressureStart: 200, pressureEnd: 50),
     ]);
     // With a profile (avg depth / temperatures are filled on open).
-    db.importExternalDive(
-      dateTime: DateTime(2024, 1, 2, 10),
+    db.importExternalDive(ExternalDive(when: DateTime(2024, 1, 2, 10),
       durationMin: 3,
       samples: [
         for (var i = 0; i < 4; i++) DiveSample(i * 60000, i * 5.0, null),
-      ],
-    );
+      ]));
     db.close();
 
     // First open: may fill in what's missing (once).

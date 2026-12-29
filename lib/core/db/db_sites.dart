@@ -51,32 +51,57 @@ extension DivemateDbSites on DivemateDb {
     return rows.isEmpty ? null : _siteFromRow(rows.first);
   }
 
-  static const _siteEditable = {
-    'Place', 'Country', 'WaterName', 'Region', 'Lat', 'Lon', 'Difficulty', 'Rating',
-  };
+  /// Creates a site. Its position is stored in [coordStyle] (default: the
+  /// logbook's).
+  int createSite(SiteDraft site, {CoordStyle? coordStyle}) {
+    final cols = {
+      ..._siteColumns(site, coordStyle),
+      'UUID': _uuid(),
+      'Updated': _nowStamp(),
+    };
+    _db.execute(
+        'INSERT INTO Place (${cols.keys.join(', ')}) '
+        'VALUES (${List.filled(cols.length, '?').join(', ')})',
+        [...cols.values]);
+    return _db.lastInsertRowId;
+  }
 
-  /// Updates the given columns of a site; the ones not in [fields] keep their
-  /// value (a null value clears the column).
-  void updateSite(int id, Map<String, Object?> fields) {
-    final cols = fields.keys.where(_siteEditable.contains).toList();
-    if (cols.isEmpty) return;
-    fields = _withStoredCoords(fields);
-    final sets = [for (final c in cols) '$c = ?', 'Updated = ?'];
-    final params = <Object?>[for (final c in cols) fields[c], _nowStamp(), id];
-    _db.execute('UPDATE Place SET ${sets.join(', ')} WHERE ID=?', params);
-    // Propagates name/country to the dives already logged at this site: only
-    // the ones given, an absent key means "unchanged".
-    final copied = [
+  /// Saves [site] over site [id], writing only what differs from what's stored.
+  /// A new name or country also goes to the dives already logged there.
+  void updateSite(int id, SiteDraft site) {
+    final stored = getSite(id);
+    if (stored == null) return;
+    final before = _siteColumns(SiteDraft.of(stored));
+    final changed = {
+      for (final e in _siteColumns(site).entries)
+        if (e.value != before[e.key]) e.key: e.value,
+    };
+    _updateColumns('Place', 'ID', id, changed);
+    _updateColumns('Logbook', 'PlaceID', id, {
       for (final c in const ['Place', 'Country'])
-        if (fields.containsKey(c)) c,
-    ];
-    if (copied.isNotEmpty) {
-      _db.execute(
-        'UPDATE Logbook SET ${[for (final c in copied) '$c=?'].join(', ')}, '
-        'Updated=? WHERE PlaceID=?',
-        [for (final c in copied) fields[c], _nowStamp(), id],
-      );
-    }
+        if (changed.containsKey(c)) c: changed[c],
+    });
+  }
+
+  void _updateColumns(
+      String table, String key, int id, Map<String, Object?> columns) {
+    if (columns.isEmpty) return;
+    _db.execute(
+        'UPDATE $table SET ${[for (final c in columns.keys) '$c = ?, '].join()}'
+        'Updated = ? WHERE $key = ?',
+        [...columns.values, _nowStamp(), id]);
+  }
+
+  Map<String, Object?> _siteColumns(SiteDraft s, [CoordStyle? style]) {
+    style ??= coordStyle;
+    return {
+      'Place': s.name,
+      'Country': s.country,
+      'WaterName': s.waterName,
+      'Region': s.region,
+      'Lat': _coordOut(s.lat, isLat: true, style: style),
+      'Lon': _coordOut(s.lon, isLat: false, style: style),
+    };
   }
 
   void deleteSite(int id) => _db.execute('DELETE FROM Place WHERE ID=?', [id]);
@@ -92,35 +117,14 @@ extension DivemateDbSites on DivemateDb {
     return _db.updatedRows;
   }
 
-  /// [fields] with Lat/Lon (number or text in any style) as text in [style]
-  /// (default: the logbook's).
-  Map<String, Object?> _withStoredCoords(Map<String, Object?> fields,
-      {CoordStyle? style}) {
-    style ??= coordStyle;
-    return {
-      ...fields,
-      if (fields.containsKey('Lat'))
-        'Lat': _coordOut(fields['Lat'], isLat: true, style: style),
-      if (fields.containsKey('Lon'))
-        'Lon': _coordOut(fields['Lon'], isLat: false, style: style),
-    };
-  }
-
-  /// Creates a site. Lat/Lon are stored in [coordStyle] (default: the
-  /// logbook's).
-  int createSite(Map<String, Object?> fields, {CoordStyle? coordStyle}) {
-    fields = _withStoredCoords(fields, style: coordStyle);
-    _db.execute(
-      'INSERT INTO Place (Place, Country, WaterName, Region, Lat, Lon, '
-      'Difficulty, Rating, UUID, Updated) VALUES (?,?,?,?,?,?,?,?,?,?)',
-      [
-        fields['Place'], fields['Country'], fields['WaterName'],
-        fields['Region'], fields['Lat'], fields['Lon'], fields['Difficulty'],
-        fields['Rating'], _uuid(), _nowStamp(),
-      ],
-    );
-    return _db.lastInsertRowId;
-  }
+  /// Logs dive [diveId] at the site called [name], creating it if needed.
+  void setDivePlace(int diveId, String name,
+          {String? country, double? lat, double? lon}) =>
+      updateDive(diveId, {
+        'PlaceID': findOrCreateSite(name, country: country, lat: lat, lon: lon),
+        'Place': name,
+        'Country': country,
+      });
 
   /// Finds a site by name (+optional country) or creates it. Returns its ID. If
   /// it exists without coordinates and [lat]/[lon] are given, fills them in (doesn't
@@ -148,7 +152,7 @@ extension DivemateDbSites on DivemateDb {
       return id;
     }
     return createSite(
-        {'Place': name.trim(), 'Country': country, 'Lat': lat, 'Lon': lon},
+        SiteDraft(name: name.trim(), country: country, lat: lat, lon: lon),
         coordStyle: coordStyle);
   }
 }

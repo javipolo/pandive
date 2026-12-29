@@ -93,7 +93,7 @@ Future<int> importUddf(DivemateDb db, String xml,
     for (final tag in ['diver', 'divesite', 'gasdefinitions'])
       ?xmlSection(xml, tag),
   ]);
-  return importXmlDives(db, xml, (d) => _importOne(db, d, refs),
+  return importXmlDives(db, xml, (d) => _readDive(d, refs),
       onProgress: onProgress);
 }
 
@@ -101,11 +101,12 @@ Future<int> importUddf(DivemateDb db, String xml,
 bool isUddf(String xml) =>
     xml.substring(0, xml.length.clamp(0, 2048)).contains('<uddf');
 
-bool _importOne(DivemateDb db, XmlElement dive, _Refs refs) {
+/// The dive as read; null if it has no usable date.
+ExternalDive? _readDive(XmlElement dive, _Refs refs) {
   final before = _el(dive, 'informationbeforedive');
   final after = _el(dive, 'informationafterdive');
   final dt = DateTime.tryParse(_text(before, 'datetime') ?? '');
-  if (dt == null) return false;
+  if (dt == null) return null;
 
   final links = [..._links(before), ..._links(_el(before, 'equipmentused'))];
   final site = links.map((r) => refs.sites[r]).whereType<_Site>().firstOrNull;
@@ -158,9 +159,9 @@ bool _importOne(DivemateDb db, XmlElement dive, _Refs refs) {
   final secs = _num(after, 'diveduration') ??
       (samples.isEmpty ? null : samples.last.timeMs / 1000);
 
-  return db.importExternalDive(
-    dateTime: dt,
-    placeName: site?.name,
+  return ExternalDive(
+    when: dt,
+    place: site?.name,
     country: site?.country,
     lat: site?.lat,
     lon: site?.lon,
@@ -173,7 +174,6 @@ bool _importOne(DivemateDb db, XmlElement dive, _Refs refs) {
     waterTemp: _celsius(_num(after, 'lowesttemperature')),
     airTemp: _celsius(_num(before, 'airtemperature')),
     computer: computer,
-    o2: cylinders.isNotEmpty ? cylinders.first.o2 : null,
     samples: samples,
     cylinders: cylinders,
     surfaceInterval: (surfSecs == null || surfSecs <= 0)

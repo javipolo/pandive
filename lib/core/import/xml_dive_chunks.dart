@@ -11,6 +11,7 @@ import 'dart:isolate';
 import 'package:xml/xml.dart';
 
 import 'package:pandive/core/db/divemate_db.dart';
+import 'package:pandive/core/models/models.dart';
 
 /// Start/end offsets of each `<tag …>…</tag>` (or `<tag …/>`) in [xml].
 /// Not for tags that nest inside themselves (`dive`, `site` and the like
@@ -50,13 +51,13 @@ XmlDocument? xmlSection(String xml, String tag) {
 Future<List<XmlElement>> _parseOffThread(List<String> parts) => Isolate.run(
     () => [for (final p in parts) XmlDocument.parse(p).rootElement]);
 
-/// Runs [importOne] on every `<dive>` of [xml], in batches: each parsed off
+/// Imports what [read] gets out of every `<dive>` of [xml], in batches: each parsed off
 /// the main isolate and written in one transaction, yielding in between.
-/// Returns how many [importOne] added, renumbering if any was.
+/// Returns how many were added (not those already there), renumbering if any.
 Future<int> importXmlDives(
   DivemateDb db,
   String xml,
-  bool Function(XmlElement dive) importOne, {
+  ExternalDive? Function(XmlElement dive) read, {
   void Function(int done, int total)? onProgress,
 }) async {
   final ranges = xmlElementRanges(xml, 'dive');
@@ -66,7 +67,7 @@ Future<int> importXmlDives(
     final part = ranges.sublist(i, (i + batch).clamp(0, ranges.length));
     final texts = [for (final (s, e) in part) xml.substring(s, e)];
     final dives = await _parseOffThread(texts);
-    added += db.inTransaction(() => dives.where(importOne).length);
+    added += db.inTransaction(() => dives.map(read).nonNulls.where(db.importExternalDive).length);
     onProgress?.call(i + part.length, ranges.length);
     await Future<void>.delayed(Duration.zero);
   }

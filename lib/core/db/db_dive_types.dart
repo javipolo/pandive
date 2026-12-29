@@ -53,8 +53,9 @@ extension DivemateDbDiveTypes on DivemateDb {
     return id;
   }
 
+  /// Replaces the type's name, cylinders and tags.
   void updateDiveType(int id, String name, List<Cylinder> tanks,
-      {List<Tag> tags = const []}) {
+      {required List<Tag> tags}) {
     _db.execute('UPDATE PandiveDiveType SET Name=? WHERE Id=?', [name.trim(), id]);
     _setDiveTypeTanks(id, tanks);
     _setDiveTypeTags(id, tags);

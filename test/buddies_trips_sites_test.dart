@@ -24,9 +24,8 @@ void main() {
       (3, ['Marta', 'Luis']),
       (4, <String>[]),
     ]) {
-      db.importExternalDive(
-        dateTime: DateTime(2024, 1, day, 10),
-        placeName: 'Site $day',
+      db.importExternalDive(ExternalDive(when: DateTime(2024, 1, day, 10),
+        place: 'Site $day',
         buddies: buddies,
         maxDepth: 20.0 + day,
         durationMin: 10,
@@ -34,8 +33,7 @@ void main() {
           for (var i = 0; i <= 10; i++)
             DiveSample(i * 60000, i == 0 || i == 10 ? 0 : 20.0 + day, 18),
         ],
-        cylinders: const [Cylinder(size: 12)],
-      );
+        cylinders: const [Cylinder(size: 12)]));
     }
   });
   tearDown(() => tmp.deleteSync(recursive: true));
@@ -77,7 +75,7 @@ void main() {
 
   test('createSite guarda Lat/Lon y listSites los devuelve', () {
     final id = db.createSite(
-        {'Place': 'ZZZ Map Test', 'Lat': '41.123456', 'Lon': '2.654321'});
+        SiteDraft(name: 'ZZZ Map Test', lat: 41.123456, lon: 2.654321));
     final site = db.listSites().firstWhere((s) => s.id == id);
     expect(site.hasCoords, isTrue);
     expect(site.lat, closeTo(41.123456, 1e-5));
@@ -105,13 +103,13 @@ void main() {
   });
 
   test('planSiteImport: add nuevos, modify difiere, null/igual no listan', () {
-    final ex = db.createSite({
-      'Place': 'ZZZ Plan Exist',
-      'Country': 'Egypt',
-      'Region': 'Old',
-      'Lat': '1.000000',
-      'Lon': '2.000000',
-    });
+    final ex = db.createSite(SiteDraft(
+      name: 'ZZZ Plan Exist',
+      country: 'Egypt',
+      region: 'Old',
+      lat: 1.0,
+      lon: 2.0,
+    ));
     const json = '''[
       {"name":"ZZZ Plan New","region":"R","country":"Spain","coordinates":{"latitude":5.5,"longitude":6.6}},
       {"name":"ZZZ Plan Exist","region":null,"country":"Egypt","coordinates":{"latitude":9.9,"longitude":2.0}}
@@ -123,16 +121,16 @@ void main() {
     expect(mod.action, SiteImportAction.modify);
     expect(mod.existingId, ex);
     // null region doesn't touch; same Lon doesn't change; only Lat differs.
-    expect(mod.fields.keys.toSet(), {'Lat'});
+    expect(mod.changed, [SiteField.latitude]);
   });
 
   test('planSiteImport: sin cambios no se lista', () {
-    db.createSite({
-      'Place': 'ZZZ Plan Same',
-      'Country': 'Egypt',
-      'Lat': '3.000000',
-      'Lon': '4.000000',
-    });
+    db.createSite(SiteDraft(
+      name: 'ZZZ Plan Same',
+      country: 'Egypt',
+      lat: 3.0,
+      lon: 4.0,
+    ));
     const json =
         '[{"name":"ZZZ Plan Same","region":null,"country":"Egypt","coordinates":{"latitude":3.0,"longitude":4.0}}]';
     final plan = planSiteImport(db, json);
@@ -140,12 +138,12 @@ void main() {
   });
 
   test('applySiteImport: add crea, modify pisa solo no-null', () {
-    final ex = db.createSite({
-      'Place': 'ZZZ Apply Exist',
-      'Country': 'Egypt',
-      'Region': 'KeepMe',
-      'Lat': '1.000000',
-    });
+    final ex = db.createSite(SiteDraft(
+      name: 'ZZZ Apply Exist',
+      country: 'Egypt',
+      region: 'KeepMe',
+      lat: 1.0,
+    ));
     const json = '''[
       {"name":"ZZZ Apply New","region":null,"country":"Spain","coordinates":{"latitude":7.7,"longitude":8.8}},
       {"name":"ZZZ Apply Exist","region":null,"country":"Egypt","coordinates":{"latitude":5.5,"longitude":6.6}}
@@ -161,20 +159,20 @@ void main() {
   });
 
   test('sitesToJson: roundtrip no genera cambios', () {
-    final id = db.createSite({
-      'Place': 'ZZZ Round Trip',
-      'Country': 'Malta',
-      'Region': 'Gozo',
-      'Lat': '36.000000',
-      'Lon': '14.000000',
-    });
+    final id = db.createSite(SiteDraft(
+      name: 'ZZZ Round Trip',
+      country: 'Malta',
+      region: 'Gozo',
+      lat: 36.0,
+      lon: 14.0,
+    ));
     final site = db.listSites().firstWhere((s) => s.id == id);
     final plan = planSiteImport(db, sitesToJson([site]));
     expect(plan.any((p) => p.name == 'ZZZ Round Trip'), isFalse);
   });
 
   test('findOrCreateSite rellena coords si faltan y no las pisa', () {
-    final id = db.createSite({'Place': 'ZZZ Enrich Site', 'Country': 'X'});
+    final id = db.createSite(SiteDraft(name: 'ZZZ Enrich Site', country: 'X'));
     final again =
         db.findOrCreateSite('ZZZ Enrich Site', country: 'X', lat: 10, lon: 20);
     expect(again, id); // same site
@@ -184,7 +182,7 @@ void main() {
   });
 
   test('purgeUnusedSites borra solo los sitios sin buceos', () {
-    final empty = db.createSite({'Place': 'ZZZ Purge Empty'});
+    final empty = db.createSite(SiteDraft(name: 'ZZZ Purge Empty'));
     final before = db.listSites().length;
     final n = db.purgeUnusedSites();
     expect(n, greaterThan(0));
@@ -194,7 +192,7 @@ void main() {
   });
 
   test('tags de sitio: derivados y dinámicos sobre sus buceos', () {
-    final site = db.createSite({'Place': 'ZZZ Tag Site'});
+    final site = db.createSite(SiteDraft(name: 'ZZZ Tag Site'));
     final tagId = db.findOrCreateTag('ZZZ sitetag');
     final diveId = db.listDives().first.id;
     db.updateDive(diveId, {'PlaceID': site});
@@ -219,7 +217,7 @@ void main() {
   });
 
   test('diveIdsWithTag incluye buceos por tag de sitio; deleteTag limpia', () {
-    final site = db.createSite({'Place': 'ZZZ Cave Site'});
+    final site = db.createSite(SiteDraft(name: 'ZZZ Cave Site'));
     final tagId = db.findOrCreateTag('ZZZ cavez');
     final diveId = db.listDives().first.id;
     db.updateDive(diveId, {'PlaceID': site});
@@ -259,15 +257,12 @@ void main() {
 
   test('importDivesFromDb copia buceos de otro ddb y dedupe por fecha/hora', () async {
     final src = DivemateDb.createEmpty('${tmp.path}/src.ddb');
-    src.importExternalDive(
-        dateTime: DateTime(2099, 1, 1, 10),
-        placeName: 'ZZZ Src A',
-        buddies: ['ZZZ SrcBuddy']);
-    src.importExternalDive(
-        dateTime: DateTime(2099, 1, 2, 10), placeName: 'ZZZ Src B');
+    src.importExternalDive(ExternalDive(when: DateTime(2099, 1, 1, 10),
+        place: 'ZZZ Src A',
+        buddies: ['ZZZ SrcBuddy']));
+    src.importExternalDive(ExternalDive(when: DateTime(2099, 1, 2, 10), place: 'ZZZ Src B'));
 
-    src.importExternalDive(
-        dateTime: DateTime(2099, 1, 3, 10), placeName: 'ZZZ Src C');
+    src.importExternalDive(ExternalDive(when: DateTime(2099, 1, 3, 10), place: 'ZZZ Src C'));
     final c = src.listDives().firstWhere((d) => d.date!.day == 3).id;
     final plan = planDdbImport(from: src, to: db);
     expect(plan.where((e) => e.duplicate), isEmpty);

@@ -44,11 +44,13 @@ class _SheetState extends State<_Sheet> {
     super.dispose();
   }
 
-  void _save() {
+  /// Saves; null (button off) while the name or the litres are missing.
+  VoidCallback? get _save {
+    final name = _name.text.trim();
     final litres = parseDecimal(_litres.text) ?? 0;
-    if (_name.text.trim().isEmpty || litres <= 0) return;
-    Navigator.pop(context,
-        (name: _name.text.trim(), litres: litres, material: _material));
+    if (name.isEmpty || litres <= 0) return null;
+    return () => Navigator.pop(
+        context, (name: name, litres: litres, material: _material));
   }
 
   @override
@@ -78,7 +80,11 @@ class _SheetState extends State<_Sheet> {
           ),
         ]),
         const SizedBox(height: 12),
-        FilledButton(onPressed: _save, child: Text(t.save)),
+        ListenableBuilder(
+          listenable: Listenable.merge([_name, _litres]),
+          builder: (_, _) =>
+              FilledButton(onPressed: _save, child: Text(t.save)),
+        ),
       ],
     );
   }

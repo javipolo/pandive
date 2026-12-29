@@ -9,6 +9,7 @@ import 'package:pandive/core/models/models.dart';
 import 'package:pandive/features/settings/logic/enrich_logbook.dart';
 import 'package:sqlite3/sqlite3.dart' show sqlite3;
 
+import 'new_dive.dart';
 import 'temp_logbook.dart';
 
 void main() {
@@ -276,9 +277,9 @@ void main() {
   test('enrich: empareja por fecha (±1h), copia el sitio y añade el buddy', () {
     final src = tempLogbook(), her = tempLogbook();
     final dt = DateTime(2024, 6, 1, 10, 0);
-    final sid = src.createDive(dateTime: dt, place: 'Cova Negra', country: 'ES');
+    final sid = newDive(src, dt, place: 'Cova Negra', country: 'ES');
     src.addDiveBuddies(sid, ['Javi']);
-    final hid = her.createDive(dateTime: dt.add(const Duration(minutes: 5)));
+    final hid = newDive(her, dt.add(const Duration(minutes: 5)));
     final m = findSourceMatch(src, her.getDive(hid)!.date!);
     expect(m, isNotNull);
     expect(m!.place, 'Cova Negra');
@@ -295,7 +296,7 @@ void main() {
 
   test('clearDiveAssoc limpia botellas (evita herencia por reuso de ID)', () {
     final w = tempLogbook();
-    final id = w.createDive(dateTime: DateTime(2024, 8, 1, 10));
+    final id = newDive(w, DateTime(2024, 8, 1, 10));
     w.setDiveTanks(id, [const Cylinder(size: 24, o2: 31, pressureStart: 110)]);
     expect(w.cylinders(id).length, 1);
     w.clearDiveAssoc(id);
@@ -305,7 +306,7 @@ void main() {
   test('purgeDives borra definitivamente y permite re-importar', () {
     final w = tempLogbook();
     final dt = DateTime(2024, 7, 1, 9, 0);
-    final id = w.createDive(dateTime: dt, place: 'X');
+    final id = newDive(w, dt, place: 'X');
     w.deleteDives([id]); // Status=2
     expect(w.listDeletedDives().length, 1);
     expect(w.hasDiveAt(dt), isFalse); // deleted doesn't count for dedupe
@@ -316,8 +317,7 @@ void main() {
 
   test('importHashtagsFromComments crea y asigna tags', () {
     final w = tempLogbook();
-    final id = w.createDive(
-      dateTime: DateTime(2030, 1, 1, 10, 0),
+    final id = newDive(w, DateTime(2030, 1, 1, 10, 0),
       comments: 'Buceo guapo #sidemount en #cueva',
     );
     final added = w.importHashtagsFromComments();
@@ -372,22 +372,20 @@ void main() {
   test('listDives busca también por compañero enlazado (BuddyIDs)', () {
     final w = tempLogbook();
     final bid = w.findOrCreateBuddy('Marina');
-    w.createDive(dateTime: DateTime(2030, 6, 1, 10, 0), buddyIds: '$bid');
-    w.createDive(dateTime: DateTime(2030, 6, 2, 10, 0)); // no buddy
+    newDive(w, DateTime(2030, 6, 1, 10, 0), buddyIds: '$bid');
+    newDive(w, DateTime(2030, 6, 2, 10, 0)); // no buddy
     expect(w.listDives(search: 'mari'), hasLength(1));
     expect(w.listDives(search: 'nadie'), isEmpty);
   });
 
   test('computeStats(ids:) agrega una selección', () {
     final w = tempLogbook();
-    w.createDive(
-        dateTime: DateTime(2029, 1, 1, 10, 0),
+    newDive(w, DateTime(2029, 1, 1, 10, 0),
         maxDepth: 20,
         avgDepth: 12,
         durationMin: 40,
         waterTemp: 18);
-    w.createDive(
-        dateTime: DateTime(2030, 1, 1, 10, 0),
+    newDive(w, DateTime(2030, 1, 1, 10, 0),
         maxDepth: 30,
         avgDepth: 15,
         durationMin: 60,
@@ -408,7 +406,7 @@ void main() {
     final tag = Tag(id: tagId, name: 'cave');
     final typeId = w.addDiveType('Sidemount', const [], tags: [tag]);
     expect(w.listDiveTypes().single.tags.map((t) => t.id), [tagId]);
-    final diveId = w.createDive(dateTime: DateTime(2024, 1, 1, 10));
+    final diveId = newDive(w, DateTime(2024, 1, 1, 10));
     w.updateDive(diveId, {'Divetype': 'sidemount'}); // case-insensitive
     w.setDiveTags(diveId, [own]);
 
@@ -422,7 +420,7 @@ void main() {
     expect(inh.single.source, TagSource.diveType);
 
     // Removing it from the type drops it from the dive.
-    w.updateDiveType(typeId, 'Sidemount', const []);
+    w.updateDiveType(typeId, 'Sidemount', const [], tags: const []);
     expect(w.effectiveTagsForDive(diveId).map((t) => t.name), ['fun']);
     expect(w.listDivesByTag(tagId), isEmpty);
 
@@ -451,7 +449,7 @@ void main() {
     expect(types.first.tanks.first.pressureStart, isNull);
 
     w.updateDiveType(id, 'Monobotella 15L',
-        const [Cylinder(size: 15, material: TankMaterial.steel)]);
+        const [Cylinder(size: 15, material: TankMaterial.steel)], tags: const []);
     types = w.listDiveTypes();
     expect(types.first.name, 'Monobotella 15L');
     expect(types.first.tanks, hasLength(1));
@@ -494,13 +492,13 @@ void main() {
 
   test('renombrar sitio se propaga a las inmersiones existentes', () {
     final w = tempLogbook();
-    final sid = w.createSite({'Place': 'Cala Vella', 'Country': 'España'});
-    final did = w.createDive(
-        dateTime: DateTime(2030, 7, 1, 10, 0),
+    final sid = w.createSite(SiteDraft(name: 'Cala Vella', country: 'España'));
+    final did = newDive(w, DateTime(2030, 7, 1, 10, 0),
         place: 'Cala Vella',
         country: 'España',
         placeId: sid);
-    w.updateSite(sid, {'Place': 'Cala Nova', 'Country': 'España'});
+    w.updateSite(
+        sid, const SiteDraft(name: 'Cala Nova', country: 'España'));
     final d = w.getDive(did)!;
     expect(d.place, 'Cala Nova');
   });
@@ -508,8 +506,7 @@ void main() {
   test('renombrar buddy se propaga al texto Buddy de las inmersiones', () {
     final w = tempLogbook();
     final bid = w.findOrCreateBuddy('Marina');
-    final did = w.createDive(
-        dateTime: DateTime(2030, 8, 1, 10, 0),
+    final did = newDive(w, DateTime(2030, 8, 1, 10, 0),
         buddy: 'Marina',
         buddyIds: '$bid');
     w.renameBuddy(bid, 'Marina López');
@@ -556,8 +553,7 @@ void main() {
 
   test('SAC se persiste en PandiveSac al guardar botellas', () {
     final w = tempLogbook();
-    final id = w.createDive(
-        dateTime: DateTime(2030, 9, 1, 10, 0),
+    final id = newDive(w, DateTime(2030, 9, 1, 10, 0),
         durationMin: 40,
         avgDepth: 15);
     w.setDiveTanks(id, const [
@@ -583,7 +579,7 @@ void main() {
 
   test('buildSubsurfaceXml genera XML con sitio, botella y perfil', () async {
     final w = tempLogbook();
-    final sid = w.createSite({'Place': 'Cala', 'Country': 'España'});
+    final sid = w.createSite(SiteDraft(name: 'Cala', country: 'España'));
     w.importDownloaded(const DownloadedDive(
       fingerprint: 'x',
       datetime: null,

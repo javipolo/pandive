@@ -138,7 +138,7 @@ class _DiveEditorScreenState extends State<DiveEditorScreen> {
     try {
       final int id;
       if (dive == null) {
-        id = _db.createDiveFromDraft(_draft(), number: _newNumber);
+        id = _db.createDive(_draft(), number: _newNumber);
       } else {
         id = dive.id;
         _db.updateDiveFromDraft(id, _initial, _draft());

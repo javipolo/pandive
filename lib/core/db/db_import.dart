@@ -54,44 +54,33 @@ extension DivemateDbImport on DivemateDb {
     final dt = d.datetime;
     if (dt != null && hasDiveAt(dt)) return false;
 
-    final owner = ownerId ?? 1;
-    final now = _nowStamp();
-    final date = dt != null ? _sqlDate(dt) : null;
-    final time = dt != null ? _sqlTime(dt) : null;
     final (interval, prof, prof2) = _encodeProfile(d.samples);
     final prof4 = _encodeProfile4(d.samples);
-    final o2 = d.gasmixes.isNotEmpty ? d.gasmixes.first.o2 * 100 : null;
-    // Avg depth: the device's or, if missing, computed from the samples.
-    final avgDepth = d.avgDepth ?? _avgSampleDepth(d.samples);
     // Sample temperatures: minimum (Watertemp) and average (PandiveAvgTemp).
-    final temps = [for (final s in d.samples) if (s.temp != null) s.temp!];
-    final minTemp = d.tempMin ?? _min(temps), avgTemp = _avg(temps);
-
-    _db.execute(
-      'INSERT INTO Logbook (Number, Divedate, Entrytime, DiverID, UUID, Updated, '
-      'Status, Depth, DepthAvg, Divetime, Watertemp, PandiveAvgTemp, Computer, '
-      'O2, ProfileInt, Profile, Profile2, Profile4, Deco) '
-      'VALUES (?,?,?,?,?,?,1,?,?,?,?,?,?,?,?,?,?,?,?)',
-      [
-        nextDiveNumber(), date, time, owner, _uuid(), now,
-        d.maxDepth, avgDepth,
-        d.divetimeSec != null ? d.divetimeSec! / 60.0 : null,
-        minTemp, avgTemp, computer, o2, interval, prof, prof2, prof4,
-        _decoFlag(prof4),
-      ],
-    );
-    final id = _db.lastInsertRowId;
-    clearDiveAssoc(id); // avoids inheriting cylinders/gas from a reused ID
-    if (d.fingerprint.isNotEmpty) {
-      _db.execute('UPDATE Logbook SET PandiveFp=? WHERE ID=?', [d.fingerprint, id]);
-    }
+    final temps = [for (final s in d.samples) ?s.temp];
+    final id = _insertDive(dt, {
+      'Depth': d.maxDepth,
+      // The device's or, if missing, computed from the samples.
+      'DepthAvg': d.avgDepth ?? _avgSampleDepth(d.samples),
+      'Divetime': d.divetimeSec != null ? d.divetimeSec! / 60.0 : null,
+      'Watertemp': d.tempMin ?? _min(temps),
+      'PandiveAvgTemp': _avg(temps),
+      'Computer': computer,
+      'O2': d.gasmixes.isNotEmpty ? d.gasmixes.first.o2 * 100 : null,
+      'ProfileInt': interval,
+      'Profile': prof,
+      'Profile2': prof2,
+      'Profile4': prof4,
+      'Deco': _decoFlag(prof4),
+      'PandiveFp': d.fingerprint.isEmpty ? null : d.fingerprint,
+    });
 
     for (var i = 0; i < d.gasmixes.length; i++) {
       final g = d.gasmixes[i];
       _db.execute(
         'INSERT INTO Tank (LogID, TankID, SortOrd, O2, He, UUID, Updated) '
         'VALUES (?,?,?,?,?,?,?)',
-        [id, i, i, g.o2 * 100, g.he * 100, _uuid(), now],
+        [id, i, i, g.o2 * 100, g.he * 100, _uuid(), _nowStamp()],
       );
     }
     // Gas per sample (if the computer logged mix switches).

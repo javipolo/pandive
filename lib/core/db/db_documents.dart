@@ -69,12 +69,13 @@ extension DivemateDbDocuments on DivemateDb {
     return _db.lastInsertRowId;
   }
 
+  /// Replaces the document's data (null clears).
   void updateDocument(
     int id, {
     required String title,
-    String? notes,
-    bool expires = false,
-    DateTime? expiryDate,
+    required String? notes,
+    required bool expires,
+    required DateTime? expiryDate,
   }) {
     _db.execute(
       'UPDATE PandiveDocument SET Title=?, Notes=?, Expires=?, ExpiryDate=?, '

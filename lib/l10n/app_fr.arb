@@ -537,5 +537,6 @@
   "samplePeriodOriginal": "Originale (toutes les {seconds} s)",
   "everySeconds": "Toutes les {seconds} s",
   "everyMinutes": "Toutes les {minutes} min",
-  "deleteNamedConfirm": "Supprimer « {name} » ? Cette action est irréversible."
+  "deleteNamedConfirm": "Supprimer « {name} » ? Cette action est irréversible.",
+  "nameRequired": "Le nom est obligatoire"
 }

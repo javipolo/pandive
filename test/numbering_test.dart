@@ -4,6 +4,8 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pandive/core/db/divemate_db.dart';
 
+import 'new_dive.dart';
+
 void main() {
   late Directory tmp;
   late DivemateDb db;
@@ -22,9 +24,9 @@ void main() {
   List<int?> numbers() => db.listDives().reversed.map((d) => d.number).toList();
 
   test('buceo añadido a posteriori: renumera y queda en orden', () {
-    db.createDive(dateTime: DateTime(2024, 1, 1, 10)); // 1
-    db.createDive(dateTime: DateTime(2024, 1, 3, 10)); // 2
-    db.createDive(dateTime: DateTime(2024, 1, 2, 10)); // 3, but goes in the middle
+    newDive(db, DateTime(2024, 1, 1, 10)); // 1
+    newDive(db, DateTime(2024, 1, 3, 10)); // 2
+    newDive(db, DateTime(2024, 1, 2, 10)); // 3, but goes in the middle
     final mid = db.listDives()[1].id;
     expect(db.isOutOfOrder(mid), isTrue);
     expect(db.renumberPlan().length, 2);
@@ -35,7 +37,7 @@ void main() {
 
   test('borrar uno cierra el hueco; restaurarlo lo devuelve a su sitio', () {
     for (var d = 1; d <= 4; d++) {
-      db.createDive(dateTime: DateTime(2024, 1, d, 10));
+      newDive(db, DateTime(2024, 1, d, 10));
     }
     final second = db.listDives().reversed.elementAt(1).id;
     db.deleteDives([second]);
@@ -49,8 +51,8 @@ void main() {
 
   test('primer número: por defecto el mínimo actual, y al cambiarlo renumera',
       () {
-    db.createDive(dateTime: DateTime(2024, 1, 1, 10), number: 87);
-    db.createDive(dateTime: DateTime(2024, 1, 2, 10), number: 90);
+    newDive(db, DateTime(2024, 1, 1, 10), number: 87);
+    newDive(db, DateTime(2024, 1, 2, 10), number: 90);
     expect(db.firstNumber, 87);
     db.autoRenumber();
     expect(numbers(), [87, 88]);
@@ -59,8 +61,8 @@ void main() {
   });
 
   test('borrar el primero no mueve el primer número', () {
-    db.createDive(dateTime: DateTime(2024, 1, 1, 10), number: 10);
-    db.createDive(dateTime: DateTime(2024, 1, 2, 10), number: 11);
+    newDive(db, DateTime(2024, 1, 1, 10), number: 10);
+    newDive(db, DateTime(2024, 1, 2, 10), number: 11);
     db.deleteDives([db.listDives().last.id]);
     db.autoRenumber();
     db.purgeDives([db.listDeletedDives().first.id]);
@@ -69,8 +71,8 @@ void main() {
   });
 
   test('desactivada: no renumera; cambiarla mueve el sello de sync', () {
-    db.createDive(dateTime: DateTime(2024, 1, 2, 10));
-    db.createDive(dateTime: DateTime(2024, 1, 1, 10));
+    newDive(db, DateTime(2024, 1, 2, 10));
+    newDive(db, DateTime(2024, 1, 1, 10));
     final before = db.lastWriteRaw;
     sleep(const Duration(milliseconds: 5));
     db.setAutoNumber(false);
@@ -83,8 +85,8 @@ void main() {
   });
 
   test('número de un buceo nuevo según su fecha', () {
-    db.createDive(dateTime: DateTime(2024, 1, 1, 10));
-    db.createDive(dateTime: DateTime(2024, 1, 3, 10));
+    newDive(db, DateTime(2024, 1, 1, 10));
+    newDive(db, DateTime(2024, 1, 3, 10));
     expect(db.numberForNewDive(DateTime(2024, 1, 2, 9)), 2);
     expect(db.numberForNewDive(DateTime(2024, 2, 1)), 3);
   });

@@ -6,6 +6,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/features/trips/logic/export_trip.dart';
 
+import 'new_dive.dart';
+
 void main() {
   late Directory tmp;
   late DivemateDb db;
@@ -26,7 +28,7 @@ void main() {
     final mataro = db.createPort('Mataró');
     final trip = db.createTrip('Medes');
     db.setTripPorts(trip, departureId: balis, arrivalId: balis);
-    final dive = db.createDive(dateTime: DateTime(2024, 6, 1, 10));
+    final dive = newDive(db, DateTime(2024, 6, 1, 10));
     db.setDivePort(dive, mataro);
 
     final p = db.tripPorts(trip);
@@ -42,7 +44,7 @@ void main() {
     final trip = db.createTrip('Shore');
     expect(db.tripPorts(trip).departure, isNull);
     final port = db.createPort('X');
-    final dive = db.createDive(dateTime: DateTime(2024, 6, 1, 10));
+    final dive = newDive(db, DateTime(2024, 6, 1, 10));
     db.setDivePort(dive, port);
     db.setTripPorts(trip, departureId: port);
     db.deletePort(port);
@@ -62,7 +64,7 @@ void main() {
     final divePort = db.createPort('Mataró', lat: 41.53, lon: 2.44);
     final tripId = db.createTrip('Medes');
     db.setTripPorts(tripId, departureId: dep, arrivalId: dep);
-    final dive = db.createDive(dateTime: DateTime(2024, 6, 1, 10));
+    final dive = newDive(db, DateTime(2024, 6, 1, 10));
     db.setDivePort(dive, divePort);
     db.assignDivesToTrip(tripId, [dive]);
 
