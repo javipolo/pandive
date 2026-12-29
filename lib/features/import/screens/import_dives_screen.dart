@@ -6,7 +6,7 @@ library;
 import 'package:material_ui/material_ui.dart';
 
 import 'package:pandive/core/import/dive_import_row.dart';
-import 'package:pandive/core/widgets/confirm_dialog.dart';
+import 'package:pandive/core/widgets/dialogs/confirm_dialog.dart';
 import 'package:pandive/core/widgets/report_errors.dart';
 import 'package:pandive/core/widgets/review_list_scaffold.dart';
 import 'package:pandive/features/import/widgets/import_dive_tile.dart';

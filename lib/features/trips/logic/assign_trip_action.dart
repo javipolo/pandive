@@ -6,7 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/core/services/data_revision.dart';
-import 'package:pandive/core/widgets/name_dialog.dart';
+import 'package:pandive/core/widgets/dialogs/name_dialog.dart';
 import 'package:pandive/l10n/app_localizations.dart';
 
 Future<bool> runAssignToTrip(

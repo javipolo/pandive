@@ -50,7 +50,9 @@ Future<void> _start() async {
   try {
     final info = await FlutterTimezone.getLocalTimezone();
     tz.setLocalLocation(tz.getLocation(info.identifier));
-  } catch (_) {/* keep UTC by default */}
+  } catch (e) {
+    debugPrint('Time zone unknown, reminders in UTC: $e');
+  }
   await _plugin.initialize(
     settings: const InitializationSettings(
         android: AndroidInitializationSettings('ic_stat_panda')),

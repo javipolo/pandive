@@ -4,7 +4,7 @@ library;
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:pandive/core/widgets/dialog_actions.dart';
+import 'package:pandive/core/widgets/dialogs/dialog_actions.dart';
 import 'package:pandive/l10n/app_localizations.dart';
 
 /// Asks for a name. Returns it trimmed, or null if cancelled.

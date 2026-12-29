@@ -8,7 +8,7 @@ import 'package:latlong2/latlong.dart';
 
 import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/core/models/models.dart';
-import 'package:pandive/core/widgets/confirm_dialog.dart';
+import 'package:pandive/core/widgets/dialogs/confirm_dialog.dart';
 import 'package:pandive/core/widgets/site_map.dart';
 import 'package:pandive/core/widgets/dive_detail_fields.dart';
 import 'package:pandive/features/sites/screens/sites_map_screen.dart';

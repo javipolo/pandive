@@ -31,8 +31,8 @@ DiveMate logbooks open as is and other tools that read them keep working.
 - **Long operations: always give feedback, never block**. Any action that may
   take time (import, export, reading/writing files, network, processing many
   records) shows **immediately** a dialog saying what is going on: spinner
-  with text (`withProgress`, `core/widgets/progress_dialog.dart`) or progress
-  bar (`withProgressBar`, `core/widgets/import_progress.dart`). Never leave
+  with text (`withProgress`, `core/widgets/dialogs/progress_dialog.dart`) or progress
+  bar (`withProgressBar`, `core/widgets/dialogs/import_progress.dart`). Never leave
   the app "thinking" without notice. And don't block the thread: on Android
   Dart code runs on the main thread, and >5 s of synchronous work is an ANR
   ("app not responding"). Split work with `await` between chunks and group

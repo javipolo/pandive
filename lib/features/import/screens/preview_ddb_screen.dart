@@ -9,7 +9,7 @@ import 'package:sqlite3/common.dart' show SqliteException;
 import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/core/models/models.dart';
 import 'package:pandive/core/settings/settings.dart';
-import 'package:pandive/core/widgets/confirm_dialog.dart';
+import 'package:pandive/core/widgets/dialogs/confirm_dialog.dart';
 import 'package:pandive/features/dives/widgets/list/month_grouped_dives.dart';
 import 'package:pandive/features/import/logic/review_ddb_import.dart';
 import 'package:pandive/features/import/screens/fill_from_ddb_screen.dart';

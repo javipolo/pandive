@@ -11,7 +11,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/core/import/ssi_csv_import.dart';
 import 'package:pandive/core/services/home_navigation.dart';
-import 'package:pandive/core/widgets/import_progress.dart';
+import 'package:pandive/core/widgets/dialogs/import_progress.dart';
 import 'package:pandive/core/widgets/report_errors.dart';
 import 'package:pandive/core/widgets/review_list_scaffold.dart';
 import 'package:pandive/features/import/widgets/import_dive_tile.dart';

@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/core/models/models.dart';
-import 'package:pandive/core/widgets/confirm_dialog.dart';
+import 'package:pandive/core/widgets/dialogs/confirm_dialog.dart';
 import 'package:pandive/features/tank_presets/widgets/tank_preset_sheet.dart';
 import 'package:pandive/l10n/app_localizations.dart';
 

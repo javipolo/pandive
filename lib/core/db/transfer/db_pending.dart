@@ -15,8 +15,9 @@ extension DivemateDbPending on DivemateDb {
       try {
         out.add(DownloadedDive.fromJson(
             jsonDecode(s) as Map<String, dynamic>));
-      } catch (_) {
-        // corrupt entry: ignored
+      } catch (e) {
+        // It can be downloaded again: the others are still good.
+        developer.log('Unreadable pending dive: $e', name: 'pandive.db');
       }
     }
     return out;

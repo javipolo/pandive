@@ -8,7 +8,7 @@ import 'package:pandive/core/services/share_file.dart';
 import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/core/models/models.dart';
 import 'package:pandive/core/settings/settings.dart';
-import 'package:pandive/core/widgets/progress_dialog.dart';
+import 'package:pandive/core/widgets/dialogs/progress_dialog.dart';
 import 'package:pandive/features/buddies/screens/buddy_picker_screen.dart';
 import 'package:pandive/features/dives/screens/filtered_dives_screen.dart';
 import 'package:pandive/features/sites/screens/sites_map_screen.dart';

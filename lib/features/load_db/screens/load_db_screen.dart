@@ -12,7 +12,7 @@ import 'package:pandive/core/services/drive/drive_backup.dart';
 import 'package:pandive/core/services/drive/drive_error_text.dart';
 import 'package:pandive/core/settings/settings.dart';
 import 'package:pandive/core/storage/logbook_path.dart';
-import 'package:pandive/core/widgets/import_progress.dart';
+import 'package:pandive/core/widgets/dialogs/import_progress.dart';
 import 'package:pandive/features/load_db/logic/load_db_files.dart';
 import 'package:pandive/features/load_db/logic/open_from_drive.dart';
 import 'package:pandive/features/load_db/widgets/load_db_buttons.dart';

@@ -11,7 +11,7 @@ import 'package:pandive/core/export/ddb_export.dart';
 import 'package:pandive/core/services/share_file.dart';
 import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/core/models/models.dart';
-import 'package:pandive/core/widgets/progress_dialog.dart';
+import 'package:pandive/core/widgets/dialogs/progress_dialog.dart';
 import 'package:pandive/features/dives/widgets/list/export_selection_dialog.dart';
 import 'package:pandive/l10n/app_localizations.dart';
 

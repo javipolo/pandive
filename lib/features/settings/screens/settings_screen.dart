@@ -13,7 +13,7 @@ import 'package:pandive/features/settings/widgets/night_hours_control.dart';
 import 'package:pandive/features/settings/widgets/numbering_control.dart';
 import 'package:pandive/features/settings/widgets/text_scale_control.dart';
 import 'package:pandive/core/widgets/section_header.dart';
-import 'package:pandive/core/widgets/confirm_dialog.dart';
+import 'package:pandive/core/widgets/dialogs/confirm_dialog.dart';
 import 'package:pandive/l10n/app_localizations.dart';
 
 class SettingsScreen extends StatelessWidget {

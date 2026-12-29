@@ -11,7 +11,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:pandive/core/platform.dart';
 import 'package:pandive/core/services/apk_update_install.dart';
 import 'package:pandive/core/services/app_update.dart';
-import 'package:pandive/core/widgets/import_progress.dart';
+import 'package:pandive/core/widgets/dialogs/import_progress.dart';
 import 'package:pandive/l10n/app_localizations.dart';
 
 class UpdateCard extends StatefulWidget {

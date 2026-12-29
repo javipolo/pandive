@@ -11,8 +11,8 @@ import 'package:pandive/core/services/drive/backup_util.dart';
 import 'package:pandive/core/services/drive/drive_backup.dart';
 import 'package:pandive/core/services/drive/drive_error_text.dart';
 import 'package:pandive/core/settings/settings.dart';
-import 'package:pandive/core/widgets/confirm_dialog.dart';
-import 'package:pandive/core/widgets/progress_dialog.dart';
+import 'package:pandive/core/widgets/dialogs/confirm_dialog.dart';
+import 'package:pandive/core/widgets/dialogs/progress_dialog.dart';
 import 'package:pandive/core/text/relative_date.dart';
 import 'package:pandive/l10n/app_localizations.dart';
 

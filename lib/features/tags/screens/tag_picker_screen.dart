@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/core/models/models.dart';
-import 'package:pandive/core/widgets/name_dialog.dart';
+import 'package:pandive/core/widgets/dialogs/name_dialog.dart';
 import 'package:pandive/l10n/app_localizations.dart';
 
 /// Opens the picker with [current] ticked. The new choice, or null if cancelled.

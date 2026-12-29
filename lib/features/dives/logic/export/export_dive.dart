@@ -11,7 +11,7 @@ import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/core/models/models.dart';
 import 'package:pandive/core/platform.dart';
 import 'package:pandive/core/services/share_file.dart';
-import 'package:pandive/core/widgets/progress_dialog.dart';
+import 'package:pandive/core/widgets/dialogs/progress_dialog.dart';
 import 'package:pandive/features/dives/logic/export/dive_file_name.dart';
 import 'package:pandive/features/dives/logic/export/export_dive_pdf.dart';
 import 'package:pandive/features/dives/logic/export/profile_table.dart';

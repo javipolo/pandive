@@ -4,6 +4,7 @@ library;
 
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:permission_handler/permission_handler.dart';
 
@@ -69,7 +70,9 @@ class DiveComputerService {
           return (parts[0], parts[1]);
         }
       }
-    } catch (_) {/* native not available */}
+    } catch (e) {
+      debugPrint('Dive computer match, using the short list: $e');
+    }
     return modelForDeviceName(name);
   }
 

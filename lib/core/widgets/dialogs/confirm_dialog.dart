@@ -3,7 +3,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
-import 'package:pandive/core/widgets/dialog_actions.dart';
+import 'package:pandive/core/widgets/dialogs/dialog_actions.dart';
 import 'package:pandive/l10n/app_localizations.dart';
 
 Future<bool> confirmDialog(

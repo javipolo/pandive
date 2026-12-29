@@ -11,7 +11,7 @@ import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
 import 'package:pandive/core/services/share_file.dart';
-import 'package:pandive/core/widgets/progress_dialog.dart';
+import 'package:pandive/core/widgets/dialogs/progress_dialog.dart';
 import 'package:pandive/l10n/app_localizations.dart';
 import 'package:pandive/core/models/models.dart';
 import 'package:pandive/core/storage/documents_storage.dart';

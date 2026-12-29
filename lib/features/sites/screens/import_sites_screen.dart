@@ -6,8 +6,8 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/core/services/data_revision.dart';
-import 'package:pandive/core/widgets/confirm_dialog.dart';
-import 'package:pandive/core/widgets/progress_dialog.dart';
+import 'package:pandive/core/widgets/dialogs/confirm_dialog.dart';
+import 'package:pandive/core/widgets/dialogs/progress_dialog.dart';
 import 'package:pandive/core/widgets/review_list_scaffold.dart';
 import 'package:pandive/features/sites/logic/site_import.dart';
 import 'package:pandive/l10n/app_localizations.dart';

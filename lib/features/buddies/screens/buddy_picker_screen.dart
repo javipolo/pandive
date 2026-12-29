@@ -8,7 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/core/models/models.dart';
 import 'package:pandive/core/text/collate.dart';
-import 'package:pandive/core/widgets/name_dialog.dart';
+import 'package:pandive/core/widgets/dialogs/name_dialog.dart';
 import 'package:pandive/features/buddies/logic/buddy_sort.dart';
 import 'package:pandive/features/buddies/widgets/buddy_sort_menu.dart';
 import 'package:pandive/l10n/app_localizations.dart';

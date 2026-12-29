@@ -12,7 +12,7 @@ import 'package:pandive/core/models/models.dart';
 import 'package:pandive/core/services/dive_computer.dart';
 import 'package:pandive/core/services/home_navigation.dart';
 import 'package:pandive/core/settings/settings.dart';
-import 'package:pandive/core/widgets/import_progress.dart';
+import 'package:pandive/core/widgets/dialogs/import_progress.dart';
 import 'package:pandive/features/dive_computer/logic/computer_action.dart';
 import 'package:pandive/features/dive_computer/logic/download_items.dart';
 import 'package:pandive/features/dive_computer/widgets/baseline_done.dart';

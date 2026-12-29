@@ -101,7 +101,7 @@ with `screens/` and, if needed, `widgets/`).
 - `lib/core/import/dive_import_row.dart` -> DiveImportRow: a dive of a file in the import review list
 - `lib/core/import/ssi_csv_import.dart` -> imports the SSI logbook CSV (columns by position; tags; dedupe by day+depth+duration+time with the closest candidate; can fill matched dives instead of adding them)
 - `lib/core/import/ssi_csv_fields.dart` -> SSI CSV cell parsing: CSV, multi-language dates, duration, depth, glued buddies + center + computer
-- `lib/core/widgets/import_progress.dart` -> withProgressBar: progress-bar dialog for long tasks (optional text format)
+- `lib/core/widgets/dialogs/import_progress.dart` -> withProgressBar: progress-bar dialog for long tasks (optional text format)
 - `lib/core/widgets/review_list_scaffold.dart` -> ReviewListScaffold: header + rows to tick + select all + action (n); the import and fill review screens
 - `lib/core/widgets/report_errors.dart` -> reportErrors: runs a task and shows a snackbar if it fails
 - `lib/core/db/transfer/db_import_ext.dart` -> inserts an external dive (profile, cylinders, site, buddies, tags); fillDiveFromImport (fills only what an existing dive lacks)
@@ -136,17 +136,17 @@ with `screens/` and, if needed, `widgets/`).
 - `lib/features/dives/widgets/editor/star_rating.dart` -> star rating selector
 - `lib/features/dives/widgets/editor/date_time_field.dart` -> date+time picker (ListTile)
 - `lib/core/widgets/selection_bar.dart` -> action bar in selection (batch) mode
-- `lib/core/widgets/option_dialog.dart` -> confirmation dialog with an optional checkbox
+- `lib/features/tools/widgets/option_dialog.dart` -> confirmation dialog with an optional checkbox
 - `lib/core/widgets/multi_select.dart` -> MultiSelect mixin: selection mode of a list (start/toggle/all/clear)
 - `lib/core/widgets/rename_delete_menu.dart` -> "⋮" row menu with rename and delete
-- `lib/core/widgets/confirm_dialog.dart` -> confirmation dialog; confirmDelete (one item, by name)
-- `lib/core/widgets/dialog_actions.dart` -> Cancel + go-ahead buttons of the dialogs that ask for something
+- `lib/core/widgets/dialogs/confirm_dialog.dart` -> confirmation dialog; confirmDelete (one item, by name)
+- `lib/core/widgets/dialogs/dialog_actions.dart` -> Cancel + go-ahead buttons of the dialogs that ask for something
 - `lib/core/widgets/centered_message.dart` -> icon + text + actions filling the screen
-- `lib/core/widgets/name_dialog.dart` -> reusable single-field dialogs (name, whole number)
+- `lib/core/widgets/dialogs/name_dialog.dart` -> reusable single-field dialogs (name, whole number)
 - `lib/core/widgets/section_header.dart` -> title of a group of rows (tools, settings)
 - `lib/core/widgets/export_profiles_tile.dart` -> "also export the profiles" checkbox of the export dialogs
 - `lib/core/widgets/scroll_helpers.dart` -> scrollToHighlight: scrolls the list to the newly added item
-- `lib/core/widgets/progress_dialog.dart` -> modal progress dialog (withProgress) for long export/import
+- `lib/core/widgets/dialogs/progress_dialog.dart` -> modal progress dialog (withProgress) for long export/import
 - `lib/core/widgets/site_map.dart` -> reusable map (Esri satellite tiles + attribution)
 - `lib/core/services/map_snapshot.dart` -> siteMapPng: still map image around a point (Esri tiles + pin), null offline; used by the dive PDF
 - `lib/core/widgets/dive_detail_fields.dart` -> label/value cell, 2/3-column rows, section separator

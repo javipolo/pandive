@@ -9,7 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/core/services/drive/drive_backup.dart';
 import 'package:pandive/core/settings/settings.dart';
-import 'package:pandive/core/widgets/progress_dialog.dart';
+import 'package:pandive/core/widgets/dialogs/progress_dialog.dart';
 import 'package:pandive/core/storage/logbook_path.dart';
 import 'package:pandive/l10n/app_localizations.dart';
 

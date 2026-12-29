@@ -9,7 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/core/models/models.dart';
 import 'package:pandive/core/settings/settings.dart';
-import 'package:pandive/core/widgets/confirm_dialog.dart';
+import 'package:pandive/core/widgets/dialogs/confirm_dialog.dart';
 import 'package:pandive/core/widgets/multi_select.dart';
 import 'package:pandive/features/dives/logic/adjust_time.dart';
 import 'package:pandive/features/dives/logic/bulk_edit.dart';
