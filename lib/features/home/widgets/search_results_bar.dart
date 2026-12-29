@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/core/text/collate.dart';
 import 'package:pandive/features/dives/logic/dive_search.dart';
+import 'package:pandive/features/sites/widgets/sites_grouped_list.dart';
 import 'package:pandive/l10n/app_localizations.dart';
 
 class SearchResultsBar extends StatelessWidget implements PreferredSizeWidget {
@@ -25,11 +26,7 @@ class SearchResultsBar extends StatelessWidget implements PreferredSizeWidget {
       case 0:
         return filterDives(db.listDives(), q).length;
       case 1:
-        return db
-            .listSites()
-            .where((s) => foldContains(
-                '${s.name ?? ''} ${s.country ?? ''} ${s.region ?? ''}', q))
-            .length;
+        return filterSites(db.listSites(), q).length;
       case 2:
         return db.listBuddies().where((b) => foldContains(b.name, q)).length;
       case 3:
