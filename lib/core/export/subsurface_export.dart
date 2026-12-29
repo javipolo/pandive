@@ -58,7 +58,7 @@ void _writeDive(StringBuffer b, DivemateDb db, Dive d) {
   final dt = d.date;
   final attrs = StringBuffer();
   if (d.number != null) attrs.write(" number='${d.number}'");
-  final sac = db.diveSac(d.id);
+  final sac = db.diveRmv(d.id);
   if (sac != null) attrs.write(" sac='${sac.toStringAsFixed(3)} l/min'");
   if (d.placeId != null) attrs.write(" divesiteid='${_siteId(d.placeId!)}'");
   final tags = db.effectiveTagsForDive(d.id).map((t) => t.name).join(', ');
@@ -74,7 +74,7 @@ void _writeDive(StringBuffer b, DivemateDb db, Dive d) {
   for (final bud in db.diveBuddies(d.id)) {
     b.writeln('  <buddy>${_esc(bud.name)}</buddy>');
   }
-  for (final c in db.cylinders(d.id)) {
+  for (final c in db.diveTanks(d.id)) {
     _writeCylinder(b, c);
   }
   _writeComputer(b, db, d);

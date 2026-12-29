@@ -49,9 +49,9 @@ extension DivemateDbCopy on DivemateDb {
       _copyColumns(source, 'Logbook', 'ID', id, newId,
           [..._dataColumns, if (withProfile) ..._profileColumns]);
       _copyTanks(source, id, newId);
-      setDivePort(newId, copyPort(source.portForDive(id)));
+      setDivePort(newId, copyPort(source.divePort(id)));
       setDiveTags(newId, [
-        for (final t in source.tagsForDive(id))
+        for (final t in source.diveTags(id))
           Tag(id: findOrCreateTag(t.name), name: t.name),
       ]);
       if (withProfile) {

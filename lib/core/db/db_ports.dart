@@ -118,7 +118,7 @@ extension DivemateDbPorts on DivemateDb {
       );
 
   /// The port a dive left from, or null.
-  Port? portForDive(int diveId) {
+  Port? divePort(int diveId) {
     return getPort(_logbookValue(diveId, 'PandivePortId') as int?);
   }
 

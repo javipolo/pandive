@@ -52,7 +52,7 @@ extension DivemateDbTags on DivemateDb {
 
   /// The dive's own tags (only the PandiveDiveTag link). This is what the editor
   /// edits and saves; it doesn't include those inherited from the site.
-  List<Tag> tagsForDive(int diveId) {
+  List<Tag> diveTags(int diveId) {
     if (!_hasTable('PandiveDiveTag')) return const [];
     final rows = _db.select(
       'SELECT T.Id, T.Name FROM PandiveTag T '
@@ -66,7 +66,7 @@ extension DivemateDbTags on DivemateDb {
   /// Effective tags of the dive: own + those of its site (Place) + those of
   /// its dive type. Derived on read (dynamic): show/count, don't persist.
   List<Tag> effectiveTagsForDive(int diveId) {
-    final own = tagsForDive(diveId);
+    final own = diveTags(diveId);
     final r = _db.select(
         'SELECT PlaceID, Divetype FROM Logbook WHERE ID = ?', [diveId]);
     if (r.isEmpty) return own;
@@ -141,7 +141,7 @@ extension DivemateDbTags on DivemateDb {
     for (final d in listDives()) {
       final c = d.comments;
       if (c == null) continue;
-      final have = {for (final t in tagsForDive(d.id)) t.name.toLowerCase()};
+      final have = {for (final t in diveTags(d.id)) t.name.toLowerCase()};
       for (final m in re.allMatches(c)) {
         final name = m.group(1)!;
         if (have.contains(name.toLowerCase())) continue;
@@ -171,7 +171,7 @@ extension DivemateDbTags on DivemateDb {
     var added = 0;
     final now = _nowStamp();
     for (final d in listDives()) {
-      final tags = tagsForDive(d.id);
+      final tags = diveTags(d.id);
       if (tags.isEmpty) continue;
       final c = d.comments ?? '';
       final have = {for (final m in re.allMatches(c)) m.group(1)!.toLowerCase()};

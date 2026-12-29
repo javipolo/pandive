@@ -3,7 +3,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pandive/core/db/divemate_db.dart';
-import 'package:pandive/core/services/backup_util.dart';
+import 'package:pandive/core/services/drive/backup_util.dart';
 
 void main() {
 

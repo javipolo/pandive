@@ -13,7 +13,7 @@ import 'package:pandive/core/widgets/confirm_dialog.dart';
 import 'package:pandive/core/widgets/multi_select.dart';
 import 'package:pandive/features/dives/logic/adjust_time.dart';
 import 'package:pandive/features/dives/logic/bulk_edit.dart';
-import 'package:pandive/features/dives/logic/export_selection.dart';
+import 'package:pandive/features/dives/logic/export/export_selection.dart';
 import 'package:pandive/features/dives/screens/dive_detail_screen.dart';
 import 'package:pandive/features/dives/widgets/dives_selection_bar.dart';
 import 'package:pandive/features/dives/widgets/month_grouped_dives.dart';

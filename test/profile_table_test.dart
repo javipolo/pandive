@@ -2,8 +2,8 @@
 import 'package:flutter/widgets.dart' show Locale;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pandive/core/models/models.dart';
-import 'package:pandive/features/dives/logic/profile_table.dart';
-import 'package:pandive/features/dives/logic/sample_period.dart';
+import 'package:pandive/features/dives/logic/export/profile_table.dart';
+import 'package:pandive/features/dives/logic/export/sample_period.dart';
 import 'package:pandive/l10n/app_localizations.dart';
 
 void main() {

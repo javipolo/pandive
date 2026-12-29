@@ -40,7 +40,7 @@ extension DivemateDbDiveDraft on DivemateDb {
         if (!identical(after.tanks, before.tanks)) {
           setDiveTanks(id, after.tanks);
         } else {
-          recomputeSac(id); // depends on the time and depth too
+          recomputeRmv(id); // depends on the time and depth too
         }
       });
 

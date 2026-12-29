@@ -97,7 +97,7 @@ extension DivemateDbQueries on DivemateDb {
   }
 
   /// Cylinders of a dive, in order.
-  List<Cylinder> cylinders(int logId) {
+  List<Cylinder> diveTanks(int logId) {
     final rows = _db.select(
       'SELECT Tanksize, PresS, PresE, O2, He, Name, Tanktype FROM Tank '
       'WHERE LogID = ? ORDER BY SortOrd, TankID',

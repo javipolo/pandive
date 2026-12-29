@@ -6,8 +6,8 @@ library;
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:pandive/core/services/drive_web_session.dart';
-import 'package:pandive/core/services/sync_controller.dart';
+import 'package:pandive/core/services/drive/drive_web_session.dart';
+import 'package:pandive/core/services/drive/sync_controller.dart';
 import 'package:pandive/l10n/app_localizations.dart';
 
 String syncStatusText(AppLocalizations t, SyncStatus s) => switch (s) {

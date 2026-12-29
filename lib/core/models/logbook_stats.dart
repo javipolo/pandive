@@ -9,9 +9,9 @@ class LogbookStats {
   final double? avgDiveMinutes;
   final double? maxDepth; // MAX(Depth)
   final double? avgDepth; // AVG(DepthAvg)
-  final double? sacMax; // l/min
-  final double? sacMin;
-  final double? sacAvg;
+  final double? rmvMax; // l/min
+  final double? rmvMin;
+  final double? rmvAvg;
   final double? tempMax;
   final double? tempMin;
   final double? avgWaterTemp;
@@ -31,9 +31,9 @@ class LogbookStats {
     this.avgDiveMinutes,
     this.maxDepth,
     this.avgDepth,
-    this.sacMax,
-    this.sacMin,
-    this.sacAvg,
+    this.rmvMax,
+    this.rmvMin,
+    this.rmvAvg,
     this.tempMax,
     this.tempMin,
     this.avgWaterTemp,

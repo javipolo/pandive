@@ -4,7 +4,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pandive/core/db/divemate_db.dart';
-import 'package:pandive/features/settings/logic/surfint_fill.dart';
+import 'package:pandive/features/tools/logic/surfint_fill.dart';
 
 import 'new_dive.dart';
 

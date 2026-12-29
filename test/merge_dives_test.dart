@@ -82,7 +82,7 @@ void main() {
     expect(gas, hasLength(p.depths.length));
     expect(gas.first, 0);
     expect(gas.last, 1); // the second dive's cylinder goes after the first's
-    expect(db.cylinders(id)[1].o2, closeTo(32, 0.01));
+    expect(db.diveTanks(id)[1].o2, closeTo(32, 0.01));
   });
 
   test('dives without a profile keep average depth and temperature', () {

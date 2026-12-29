@@ -6,17 +6,17 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/core/models/models.dart';
-import 'package:pandive/core/sac.dart';
+import 'package:pandive/core/gas_consumption.dart';
 import 'package:pandive/core/widgets/save_action.dart';
 import 'package:pandive/features/buddies/screens/buddy_picker_screen.dart';
 import 'package:pandive/features/dives/logic/apply_dive_type.dart';
 import 'package:pandive/features/dives/logic/renumber_after_save.dart';
-import 'package:pandive/features/dives/screens/tag_picker_screen.dart';
+import 'package:pandive/features/tags/screens/tag_picker_screen.dart';
 import 'package:pandive/features/dives/widgets/buddies_picker_field.dart';
 import 'package:pandive/features/dives/widgets/dive_form.dart';
 import 'package:pandive/features/dives/widgets/dive_type_picker_field.dart';
 import 'package:pandive/features/dives/widgets/site_picker_field.dart';
-import 'package:pandive/features/dives/widgets/tags_picker_field.dart';
+import 'package:pandive/features/tags/widgets/tags_picker_field.dart';
 import 'package:pandive/features/dives/widgets/tanks_editor.dart';
 import 'package:pandive/features/ports/widgets/port_picker_field.dart';
 import 'package:pandive/features/sites/screens/site_picker_screen.dart';
@@ -57,10 +57,10 @@ class _DiveEditorScreenState extends State<DiveEditorScreen> {
     if (d != null) {
       _typeName = d.diveType;
       _site = d.placeId != null ? _db.getSite(d.placeId!) : null;
-      _port = _db.portForDive(d.id);
+      _port = _db.divePort(d.id);
       _buddies = _db.diveBuddies(d.id);
-      _tags = _db.tagsForDive(d.id);
-      _tanks = _db.cylinders(d.id);
+      _tags = _db.diveTags(d.id);
+      _tanks = _db.diveTanks(d.id);
     }
     _initial = _draft();
   }
@@ -201,7 +201,7 @@ class _DiveEditorScreenState extends State<DiveEditorScreen> {
           TanksEditor(
               tanks: _tanks,
               presets: _presets,
-              sac: computeSac(_tanks,
+              rmv: computeRmv(_tanks,
                   divetimeMin: _c.duration.number,
                   avgDepthM: _c.avgDepth.number),
               onChanged: (list) => setState(() => _tanks = list)),

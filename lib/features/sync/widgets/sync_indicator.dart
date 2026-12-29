@@ -5,7 +5,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
-import 'package:pandive/core/services/sync_controller.dart';
+import 'package:pandive/core/services/drive/sync_controller.dart';
 import 'package:pandive/features/sync/widgets/sync_sheet.dart';
 import 'package:pandive/l10n/app_localizations.dart';
 

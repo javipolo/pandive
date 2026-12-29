@@ -7,9 +7,9 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/core/db/open/sqlite_open.dart';
-import 'package:pandive/core/services/backup_util.dart';
-import 'package:pandive/core/services/drive_backup.dart';
-import 'package:pandive/core/services/drive_error_text.dart';
+import 'package:pandive/core/services/drive/backup_util.dart';
+import 'package:pandive/core/services/drive/drive_backup.dart';
+import 'package:pandive/core/services/drive/drive_error_text.dart';
 import 'package:pandive/core/settings/settings.dart';
 import 'package:pandive/core/widgets/confirm_dialog.dart';
 import 'package:pandive/core/widgets/progress_dialog.dart';

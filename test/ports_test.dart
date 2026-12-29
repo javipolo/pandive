@@ -34,7 +34,7 @@ void main() {
     final p = db.tripPorts(trip);
     expect(p.departure?.name, 'Port Balís');
     expect(p.arrival?.id, balis);
-    expect(db.portForDive(dive)?.name, 'Mataró');
+    expect(db.divePort(dive)?.name, 'Mataró');
     expect({for (final x in db.listPorts()) x.name: x.useCount},
         {'Mataró': 1, 'Port Balís': 1});
     expect(db.getPort(mataro)?.hasCoords, isFalse);
@@ -48,7 +48,7 @@ void main() {
     db.setDivePort(dive, port);
     db.setTripPorts(trip, departureId: port);
     db.deletePort(port);
-    expect(db.portForDive(dive), isNull);
+    expect(db.divePort(dive), isNull);
     expect(db.tripPorts(trip).departure, isNull);
     expect(db.listPorts(), isEmpty);
   });
@@ -76,7 +76,7 @@ void main() {
     expect(ports.departure?.name, 'Port Balís');
     expect(ports.arrival?.id, ports.departure?.id);
     final outDive = out.listDivesByTrip(outTrip.id).single;
-    expect(out.portForDive(outDive.id)?.lat, 41.53);
+    expect(out.divePort(outDive.id)?.lat, 41.53);
     out.close();
   });
 }

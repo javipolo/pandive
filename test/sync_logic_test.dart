@@ -3,7 +3,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pandive/core/db/divemate_db.dart';
-import 'package:pandive/core/services/sync_logic.dart';
+import 'package:pandive/core/services/drive/sync_logic.dart';
 
 SyncAction d({
   String? baseMd5 = 'm1',

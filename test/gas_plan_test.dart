@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pandive/core/gas_plan.dart';
+import 'package:pandive/features/plan/logic/gas_plan.dart';
 
 void main() {
   group('computeGasPlan', () {

@@ -6,7 +6,7 @@ import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/core/import/dive_import_row.dart';
 import 'package:pandive/core/import/subsurface_import.dart';
 import 'package:pandive/core/models/models.dart';
-import 'package:pandive/features/settings/screens/import_dives_screen.dart';
+import 'package:pandive/features/import/screens/import_dives_screen.dart';
 import 'package:pandive/l10n/app_localizations.dart';
 
 import 'temp_logbook.dart';

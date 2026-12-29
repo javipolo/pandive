@@ -83,7 +83,8 @@ class _TripDetailScreenState extends State<TripDetailScreen> {
     Navigator.of(context).push(MaterialPageRoute(
       builder: (_) => SitesMapScreen(
           db: widget.db,
-          settings: widget.settings,
+          onOpenDives: (s) =>
+              openSiteDives(context, widget.db, widget.settings, s),
           sites: sites,
           title: widget.trip.name,
           connect: true,

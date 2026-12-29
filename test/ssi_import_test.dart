@@ -228,9 +228,9 @@ void main() {
       expect(d.place, 'El Fitó');
       expect(d.maxDepth, 22.4); // kept: the computer's value wins
       expect(db.diveBuddies(id).map((b) => b.name).toSet(), {'Luis', 'Ana Pérez'});
-      expect(db.tagsForDive(id).map((t) => t.name),
+      expect(db.diveTags(id).map((t) => t.name),
           contains('Inmersión desde embarcación'));
-      expect(db.cylinders(id).single.size, 15);
+      expect(db.diveTanks(id).single.size, 15);
       expect(db.listDives(), hasLength(2));
 
       // A second pass has nothing left to fill.

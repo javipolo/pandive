@@ -6,7 +6,7 @@ part of 'divemate_db.dart';
 extension DivemateDbBulk on DivemateDb {
   /// Sets (or clears, with null) `Logbook.Divetype` on [diveIds]. Returns how
   /// many dives actually changed.
-  int setDivesType(List<int> diveIds, String? typeName) {
+  int setDivesType(String? typeName, List<int> diveIds) {
     final name = typeName?.trim();
     final value = (name == null || name.isEmpty) ? null : name;
     final now = _nowStamp();

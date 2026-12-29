@@ -112,7 +112,7 @@ void main() {
       expect(created.maxDepth, 30.5);
       expect(created.rating, 5);
 
-      final cyls = w.cylinders(id);
+      final cyls = w.diveTanks(id);
       expect(cyls, hasLength(1));
       expect(cyls.first.size, 12);
       expect(cyls.first.gasLabel('Air'), 'Nitrox EAN32');

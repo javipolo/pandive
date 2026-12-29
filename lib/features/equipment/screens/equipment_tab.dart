@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/features/dive_types/screens/dive_types_screen.dart';
-import 'package:pandive/features/tank_types/screens/tank_types_screen.dart';
+import 'package:pandive/features/tank_presets/screens/tank_presets_screen.dart';
 import 'package:pandive/l10n/app_localizations.dart';
 
 class EquipmentTab extends StatelessWidget {
@@ -30,7 +30,7 @@ class EquipmentTab extends StatelessWidget {
           title: Text(t.tankTypes),
           trailing: const Icon(Icons.chevron_right),
           onTap: () => Navigator.of(context).push(MaterialPageRoute(
-              builder: (_) => TankTypesScreen(db: db))),
+              builder: (_) => TankPresetsScreen(db: db))),
         ),
       ],
     );

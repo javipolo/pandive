@@ -4,13 +4,13 @@ library;
 
 import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/core/models/models.dart';
-import 'package:pandive/core/sac.dart';
+import 'package:pandive/core/gas_consumption.dart';
 import 'package:pandive/features/dives/logic/dive_facts.dart';
 
 class DiveMetrics {
   final DiveFacts facts;
   final double? avgTemp; // °C
-  final double? sacBar; // bar/min
+  final double? sac; // bar/min
   final double? rmv; // l/min
   final double? maxPpO2; // bar, main mix at max depth
   final double? maxPpHe; // bar, null without helium
@@ -18,7 +18,7 @@ class DiveMetrics {
   const DiveMetrics({
     required this.facts,
     this.avgTemp,
-    this.sacBar,
+    this.sac,
     this.rmv,
     this.maxPpO2,
     this.maxPpHe,
@@ -39,9 +39,9 @@ class DiveMetrics {
           (temps.isEmpty
               ? null
               : temps.reduce((a, b) => a + b) / temps.length),
-      sacBar: computeSacBar(cyls,
+      sac: computeSac(cyls,
           divetimeMin: dive.durationMin, avgDepthM: facts.avgDepth),
-      rmv: computeSac(cyls,
+      rmv: computeRmv(cyls,
           divetimeMin: dive.durationMin, avgDepthM: facts.avgDepth),
       maxPpO2: ata == null ? null : fO2 * ata,
       maxPpHe: ata == null || fHe <= 0 ? null : fHe * ata,

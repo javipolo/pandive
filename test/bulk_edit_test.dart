@@ -30,9 +30,9 @@ void main() {
   test('sets and clears the dive type, counting only real changes', () {
     final ids = dives(3);
     db.updateDive(ids[0], {'Divetype': 'Cave'});
-    expect(db.setDivesType(ids, 'Cave'), 2);
+    expect(db.setDivesType('Cave', ids), 2);
     expect(ids.map(typeOf), everyElement('Cave'));
-    expect(db.setDivesType(ids.sublist(1), null), 2);
+    expect(db.setDivesType(null, ids.sublist(1)), 2);
     expect(ids.map(typeOf), ['Cave', null, null]);
   });
 
@@ -44,7 +44,7 @@ void main() {
     expect(db.ownTagCounts(ids).single.$2, 3);
     expect(db.removeTagFromDives(tag, ids.sublist(0, 2)), 2);
     expect(db.ownTagCounts(ids).single.$2, 1);
-    expect(db.tagsForDive(ids[2]).map((t) => t.name), ['Night']);
+    expect(db.diveTags(ids[2]).map((t) => t.name), ['Night']);
   });
 
   test('ownTagCounts ignores dives outside the selection', () {

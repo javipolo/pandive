@@ -3,11 +3,11 @@ import 'package:intl/date_symbol_data_local.dart';
 
 import 'core/app.dart';
 import 'core/db/open/sqlite_open.dart';
-import 'core/services/sync_controller.dart';
-import 'core/services/unload_guard.dart';
-import 'core/services/web_oauth.dart';
-import 'core/services/backup_worker.dart';
-import 'core/services/drive_web_session.dart';
+import 'package:pandive/core/services/drive/sync_controller.dart';
+import 'package:pandive/core/services/drive/unload_guard.dart';
+import 'package:pandive/core/services/drive/web_oauth.dart';
+import 'package:pandive/core/services/drive/backup_worker.dart';
+import 'package:pandive/core/services/drive/drive_web_session.dart';
 import 'core/platform.dart';
 import 'core/settings/settings.dart';
 

@@ -5,7 +5,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/core/models/models.dart';
-import 'package:pandive/features/settings/logic/import_dives.dart';
+import 'package:pandive/features/import/logic/import_dives.dart';
 import 'package:pandive/features/sites/logic/site_import.dart';
 import 'package:pandive/features/sites/logic/export_sites.dart';
 import 'package:pandive/features/trips/logic/export_trip.dart';
@@ -207,7 +207,7 @@ void main() {
     expect(db.listSites().firstWhere((s) => s.id == site).tags,
         contains('ZZZ sitetag'));
     expect(db.effectiveTagsForDive(diveId).any((t) => t.id == tagId), isTrue);
-    expect(db.tagsForDive(diveId).any((t) => t.id == tagId), isFalse);
+    expect(db.diveTags(diveId).any((t) => t.id == tagId), isFalse);
     expect(db.listDivesByTag(tagId).any((d) => d.id == diveId), isTrue);
 
     // Remove from the site -> disappears instantly (dynamic).
@@ -288,7 +288,7 @@ void main() {
 
   test('export de viaje: perfiles solo con withProfiles', () async {
     final d = db.listDives().firstWhere(
-        (d) => db.diveProfile(d.id) != null && db.cylinders(d.id).isNotEmpty);
+        (d) => db.diveProfile(d.id) != null && db.diveTanks(d.id).isNotEmpty);
     final tid = db.createTrip('ZZZ Perfiles');
     db.assignDivesToTrip(tid, [d.id]);
     final trip = db.listTrips().firstWhere((t) => t.id == tid);
@@ -303,7 +303,7 @@ void main() {
     final plain = await export(false, 'plain');
     final pd = plain.listDives().single;
     expect(plain.diveProfile(pd.id), isNull);
-    expect(plain.cylinders(pd.id).length, db.cylinders(d.id).length);
+    expect(plain.diveTanks(pd.id).length, db.diveTanks(d.id).length);
     plain.close();
 
     final full = await export(true, 'full');

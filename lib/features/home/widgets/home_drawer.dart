@@ -13,7 +13,7 @@ import 'package:pandive/features/backup/screens/backup_screen.dart';
 import 'package:pandive/features/documents/screens/documents_screen.dart';
 import 'package:pandive/features/settings/screens/about_screen.dart';
 import 'package:pandive/features/settings/screens/settings_screen.dart';
-import 'package:pandive/features/settings/screens/tools_screen.dart';
+import 'package:pandive/features/tools/screens/tools_screen.dart';
 import 'package:pandive/features/trips/screens/trips_screen.dart';
 import 'package:pandive/l10n/app_localizations.dart';
 

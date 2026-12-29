@@ -6,10 +6,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 
 import 'package:pandive/core/models/models.dart';
-import 'package:pandive/features/dives/widgets/dive_detail_fields.dart';
+import 'package:pandive/core/widgets/dive_detail_fields.dart';
 import 'package:pandive/features/stats/widgets/records_card.dart';
 import 'package:pandive/features/stats/widgets/stats_buckets.dart';
-import 'package:pandive/features/stats/widgets/year_bars.dart';
+import 'package:pandive/features/stats/widgets/period_bars.dart';
 import 'package:pandive/l10n/app_localizations.dart';
 
 class StatsView extends StatefulWidget {
@@ -87,12 +87,12 @@ class _StatsViewState extends State<StatsView> {
           LabeledValue(t.statMaxDepth, _u(s.maxDepth, 'm')),
           LabeledValue(t.statAvgDepth, _u(s.avgDepth, 'm')),
         ),
-        if (s.sacAvg != null) ...[
+        if (s.rmvAvg != null) ...[
           sectionLine(),
           threeCol(
-            LabeledValue(t.statsSacMax, _u(s.sacMax, 'l/min')),
-            LabeledValue(t.statsSacMin, _u(s.sacMin, 'l/min')),
-            LabeledValue(t.statsSacAvg, _u(s.sacAvg, 'l/min')),
+            LabeledValue(t.statsSacMax, _u(s.rmvMax, 'l/min')),
+            LabeledValue(t.statsSacMin, _u(s.rmvMin, 'l/min')),
+            LabeledValue(t.statsSacAvg, _u(s.rmvAvg, 'l/min')),
           ),
         ],
         sectionLine(),

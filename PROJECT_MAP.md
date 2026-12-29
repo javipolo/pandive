@@ -26,26 +26,26 @@ with `screens/` and, if needed, `widgets/`).
 - `lib/core/settings/settings.dart` -> preferences: text scale, DB path, language, theme, night hours, merge gap, dive computer debug log
 - `lib/l10n/app_<code>.arb` -> translations (EN template + ES/CA/EU/FR); `AppLocalizations` is generated with `flutter gen-l10n`
 - `lib/core/services/dive_computer.dart` -> libdivecomputer bridge: models, BLE scan, permissions
-- `lib/core/services/drive_backup.dart` -> Google Drive backup/restore: native OAuth (flutter_appauth + refresh token in secure_storage, headless), folder, hash (parts)
-- `lib/core/services/drive_web_session.dart` -> Drive session on web: in-memory ~1 h token (DriveWebSession, `connected` notifier flips at expiry), remembered email as login hint, webClientId
-- `lib/core/services/web_oauth.dart` -> conditional export: browser Google OAuth (initWebOAuth/requestWebToken/revokeWebToken)
-- `lib/core/services/web_oauth_web.dart` -> Google Identity Services token client (popup)
-- `lib/core/services/web_oauth_stub.dart` -> native stub of web_oauth
-- `lib/core/services/unload_guard.dart` -> conditional export: installUnloadGuard (web: ask before closing with unsynced changes)
-- `lib/core/services/unload_guard_web.dart` -> beforeunload listener
-- `lib/core/services/unload_guard_stub.dart` -> native no-op
-- `lib/core/services/desktop_oauth.dart` -> Google OAuth on desktop (Linux): loopback 127.0.0.1 + PKCE, refresh over HTTP
-- `lib/core/services/drive_backup_ops.dart` -> operations: backupNow/backupIfNeeded/backupIfChanged/list/downloadBackup/pruning
-- `lib/core/services/drive_sync_ops.dart` -> Drive for sync: sync-logbook.ddb.gz file (gzip, md5), discarded version as backup, documents zip if changed, per-device presence
-- `lib/core/services/network.dart` -> onUnmeteredNetwork (WiFi/ethernet vs mobile data) for the "WiFi only" options; isOfflineError
-- `lib/core/services/sync_logic.dart` -> pure sync decision (none/upload/download/diverged) from remote md5 + local stamp vs base
+- `lib/core/services/drive/drive_backup.dart` -> Google Drive backup/restore: native OAuth (flutter_appauth + refresh token in secure_storage, headless), folder, hash (parts)
+- `lib/core/services/drive/drive_web_session.dart` -> Drive session on web: in-memory ~1 h token (DriveWebSession, `connected` notifier flips at expiry), remembered email as login hint, webClientId
+- `lib/core/services/drive/web_oauth.dart` -> conditional export: browser Google OAuth (initWebOAuth/requestWebToken/revokeWebToken)
+- `lib/core/services/drive/web_oauth_web.dart` -> Google Identity Services token client (popup)
+- `lib/core/services/drive/web_oauth_stub.dart` -> native stub of web_oauth
+- `lib/core/services/drive/unload_guard.dart` -> conditional export: installUnloadGuard (web: ask before closing with unsynced changes)
+- `lib/core/services/drive/unload_guard_web.dart` -> beforeunload listener
+- `lib/core/services/drive/unload_guard_stub.dart` -> native no-op
+- `lib/core/services/drive/desktop_oauth.dart` -> Google OAuth on desktop (Linux): loopback 127.0.0.1 + PKCE, refresh over HTTP
+- `lib/core/services/drive/drive_backup_ops.dart` -> operations: backupNow/backupIfNeeded/backupIfChanged/list/downloadBackup/pruning
+- `lib/core/services/drive/drive_sync_ops.dart` -> Drive for sync: sync-logbook.ddb.gz file (gzip, md5), discarded version as backup, documents zip if changed, per-device presence
+- `lib/core/services/drive/network.dart` -> onUnmeteredNetwork (WiFi/ethernet vs mobile data) for the "WiFi only" options; isOfflineError
+- `lib/core/services/drive/sync_logic.dart` -> pure sync decision (none/upload/download/diverged) from remote md5 + local stamp vs base
 - `lib/core/services/image_clipboard.dart` -> copy PNG to the clipboard (Linux: native channel `pandive/clipboard`, GTK)
-- `lib/core/services/sync_controller.dart` -> global SyncController (syncController) + SyncHost (what AppRoot gives it): state, triggers (open/resume, after editing, ~2 min, exit), upload/download/resolve divergence
-- `lib/core/services/sync_upload.dart` -> sync upload shared by the controller and the worker: observeSync, uploadSnapshot, saveBaseCopy, syncUploadInBackground
-- `lib/core/services/snapshot.dart` -> snapshotBytes: consistent copy of an open logbook + its last-write stamp
-- `lib/core/services/drive_error_text.dart` -> driveErrorText: user text for an exception of a Drive operation (signed out / offline / not a logbook / other)
-- `lib/core/services/backup_worker.dart` -> WorkManager: periodic background backup (~12h, WiFi) if the DB changed + fallback sync upload on exit (enqueueSyncUpload)
-- `lib/core/services/backup_util.dart` -> pure helpers: names (PanDive-….ddb.gz; old latest/pandive-/.ddb names still listed and pruned), maybeGunzip, prune to 10, restoreWouldLoseData
+- `lib/core/services/drive/sync_controller.dart` -> global SyncController (syncController) + SyncHost (what AppRoot gives it): state, triggers (open/resume, after editing, ~2 min, exit), upload/download/resolve divergence
+- `lib/core/services/drive/sync_upload.dart` -> sync upload shared by the controller and the worker: observeSync, uploadSnapshot, saveBaseCopy, syncUploadInBackground
+- `lib/core/services/drive/snapshot.dart` -> snapshotBytes: consistent copy of an open logbook + its last-write stamp
+- `lib/core/services/drive/drive_error_text.dart` -> driveErrorText: user text for an exception of a Drive operation (signed out / offline / not a logbook / other)
+- `lib/core/services/drive/backup_worker.dart` -> WorkManager: periodic background backup (~12h, WiFi) if the DB changed + fallback sync upload on exit (enqueueSyncUpload)
+- `lib/core/services/drive/backup_util.dart` -> pure helpers: names (PanDive-….ddb.gz; old latest/pandive-/.ddb names still listed and pruned), maybeGunzip, prune to 10, restoreWouldLoseData
 - `lib/core/storage/documents_storage.dart` -> documents/ folder on disk (save/delete/path); used by UI and backup
 - `lib/core/services/doc_notifications.dart` -> local expiry notifications (30/7/1/0 days); permission only if there are docs with expiry; payload=docId, tapping opens the document (tappedDocId / consumeNotificationLaunch)
 
@@ -83,9 +83,8 @@ with `screens/` and, if needed, `widgets/`).
 - `lib/core/db/db_numbering.dart` -> automatic numbering (consecutive, chronological, from a first number; config in PandiveMeta): renumberPlan/renumberDives/autoRenumber, isOutOfOrder, numberForNewDive
 - `lib/core/db/db_surfint.dart` -> surface interval on dive computer download: linkSurfint (fills the new dive's Surfint from the previous logbook dive and recounts the next one if it was counted from that same dive); called by importDownloaded. File imports pass the file's own value to importExternalDive (surfaceInterval)
 - `lib/core/db/db_documents.dart` -> documents (PandiveDocument): metadata CRUD (image on disk)
-- `lib/core/sac.dart` -> SAC/RMV calculation (l/min)
+- `lib/core/gas_consumption.dart` -> computeRmv (l/min) and computeSac (bar/min) from cylinder pressures
 - `lib/core/surface_interval.dart` -> surface interval basics: parseSurfint / formatSurfint ("H:MM") and gapMinutes (end of previous dive -> start)
-- `lib/core/gas_plan.dart` -> gas planning: gas needed, end pressure, max time (pure logic)
 - `lib/core/export/subsurface_export.dart` -> generates the Subsurface XML (.ssrf)
 - `lib/core/export/ddb_export.dart` -> builds shared .ddb files: buildTempDdb, copyDives (chunked), fileNameSafe; used by trip and selection export
 - `lib/core/import/subsurface_import.dart` -> imports the Subsurface XML (.xml/.ssrf) into the logbook; hands UDDF documents to uddf_import
@@ -124,8 +123,6 @@ with `screens/` and, if needed, `widgets/`).
 - `lib/core/models/trip.dart` -> trip (name, dive/buddy count, date range)
 
 ### Core · shared widgets
-- `lib/core/widgets/profile_chart.dart` -> profile chart (depth + temp on right axis, touch line)
-- `lib/core/widgets/profile_chart_axes.dart` -> profile chart axes and tooltip
 - `lib/core/widgets/save_action.dart` -> AppBar Save button
 - `lib/core/widgets/labeled_field.dart` -> text field with label/border
 - `lib/core/widgets/star_rating.dart` -> star rating selector
@@ -140,6 +137,7 @@ with `screens/` and, if needed, `widgets/`).
 - `lib/core/widgets/progress_dialog.dart` -> modal progress dialog (withProgress) for long export/import
 - `lib/core/widgets/site_map.dart` -> reusable map (Esri satellite tiles + attribution)
 - `lib/core/services/map_snapshot.dart` -> siteMapPng: still map image around a point (Esri tiles + pin), null offline; used by the dive PDF
+- `lib/core/widgets/dive_detail_fields.dart` -> label/value cell, 2/3-column rows, section separator
 
 ## Features
 
@@ -161,6 +159,9 @@ with `screens/` and, if needed, `widgets/`).
 ### tags
 - `lib/features/tags/screens/tags_tab.dart` -> tag list (create/rename/delete, view dives)
 - `lib/core/db/db_tags.dart` -> tags: per-dive link + per-site link (PandiveSiteTag) + per-dive-type link (PandiveDiveTypeTag, matched by Logbook.Divetype name); effective tags = own ∪ site ∪ type (effectiveTagsForDive); inheritedTags(placeId, diveType) with source; diveIdsWithTag/listDivesByTag include inherited
+- `lib/features/tags/screens/tag_picker_screen.dart` -> tag multi-select
+- `lib/features/tags/widgets/tags_picker_field.dart` -> chosen tags field (chips; inherited site/type tags shown tinted, read-only)
+- `lib/features/tags/widgets/tag_chips.dart` -> TagChips: manual tags plain + inherited (site/dive type) tinted with source icon; detail and editor
 
 ### sync (between devices)
 - `lib/features/sync/widgets/sync_indicator.dart` -> status icon in the top bar
@@ -172,34 +173,38 @@ with `screens/` and, if needed, `widgets/`).
 
 ### settings
 - `lib/features/settings/screens/settings_screen.dart` -> settings: language, theme, text size, numbering, merge gap, night, DB, dive computer debug log
-- `lib/features/settings/screens/tools_screen.dart` -> tools: renumber dives, fill surface intervals, import hashtags, export DDB/Subsurface, import SSI CSV, Cleanup section, trash, debug sync (from drawer; on web only the logbook-only tools, no import/export, fill from .ddb or debug)
 - `lib/features/settings/screens/about_screen.dart` -> about / contact: description + report email (mailto, from drawer), links to repo and releases, update card
-- `lib/features/settings/screens/fill_from_ddb_screen.dart` -> fills own dives by matching against a buddy's .ddb (site + a chosen buddy)
-- `lib/features/settings/widgets/fill_dive_checklist.dart` -> grouped list of our dives with the matching one, to tick
-- `lib/features/settings/logic/import_dives.dart` -> planDdbImport (rows, duplicate by date/time) + importDivesFromDb: copies the chosen dives of another .ddb, with summary (DdbImportResult)
-- `lib/features/settings/logic/review_ddb_import.dart` -> reviewDdbImport: list, import with progress and summary dialog
-- `lib/features/settings/logic/import_from_file.dart` -> imports from a path, reporting errors (SSI CSV / sites JSON / Subsurface-UDDF XML), pickAndImport, detectIncomingKind (by content) + openIncomingFile: routes a shared/opened file
-- `lib/features/settings/logic/enrich_logbook.dart` -> matches by date/time with a buddy's .ddb; copies the site and adds a buddy
-- `lib/features/settings/logic/surfint_fill.dart` -> "Fill surface intervals" tool: plan dives without Surfint (gap from the previous dive; approx when a time looks like a placeholder: 00:00 or SSI 12:0x) + apply in chunks as "H:MM"
-- `lib/features/settings/logic/cleanup_tools.dart` -> "Cleanup" tools (unused buddies/sites, orphan and blank cylinders): confirm, purge, report count
-- `lib/features/settings/logic/renumber_tool.dart` -> "Renumber dives" tool: preview of changes + confirmation
-- `lib/features/settings/logic/coords_tool.dart` -> "Coordinate format" tool: counts per style, convert all sites to decimal or DiveMate DMS
-- `lib/features/settings/logic/link_buddies_tool.dart` -> tool: fills BuddyIDs of old dives (Buddy text without IDs) so they count
-- `lib/features/settings/screens/preview_ddb_screen.dart` -> previews a .ddb read-only; "Import options" FAB with menu (fill / import dives / replace DB)
-- `lib/features/settings/screens/import_dives_screen.dart` -> pick the dives of a file (.ddb, Subsurface, UDDF) to import (green new / amber already exists, skipped)
-- `lib/features/settings/screens/import_ssi_screen.dart` -> review the SSI CSV before importing (green new / amber seems to exist, tickable; "fill in existing" switch completes the matched dives), imports with a bar and goes back to the dive list
-- `lib/features/settings/widgets/import_dive_tile.dart` -> checkbox row for the import lists (ddb and SSI)
-- `lib/features/settings/screens/fill_surfint_screen.dart` -> review list for "Fill surface intervals" (dive + new value, untick to skip; approx in amber, unticked) + openFillSurfint
-- `lib/features/settings/screens/trash_screen.dart` -> trash: lists deleted dives (Status=2) and restores them (undelete)
-- `lib/features/settings/screens/debug_downloads_screen.dart` -> debug: make a dive the last one downloaded and delete the later ones
 - `lib/features/settings/widgets/update_card.dart` -> "new version" card: download+install the APK (Android) or open the release page
 - `lib/features/settings/widgets/text_scale_control.dart` -> text size control (slider + −/+)
-- `lib/features/settings/widgets/export_tools.dart` -> export the logbook to DiveMate (.ddb)/Subsurface (.ssrf) and all sites (JSON), with progress and error notice
 - `lib/features/settings/widgets/language_theme_selectors.dart` -> language and theme radios
 - `lib/features/settings/widgets/merge_gap_control.dart` -> merge gap control (slider + visible value)
 - `lib/features/settings/widgets/debug_log_control.dart` -> dive computer debug log: on/off + send the saved file (Android)
 - `lib/features/settings/widgets/numbering_control.dart` -> numbering settings: automatic on/off + first number (renumbers)
 - `lib/features/settings/widgets/night_hours_control.dart` -> night dive time window (from/to)
+
+### import (files into the logbook)
+- `lib/features/import/screens/fill_from_ddb_screen.dart` -> fills own dives by matching against a buddy's .ddb (site + a chosen buddy)
+- `lib/features/import/widgets/fill_dive_checklist.dart` -> grouped list of our dives with the matching one, to tick
+- `lib/features/import/logic/import_dives.dart` -> planDdbImport (rows, duplicate by date/time) + importDivesFromDb: copies the chosen dives of another .ddb, with summary (DdbImportResult)
+- `lib/features/import/logic/review_ddb_import.dart` -> reviewDdbImport: list, import with progress and summary dialog
+- `lib/features/import/logic/import_from_file.dart` -> imports from a path, reporting errors (SSI CSV / sites JSON / Subsurface-UDDF XML), pickAndImport, detectIncomingKind (by content) + openIncomingFile: routes a shared/opened file
+- `lib/features/import/logic/ddb_fill.dart` -> "fill from a buddy's .ddb": pairs dives by date/time, copies the site and adds a buddy
+- `lib/features/import/screens/preview_ddb_screen.dart` -> previews a .ddb read-only; "Import options" FAB with menu (fill / import dives / replace DB)
+- `lib/features/import/screens/import_dives_screen.dart` -> pick the dives of a file (.ddb, Subsurface, UDDF) to import (green new / amber already exists, skipped)
+- `lib/features/import/screens/import_ssi_screen.dart` -> review the SSI CSV before importing (green new / amber seems to exist, tickable; "fill in existing" switch completes the matched dives), imports with a bar and goes back to the dive list
+- `lib/features/import/widgets/import_dive_tile.dart` -> checkbox row for the import lists (ddb and SSI)
+
+### tools
+- `lib/features/tools/screens/tools_screen.dart` -> tools: renumber dives, fill surface intervals, import hashtags, export DDB/Subsurface, import SSI CSV, Cleanup section, trash, debug sync (from drawer; on web only the logbook-only tools, no import/export, fill from .ddb or debug)
+- `lib/features/tools/logic/surfint_fill.dart` -> "Fill surface intervals" tool: plan dives without Surfint (gap from the previous dive; approx when a time looks like a placeholder: 00:00 or SSI 12:0x) + apply in chunks as "H:MM"
+- `lib/features/tools/logic/cleanup_tools.dart` -> "Cleanup" tools (unused buddies/sites, orphan and blank cylinders): confirm, purge, report count
+- `lib/features/tools/logic/renumber_tool.dart` -> "Renumber dives" tool: preview of changes + confirmation
+- `lib/features/tools/logic/coords_tool.dart` -> "Coordinate format" tool: counts per style, convert all sites to decimal or DiveMate DMS
+- `lib/features/tools/logic/link_buddies_tool.dart` -> tool: fills BuddyIDs of old dives (Buddy text without IDs) so they count
+- `lib/features/tools/screens/fill_surfint_screen.dart` -> review list for "Fill surface intervals" (dive + new value, untick to skip; approx in amber, unticked) + openFillSurfint
+- `lib/features/tools/screens/trash_screen.dart` -> trash: lists deleted dives (Status=2) and restores them (undelete)
+- `lib/features/tools/screens/debug_downloads_screen.dart` -> debug: make a dive the last one downloaded and delete the later ones
+- `lib/features/tools/logic/export_logbook.dart` -> export the logbook to DiveMate (.ddb)/Subsurface (.ssrf) and all sites (JSON), with progress and error notice
 
 ### buddies
 - `lib/features/buddies/screens/buddies_tab.dart` -> buddy list (add/rename/delete/batch merge); in-tab sort (name/dives/recent) + toggle for collapsed ">2 years" section at the end
@@ -209,12 +214,11 @@ with `screens/` and, if needed, `widgets/`).
 - `lib/features/buddies/screens/buddy_picker_screen.dart` -> buddy multi-select (for editing a dive): search, dive count, sort (alphabetical/dives/recent)
 
 ### dives
-- `lib/features/dives/screens/dives_screen.dart` -> list + search + "New" + batch selection (delete/merge)
+- `lib/features/dives/screens/dives_tab.dart` -> list + search + "New" + batch selection (delete/merge)
 - `lib/features/dives/screens/dive_detail_screen.dart` -> detail: data, profile, cylinders, edit
 - `lib/features/dives/screens/filtered_dives_screen.dart` -> filtered list (site/buddy/tag) with batch actions + inner search
 - `lib/features/dives/screens/dive_editor_screen.dart` -> dive editor: new (manual entry) or existing; saves a DiveDraft
 - `lib/features/dives/screens/profile_fullscreen_screen.dart` -> full-screen profile (landscape)
-- `lib/features/dives/screens/tag_picker_screen.dart` -> tag multi-select
 - `lib/features/dives/widgets/cylinder_tile.dart` -> cylinder card in the detail
 - `lib/features/dives/widgets/month_grouped_dives.dart` -> dive list by year and month (collapsible, selectable)
 - `lib/features/dives/widgets/dive_group_header.dart` -> group header (year/month) collapsible/selectable
@@ -226,34 +230,33 @@ with `screens/` and, if needed, `widgets/`).
 - `lib/features/dives/logic/adjust_time.dart` -> batch time adjustment: new time of the first dive, same offset to all
 - `lib/features/dives/widgets/dive_type_picker_field.dart` -> field + picker sheet for dive type
 - `lib/features/dives/widgets/gas_segments.dart` -> gas switches (color/label) for the enlarged chart
-- `lib/features/dives/widgets/tags_picker_field.dart` -> chosen tags field (chips; inherited site/type tags shown tinted, read-only)
-- `lib/features/dives/widgets/tag_chips.dart` -> TagChips: manual tags plain + inherited (site/dive type) tinted with source icon; detail and editor
 - `lib/features/dives/widgets/dives_action_list.dart` -> dive list with batch selection + actions (stats/merge/time/export/trip/dive type/tags/delete); used by the tab and filtered lists
-- `lib/features/dives/logic/export_selection.dart` -> exports the selected dives to a full .ddb (optional profiles) and shares it; works for "Import dives" and "Fill"
+- `lib/features/dives/logic/export/export_selection.dart` -> exports the selected dives to a full .ddb (optional profiles) and shares it; works for "Import dives" and "Fill"
 - `lib/features/dives/widgets/export_selection_dialog.dart` -> dialog: logbook name + "also export profiles" checkbox
 - `lib/features/dives/widgets/dive_detail_body.dart` -> detail body by sections (number/date, site, buddy + dive type + tags, profile + surface interval + metrics, gases, deco, cylinders)
 - `lib/features/dives/widgets/profile_section.dart` -> profile section: compact chart + share / full-screen buttons
-- `lib/features/dives/logic/share_profile.dart` -> PNG image of the profile (ProfileShareCard: title, chart and footer with duration/min temp/depths/deco; same on all platforms): share (mobile) or copy to clipboard (Linux)
+- `lib/features/dives/logic/export/share_profile.dart` -> PNG image of the profile (ProfileShareCard: title, chart and footer with duration/min temp/depths/deco; same on all platforms): share (mobile) or copy to clipboard (Linux)
 - `lib/features/dives/logic/dive_facts.dart` -> DiveFacts: duration, max/avg depth, min temp, deco (TTS/max ceiling, time with ceiling) from the record + profile; used by the detail and the exported image
 - `lib/features/dives/logic/dive_metrics.dart` -> DiveMetrics: DiveFacts + avg temp, SAC/RMV, max ppO2/ppHe; used by the detail and the PDF
-- `lib/features/dives/logic/export_dive.dart` -> exportDive: "Export dive" button of the detail, picks PDF / PDF with data table / CSV, then the sample period; writes the CSV
-- `lib/features/dives/logic/profile_table.dart` -> ProfileTable: every profile sample in columns (only those with data), and its CSV; `every(step)` thins it (keeps the last row, carries sparse readings); used by the PDF table and the CSV
-- `lib/features/dives/logic/sample_period.dart` -> periods offered to thin the exported samples (whole multiples of the interval), their labels and row counts
-- `lib/features/dives/logic/dive_file_name.dart` -> diveFileName: "pandive_<date>_<site>.<ext>"
-- `lib/features/dives/logic/export_dive_pdf.dart` -> exportDivePdf: downloads the map, builds the PDF of a dive and shares/saves it
-- `lib/features/dives/logic/dive_pdf.dart` -> buildDivePdf: PDF document of a dive (data, profile, cylinders, location with map, notes, optional samples table)
-- `lib/features/dives/logic/dive_pdf_chart.dart` -> pdfProfileChart: profile chart drawn as PDF vectors (same scales as ProfileChart)
-- `lib/features/dives/logic/dive_pdf_parts.dart` -> PDF pieces: headings, label/value grid, key figures, cylinder table, profile samples table
+- `lib/features/dives/logic/export/export_dive.dart` -> exportDive: "Export dive" button of the detail, picks PDF / PDF with data table / CSV, then the sample period; writes the CSV
+- `lib/features/dives/logic/export/profile_table.dart` -> ProfileTable: every profile sample in columns (only those with data), and its CSV; `every(step)` thins it (keeps the last row, carries sparse readings); used by the PDF table and the CSV
+- `lib/features/dives/logic/export/sample_period.dart` -> periods offered to thin the exported samples (whole multiples of the interval), their labels and row counts
+- `lib/features/dives/logic/export/dive_file_name.dart` -> diveFileName: "pandive_<date>_<site>.<ext>"
+- `lib/features/dives/logic/export/export_dive_pdf.dart` -> exportDivePdf: downloads the map, builds the PDF of a dive and shares/saves it
+- `lib/features/dives/logic/export/dive_pdf.dart` -> buildDivePdf: PDF document of a dive (data, profile, cylinders, location with map, notes, optional samples table)
+- `lib/features/dives/logic/export/dive_pdf_chart.dart` -> pdfProfileChart: profile chart drawn as PDF vectors (same scales as ProfileChart)
+- `lib/features/dives/logic/export/dive_pdf_parts.dart` -> PDF pieces: headings, label/value grid, key figures, cylinder table, profile samples table
 - `lib/features/dives/logic/surface_interval.dart` -> surface interval for the UI: stored Surfint or computed from the previous dive (re-exports core/surface_interval.dart); readable format
 - `lib/features/dives/logic/apply_dive_type.dart` -> apply type: drops empty cylinders (no pressures) and adds the type's not already filled (same size+material)
 - `lib/features/dives/logic/renumber_after_save.dart` -> after create/edit: renumbers (automatic) or offers to renumber if the dive is out of order
 - `lib/features/dives/logic/dive_search.dart` -> accent-insensitive dive search filter (foldContains)
-- `lib/features/dives/widgets/dive_detail_fields.dart` -> label/value cell, 2/3-column rows, section separator
 - `lib/features/dives/widgets/dive_form.dart` -> editable scalar fields (+ controllers)
 - `lib/features/dives/widgets/site_picker_field.dart` -> chosen site field
 - `lib/features/dives/widgets/buddies_picker_field.dart` -> chosen buddies field (chips)
 - `lib/features/dives/widgets/tanks_editor.dart` -> cylinder editor + SAC
 - `lib/features/dives/widgets/tank_edit_sheet.dart` -> sheet to add/edit a cylinder
+- `lib/features/dives/widgets/profile_chart.dart` -> profile chart (depth + temp on right axis, touch line)
+- `lib/features/dives/widgets/profile_chart_axes.dart` -> profile chart axes and tooltip
 
 ### plan (gas planner)
 - `lib/features/plan/screens/plan_dive_screen.dart` -> interactive planner: preloads averages, recalculates live
@@ -261,6 +264,7 @@ with `screens/` and, if needed, `widgets/`).
 - `lib/features/plan/widgets/plan_results.dart` -> results (gas, colored end pressure per cylinder, margin, max time)
 - `lib/features/plan/widgets/plan_reserve_field.dart` -> reserve selector (35/50 bar, thirds 1/3, quarters 1/2, custom)
 - `lib/features/plan/widgets/plan_cylinders_field.dart` -> editable cylinder list (litres + reserve/empties flag); PlanCyl
+- `lib/features/plan/logic/gas_plan.dart` -> gas planning: gas needed, end pressure, max time (pure logic)
 
 ### ports
 - `lib/features/ports/screens/port_picker_screen.dart` -> port list: pick, new (picked straight away), edit, delete (unlinks); usage count
@@ -288,7 +292,7 @@ with `screens/` and, if needed, `widgets/`).
 - `lib/features/trips/widgets/export_trips_dialog.dart` -> confirmation: trip list + "also export profiles" checkbox (off)
 
 ### sites
-- `lib/features/sites/screens/sites_screen.dart` -> site list: tap name = dives; eye = info; multi-select (export JSON / delete)
+- `lib/features/sites/screens/sites_tab.dart` -> site list: tap name = dives; eye = info; multi-select (export JSON / delete)
 - `lib/features/sites/screens/import_sites_screen.dart` -> JSON import preview (update-only/+new mode, per-row checkbox, add/modify color, confirms count)
 - `lib/features/sites/logic/site_import.dart` -> JSON import plan (add/modify, null doesn't overwrite) + applySiteImport
 - `lib/features/sites/logic/export_sites.dart` -> exports sites to JSON and shares (sitesToJson/writeSitesJson, JSON generated in another isolate; shared or saved with shareOrSaveFile)
@@ -302,11 +306,11 @@ with `screens/` and, if needed, `widgets/`).
 - `lib/features/sites/widgets/site_tile.dart` -> site row (avatar, region · dive count, tag chips, info eye)
 
 ### stats
-- `lib/features/stats/screens/stats_screen.dart` -> global logbook stats tab
+- `lib/features/stats/screens/stats_tab.dart` -> global logbook stats tab
 - `lib/features/stats/screens/selection_stats_screen.dart` -> stats for a selection of dives only
 - `lib/features/stats/widgets/stats_view.dart` -> reusable view (cards + bars, year/month/week selector; records in global)
 - `lib/features/stats/widgets/records_card.dart` -> personal records card (tappable -> opens the dive) + next milestone
-- `lib/features/stats/widgets/year_bars.dart` -> PeriodBars: label/value bars
+- `lib/features/stats/widgets/period_bars.dart` -> PeriodBars: label/value bars
 - `lib/features/stats/widgets/stats_buckets.dart` -> group dates by year/month/week (ISO)
 
 ### dive_computer
@@ -325,8 +329,8 @@ with `screens/` and, if needed, `widgets/`).
 - `lib/features/equipment/screens/equipment_tab.dart` -> hub: dive types + cylinder types
 - `lib/features/dive_types/screens/dive_types_screen.dart` -> dive type list (cylinders · #tags summary)
 - `lib/features/dive_types/screens/dive_type_edit_screen.dart` -> create/edit type (name + tags + cylinders)
-- `lib/features/tank_types/screens/tank_types_screen.dart` -> cylinder type management (presets)
-- `lib/features/tank_types/widgets/tank_type_edit_sheet.dart` -> create/edit cylinder type sheet
+- `lib/features/tank_presets/screens/tank_presets_screen.dart` -> cylinder type management (presets)
+- `lib/features/tank_presets/widgets/tank_preset_sheet.dart` -> create/edit cylinder type sheet
 
 Native (outside lib/), same channels `pandive/dc`, `pandive/dc/scan`,
 `pandive/dc/progress` on both platforms:

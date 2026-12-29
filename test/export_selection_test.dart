@@ -6,7 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/core/models/models.dart';
 import 'package:pandive/core/export/ddb_export.dart';
-import 'package:pandive/features/settings/logic/import_dives.dart';
+import 'package:pandive/features/import/logic/import_dives.dart';
 
 void main() {
   late Directory tmp;
@@ -61,8 +61,8 @@ void main() {
     expect(d.comments, 'Mero enorme');
     expect(d.computer, 'Perdix');
     expect(dst.diveBuddies(d.id).map((b) => b.name), ['Ana']);
-    expect(dst.tagsForDive(d.id).map((t) => t.name), ['cueva']);
-    expect(dst.cylinders(d.id), hasLength(1));
+    expect(dst.diveTags(d.id).map((t) => t.name), ['cueva']);
+    expect(dst.diveTanks(d.id), hasLength(1));
     expect(dst.getSite(d.placeId!)!.lat, closeTo(42.05, 1e-4));
     expect(dst.diveProfile(d.id), isNull); // profiles off
     dst.close();

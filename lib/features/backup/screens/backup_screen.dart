@@ -6,10 +6,10 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
-import 'package:pandive/core/services/backup_worker.dart';
-import 'package:pandive/core/services/drive_backup.dart';
-import 'package:pandive/core/services/drive_error_text.dart';
-import 'package:pandive/core/services/sync_controller.dart';
+import 'package:pandive/core/services/drive/backup_worker.dart';
+import 'package:pandive/core/services/drive/drive_backup.dart';
+import 'package:pandive/core/services/drive/drive_error_text.dart';
+import 'package:pandive/core/services/drive/sync_controller.dart';
 import 'package:pandive/core/settings/settings.dart';
 import 'package:pandive/features/backup/widgets/restore_list.dart';
 import 'package:pandive/l10n/app_localizations.dart';

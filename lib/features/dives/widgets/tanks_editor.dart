@@ -1,4 +1,4 @@
-/// Cylinder editor of a dive + shows the computed SAC.
+/// Cylinder editor of a dive + shows the computed RMV.
 library;
 
 import 'package:material_ui/material_ui.dart';
@@ -11,14 +11,14 @@ class TanksEditor extends StatelessWidget {
   final List<Cylinder> tanks;
   final List<TankPreset> presets;
   final ValueChanged<List<Cylinder>> onChanged;
-  final double? sac; // l/min
+  final double? rmv; // l/min
 
   const TanksEditor({
     super.key,
     required this.tanks,
     required this.presets,
     required this.onChanged,
-    this.sac,
+    this.rmv,
   });
 
   Future<void> _edit(BuildContext context, int? index) async {
@@ -52,8 +52,8 @@ class TanksEditor extends StatelessWidget {
           children: [
             Text(t.tanks, style: Theme.of(context).textTheme.titleMedium),
             const Spacer(),
-            if (sac != null)
-              Chip(label: Text('${t.sacLabel}: ${sac!.toStringAsFixed(1)} l/min')),
+            if (rmv != null)
+              Chip(label: Text('${t.sacLabel}: ${rmv!.toStringAsFixed(1)} l/min')),
           ],
         ),
         for (var i = 0; i < tanks.length; i++) _tile(context, i),

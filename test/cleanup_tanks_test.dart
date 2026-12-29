@@ -36,7 +36,7 @@ void main() {
   test('borra la botella vacía junto a una con datos', () {
     final id = dive(1, [real, blank, const Cylinder()]);
     expect(db.purgeBlankTanks(), 2);
-    expect(db.cylinders(id).map((c) => c.size), [15]);
+    expect(db.diveTanks(id).map((c) => c.size), [15]);
   });
 
   test('conserva botellas con solo mezcla y buceos sin otra botella', () {
@@ -45,10 +45,10 @@ void main() {
     final onlyMix = dive(3, [const Cylinder(o2: 32)]);
     final trimix = dive(4, [real, const Cylinder(o2: 21, he: 35)]);
     expect(db.purgeBlankTanks(), 0);
-    expect(db.cylinders(mixOnly).length, 2);
-    expect(db.cylinders(onlyBlank).length, 1);
-    expect(db.cylinders(onlyMix).single.o2, 32);
-    expect(db.cylinders(trimix).length, 2);
+    expect(db.diveTanks(mixOnly).length, 2);
+    expect(db.diveTanks(onlyBlank).length, 1);
+    expect(db.diveTanks(onlyMix).single.o2, 32);
+    expect(db.diveTanks(trimix).length, 2);
   });
 
   test('no desplaza los índices de gas por muestra', () {
@@ -62,7 +62,7 @@ void main() {
     db = DivemateDb.open(path);
     // the blank at index 0 sits before a referenced tank: kept; the last goes
     expect(db.purgeBlankTanks(), 1);
-    expect(db.cylinders(id).length, 2);
-    expect(db.cylinders(id)[1].size, 15);
+    expect(db.diveTanks(id).length, 2);
+    expect(db.diveTanks(id)[1].size, 15);
   });
 }

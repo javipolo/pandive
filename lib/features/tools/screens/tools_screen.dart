@@ -1,0 +1,172 @@
+/// Tools: import/export, tags, cleanup and debug utilities.
+/// On web only the ones that work on the logbook itself are shown: no files
+/// on disk there (import/export, fill from .ddb) and no dive computer (debug
+/// sync point).
+library;
+
+import 'package:material_ui/material_ui.dart';
+
+import 'package:pandive/core/db/divemate_db.dart';
+import 'package:pandive/core/platform.dart';
+import 'package:pandive/core/services/data_revision.dart';
+import 'package:pandive/core/settings/settings.dart';
+import 'package:pandive/core/widgets/option_dialog.dart';
+import 'package:pandive/features/tools/screens/debug_downloads_screen.dart';
+import 'package:pandive/features/import/screens/fill_from_ddb_screen.dart';
+import 'package:pandive/features/tools/screens/fill_surfint_screen.dart';
+import 'package:pandive/features/tools/logic/cleanup_tools.dart';
+import 'package:pandive/features/tools/logic/coords_tool.dart';
+import 'package:pandive/features/import/logic/import_from_file.dart';
+import 'package:pandive/features/tools/logic/link_buddies_tool.dart';
+import 'package:pandive/features/tools/logic/renumber_tool.dart';
+import 'package:pandive/features/plan/screens/plan_dive_screen.dart';
+import 'package:pandive/features/tools/screens/trash_screen.dart';
+import 'package:pandive/features/tools/logic/export_logbook.dart';
+import 'package:pandive/l10n/app_localizations.dart';
+
+class ToolsScreen extends StatelessWidget {
+  final Settings settings;
+  final DivemateDb db;
+  const ToolsScreen({super.key, required this.settings, required this.db});
+  Future<void> _importHashtags(BuildContext context) async {
+    final t = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final remove = await showOptionDialog(context,
+        title: t.importHashtags, checkboxLabel: t.removeHashtags);
+    if (remove == null) return;
+    final n = db.importHashtagsFromComments(removeFromComments: remove);
+    bumpDataRevision();
+    messenger.showSnackBar(
+        SnackBar(content: Text(t.importHashtagsResult(n))));
+  }
+  Future<void> _tagsToHashtags(BuildContext context) async {
+    final t = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final remove = await showOptionDialog(context,
+        title: t.tagsToHashtags, checkboxLabel: t.removeTags);
+    if (remove == null) return;
+    final n = db.exportTagsToComments(removeTags: remove);
+    bumpDataRevision();
+    messenger.showSnackBar(
+        SnackBar(content: Text(t.tagsToHashtagsResult(n))));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    return Scaffold(
+      appBar: AppBar(title: Text(t.tools)),
+      body: ListView(
+        children: [
+          if (!isWeb) ...[
+            _header(context, t.sectionExportImport),
+            ListTile(
+              leading: const Icon(Icons.ios_share),
+              title: Text(t.exportLogbook),
+              onTap: () => exportDdb(context, db),
+            ),
+            ListTile(
+              leading: const Icon(Icons.ios_share),
+              title: Text(t.exportSubsurface),
+              onTap: () => exportSubsurface(context, db),
+            ),
+            ListTile(
+              leading: const Icon(Icons.file_download_outlined),
+              title: Text(t.importSubsurface),
+              onTap: () => pickAndImport(context, db, importSubsurfaceFile),
+            ),
+            ListTile(
+              leading: const Icon(Icons.file_download_outlined),
+              title: Text(t.importSsi),
+              onTap: () => pickAndImport(context, db, importSsiFile),
+            ),
+            ListTile(
+              leading: const Icon(Icons.ios_share),
+              title: Text(t.exportSites),
+              onTap: () => exportAllSites(context, db),
+            ),
+            ListTile(
+              leading: const Icon(Icons.place_outlined),
+              title: Text(t.importSites),
+              onTap: () => pickAndImport(context, db, importSitesFile),
+            ),
+          ],
+          _header(context, t.tags),
+          ListTile(
+            leading: const Icon(Icons.tag),
+            title: Text(t.importHashtags),
+            onTap: () => _importHashtags(context),
+          ),
+          ListTile(
+            leading: const Icon(Icons.sell_outlined),
+            title: Text(t.tagsToHashtags),
+            onTap: () => _tagsToHashtags(context),
+          ),
+          _header(context, t.sectionOther),
+          ListTile(
+            leading: const Icon(Icons.calculate_outlined),
+            title: Text(t.planTitle),
+            onTap: () => Navigator.of(context).push(MaterialPageRoute(
+                builder: (_) => PlanDiveScreen(db: db))),
+          ),
+          ListTile(
+            leading: const Icon(Icons.format_list_numbered),
+            title: Text(t.renumberDives),
+            onTap: () => runRenumberTool(context, db),
+          ),
+          ListTile(
+            leading: const Icon(Icons.timer_outlined),
+            title: Text(t.fillSurfint),
+            onTap: () => openFillSurfint(context, db),
+          ),
+          ListTile(
+            leading: const Icon(Icons.explore_outlined),
+            title: Text(t.coordsTool),
+            onTap: () => runCoordsTool(context, db),
+          ),
+          if (!isWeb)
+            ListTile(
+              leading: const Icon(Icons.group_add_outlined),
+              title: Text(t.fillFromDdb),
+              onTap: () => openFillFromDdb(context, db),
+            ),
+          ListTile(
+            leading: const Icon(Icons.group_outlined),
+            title: Text(t.linkBuddies),
+            onTap: () => runLinkBuddies(context, db),
+          ),
+          ListTile(
+            leading: const Icon(Icons.delete_outline),
+            title: Text(t.trash),
+            onTap: () => Navigator.of(context).push(MaterialPageRoute(
+                builder: (_) => TrashScreen(db: db))),
+          ),
+          _header(context, t.sectionCleanup),
+          for (final tool in cleanupTools)
+            ListTile(
+              leading: Icon(tool.icon),
+              title: Text(tool.title(t)),
+              onTap: () => runCleanupTool(context, db, tool),
+            ),
+          if (!isWeb) ...[
+            _header(context, t.sectionDebug),
+            ListTile(
+              leading: const Icon(Icons.bug_report_outlined),
+              title: Text(t.debugSyncPoint),
+              onTap: () => Navigator.of(context).push(MaterialPageRoute(
+                  builder: (_) => DebugDownloadsScreen(db: db))),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _header(BuildContext context, String text) => Padding(
+        padding: const EdgeInsets.fromLTRB(16, 20, 16, 4),
+        child: Text(text,
+            style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                color: Theme.of(context).colorScheme.primary,
+                fontWeight: FontWeight.bold)),
+      );
+}

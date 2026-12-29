@@ -10,18 +10,16 @@ import 'package:latlong2/latlong.dart';
 
 import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/core/models/models.dart';
-import 'package:pandive/core/settings/settings.dart';
 import 'package:pandive/core/widgets/site_map.dart';
-import 'package:pandive/features/dives/screens/filtered_dives_screen.dart';
 import 'package:pandive/features/ports/widgets/port_marker.dart';
 import 'package:pandive/l10n/app_localizations.dart';
 
 class SitesMapScreen extends StatelessWidget {
   final DivemateDb db;
 
-  /// Only to open a site's dives from its marker; if null, the
-  /// marker only shows the name.
-  final Settings? settings;
+  /// Opens a site's dives from its marker; if null, the marker only shows the
+  /// name.
+  final void Function(DiveSite site)? onOpenDives;
 
   /// If given, shows only these sites (e.g. a trip's); otherwise all.
   final List<DiveSite>? sites;
@@ -39,7 +37,7 @@ class SitesMapScreen extends StatelessWidget {
   const SitesMapScreen({
     super.key,
     required this.db,
-    this.settings,
+    this.onOpenDives,
     this.sites,
     this.title,
     this.connect = false,
@@ -61,22 +59,13 @@ class SitesMapScreen extends StatelessWidget {
               title: Text(s.name ?? t.site),
               subtitle: Text(t.diveCountLabel(s.diveCount)),
             ),
-            if (settings != null)
+            if (onOpenDives case final open?)
               ListTile(
                 leading: const Icon(Icons.scuba_diving),
                 title: Text(t.divesWith(s.name ?? t.site)),
                 onTap: () {
                   Navigator.of(context).pop();
-                  Navigator.of(context).push(
-                    MaterialPageRoute(
-                      builder: (_) => FilteredDivesScreen(
-                        db: db,
-                        settings: settings!,
-                        title: s.name ?? t.site,
-                        loader: () => db.listDivesBySite(s.id),
-                      ),
-                    ),
-                  );
+                  open(s);
                 },
               ),
           ],

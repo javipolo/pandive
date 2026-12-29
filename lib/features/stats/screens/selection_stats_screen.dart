@@ -5,7 +5,7 @@ library;
 import 'package:material_ui/material_ui.dart';
 
 import 'package:pandive/core/db/divemate_db.dart';
-import 'package:pandive/core/gas_plan.dart';
+import 'package:pandive/features/plan/logic/gas_plan.dart';
 import 'package:pandive/core/models/models.dart';
 import 'package:pandive/features/plan/screens/plan_dive_screen.dart';
 import 'package:pandive/features/stats/widgets/stats_view.dart';
@@ -39,7 +39,7 @@ class SelectionStatsScreen extends StatelessWidget {
             onPressed: () => Navigator.of(context).push(MaterialPageRoute(
               builder: (_) => PlanDiveScreen(
                 db: db,
-                rmv: stats.sacAvg,
+                rmv: stats.rmvAvg,
                 avgDepth: stats.avgDepth,
                 avgTime: stats.avgDiveMinutes,
                 initialRule: rule,

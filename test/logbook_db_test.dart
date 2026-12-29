@@ -6,7 +6,7 @@ import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/core/export/subsurface_export.dart';
 import 'package:pandive/core/import/subsurface_import.dart';
 import 'package:pandive/core/models/models.dart';
-import 'package:pandive/features/settings/logic/enrich_logbook.dart';
+import 'package:pandive/features/import/logic/ddb_fill.dart';
 import 'package:sqlite3/sqlite3.dart' show sqlite3;
 
 import 'new_dive.dart';
@@ -85,7 +85,7 @@ void main() {
     expect(d.computer, 'Perdix 2');
     expect(w.diveBuddies(d.id).single.name, 'Ana Ruiz');
     // The empty <tankdata> is dropped; 0.000015 is Subsurface's litres/10⁶.
-    final cyls = w.cylinders(d.id);
+    final cyls = w.diveTanks(d.id);
     expect(cyls.length, 2);
     expect(cyls.last.size, closeTo(15, 1e-9));
     final cyl = cyls.first;
@@ -125,11 +125,11 @@ void main() {
     expect(d.maxDepth, 30.5);
     expect(d.place, 'Cala Test');
     expect(d.durationMin, 42.0);
-    final cyl = w.cylinders(d.id);
+    final cyl = w.diveTanks(d.id);
     expect(cyl.length, 1);
     expect(cyl.first.o2, 32.0);
     expect(w.diveBuddies(d.id).length, 2);
-    expect(w.tagsForDive(d.id).length, 2);
+    expect(w.diveTags(d.id).length, 2);
     expect(w.diveProfile(d.id)?.depths.length, 3);
     // dedupe: reimporting adds nothing
     expect(await importSubsurfaceXml(w, xml), 0);
@@ -274,33 +274,33 @@ void main() {
     expect(db.computeStats().decoDives, 1);
   });
 
-  test('enrich: empareja por fecha (±1h), copia el sitio y añade el buddy', () {
-    final src = tempLogbook(), her = tempLogbook();
+  test('fill from another .ddb: pairs by date (±1 h), copies the site and adds the buddy', () async {
+    final src = tempLogbook(), mine = tempLogbook();
     final dt = DateTime(2024, 6, 1, 10, 0);
     final sid = newDive(src, dt, place: 'Cova Negra', country: 'ES');
     src.addDiveBuddies(sid, ['Javi']);
-    final hid = newDive(her, dt.add(const Duration(minutes: 5)));
-    final m = findSourceMatch(src, her.getDive(hid)!.date!);
-    expect(m, isNotNull);
-    expect(m!.place, 'Cova Negra');
-    expect(applyEnrich(her, {hid: m}, {hid}, 'Ana'), 1);
-    final d = her.getDive(hid)!;
+    newDive(src, dt.add(const Duration(minutes: 50)), place: 'Further');
+    final id = newDive(mine, dt.add(const Duration(minutes: 5)));
+    newDive(mine, dt.add(const Duration(hours: 3))); // outside the window
+    final r = await matchDives(target: mine, source: src);
+    expect(r.dives.map((d) => d.id), [id]);
+    expect(r.matches[id]!.place, 'Cova Negra');
+    expect(applyDdbFill(mine, r.matches, {id}, 'Ana'), 1);
+    final d = mine.getDive(id)!;
     expect(d.place, 'Cova Negra');
-    final buds = her.diveBuddies(hid).map((b) => b.name).toSet();
+    final buds = mine.diveBuddies(id).map((b) => b.name).toSet();
     // Only the chosen buddy; the source's aren't copied (avoids self-buddy).
     expect(buds.contains('Ana'), isTrue);
     expect(buds.contains('Javi'), isFalse);
-    // outside the window: doesn't pair
-    expect(findSourceMatch(src, dt.add(const Duration(hours: 3))), isNull);
   });
 
   test('clearDiveAssoc limpia botellas (evita herencia por reuso de ID)', () {
     final w = tempLogbook();
     final id = newDive(w, DateTime(2024, 8, 1, 10));
     w.setDiveTanks(id, [const Cylinder(size: 24, o2: 31, pressureStart: 110)]);
-    expect(w.cylinders(id).length, 1);
+    expect(w.diveTanks(id).length, 1);
     w.clearDiveAssoc(id);
-    expect(w.cylinders(id).length, 0);
+    expect(w.diveTanks(id).length, 0);
   });
 
   test('purgeDives borra definitivamente y permite re-importar', () {
@@ -322,7 +322,7 @@ void main() {
     );
     final added = w.importHashtagsFromComments();
     expect(added, 2);
-    final names = w.tagsForDive(id).map((t) => t.name).toSet();
+    final names = w.diveTags(id).map((t) => t.name).toSet();
     expect(names, {'sidemount', 'cueva'});
     // idempotente
     expect(w.importHashtagsFromComments(), 0);
@@ -361,7 +361,7 @@ void main() {
     final merged = w.getDive(id)!;
     expect(merged.durationMin, closeTo(2, 0.01)); // 1 + 1 min
     expect(merged.maxDepth, 18); // max of both
-    expect(w.cylinders(id), hasLength(2)); // union of cylinders
+    expect(w.diveTanks(id), hasLength(2)); // union of cylinders
 
     final p = w.diveProfile(id)!;
     expect(p.depths.first, 5.0); // starts with the first dive
@@ -412,7 +412,7 @@ void main() {
 
     expect(w.effectiveTagsForDive(diveId).map((t) => t.name),
         ['cave', 'fun']);
-    expect(w.tagsForDive(diveId).map((t) => t.name), ['fun']);
+    expect(w.diveTags(diveId).map((t) => t.name), ['fun']);
     expect(w.listDivesByTag(tagId).map((d) => d.id), [diveId]);
     expect(w.diveIdsWithTag('CAVE'), {diveId});
     final inh = w.inheritedTags(diveType: 'Sidemount');
@@ -427,7 +427,7 @@ void main() {
     // deleteTag / deleteDiveType clean the link.
     w.updateDiveType(typeId, 'Sidemount', const [], tags: [tag]);
     w.deleteTag(tagId);
-    expect(w.tagsForDiveType(typeId), isEmpty);
+    expect(w.diveTypeTags(typeId), isEmpty);
     w.deleteDiveType(typeId);
     expect(w.listDiveTypes(), isEmpty);
   });
@@ -560,7 +560,7 @@ void main() {
       Cylinder(size: 12, pressureStart: 200, pressureEnd: 50),
     ]);
     // litros = (200-50)*12 = 1800 ; ata = 15/10+1 = 2.5 ; 1800/(40*2.5)=18
-    expect(w.diveSac(id), closeTo(18, 0.01));
+    expect(w.diveRmv(id), closeTo(18, 0.01));
   });
 
   test('ordenadores de buceo: add / list / saved / remove', () {

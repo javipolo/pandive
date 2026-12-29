@@ -8,10 +8,10 @@ import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/core/services/data_revision.dart';
 import 'package:pandive/core/settings/settings.dart';
 import 'package:pandive/features/buddies/screens/buddies_tab.dart';
-import 'package:pandive/features/dives/screens/dives_screen.dart';
+import 'package:pandive/features/dives/screens/dives_tab.dart';
 import 'package:pandive/features/equipment/screens/equipment_tab.dart';
-import 'package:pandive/features/sites/screens/sites_screen.dart';
-import 'package:pandive/features/stats/screens/stats_screen.dart';
+import 'package:pandive/features/sites/screens/sites_tab.dart';
+import 'package:pandive/features/stats/screens/stats_tab.dart';
 import 'package:pandive/features/tags/screens/tags_tab.dart';
 
 class HomeTabs extends StatelessWidget {

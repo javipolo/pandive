@@ -10,8 +10,8 @@ import 'package:pandive/core/geo/coords.dart';
 import 'package:pandive/core/models/models.dart';
 import 'package:pandive/core/widgets/labeled_field.dart';
 import 'package:pandive/core/widgets/save_action.dart';
-import 'package:pandive/features/dives/screens/tag_picker_screen.dart';
-import 'package:pandive/features/dives/widgets/tags_picker_field.dart';
+import 'package:pandive/features/tags/screens/tag_picker_screen.dart';
+import 'package:pandive/features/tags/widgets/tags_picker_field.dart';
 import 'package:pandive/features/sites/screens/map_picker_screen.dart';
 import 'package:pandive/l10n/app_localizations.dart';
 

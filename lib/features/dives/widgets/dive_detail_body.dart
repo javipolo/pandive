@@ -10,9 +10,9 @@ import 'package:pandive/core/models/models.dart';
 import 'package:pandive/features/dives/logic/dive_metrics.dart';
 import 'package:pandive/features/dives/logic/surface_interval.dart';
 import 'package:pandive/features/dives/widgets/cylinder_tile.dart';
-import 'package:pandive/features/dives/widgets/dive_detail_fields.dart';
+import 'package:pandive/core/widgets/dive_detail_fields.dart';
 import 'package:pandive/features/dives/widgets/profile_section.dart';
-import 'package:pandive/features/dives/widgets/tag_chips.dart';
+import 'package:pandive/features/tags/widgets/tag_chips.dart';
 import 'package:pandive/l10n/app_localizations.dart';
 
 class DiveDetailBody extends StatelessWidget {
@@ -30,11 +30,11 @@ class DiveDetailBody extends StatelessWidget {
     final t = AppLocalizations.of(context);
     final locale = Localizations.localeOf(context).languageCode;
     final site = dive.placeId != null ? db.getSite(dive.placeId!) : null;
-    final port = db.portForDive(dive.id);
+    final port = db.divePort(dive.id);
     final profile = db.diveProfile(dive.id);
-    final cyls = db.cylinders(dive.id);
+    final cyls = db.diveTanks(dive.id);
     final buddies = db.diveBuddies(dive.id).map((b) => b.name).join(', ');
-    final tags = db.tagsForDive(dive.id);
+    final tags = db.diveTags(dive.id);
     final inherited =
         db.inheritedTags(placeId: dive.placeId, diveType: dive.diveType);
 
@@ -80,7 +80,7 @@ class DiveDetailBody extends StatelessWidget {
         twoCol(LabeledValue(t.statTempAvg, _c(metrics.avgTemp)),
             LabeledValue(t.statTempMin, _c(facts.minTemp))),
         sectionLine(),
-        twoCol(LabeledValue(t.sacBarLabel, f1(metrics.sacBar, 'bar/min')),
+        twoCol(LabeledValue(t.sacBarLabel, f1(metrics.sac, 'bar/min')),
             LabeledValue(t.rmvLabel, f1(metrics.rmv, 'l/min'))),
         twoCol(
             LabeledValue(t.ppo2Max, ff(metrics.maxPpO2)),

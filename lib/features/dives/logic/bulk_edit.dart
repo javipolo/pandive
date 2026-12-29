@@ -47,7 +47,7 @@ Future<bool> runBulkDiveType(
   if (!context.mounted) return false;
   final changed = await withProgress(context, t.saving, () async {
     return db.inTransaction(() {
-      var n = db.setDivesType(diveIds, type?.name);
+      var n = db.setDivesType(type?.name, diveIds);
       if (type != null && type.tanks.isNotEmpty) {
         for (final id in diveIds) {
           if (_applyTanks(db, id, type.tanks)) n++;
@@ -66,7 +66,7 @@ Future<bool> runBulkDiveType(
 
 /// Applies the type's cylinder template to one dive; true if it changed.
 bool _applyTanks(DivemateDb db, int diveId, List<Cylinder> template) {
-  final cur = db.cylinders(diveId);
+  final cur = db.diveTanks(diveId);
   final kept = cur.where(tankHasPressure).length;
   final next = applyDiveTypeTanks(cur, template,
       computerO2: db.getDive(diveId)?.o2);

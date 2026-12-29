@@ -14,7 +14,7 @@ import 'open/sqlite_open.dart';
 
 import '../geo/coords.dart';
 import '../models/models.dart';
-import '../sac.dart';
+import 'package:pandive/core/gas_consumption.dart';
 import '../surface_interval.dart';
 import '../text/collate.dart';
 

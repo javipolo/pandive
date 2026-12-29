@@ -2,7 +2,7 @@ import 'dart:io';
 // Basic Pandive smoke test.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pandive/core/models/models.dart';
-import 'package:pandive/core/services/backup_util.dart';
+import 'package:pandive/core/services/drive/backup_util.dart';
 import 'package:pandive/features/stats/widgets/stats_buckets.dart';
 
 void main() {

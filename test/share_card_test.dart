@@ -9,7 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pandive/core/models/models.dart';
 import 'package:pandive/features/dives/logic/dive_facts.dart';
-import 'package:pandive/features/dives/logic/share_profile.dart';
+import 'package:pandive/features/dives/logic/export/share_profile.dart';
 import 'package:pandive/l10n/app_localizations.dart';
 
 DiveProfile _profile({bool deco = false}) {

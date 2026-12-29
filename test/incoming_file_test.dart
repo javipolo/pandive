@@ -2,7 +2,7 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pandive/features/settings/logic/import_from_file.dart';
+import 'package:pandive/features/import/logic/import_from_file.dart';
 
 void main() {
   IncomingKind k(String s) => detectIncomingKind(utf8.encode(s));

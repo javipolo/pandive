@@ -7,7 +7,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:pandive/core/text/decimal.dart';
 import 'package:pandive/core/db/divemate_db.dart';
-import 'package:pandive/core/gas_plan.dart';
+import 'package:pandive/features/plan/logic/gas_plan.dart';
 import 'package:pandive/features/dives/widgets/dive_type_picker_field.dart';
 import 'package:pandive/features/plan/widgets/plan_cylinders_field.dart';
 import 'package:pandive/features/plan/widgets/plan_inputs.dart';

@@ -12,6 +12,16 @@ import 'package:pandive/features/dives/logic/dive_search.dart';
 import 'package:pandive/features/dives/widgets/dives_action_list.dart';
 import 'package:pandive/l10n/app_localizations.dart';
 
+/// Opens the dives made at [site].
+Future<void> openSiteDives(BuildContext context, DivemateDb db,
+        Settings settings, DiveSite site) =>
+    Navigator.of(context).push(MaterialPageRoute<void>(
+        builder: (_) => FilteredDivesScreen(
+            db: db,
+            settings: settings,
+            title: site.name ?? AppLocalizations.of(context).site,
+            loader: () => db.listDivesBySite(site.id))));
+
 class FilteredDivesScreen extends StatefulWidget {
   final DivemateDb db;
   final Settings settings;

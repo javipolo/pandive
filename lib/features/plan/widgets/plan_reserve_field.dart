@@ -4,7 +4,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
-import 'package:pandive/core/gas_plan.dart';
+import 'package:pandive/features/plan/logic/gas_plan.dart';
 import 'package:pandive/core/widgets/labeled_field.dart';
 import 'package:pandive/l10n/app_localizations.dart';
 

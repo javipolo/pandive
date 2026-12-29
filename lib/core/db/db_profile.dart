@@ -142,11 +142,11 @@ extension DivemateDbProfile on DivemateDb {
       _temp(_logbookValue(logId, 'PandiveAvgTemp'));
 
   /// Works out and stores the figures that dives lack but can be derived from
-  /// their own data. In order: the SAC needs the average depth.
+  /// their own data. In order: the RMV needs the average depth.
   void fillMissingFigures() => inTransaction(() {
         fillMissingAvgDepth();
         fillMissingTemps();
-        fillMissingSac();
+        fillMissingRmv();
       });
 
   /// Fills average temp (`PandiveAvgTemp`) and minimum (`Watertemp`, if missing or

@@ -2,7 +2,7 @@ part of 'divemate_db.dart';
 
 /// Cylinders per dive, and the "my cylinders" presets.
 extension DivemateDbTanks on DivemateDb {
-  /// Replaces a dive's cylinders with [tanks] and recomputes the SAC.
+  /// Replaces a dive's cylinders with [tanks] and recomputes the RMV.
   void setDiveTanks(int logId, List<Cylinder> tanks) {
     _db.execute('DELETE FROM Tank WHERE LogID = ?', [logId]);
     final now = _nowStamp();
@@ -17,7 +17,7 @@ extension DivemateDbTanks on DivemateDb {
         ],
       );
     }
-    recomputeSac(logId);
+    recomputeRmv(logId);
   }
 
   /// Deletes blank cylinders: no size, no pressures and no mix other than air
@@ -64,25 +64,25 @@ extension DivemateDbTanks on DivemateDb {
         [diveId, jsonEncode([for (final s in samples) s.gasIndex])]);
   }
 
-  /// Persisted SAC/RMV of a dive (own column), or null.
-  double? diveSac(int logId) => _num(_logbookValue(logId, 'PandiveSac'));
+  /// Persisted RMV (l/min) of a dive (own column `PandiveSac`), or null.
+  double? diveRmv(int logId) => _num(_logbookValue(logId, 'PandiveSac'));
 
-  /// Computes the SAC/RMV and stores it in our own column `Logbook.PandiveSac`.
-  void recomputeSac(int logId) {
+  /// Computes the RMV and stores it in our own column `Logbook.PandiveSac`.
+  void recomputeRmv(int logId) {
     final d = getDive(logId);
     if (d == null) return;
-    final sac = computeSac(cylinders(logId),
+    final rmv = computeRmv(diveTanks(logId),
         divetimeMin: d.durationMin, avgDepthM: d.avgDepth);
     // Only if it changes: an UPDATE that leaves the same value (e.g. NULL -> NULL
     // when data is missing) also fires the write-stamp trigger,
     // and since it ran on every open, sync saw "modified on both sides".
     _db.execute(
         'UPDATE Logbook SET PandiveSac = ? WHERE ID = ? AND PandiveSac IS NOT ?',
-        [sac, logId, sac]);
+        [rmv, logId, rmv]);
   }
 
   /// Fills `PandiveSac` where missing and there are cylinders with pressures (on open).
-  int fillMissingSac() {
+  int fillMissingRmv() {
     final rows = _db.select(
       'SELECT L.ID FROM Logbook L WHERE ${_live('L')} '
       'AND L.PandiveSac IS NULL AND EXISTS (SELECT 1 FROM Tank T '
@@ -90,7 +90,7 @@ extension DivemateDbTanks on DivemateDb {
       'AND T.Tanksize IS NOT NULL)',
     );
     for (final r in rows) {
-      recomputeSac(r['ID'] as int);
+      recomputeRmv(r['ID'] as int);
     }
     return rows.length;
   }

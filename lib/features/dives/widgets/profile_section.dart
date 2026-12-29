@@ -7,9 +7,9 @@ import 'package:intl/intl.dart';
 
 import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/core/models/models.dart';
-import 'package:pandive/core/widgets/profile_chart.dart';
+import 'package:pandive/features/dives/widgets/profile_chart.dart';
 import 'package:pandive/features/dives/logic/dive_facts.dart';
-import 'package:pandive/features/dives/logic/share_profile.dart';
+import 'package:pandive/features/dives/logic/export/share_profile.dart';
 import 'package:pandive/features/dives/screens/profile_fullscreen_screen.dart';
 import 'package:pandive/features/dives/widgets/gas_segments.dart';
 import 'package:pandive/l10n/app_localizations.dart';
@@ -32,7 +32,7 @@ class ProfileSection extends StatelessWidget {
         : title;
     final facts = DiveFacts.of(dive, profile);
     final gasChanges = buildGasChanges(
-        db.gasPerSample(dive.id), profile.timesMinutes, db.cylinders(dive.id),
+        db.gasPerSample(dive.id), profile.timesMinutes, db.diveTanks(dive.id),
         t.gasAir);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,

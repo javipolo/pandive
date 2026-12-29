@@ -8,7 +8,7 @@ import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/core/models/models.dart';
 import 'package:pandive/features/dives/logic/dive_metrics.dart';
 import 'package:pandive/core/export/ddb_export.dart';
-import 'package:pandive/features/settings/logic/import_dives.dart';
+import 'package:pandive/features/import/logic/import_dives.dart';
 import 'package:sqlite3/sqlite3.dart' show sqlite3;
 
 import 'new_dive.dart';
@@ -76,14 +76,14 @@ void main() {
     expect(d.rating, 4);
     expect(d.buddy, 'Ana, Luis');
     expect(d.computer, 'Perdix');
-    expect(db.portForDive(d.id)?.name, "L'Estartit");
+    expect(db.divePort(d.id)?.name, "L'Estartit");
     expect(db.gasPerSample(d.id), [0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1]);
     final p = db.diveProfile(d.id)!;
     expect(p.depths, hasLength(11));
     expect(p.ceiling[5], 6);
     expect(p.tts[5], 12);
     expect(p.ppo2[3], 1.2);
-    expect(db.cylinders(d.id).map((c) => c.o2), [21, 50]);
+    expect(db.diveTanks(d.id).map((c) => c.o2), [21, 50]);
     final raw = sqlite3.open(path);
     final r = raw
         .select('SELECT Boat, Divesuit, Weather, VisHor, Deco FROM Logbook')
@@ -130,18 +130,18 @@ void main() {
       final id = db.listDives().single.id;
       expect(db.diveIdsWithTag('cave'), isEmpty);
       expect(db.listTags(), isEmpty);
-      expect(db.tagsForDive(id), isEmpty);
+      expect(db.diveTags(id), isEmpty);
       expect(db.effectiveTagsForDive(id), isEmpty);
       expect(db.gasPerSample(id), isNull);
-      expect(db.diveSac(id), isNull);
+      expect(db.diveRmv(id), isNull);
       expect(db.diveAvgTemp(id), isNull);
-      expect(db.portForDive(id), isNull);
+      expect(db.divePort(id), isNull);
       expect(db.tripNameForDive(id), isNull);
       expect(db.listDiveTypes(), isEmpty);
       expect(db.diveFingerprint(id), isNull);
       expect(
           DiveMetrics.of(db, db.getDive(id)!, db.diveProfile(id),
-              db.cylinders(id)),
+              db.diveTanks(id)),
           isNotNull);
     });
 

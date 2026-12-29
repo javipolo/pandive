@@ -3,7 +3,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pandive/core/models/models.dart';
-import 'package:pandive/core/widgets/profile_chart.dart';
+import 'package:pandive/features/dives/widgets/profile_chart.dart';
 import 'package:pandive/l10n/app_localizations.dart';
 
 void main() {

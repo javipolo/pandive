@@ -10,7 +10,7 @@ extension DivemateDbDiveTypes on DivemateDb {
               id: r['Id'] as int,
               name: _str(r['Name']) ?? '',
               tanks: diveTypeTanks(r['Id'] as int),
-              tags: tagsForDiveType(r['Id'] as int),
+              tags: diveTypeTags(r['Id'] as int),
             ))
         .toList()
       ..sort((a, b) => compareFold(a.name, b.name));
@@ -33,7 +33,7 @@ extension DivemateDbDiveTypes on DivemateDb {
   }
 
   /// Tags of a type (inherited by the dives of that type).
-  List<Tag> tagsForDiveType(int typeId) {
+  List<Tag> diveTypeTags(int typeId) {
     if (!_hasTable('PandiveDiveTypeTag')) return const [];
     final rows = _db.select(
       'SELECT T.Id, T.Name FROM PandiveTag T '

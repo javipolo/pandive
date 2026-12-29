@@ -10,10 +10,11 @@ import 'package:pandive/core/services/home_navigation.dart';
 import 'package:pandive/core/services/opened_file.dart';
 import 'package:pandive/core/settings/settings.dart';
 import 'package:pandive/core/storage/documents_storage.dart';
+import 'package:pandive/features/dives/screens/filtered_dives_screen.dart';
 import 'package:pandive/features/documents/screens/documents_screen.dart';
 import 'package:pandive/features/documents/screens/document_detail_screen.dart';
-import 'package:pandive/features/settings/logic/import_from_file.dart';
-import 'package:pandive/features/settings/screens/preview_ddb_screen.dart';
+import 'package:pandive/features/import/logic/import_from_file.dart';
+import 'package:pandive/features/import/screens/preview_ddb_screen.dart';
 import 'package:pandive/features/home/widgets/home_drawer.dart';
 import 'package:pandive/features/home/widgets/home_app_bar.dart';
 import 'package:pandive/features/home/widgets/home_nav_bar.dart';
@@ -165,7 +166,10 @@ class _HomeScreenState extends State<HomeScreen> {
         onToggleSort: () => setState(() => _sortByDives = !_sortByDives),
         onMap: () => Navigator.of(context).push(MaterialPageRoute(
             builder: (_) =>
-                SitesMapScreen(db: widget.db, settings: widget.settings))),
+                SitesMapScreen(
+                    db: widget.db,
+                    onOpenDives: (s) =>
+                        openSiteDives(context, widget.db, widget.settings, s)))),
       ),
       body: HomeTabs(
         db: widget.db,

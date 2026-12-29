@@ -27,9 +27,9 @@ extension DivemateDbMerge on DivemateDb {
       _mergeBuddyNames(id, dives);
       setDiveTags(id, {
         for (final d in dives)
-          for (final t in tagsForDive(d.id)) t.id: t,
+          for (final t in diveTags(d.id)) t.id: t,
       }.values.toList());
-      setDiveTanks(id, [for (final d in dives) ...cylinders(d.id)]);
+      setDiveTanks(id, [for (final d in dives) ...diveTanks(d.id)]);
       deleteDives([for (final d in dives.skip(1)) d.id]);
       return id;
     });
@@ -158,7 +158,7 @@ extension DivemateDbMerge on DivemateDb {
               rbt: p.rbt[i]));
         }
       }
-      tanksBefore += cylinders(d.id).length;
+      tanksBefore += diveTanks(d.id).length;
     }
     return out;
   }
