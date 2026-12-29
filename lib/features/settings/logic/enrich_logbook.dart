@@ -1,5 +1,5 @@
-/// Enrich dives by cross-checking with another .ddb (a buddy's): pair by
-/// date/time, copy site + notes + buddies and add a chosen buddy.
+/// Fills in dives by cross-checking with another .ddb (a buddy's): pairs them
+/// by date/time, copies the dive site and adds a chosen buddy.
 library;
 
 import 'package:pandive/core/db/divemate_db.dart';

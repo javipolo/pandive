@@ -2,46 +2,40 @@ part of 'divemate_db.dart';
 
 /// Dive buddies (Buddy table). We store the name in FirstName.
 extension DivemateDbBuddies on DivemateDb {
-  /// Filter for the owner's dives that reference a buddy (via BuddyIDs).
-  String _buddyDivesWhere() {
-    final owner = ownerId;
-    final diverFilter = owner != null ? 'AND L.DiverID = $owner' : '';
-    return "(L.Status IS NULL OR L.Status != 2) $diverFilter AND "
-        "(',' || IFNULL(L.BuddyIDs,'') || ',') LIKE ('%,' || B.ID || ',%')";
-  }
+  /// `Logbook L` rows that reference buddy [id] (SQL) via BuddyIDs.
+  static String _hasBuddy(String id) =>
+      "(',' || IFNULL(L.BuddyIDs,'') || ',') LIKE ('%,' || $id || ',%')";
 
   /// Buddy list, alphabetical, with dive count and date of the last one.
   List<Buddy> listBuddies() {
-    final where = _buddyDivesWhere();
+    final where = '${_live('L')} AND ${_hasBuddy('B.ID')}';
     final rows = _db.select(
       'SELECT B.ID, B.FirstName, B.LastName, '
       '(SELECT COUNT(*) FROM Logbook L WHERE $where) AS dives, '
       '(SELECT MAX(L.Divedate) FROM Logbook L WHERE $where) AS lastdive '
       'FROM Buddy B ORDER BY B.FirstName COLLATE NOCASE, B.LastName COLLATE NOCASE',
     );
-    return rows.map((r) {
-      final name = [_str(r['FirstName']), _str(r['LastName'])]
-          .whereType<String>()
-          .join(' ');
-      return Buddy(
-        id: r['ID'] as int,
-        name: name.isEmpty ? '—' : name,
-        diveCount: (r['dives'] as int?) ?? 0,
-        lastDive: DateTime.tryParse(_str(r['lastdive']) ?? ''),
-      );
-    }).toList()
-      ..sort((a, b) => compareFold(a.name, b.name));
+    return [
+      for (final r in rows)
+        Buddy(
+          id: r['ID'] as int,
+          name: _buddyName(r),
+          diveCount: (r['dives'] as int?) ?? 0,
+          lastDive: DateTime.tryParse(_str(r['lastdive']) ?? ''),
+        ),
+    ]..sort((a, b) => compareFold(a.name, b.name));
   }
+
+  List<Dive> listDivesByBuddy(int buddyId) =>
+      _divesWhere(_hasBuddy('?'), [buddyId]);
 
   /// Fills `BuddyIDs` of the owner's dives that have `Buddy` text
   /// but empty `BuddyIDs` (old DiveMate dives, which only stored the
   /// name). The text may be a CSV of several names; creates the missing ones.
   /// Returns how many dives were updated.
   int backfillBuddyIds() {
-    final owner = ownerId;
-    final f = owner != null ? 'AND DiverID = $owner' : '';
     final rows = _db.select(
-      "SELECT ID, Buddy FROM Logbook WHERE (Status IS NULL OR Status != 2) $f "
+      'SELECT ID, Buddy FROM Logbook WHERE ${_live()} '
       "AND TRIM(IFNULL(Buddy,'')) != '' AND TRIM(IFNULL(BuddyIDs,'')) = ''");
     var n = 0;
     for (final r in rows) {
@@ -56,13 +50,13 @@ extension DivemateDbBuddies on DivemateDb {
     return n;
   }
 
-  /// Deletes buddies without any dive. Returns how many were removed.
+  /// Deletes buddies that no trip or dive refers to, not even a dive in the
+  /// trash (it can still be restored) or another diver's. Returns how many.
   int purgeUnusedBuddies() {
-    final unused = [for (final b in listBuddies()) if (b.diveCount == 0) b.id];
-    for (final id in unused) {
-      deleteBuddy(id);
-    }
-    return unused.length;
+    _db.execute('DELETE FROM Buddy WHERE '
+        'ID NOT IN (SELECT BuddyId FROM PandiveTripBuddy) AND '
+        'NOT EXISTS (SELECT 1 FROM Logbook L WHERE ${_hasBuddy('Buddy.ID')})');
+    return _db.updatedRows;
   }
 
   /// Finds a buddy by name (case-insensitive) or creates it. Returns its ID.
@@ -93,23 +87,17 @@ extension DivemateDbBuddies on DivemateDb {
   /// buddy [id] (via BuddyIDs), to reflect its current name.
   void _refreshBuddyNames(int id) {
     final rows = _db.select(
-      "SELECT ID, BuddyIDs FROM Logbook WHERE "
-      "(',' || IFNULL(BuddyIDs,'') || ',') LIKE ('%,' || ? || ',%')",
+      'SELECT ID, BuddyIDs FROM Logbook L WHERE ${_hasBuddy('?')}',
       [id],
     );
     if (rows.isEmpty) return;
     final names = {for (final b in listBuddies()) b.id: b.name};
     final now = _nowStamp();
     for (final r in rows) {
-      final ids = (_str(r['BuddyIDs']) ?? '')
-          .split(',')
-          .map((e) => int.tryParse(e.trim()))
-          .whereType<int>();
-      final text = ids
-          .map((i) => names[i])
-          .whereType<String>()
-          .where((n) => n != '—')
-          .join(', ');
+      final text = [
+        for (final i in _parseIds(r['BuddyIDs']))
+          if (names[i] != _noName) ?names[i],
+      ].join(', ');
       _db.execute('UPDATE Logbook SET Buddy=?, Updated=? WHERE ID=?',
           [text.isEmpty ? null : text, now, r['ID']]);
     }
@@ -121,11 +109,7 @@ extension DivemateDbBuddies on DivemateDb {
   List<Buddy> diveBuddies(int diveId) {
     final rows = _db.select('SELECT BuddyIDs FROM Logbook WHERE ID=?', [diveId]);
     if (rows.isEmpty) return [];
-    final ids = (_str(rows.first['BuddyIDs']) ?? '')
-        .split(',')
-        .map((e) => int.tryParse(e.trim()))
-        .whereType<int>()
-        .toList();
+    final ids = _parseIds(rows.first['BuddyIDs']);
     if (ids.isEmpty) return [];
     // Only those buddies (no counts): listBuddies() walks the whole logbook
     // for each buddy (~150 ms) and this is called per dive when
@@ -135,13 +119,7 @@ extension DivemateDbBuddies on DivemateDb {
       'WHERE ID IN (${List.filled(ids.length, '?').join(',')})',
       ids,
     );
-    String nameOf(Row r) {
-      final n = [_str(r['FirstName']), _str(r['LastName'])]
-          .whereType<String>()
-          .join(' ');
-      return n.isEmpty ? '—' : n;
-    }
-    return [for (final r in found) Buddy(id: r['ID'] as int, name: nameOf(r))]
+    return [for (final r in found) Buddy(id: r['ID'] as int, name: _buddyName(r))]
       ..sort((a, b) => compareFold(a.name, b.name));
   }
 

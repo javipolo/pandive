@@ -66,9 +66,9 @@ void main() {
       expect(r.deepest!.value, closeTo(s.maxDepth!, 0.01));
       expect(r.deepest!.diveId, greaterThan(0));
     }
-    if ((s.decoDives ?? 0) > 0 && (s.maxTts ?? 0) > 0) {
-      expect(r.longestDeco, isNotNull);
-      expect(r.longestDeco!.value, closeTo(s.maxTts!.toDouble(), 0.01));
+    if (s.decoDives > 0 && (s.maxTts ?? 0) > 0) {
+      expect(r.highestTts, isNotNull);
+      expect(r.highestTts!.value, closeTo(s.maxTts!.toDouble(), 0.01));
     }
   });
 
@@ -236,13 +236,13 @@ void main() {
     db.setTripBuddies(tripId, [db.listBuddies().first.id]);
     final trip = db.listTrips().firstWhere((t) => t.id == tripId);
 
-    final base = tripFileBase(trip, db.listDivesByTrip(tripId));
+    final base = tripsFileBase([trip]);
     expect(base, contains('Egipto 2024'));
     expect(base, endsWith('PanDive'));
 
     final outPath = '${tmp.path}/out_trip.ddb';
     final out = DivemateDb.createEmpty(outPath);
-    await writeTripDdb(db, trip, out, db.listDivesByTrip(tripId));
+    await copyTrip(from: db, to: out, trip: trip);
     out.close();
 
     final r = DivemateDb.open(outPath);
@@ -266,12 +266,12 @@ void main() {
     src.importExternalDive(
         dateTime: DateTime(2099, 1, 3, 10), placeName: 'ZZZ Src C');
     final c = src.listDives().firstWhere((d) => d.date!.day == 3).id;
-    final plan = planDdbImport(db, src);
+    final plan = planDdbImport(from: src, to: db);
     expect(plan.where((e) => e.duplicate), isEmpty);
 
     // Only the selected ones (all but C).
     final only = {for (final e in plan) if (e.dive.id != c) e.dive.id};
-    final r1 = await importDivesFromDb(db, src, only: only);
+    final r1 = await importDivesFromDb(from: src, to: db, only: only);
     expect(r1.imported, 2);
     expect(r1.notSelected, 1);
     expect(r1.duplicates, 0);
@@ -279,8 +279,8 @@ void main() {
     expect(r1.newSites, 2);
 
     // Already imported ones show up as duplicates and are ignored.
-    expect(planDdbImport(db, src).where((e) => e.duplicate).length, 2);
-    final r2 = await importDivesFromDb(db, src);
+    expect(planDdbImport(from: src, to: db).where((e) => e.duplicate).length, 2);
+    final r2 = await importDivesFromDb(from: src, to: db);
     expect(r2.imported, 1); // only C
     expect(r2.duplicates, 2);
     src.close();
@@ -297,7 +297,7 @@ void main() {
 
     Future<DivemateDb> export(bool profiles, String name) async {
       final out = DivemateDb.createEmpty('${tmp.path}/$name.ddb');
-      await writeTripDdb(db, trip, out, [d], withProfiles: profiles);
+      await copyTrip(from: db, to: out, trip: trip, withProfiles: profiles);
       out.close();
       return DivemateDb.open('${tmp.path}/$name.ddb');
     }
@@ -332,7 +332,7 @@ void main() {
 
     final out = DivemateDb.createEmpty('${tmp.path}/multi.ddb');
     for (final tr in trips) {
-      await writeTripDdb(db, tr, out, db.listDivesByTrip(tr.id));
+      await copyTrip(from: db, to: out, trip: tr);
     }
     out.close();
     final r = DivemateDb.open('${tmp.path}/multi.ddb');

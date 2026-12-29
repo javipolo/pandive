@@ -11,11 +11,7 @@ extension DivemateDbBuddiesMerge on DivemateDb {
     final rows = _db.select(
         "SELECT ID, BuddyIDs FROM Logbook WHERE TRIM(IFNULL(BuddyIDs,'')) != ''");
     for (final r in rows) {
-      final ids = (_str(r['BuddyIDs']) ?? '')
-          .split(',')
-          .map((e) => int.tryParse(e.trim()))
-          .whereType<int>()
-          .toList();
+      final ids = _parseIds(r['BuddyIDs']);
       if (!ids.any(from.contains)) continue;
       final remapped =
           ids.map((id) => from.contains(id) ? keepId : id).toSet().toList();

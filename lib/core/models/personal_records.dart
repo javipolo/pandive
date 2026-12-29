@@ -13,13 +13,13 @@ class PersonalRecords {
   final DiveRecord? deepest; // m
   final DiveRecord? longest; // min
   final DiveRecord? coldest; // °C
-  final DiveRecord? longestDeco; // max TTS (min)
+  final DiveRecord? highestTts; // min to surface
   final DiveRecord? longestCeiling; // longest time under a ceiling (min)
   const PersonalRecords({
     this.deepest,
     this.longest,
     this.coldest,
-    this.longestDeco,
+    this.highestTts,
     this.longestCeiling,
   });
 
@@ -27,6 +27,6 @@ class PersonalRecords {
       deepest == null &&
       longest == null &&
       coldest == null &&
-      longestDeco == null &&
+      highestTts == null &&
       longestCeiling == null;
 }

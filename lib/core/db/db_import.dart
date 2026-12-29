@@ -1,95 +1,5 @@
 part of 'divemate_db.dart';
 
-/// Creates the sync table (fingerprints per device) if missing.
-/// Pandive-specific; divemate-cli ignores it.
-void _ensureSyncTable(CommonDatabase db) {
-  db.execute('CREATE TABLE IF NOT EXISTS PandiveSync '
-      '(DeviceId TEXT PRIMARY KEY, Fingerprint TEXT, Updated TEXT)');
-  // "My cylinders": reusable size + material presets.
-  db.execute('CREATE TABLE IF NOT EXISTS PandiveTankPreset '
-      '(Id INTEGER PRIMARY KEY AUTOINCREMENT, Name TEXT, Litres REAL, '
-      'Material INTEGER)');
-  // Reusable tags + per-dive link.
-  db.execute('CREATE TABLE IF NOT EXISTS PandiveTag '
-      '(Id INTEGER PRIMARY KEY AUTOINCREMENT, Name TEXT)');
-  db.execute('CREATE TABLE IF NOT EXISTS PandiveDiveTag '
-      '(DiveId INTEGER, TagId INTEGER, PRIMARY KEY (DiveId, TagId))');
-  // Per-site tags (Place): derived onto that site's dives at
-  // read time (see effectiveTagsForDive / diveIdsWithTag / listDivesByTag).
-  db.execute('CREATE TABLE IF NOT EXISTS PandiveSiteTag '
-      '(PlaceId INTEGER, TagId INTEGER, PRIMARY KEY (PlaceId, TagId))');
-  // Cache of downloaded but unsaved dives (they show up "one more time").
-  db.execute('CREATE TABLE IF NOT EXISTS PandivePending '
-      '(DeviceId TEXT, Fingerprint TEXT, Json TEXT, Updated TEXT, '
-      'PRIMARY KEY (DeviceId, Fingerprint))');
-  // Dive types + their cylinder template.
-  db.execute('CREATE TABLE IF NOT EXISTS PandiveDiveType '
-      '(Id INTEGER PRIMARY KEY AUTOINCREMENT, Name TEXT)');
-  db.execute('CREATE TABLE IF NOT EXISTS PandiveDiveTypeTank '
-      '(Id INTEGER PRIMARY KEY AUTOINCREMENT, TypeId INTEGER, Litres REAL, '
-      'Material INTEGER, SortOrd INTEGER, Name TEXT)');
-  // Per-type tags: derived onto the dives of that type (Logbook.Divetype =
-  // type name) at read time, like the site tags.
-  db.execute('CREATE TABLE IF NOT EXISTS PandiveDiveTypeTag '
-      '(TypeId INTEGER, TagId INTEGER, PRIMARY KEY (TypeId, TagId))');
-  // Migration: add Name if the table was created earlier (ignore if it exists).
-  try {
-    db.execute('ALTER TABLE PandiveDiveTypeTank ADD COLUMN Name TEXT');
-  } catch (_) {/* already exists */}
-  // Own column for the computed SAC/RMV (DiveMate lacks it; it ignores it).
-  try {
-    db.execute('ALTER TABLE Logbook ADD COLUMN PandiveSac REAL');
-  } catch (_) {/* already exists */}
-  // Average temperature (from the profile); the minimum goes in Watertemp (DiveMate convention).
-  try {
-    db.execute('ALTER TABLE Logbook ADD COLUMN PandiveAvgTemp REAL');
-  } catch (_) {/* already exists */}
-  // Computer fingerprint per dive (to pin sync points / debug).
-  try {
-    db.execute('ALTER TABLE Logbook ADD COLUMN PandiveFp TEXT');
-  } catch (_) {/* already exists */}
-  // Saved dive computers (reconnect by MAC without rescanning).
-  db.execute('CREATE TABLE IF NOT EXISTS PandiveComputer '
-      '(Address TEXT PRIMARY KEY, Name TEXT, Vendor TEXT, Product TEXT, '
-      'Updated TEXT)');
-  // Gas index per sample (JSON array) for downloads with gas switches.
-  db.execute('CREATE TABLE IF NOT EXISTS PandiveGas '
-      '(DiveId INTEGER PRIMARY KEY, Json TEXT)');
-  // Extra per-sample parameters (ppo2/cns/pressure/rbt) as JSON arrays.
-  db.execute('CREATE TABLE IF NOT EXISTS PandiveSampleExtra '
-      '(DiveId INTEGER PRIMARY KEY, Json TEXT)');
-  // Documents (certifications, insurance, etc.): image on disk + metadata.
-  db.execute('CREATE TABLE IF NOT EXISTS PandiveDocument '
-      '(Id INTEGER PRIMARY KEY AUTOINCREMENT, Title TEXT, Notes TEXT, '
-      'Expires INTEGER, ExpiryDate TEXT, FileName TEXT, Created TEXT, '
-      'Updated TEXT, SortOrd INTEGER)');
-  // Migration: add SortOrd if the table was created earlier (manual order).
-  try {
-    db.execute('ALTER TABLE PandiveDocument ADD COLUMN SortOrd INTEGER');
-  } catch (_) {/* already exists */}
-  // Trips: group dives (own column in Logbook) + trip buddies.
-  db.execute('CREATE TABLE IF NOT EXISTS PandiveTrip '
-      '(Id INTEGER PRIMARY KEY AUTOINCREMENT, Name TEXT, Notes TEXT, Updated TEXT)');
-  db.execute('CREATE TABLE IF NOT EXISTS PandiveTripBuddy '
-      '(TripId INTEGER, BuddyId INTEGER, PRIMARY KEY (TripId, BuddyId))');
-  try {
-    db.execute('ALTER TABLE Logbook ADD COLUMN PandiveTripId INTEGER');
-  } catch (_) {/* already exists */}
-  // Ports (name + GPS): trip departure/arrival and, optionally, per dive.
-  db.execute('CREATE TABLE IF NOT EXISTS PandivePort '
-      '(Id INTEGER PRIMARY KEY AUTOINCREMENT, Name TEXT, Lat REAL, Lon REAL, '
-      'Updated TEXT)');
-  for (final (table, col) in const [
-    ('PandiveTrip', 'DeparturePortId'),
-    ('PandiveTrip', 'ArrivalPortId'),
-    ('Logbook', 'PandivePortId'),
-  ]) {
-    try {
-      db.execute('ALTER TABLE $table ADD COLUMN $col INTEGER');
-    } catch (_) {/* already exists */}
-  }
-}
-
 /// Import of dives downloaded from the computer into DiveMate format.
 extension DivemateDbImport on DivemateDb {
   /// Fingerprint of the last dive imported from [deviceId] (or null).
@@ -113,27 +23,20 @@ extension DivemateDbImport on DivemateDb {
   /// Is there already a (non-deleted) owner dive at that date/time? (dedupe).
   /// Ignores deleted ones (Status=2) so a deleted dive can be re-downloaded.
   bool hasDiveAt(DateTime dt) {
-    final owner = ownerId;
-    final date = _sqlDate(dt), time = _sqlTime(dt);
-    final live = '(Status IS NULL OR Status != 2)';
-    final sql = owner != null
-        ? 'SELECT 1 FROM Logbook WHERE DiverID=? AND Divedate=? AND Entrytime=? AND $live LIMIT 1'
-        : 'SELECT 1 FROM Logbook WHERE Divedate=? AND Entrytime=? AND $live LIMIT 1';
-    final params = owner != null ? [owner, date, time] : [date, time];
-    return _db.select(sql, params).isNotEmpty;
+    return _db.select(
+        'SELECT 1 FROM Logbook WHERE ${_live()} '
+        'AND Divedate = ? AND Entrytime = ? LIMIT 1',
+        [_sqlDate(dt), _sqlTime(dt)]).isNotEmpty;
   }
 
   /// Dives (live, owner's) of a day: id, time, max depth and
   /// duration (min). To dedupe imports without a time (SSI CSV).
   List<({int id, String? time, double? depth, double? minutes})> divesOnDay(
       DateTime day) {
-    final owner = ownerId;
-    final date = _sqlDate(day);
     final rows = _db.select(
-        'SELECT ID, Entrytime, Depth, Divetime FROM Logbook WHERE Divedate = ? '
-        'AND (Status IS NULL OR Status != 2)'
-        '${owner != null ? ' AND DiverID = ?' : ''} ORDER BY Entrytime',
-        [date, ?owner]);
+        'SELECT ID, Entrytime, Depth, Divetime FROM Logbook '
+        'WHERE ${_live()} AND Divedate = ? ORDER BY Entrytime',
+        [_sqlDate(day)]);
     return [
       for (final r in rows)
         (

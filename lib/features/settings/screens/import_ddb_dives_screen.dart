@@ -25,7 +25,7 @@ class ImportDdbDivesScreen extends StatefulWidget {
 
 class _ImportDdbDivesScreenState extends State<ImportDdbDivesScreen> {
   late final List<DdbImportEntry> _entries =
-      planDdbImport(widget.target, widget.source);
+      planDdbImport(from: widget.source, to: widget.target);
   late final Set<int> _sel = {
     for (final e in _entries) if (!e.duplicate) e.dive.id
   };
@@ -50,7 +50,7 @@ class _ImportDdbDivesScreenState extends State<ImportDdbDivesScreen> {
     if (!mounted) return;
     final r = await withProgressBar(
         context,
-        (p) => importDivesFromDb(widget.target, widget.source,
+        (p) => importDivesFromDb(from: widget.source, to: widget.target,
             only: _sel, onProgress: p));
     bumpDataRevision();
     if (!mounted) return;

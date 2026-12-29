@@ -36,7 +36,7 @@ class RecordsCard extends StatelessWidget {
         _row(context, t, fmt, Icons.ac_unit, t.recordColdest, records.coldest,
             (v) => '${v.toStringAsFixed(1)} °C'),
         _row(context, t, fmt, Icons.hourglass_bottom, t.recordLongestDeco,
-            records.longestDeco, (v) => '${v.round()} min'),
+            records.highestTts, (v) => '${v.round()} min'),
         _row(context, t, fmt, Icons.vertical_align_top, t.recordLongestCeiling,
             records.longestCeiling, (v) => '${v.round()} min'),
         Padding(

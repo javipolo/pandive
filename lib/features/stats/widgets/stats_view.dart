@@ -69,9 +69,7 @@ class _StatsViewState extends State<StatsView> {
       children: [
         twoCol(
           LabeledValue(t.statsDives, '${s.totalDives}'),
-          s.buddiesCount == null
-              ? null
-              : LabeledValue(t.buddies, '${s.buddiesCount}'),
+          LabeledValue(t.buddies, '${s.buddiesCount}'),
         ),
         sectionLine(),
         twoCol(date(t.statsFirst, s.firstDive), date(t.statsLast, s.lastDive)),
@@ -102,7 +100,7 @@ class _StatsViewState extends State<StatsView> {
           LabeledValue(t.statsTempMin, _u(s.tempMin, '°C')),
           LabeledValue(t.statsAvgTemp, _u(s.avgWaterTemp, '°C')),
         ),
-        if ((s.decoDives ?? 0) > 0) ...[
+        if (s.decoDives > 0) ...[
           sectionLine(),
           twoCol(
             LabeledValue(t.statsDecoDives, '${s.decoDives}'),

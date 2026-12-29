@@ -54,7 +54,7 @@ with `screens/` and, if needed, `widgets/`).
 - `lib/core/db/open/sqlite_open.dart` -> conditional export of the SQLite backend: initSqlite/openSqlite + DB file helpers (dbFileExists/readDbFile/writeDbFile/deleteDbFile/tempDbPath: disk or IndexedDB)
 - `lib/core/db/open/sqlite_open_io.dart` -> native backend (FFI, file on disk)
 - `lib/core/db/open/sqlite_open_web.dart` -> web backend (WASM sqlite3.wasm + IndexedDB file system, survives reloads)
-- `lib/core/db/db_queries.dart` -> reads: list/get dives, previousDive, cylinders, next number
+- `lib/core/db/db_queries.dart` -> reads: list/get dives, previousDive/nextDive, cylinders, next number
 - `lib/core/db/db_profile.dart` -> profile decode (depth/temperature)
 - `lib/core/db/db_stats.dart` -> aggregate stats + personalRecords
 - `lib/core/db/db_writes.dart` -> writes: edit and create dives
@@ -63,15 +63,18 @@ with `screens/` and, if needed, `widgets/`).
 - `lib/core/db/db_encode.dart` -> encode profiles to DiveMate format (Profile/Profile2/Profile4)
 - `lib/core/db/db_sync.dart` -> per-dive fingerprint + sync point (debug) +
   `sampleExtra`/`storeSampleExtra` (PandiveSampleExtra: ppo2/cns/pressure/rbt per sample)
+- `lib/core/db/db_copy.dart` -> copyDiveFrom: the one way to copy a dive between .ddb files (all data, site, port, buddies, cylinders, tags, optional profile with gas and sensors); copyPort
+- `lib/core/db/chunked_writes.dart` -> writeInChunks: long batches of writes, one transaction per chunk, yielding and reporting progress
+- `lib/core/db/db_schema.dart` -> Pandive's own tables and columns (add new ones here); _hasTable/_hasColumn checks for read-only files that lack them
 - `lib/core/db/db_create.dart` -> create a new empty .ddb (DiveMate schema + diver)
-- `lib/core/db/db_helpers.dart` -> library helpers (parse, uuid, timestamp, row mapping)
+- `lib/core/db/db_helpers.dart` -> library helpers (parse, uuid, timestamp, row mapping) + _live()/_ofOwner(): the owner's-dives filter every query uses
 - `lib/core/db/db_buddies.dart` -> buddies (Buddy): list, create/rename/delete, dives per buddy, backfillBuddyIds (links old Buddy text)
 - `lib/core/db/db_buddies_merge.dart` -> mergeBuddies: merges several buddies into one (reassigns BuddyIDs, deletes the rest)
 - `lib/core/db/db_trips.dart` -> trips: create/rename/delete, assign dives (PandiveTripId), trip buddies
 - `lib/core/db/db_ports.dart` -> ports (PandivePort: name + GPS): CRUD with usage count, findOrCreatePort, trip departure/arrival (PandiveTrip.DeparturePortId/ArrivalPortId; same port = arrival equals departure), per-dive port (Logbook.PandivePortId), portsForDives
 - `lib/core/db/db_sites.dart` -> sites (Place): list/get/create/update, find-or-create (Lat/Lon stored in the logbook's coordinate style)
 - `lib/core/db/db_coords.dart` -> coordinate style of the sites: coordStyleCounts, coordStyle (majority; decimal when none), convertCoordinates (DMS ↔ decimal)
-- `lib/core/db/db_tanks.dart` -> cylinders per dive, "my cylinders" presets, dives per site/buddy, purge of blank cylinders (purgeBlankTanks)
+- `lib/core/db/db_tanks.dart` -> cylinders per dive, "my cylinders" presets, purge of blank cylinders (purgeBlankTanks)
 - `lib/core/db/db_bulk.dart` -> batch edits on a selection: setDivesType, addTagToDives/removeTagFromDives (own link), ownTagCounts (caller wraps in inTransaction)
 - `lib/core/db/db_merge.dart` -> merge dives (concatenated profile, union of data)
 - `lib/core/db/db_pending.dart` -> cache of downloaded-but-unsaved dives (they reappear once)
@@ -79,20 +82,20 @@ with `screens/` and, if needed, `widgets/`).
 - `lib/core/db/db_computers.dart` -> saved dive computers (by MAC)
 - `lib/core/db/db_meta.dart` -> UTC last-write stamp (PandiveMeta + per-table triggers); lastWriteUtc / lastWriteUtcOf(path); key/value in PandiveMeta
 - `lib/core/db/db_numbering.dart` -> automatic numbering (consecutive, chronological, from a first number; config in PandiveMeta): renumberPlan/renumberDives/autoRenumber, isOutOfOrder, numberForNewDive
-- `lib/core/db/db_surfint.dart` -> surface interval on dive computer download: nextDive, linkSurfint (fills the new dive's Surfint from the previous logbook dive and recounts the next one if it was counted from that same dive); called by importDownloaded. File imports pass the file's own value to importExternalDive (surfaceInterval)
+- `lib/core/db/db_surfint.dart` -> surface interval on dive computer download: linkSurfint (fills the new dive's Surfint from the previous logbook dive and recounts the next one if it was counted from that same dive); called by importDownloaded. File imports pass the file's own value to importExternalDive (surfaceInterval)
 - `lib/core/db/db_documents.dart` -> documents (PandiveDocument): metadata CRUD (image on disk)
 - `lib/core/sac.dart` -> SAC/RMV calculation (l/min)
 - `lib/core/surface_interval.dart` -> surface interval basics: parseSurfint / formatSurfint ("H:MM") and gapMinutes (end of previous dive -> start)
 - `lib/core/gas_plan.dart` -> gas planning: gas needed, end pressure, max time (pure logic)
 - `lib/core/export/subsurface_export.dart` -> generates the Subsurface XML (.ssrf)
-- `lib/core/export/ddb_dive_copy.dart` -> copyDiveToDdb: copies a full dive (data, site, port, buddies, computer, cylinders, tags, optional profile) to an exported .ddb; used by trip and selection export. copyPortToDdb
+- `lib/core/export/ddb_export.dart` -> builds shared .ddb files: buildTempDdb, copyDives (chunked), fileNameSafe; used by trip and selection export
 - `lib/core/import/subsurface_import.dart` -> imports the Subsurface XML (.xml/.ssrf) into the logbook; hands UDDF documents to uddf_import
 - `lib/core/import/uddf_import.dart` -> imports UDDF 3.x (Subsurface, Shearwater, Suunto…): sites, buddies, mixes/tanks, computer, profile; SI units (K, Pa, m³)
 - `lib/core/import/xml_dive_chunks.dart` -> big XML imports dive by dive: xmlElementRanges/xmlSection + importXmlDives (batches parsed in an isolate, one transaction each); keeps memory low
 - `lib/core/import/ssi_csv_import.dart` -> imports the SSI logbook CSV (columns by position; tags; dedupe by day+depth+duration+time with the closest candidate; can fill matched dives instead of adding them)
 - `lib/core/import/ssi_csv_fields.dart` -> SSI CSV cell parsing: CSV, multi-language dates, duration, depth, glued buddies + center + computer
 - `lib/core/widgets/import_progress.dart` -> progress-bar dialog for long imports (withProgressBar with optional text format; importSsrfWithProgress)
-- `lib/core/db/db_import_ext.dart` -> inserts an external dive (profile, cylinders, site, buddies, tags) + copyDiveDetailsFrom (copies computer/cylinders/tags/profile between .ddb files)
+- `lib/core/db/db_import_ext.dart` -> inserts an external dive (profile, cylinders, site, buddies, tags); fillDiveFromImport (fills only what an existing dive lacks)
 - `lib/core/text/decimal.dart` -> parseDecimal: number typed by the user (comma or point)
 - `lib/core/text/collate.dart` -> accent-insensitive alphabetical comparison
 - `lib/core/geo/coords.dart` -> coordinates: parseCoord/parseLat/parseLon (decimal, DiveMate DMS, deg+min; range-checked) and formatCoord (CoordStyle decimal/dms)
@@ -161,10 +164,10 @@ with `screens/` and, if needed, `widgets/`).
 - `lib/features/settings/screens/settings_screen.dart` -> settings: language, theme, text size, numbering, merge gap, night, DB, dive computer debug log
 - `lib/features/settings/screens/tools_screen.dart` -> tools: renumber dives, fill surface intervals, import hashtags, export DDB/Subsurface, import SSI CSV, Cleanup section, trash, debug sync (from drawer; on web only the logbook-only tools, no import/export, fill from .ddb or debug)
 - `lib/features/settings/screens/about_screen.dart` -> about / contact: description + report email (mailto, from drawer), links to repo and releases, update card
-- `lib/features/settings/screens/fill_from_ddb_screen.dart` -> fills own dives by matching against a buddy's .ddb (site/notes/buddies)
+- `lib/features/settings/screens/fill_from_ddb_screen.dart` -> fills own dives by matching against a buddy's .ddb (site + a chosen buddy)
 - `lib/features/settings/logic/import_dives.dart` -> plan (new/duplicate by date/time) + copy of selected dives from another .ddb (profile/site/buddies/tags/cylinders) with summary (DdbImportResult)
 - `lib/features/settings/logic/import_from_file.dart` -> imports from a path (SSI CSV / sites JSON / .ssrf), detectIncomingKind (by content) + openIncomingFile: routes a shared/opened file to its import or the .ddb preview
-- `lib/features/settings/logic/enrich_logbook.dart` -> matches by date/time and copies data between logbooks
+- `lib/features/settings/logic/enrich_logbook.dart` -> matches by date/time with a buddy's .ddb; copies the site and adds a buddy
 - `lib/features/settings/logic/surfint_fill.dart` -> "Fill surface intervals" tool: plan dives without Surfint (gap from the previous dive; approx when a time looks like a placeholder: 00:00 or SSI 12:0x) + apply in chunks as "H:MM"
 - `lib/features/settings/logic/cleanup_tools.dart` -> "Cleanup" tools (unused buddies/sites, orphan and blank cylinders): confirm, purge, report count
 - `lib/features/settings/logic/renumber_tool.dart` -> "Renumber dives" tool: preview of changes + confirmation

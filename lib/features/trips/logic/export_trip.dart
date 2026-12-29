@@ -1,15 +1,12 @@
-/// Exports a trip as .ddb: its dives (data, site with coordinates,
-/// buddies, cylinders, tags, computer and, optionally, the profile), the trip
-/// itself and the trip buddies. Shares it named
-/// "Year-Trip name-PanDive.ddb".
+/// Exports trips as .ddb: their dives (data, site with coordinates, buddies,
+/// cylinders, tags, computer and, optionally, the profile), the trip itself
+/// and the trip buddies. One trip is named "Year-Trip name-PanDive.ddb".
 library;
 
 import 'dart:io';
 
-import 'package:path_provider/path_provider.dart';
-
 import 'package:pandive/core/db/divemate_db.dart';
-import 'package:pandive/core/export/ddb_dive_copy.dart';
+import 'package:pandive/core/export/ddb_export.dart';
 import 'package:pandive/core/models/models.dart';
 
 /// Generates the .ddb of one or several trips (temp file) to share
@@ -17,97 +14,55 @@ import 'package:pandive/core/models/models.dart';
 Future<File?> buildTripsDdb(DivemateDb source, List<Trip> trips,
     {bool withProfiles = false}) async {
   if (trips.isEmpty) return null;
-  if (trips.length == 1) {
-    return buildTripDdb(source, trips.first, withProfiles: withProfiles);
-  }
-  final dir = await getTemporaryDirectory();
-  final f = File('${dir.path}/${tripsFileBase(trips)}.ddb');
-  if (f.existsSync()) f.deleteSync();
-  final out = DivemateDb.createEmpty(f.path);
-  try {
+  return buildTempDdb(tripsFileBase(trips), (out) async {
     for (final trip in trips) {
-      await writeTripDdb(source, trip, out, source.listDivesByTrip(trip.id),
-          withProfiles: withProfiles);
+      await copyTrip(
+          from: source, to: out, trip: trip, withProfiles: withProfiles);
     }
-  } finally {
-    out.close();
-  }
-  return f;
+  });
 }
 
-/// Base name for several trips: names joined with "_", or "N-trips" if long.
+/// Base file name. One trip: "Year-Trip name-PanDive"; several: their names
+/// joined with "_", or "N-trips" if that gets long.
 String tripsFileBase(List<Trip> trips) {
-  if (trips.length == 1) return tripFileBase(trips.first, const []);
-  final names = trips
-      .map((t) => t.name.trim().replaceAll(RegExp(r'[\\/:*?"<>|]'), '').trim())
-      .where((s) => s.isNotEmpty)
-      .join('_');
+  if (trips.length == 1) {
+    final trip = trips.single;
+    final year = (trip.lastDate ?? trip.firstDate)?.year;
+    return [
+      if (year != null) '$year',
+      if (fileNameSafe(trip.name) case final name when name.isNotEmpty) name,
+      'PanDive',
+    ].join('-');
+  }
+  final names = [
+    for (final t in trips)
+      if (fileNameSafe(t.name) case final name when name.isNotEmpty) name,
+  ].join('_');
   final base = names.length <= 50 ? names : '${trips.length}-trips';
   return '$base-PanDive';
 }
 
-/// Base file name: "Year-Trip name-PanDive".
-String tripFileBase(Trip trip, List<Dive> dives) {
-  final year = (trip.lastDate ?? trip.firstDate ?? _firstDate(dives))?.year;
-  final safe = trip.name.trim().replaceAll(RegExp(r'[\\/:*?"<>|]'), '').trim();
-  return [
-    if (year != null) '$year',
-    if (safe.isNotEmpty) safe,
-    'PanDive',
-  ].join('-');
-}
-
-/// Builds the trip's .ddb in a temp file and returns it (without
-/// compartir).
-Future<File> buildTripDdb(DivemateDb source, Trip trip,
-    {bool withProfiles = false}) async {
-  final dives = source.listDivesByTrip(trip.id);
-  final dir = await getTemporaryDirectory();
-  final f = File('${dir.path}/${tripFileBase(trip, dives)}.ddb');
-  if (f.existsSync()) f.deleteSync();
-  final out = DivemateDb.createEmpty(f.path);
-  try {
-    await writeTripDdb(source, trip, out, dives, withProfiles: withProfiles);
-  } finally {
-    out.close();
-  }
-  return f;
-}
-
-/// Populates [out] with the trip, its dives and buddies (with
-/// [withProfiles], also each dive's profile). Yields frames every few
-/// dives so as not to freeze the UI. Testable (no IO).
-Future<void> writeTripDdb(
-  DivemateDb source,
-  Trip trip,
-  DivemateDb out,
-  List<Dive> dives, {
-  bool withProfiles = false,
-}) async {
-  final outTrip = out.createTrip(trip.name);
-  final ports = source.tripPorts(trip.id);
-  out.setTripPorts(outTrip,
-      departureId: copyPortToDdb(out, ports.departure),
-      arrivalId: copyPortToDdb(out, ports.arrival));
-  out.setTripBuddies(outTrip, [
-    for (final b in source.tripBuddies(trip.id)) out.findOrCreateBuddy(b.name),
-  ]);
-
-  var i = 0;
-  for (final d in dives) {
-    if (i++ % 10 == 9) await Future<void>.delayed(Duration.zero);
-    final newId =
-        copyDiveToDdb(source, out, d, withProfile: withProfiles);
-    if (newId == null) continue;
-    out.assignDivesToTrip(outTrip, [newId]);
-  }
-}
-
-DateTime? _firstDate(List<Dive> dives) {
-  DateTime? first;
-  for (final d in dives) {
-    final dt = d.date;
-    if (dt != null && (first == null || dt.isBefore(first))) first = dt;
-  }
-  return first;
+/// Copies [trip] with its ports, buddies and dives.
+Future<void> copyTrip(
+    {required DivemateDb from,
+    required DivemateDb to,
+    required Trip trip,
+    bool withProfiles = false}) async {
+  final ports = from.tripPorts(trip.id);
+  final id = to.inTransaction(() {
+    final id = to.createTrip(trip.name);
+    to.setTripPorts(id,
+        departureId: to.copyPort(ports.departure),
+        arrivalId: to.copyPort(ports.arrival));
+    to.setTripBuddies(id, [
+      for (final b in from.tripBuddies(trip.id)) to.findOrCreateBuddy(b.name),
+    ]);
+    return id;
+  });
+  await copyDives(
+      from: from,
+      to: to,
+      dives: from.listDivesByTrip(trip.id),
+      withProfiles: withProfiles,
+      onCopied: (diveId) => to.assignDivesToTrip(id, [diveId]));
 }

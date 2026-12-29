@@ -11,22 +11,22 @@ import 'package:path_provider/path_provider.dart';
 import 'package:pandive/core/services/share_file.dart';
 import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/core/export/subsurface_export.dart';
-import 'package:pandive/core/settings/settings.dart';
 import 'package:pandive/core/widgets/import_progress.dart';
 import 'package:pandive/features/settings/logic/import_from_file.dart';
 import 'package:pandive/core/widgets/progress_dialog.dart';
 import 'package:pandive/features/sites/logic/export_sites.dart';
 import 'package:pandive/l10n/app_localizations.dart';
 
-/// Copies the active .ddb to a temp file with a clean name and shares it (like
-/// the Subsurface export; a snapshot, it doesn't share the file in use).
-Future<void> exportDdb(BuildContext context, Settings settings) async {
-  final path = settings.dbPath;
-  if (path == null) return;
+/// Shares a consistent copy of the logbook (not the file in use), with a clean
+/// name.
+Future<void> exportDdb(BuildContext context, DivemateDb db) async {
   final f = await withProgress(
       context, AppLocalizations.of(context).exporting, () async {
     final dir = await getTemporaryDirectory();
-    return File(path).copy('${dir.path}/pandive.ddb');
+    final file = File('${dir.path}/pandive.ddb');
+    if (file.existsSync()) file.deleteSync(); // snapshotTo doesn't overwrite
+    db.snapshotTo(file.path);
+    return file;
   });
   await shareOrSaveFile(f);
 }

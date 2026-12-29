@@ -27,11 +27,8 @@ extension DivemateDbNumbering on DivemateDb {
   int get firstNumber {
     final v = int.tryParse(_metaGet(_kFirstNumber) ?? '');
     if (v != null) return v;
-    final owner = ownerId;
-    final rows = _db.select(
-        'SELECT MIN(Number) m FROM Logbook WHERE Number IS NOT NULL'
-        '${owner != null ? ' AND DiverID = ?' : ''}',
-        owner != null ? [owner] : const []);
+    final rows = _db.select('SELECT MIN(Number) m FROM Logbook '
+        'WHERE Number IS NOT NULL AND ${_ofOwner()}');
     final m = rows.first['m'] as int?;
     return m != null && m > 0 ? m : 1;
   }
@@ -55,12 +52,8 @@ extension DivemateDbNumbering on DivemateDb {
 
   /// Which dives would change number (order: date, time, current number, ID).
   List<RenumberChange> renumberPlan() {
-    final owner = ownerId;
-    final rows = _db.select(
-        'SELECT ID, Number FROM Logbook WHERE (Status IS NULL OR Status != 2)'
-        '${owner != null ? ' AND DiverID = ?' : ''} '
-        'ORDER BY Divedate, Entrytime, Number, ID',
-        owner != null ? [owner] : const []);
+    final rows = _db.select('SELECT ID, Number FROM Logbook WHERE ${_live()} '
+        'ORDER BY Divedate, Entrytime, Number, ID');
     var n = firstNumber;
     final out = <RenumberChange>[];
     for (final r in rows) {
@@ -75,12 +68,10 @@ extension DivemateDbNumbering on DivemateDb {
   /// numbering (goes after those with the same date and time).
   int numberForNewDive(DateTime when) {
     final date = _sqlDate(when), time = _sqlTime(when);
-    final owner = ownerId;
     final rows = _db.select(
-        'SELECT COUNT(*) c FROM Logbook WHERE (Status IS NULL OR Status != 2) '
-        'AND (Divedate < ? OR (Divedate = ? AND Entrytime <= ?))'
-        '${owner != null ? ' AND DiverID = ?' : ''}',
-        [date, date, time, ?owner]);
+        'SELECT COUNT(*) c FROM Logbook WHERE ${_live()} '
+        'AND (Divedate < ? OR (Divedate = ? AND Entrytime <= ?))',
+        [date, date, time]);
     return firstNumber + ((rows.first['c'] as int?) ?? 0);
   }
 
@@ -88,18 +79,18 @@ extension DivemateDbNumbering on DivemateDb {
   /// later one with a lower number or an earlier one with a higher number).
   bool isOutOfOrder(int id) {
     final r = _db.select(
-        'SELECT Number, Divedate, Entrytime, DiverID FROM Logbook WHERE ID = ?',
+        'SELECT Number, Divedate, Entrytime FROM Logbook WHERE ID = ?',
         [id]);
     if (r.isEmpty || r.first['Number'] == null) return false;
     final d = r.first;
     final key = '${d['Divedate'] ?? ''} ${d['Entrytime'] ?? ''}';
     final rows = _db.select(
-        'SELECT 1 FROM Logbook WHERE (Status IS NULL OR Status != 2) '
-        'AND ID != ? AND DiverID IS ? AND Number IS NOT NULL AND ('
+        'SELECT 1 FROM Logbook WHERE ${_live()} '
+        'AND ID != ? AND Number IS NOT NULL AND ('
         "(IFNULL(Divedate,'') || ' ' || IFNULL(Entrytime,'') > ? AND Number < ?) OR "
         "(IFNULL(Divedate,'') || ' ' || IFNULL(Entrytime,'') < ? AND Number > ?)"
         ') LIMIT 1',
-        [id, d['DiverID'], key, d['Number'], key, d['Number']]);
+        [id, key, d['Number'], key, d['Number']]);
     return rows.isNotEmpty;
   }
 

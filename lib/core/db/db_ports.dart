@@ -6,11 +6,6 @@ part of 'divemate_db.dart';
 /// columns; DiveMate ignores them. Reads tolerate a read-only .ddb that
 /// predates them.
 extension DivemateDbPorts on DivemateDb {
-  bool _hasColumn(String table, String col) => _db.select(
-    'SELECT 1 FROM pragma_table_info(?) WHERE name = ?',
-    [table, col],
-  ).isNotEmpty;
-
   bool get _hasPorts => _hasTable('PandivePort');
 
   Port _portFromRow(Row r) => Port(
@@ -27,7 +22,7 @@ extension DivemateDbPorts on DivemateDb {
     final rows = _db.select(
       'SELECT P.Id, P.Name, P.Lat, P.Lon, '
       '(SELECT COUNT(*) FROM Logbook L WHERE L.PandivePortId = P.Id '
-      ' AND (L.Status IS NULL OR L.Status != 2)) + '
+      ' AND ${_live('L')}) + '
       '(SELECT COUNT(*) FROM PandiveTrip T WHERE T.DeparturePortId = P.Id '
       ' OR T.ArrivalPortId = P.Id) AS uses '
       'FROM PandivePort P',
@@ -122,11 +117,7 @@ extension DivemateDbPorts on DivemateDb {
 
   /// The port a dive left from, or null.
   Port? portForDive(int diveId) {
-    if (!_hasColumn('Logbook', 'PandivePortId')) return null;
-    final r = _db.select('SELECT PandivePortId p FROM Logbook WHERE ID = ?', [
-      diveId,
-    ]);
-    return r.isEmpty ? null : getPort(r.first['p'] as int?);
+    return getPort(_logbookValue(diveId, 'PandivePortId') as int?);
   }
 
   void setDivePort(int diveId, int? portId) => _db.execute(

@@ -11,13 +11,8 @@ extension DivemateDbQueries on DivemateDb {
   /// The owner's dives, most recent first. Excludes deleted ones
   /// (Status = 2). [search] filters by site, country, notes, buddy or number.
   List<Dive> listDives({String? search}) {
-    final owner = ownerId;
-    final where = StringBuffer('(Status IS NULL OR Status != 2)');
+    final where = StringBuffer(_live());
     final params = <Object?>[];
-    if (owner != null) {
-      where.write(' AND DiverID = ?');
-      params.add(owner);
-    }
     final q = search?.trim();
     if (q != null && q.isNotEmpty) {
       where.write(' AND (Place LIKE ? OR Country LIKE ? OR Comments LIKE ? '
@@ -40,16 +35,19 @@ extension DivemateDbQueries on DivemateDb {
   /// The owner's deleted dives (Status = 2), most recent first.
   /// For the trash / undelete.
   List<Dive> listDeletedDives() {
-    final owner = ownerId;
-    final where = StringBuffer('Status = 2');
-    final params = <Object?>[];
-    if (owner != null) {
-      where.write(' AND DiverID = ?');
-      params.add(owner);
-    }
     final rows = _db.select(
-      'SELECT $_diveColumns FROM Logbook WHERE $where '
+      'SELECT $_diveColumns FROM Logbook WHERE Status = 2 AND ${_ofOwner()} '
       'ORDER BY Divedate DESC, Entrytime DESC, Number DESC',
+    );
+    return rows.map(_diveFromRow).toList();
+  }
+
+  /// The owner's live dives that satisfy [cond] (SQL on Logbook `L`), most
+  /// recent first.
+  List<Dive> _divesWhere(String cond, List<Object?> params) {
+    final rows = _db.select(
+      'SELECT $_diveColumns FROM Logbook L WHERE ${_live('L')} AND ($cond) '
+      'ORDER BY Divedate DESC, Entrytime DESC',
       params,
     );
     return rows.map(_diveFromRow).toList();
@@ -67,38 +65,34 @@ extension DivemateDbQueries on DivemateDb {
 
   /// The owner's dive right before [id] in time (not deleted), or null.
   /// Used to work out the surface interval when Surfint is empty.
-  Dive? previousDive(int id) {
-    final owner = ownerId;
+  Dive? previousDive(int id) => _neighbour(id, '<', 'DESC');
+
+  /// The owner's dive right after [id] in time (not deleted), or null.
+  Dive? nextDive(int id) => _neighbour(id, '>', 'ASC');
+
+  Dive? _neighbour(int id, String op, String order) {
     final rows = _db.select(
       'SELECT $_diveColumns FROM Logbook L, '
       "(SELECT Divedate || ' ' || IFNULL(Entrytime, '') k FROM Logbook "
-      'WHERE ID = ?) C '
-      'WHERE (Status IS NULL OR Status != 2) AND ID != ? '
-      "AND (L.Divedate || ' ' || IFNULL(L.Entrytime, '')) < C.k "
-      '${owner != null ? 'AND DiverID = ? ' : ''}'
-      'ORDER BY Divedate DESC, Entrytime DESC LIMIT 1',
-      [id, id, ?owner],
+      'WHERE ID = ?1) C '
+      'WHERE ${_live('L')} AND ID != ?1 '
+      "AND (L.Divedate || ' ' || IFNULL(L.Entrytime, '')) $op C.k "
+      'ORDER BY Divedate $order, Entrytime $order LIMIT 1',
+      [id],
     );
-    if (rows.isEmpty) return null;
-    return _diveFromRow(rows.first);
+    return rows.isEmpty ? null : _diveFromRow(rows.first);
   }
 
   int countDives() {
-    final owner = ownerId;
-    final base =
-        'SELECT COUNT(*) c FROM Logbook WHERE (Status IS NULL OR Status != 2)';
-    final sql = owner != null ? '$base AND DiverID = ?' : base;
-    final rows = _db.select(sql, owner != null ? [owner] : const []);
+    final rows =
+        _db.select('SELECT COUNT(*) c FROM Logbook WHERE ${_live()}');
     return (rows.first['c'] as int?) ?? 0;
   }
 
   /// Next dive number for the owner (max + 1).
   int nextDiveNumber() {
-    final owner = ownerId;
-    final sql = owner != null
-        ? 'SELECT MAX(Number) m FROM Logbook WHERE DiverID = ?'
-        : 'SELECT MAX(Number) m FROM Logbook';
-    final rows = _db.select(sql, owner != null ? [owner] : const []);
+    final rows =
+        _db.select('SELECT MAX(Number) m FROM Logbook WHERE ${_ofOwner()}');
     return ((rows.first['m'] as int?) ?? 0) + 1;
   }
 

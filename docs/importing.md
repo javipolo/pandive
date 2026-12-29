@@ -198,13 +198,13 @@ Open a `.ddb` file from another app (for example from the file manager or an
 attachment, with *Open with… Pandive*). It is previewed read-only, and the
 **Import options** button offers:
 
-- **Fill my dives from this logbook**: completes your dives with the profile,
-  computer, cylinders and tags of the same dives in a buddy's logbook (useful
-  if you dived without a computer). Also in Tools → *Fill dives from a buddy's
-  logbook*.
-- **Select dives to import**: copies the dives you pick, with profile, site,
-  buddies, tags and cylinders. The ones you already have are flagged and
-  skipped.
+- **Fill my dives from this logbook**: sets the dive site of your dives from
+  the same dives (same day, at most one hour apart) in a buddy's logbook, and
+  adds the buddy you choose. Nothing else of your dives is touched. Also in
+  Tools → *Fill dives from a buddy's logbook*.
+- **Select dives to import**: copies the dives you pick with all their data
+  (profile, gas and deco, site, port, buddies, tags, cylinders, weight,
+  notes…). The ones you already have are flagged and skipped.
 - **Replace my database with this one**: switches to using that file as your
   logbook.
 

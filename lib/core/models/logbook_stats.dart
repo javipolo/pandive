@@ -3,7 +3,7 @@ library;
 
 class LogbookStats {
   final int totalDives;
-  final int? buddiesCount;
+  final int buddiesCount;
   final double totalMinutes;
   final double? maxDiveMinutes;
   final double? avgDiveMinutes;
@@ -15,7 +15,7 @@ class LogbookStats {
   final double? tempMax;
   final double? tempMin;
   final double? avgWaterTemp;
-  final int? decoDives; // number of dives with deco
+  final int decoDives; // number of dives with deco
   final int? maxTts; // min
   final double? maxCeiling; // m (deeper = larger)
   final double? maxCeilingMinutes; // ceiling time of the dive that had the most
@@ -25,7 +25,7 @@ class LogbookStats {
 
   const LogbookStats({
     required this.totalDives,
-    this.buddiesCount,
+    required this.buddiesCount,
     required this.totalMinutes,
     this.maxDiveMinutes,
     this.avgDiveMinutes,
@@ -37,7 +37,7 @@ class LogbookStats {
     this.tempMax,
     this.tempMin,
     this.avgWaterTemp,
-    this.decoDives,
+    required this.decoDives,
     this.maxTts,
     this.maxCeiling,
     this.maxCeilingMinutes,

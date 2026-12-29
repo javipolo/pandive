@@ -5,25 +5,12 @@ extension DivemateDbStats on DivemateDb {
   /// The owner's aggregate statistics. If [ids] is not null, only those
   /// dives (for the stats of a selection); same template and calculations.
   LogbookStats computeStats({Iterable<int>? ids}) {
-    final owner = ownerId;
-    final filter = StringBuffer('(Status IS NULL OR Status != 2)');
-    final params = <Object?>[];
-    if (owner != null) {
-      filter.write(' AND DiverID = ?');
-      params.add(owner);
-    }
-    if (ids != null) {
-      final list = ids.toList();
-      filter.write(' AND ID IN (${list.isEmpty ? '-1' : list.join(',')})');
-    }
+    final filter =
+        ids == null ? _live() : '${_live()} AND ID IN (${ids.join(',')})';
     // Only plausible temperature readings (e.g. -300 = "no reading").
     const tempOk = 'Watertemp > -50 AND Watertemp < 60';
     // PandiveSac is our own column; it may be missing (e.g. DB opened read-only).
-    final hasSac = _db
-        .select("SELECT 1 FROM pragma_table_info('Logbook') "
-            "WHERE name='PandiveSac'")
-        .isNotEmpty;
-    final sacCols = hasSac
+    final sacCols = _hasColumn('Logbook', 'PandiveSac')
         ? 'MAX(CASE WHEN PandiveSac > 0 THEN PandiveSac END) sacmax, '
             'MIN(CASE WHEN PandiveSac > 0 THEN PandiveSac END) sacmin, '
             'AVG(CASE WHEN PandiveSac > 0 THEN PandiveSac END) sacavg, '
@@ -41,7 +28,6 @@ extension DivemateDbStats on DivemateDb {
       '       AVG(CASE WHEN $tempOk THEN Watertemp END) avgtemp, '
       '       MIN(Divedate) first, MAX(Divedate) last '
       'FROM Logbook WHERE $filter',
-      params,
     ).first;
 
     final perYear = <int, int>{};
@@ -49,49 +35,24 @@ extension DivemateDbStats on DivemateDb {
       "SELECT CAST(strftime('%Y', Divedate) AS INTEGER) y, COUNT(*) c "
       'FROM Logbook WHERE $filter AND Divedate IS NOT NULL '
       'GROUP BY y ORDER BY y',
-      params,
     )) {
       final y = r['y'] as int?;
       if (y != null) perYear[y] = (r['c'] as int?) ?? 0;
     }
 
-    // Deco: count by column; max TTS/ceiling by decoding Profile4 only for
-    // dives with deco (cheap compared to decoding the whole logbook).
-    int decoDives = 0;
-    int maxTts = 0;
-    double maxCeiling = 0;
-    int maxCeilSecs = 0; // longest time under a ceiling (seconds) in a single dive
-    for (final r
-        in _db.select('SELECT ID FROM Logbook WHERE $filter AND Deco = 1', params)) {
-      decoDives++;
-      final p = diveProfile(r['ID'] as int);
-      if (p == null) continue;
-      int ceilSamples = 0;
-      for (final c in p.ceiling) {
-        if (c <= 0) continue;
-        ceilSamples++;
-        if (c > maxCeiling) maxCeiling = c;
-      }
-      final secs = ceilSamples * p.intervalSeconds;
-      if (secs > maxCeilSecs) maxCeilSecs = secs;
-      for (final x in p.tts) {
-        if (x != null && x > maxTts) maxTts = x;
-      }
+    final deco = _decoFigures(filter);
+    final buddyIds = <int>{
+      for (final r in _db.select('SELECT BuddyIDs FROM Logbook WHERE $filter'))
+        ..._parseIds(r['BuddyIDs']),
+    };
+    double? highest(double Function(_DecoFigures) of) {
+      final top = deco.map(of).fold(0.0, max);
+      return top > 0 ? top : null;
     }
 
-    // Distinct buddies referenced by the filtered dives.
-    final buddyIds = <int>{};
-    for (final r in _db.select(
-        'SELECT BuddyIDs FROM Logbook WHERE $filter', params)) {
-      for (final e in (_str(r['BuddyIDs']) ?? '').split(',')) {
-        final v = int.tryParse(e.trim());
-        if (v != null) buddyIds.add(v);
-      }
-    }
-    final buddies = buddyIds.length;
     return LogbookStats(
       totalDives: (agg['n'] as int?) ?? 0,
-      buddiesCount: buddies,
+      buddiesCount: buddyIds.length,
       totalMinutes: _num(agg['mins']) ?? 0,
       maxDiveMinutes: _num(agg['maxmin']),
       avgDiveMinutes: _num(agg['avgmin']),
@@ -103,73 +64,78 @@ extension DivemateDbStats on DivemateDb {
       tempMax: _num(agg['tmax']),
       tempMin: _num(agg['tmin']),
       avgWaterTemp: _num(agg['avgtemp']),
-      decoDives: decoDives,
-      maxTts: maxTts > 0 ? maxTts : null,
-      maxCeiling: maxCeiling > 0 ? maxCeiling : null,
-      maxCeilingMinutes: maxCeilSecs > 0 ? maxCeilSecs / 60.0 : null,
+      decoDives: deco.length,
+      maxTts: highest((d) => d.maxTts)?.round(),
+      maxCeiling: highest((d) => d.maxCeiling),
+      maxCeilingMinutes: highest((d) => d.ceilingMinutes),
       firstDive: _parseDate(_str(agg['first']), null),
       lastDive: _parseDate(_str(agg['last']), null),
       divesPerYear: perYear,
     );
   }
 
+  /// What the profile says about the deco of each dive that had it (`Deco`
+  /// = 1), among those that satisfy [filter]. Only these are decoded, not the
+  /// whole logbook.
+  List<_DecoFigures> _decoFigures(String filter) {
+    final rows = _db.select('SELECT ID, Divedate, Entrytime, Place '
+        'FROM Logbook WHERE $filter AND Deco = 1');
+    return [
+      for (final r in rows)
+        _DecoFigures.of(r, diveProfile(r['ID'] as int)),
+    ];
+  }
+
   /// The owner's personal records: deepest, longest and coldest dive.
   PersonalRecords personalRecords() {
-    final owner = ownerId;
-    final f = owner != null ? 'AND DiverID = $owner' : '';
     DiveRecord? top(String col, String order, String extra) {
       final rows = _db.select(
         "SELECT ID, $col v, Divedate, Entrytime, Place FROM Logbook "
-        "WHERE (Status IS NULL OR Status != 2) $f AND $extra "
+        "WHERE ${_live()} AND $extra "
         "ORDER BY $order LIMIT 1");
       if (rows.isEmpty) return null;
-      final r = rows.first;
-      final v = _num(r['v']);
-      if (v == null) return null;
-      return DiveRecord(r['ID'] as int, v,
-          _parseDate(_str(r['Divedate']), _str(r['Entrytime'])), _str(r['Place']));
+      final v = _num(rows.first['v']);
+      return v == null ? null : _record(rows.first, v);
     }
 
-    // Deco records: walk dives with deco and decode the profile.
-    int? ttsId, ceilId;
-    int bestTts = 0, bestCeilSecs = 0;
-    for (final r in _db.select(
-        "SELECT ID FROM Logbook WHERE (Status IS NULL OR Status != 2) $f AND Deco = 1")) {
-      final id = r['ID'] as int;
-      final p = diveProfile(id);
-      if (p == null) continue;
-      var ceilSamples = 0;
-      for (final c in p.ceiling) {
-        if (c > 0) ceilSamples++;
+    final deco = _decoFigures(_live());
+    DiveRecord? topDeco(double Function(_DecoFigures) of) {
+      _DecoFigures? best;
+      for (final d in deco) {
+        if (of(d) > (best == null ? 0 : of(best))) best = d;
       }
-      final secs = ceilSamples * p.intervalSeconds;
-      if (secs > bestCeilSecs) {
-        bestCeilSecs = secs;
-        ceilId = id;
-      }
-      for (final x in p.tts) {
-        if (x != null && x > bestTts) {
-          bestTts = x;
-          ttsId = id;
-        }
-      }
-    }
-    DiveRecord? decoRec(int? id, double value) {
-      if (id == null || value <= 0) return null;
-      final r = _db.select(
-          'SELECT Divedate, Entrytime, Place FROM Logbook WHERE ID = ?', [id]);
-      final row = r.isEmpty ? null : r.first;
-      return DiveRecord(id, value,
-          row == null ? null : _parseDate(_str(row['Divedate']), _str(row['Entrytime'])),
-          row == null ? null : _str(row['Place']));
+      return best == null ? null : _record(best.dive, of(best));
     }
 
     return PersonalRecords(
       deepest: top('Depth', 'Depth DESC', 'Depth > 0'),
       longest: top('Divetime', 'Divetime DESC', 'Divetime > 0'),
       coldest: top('Watertemp', 'Watertemp ASC', 'Watertemp > -50 AND Watertemp < 60'),
-      longestDeco: decoRec(ttsId, bestTts.toDouble()),
-      longestCeiling: decoRec(ceilId, bestCeilSecs / 60.0),
+      highestTts: topDeco((d) => d.maxTts),
+      longestCeiling: topDeco((d) => d.ceilingMinutes),
     );
   }
 }
+
+/// Deco figures of one dive; 0 where there is nothing.
+class _DecoFigures {
+  final Row dive; // ID, Divedate, Entrytime, Place
+  final double maxTts; // min
+  final double maxCeiling; // m
+  final double ceilingMinutes; // time spent under a ceiling
+  const _DecoFigures(
+      this.dive, this.maxTts, this.maxCeiling, this.ceilingMinutes);
+
+  factory _DecoFigures.of(Row dive, DiveProfile? p) {
+    if (p == null) return _DecoFigures(dive, 0, 0, 0);
+    return _DecoFigures(
+      dive,
+      p.tts.nonNulls.fold(0, max).toDouble(),
+      p.ceiling.fold(0, max),
+      p.ceiling.where((c) => c > 0).length * p.intervalSeconds / 60,
+    );
+  }
+}
+
+DiveRecord _record(Row r, double value) => DiveRecord(r['ID'] as int, value,
+    _parseDate(_str(r['Divedate']), _str(r['Entrytime'])), _str(r['Place']));

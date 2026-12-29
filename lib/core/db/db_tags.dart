@@ -4,10 +4,9 @@ part of 'divemate_db.dart';
 /// tags that their dives inherit on read.
 extension DivemateDbTags on DivemateDb {
   List<Tag> listTags() {
+    if (!_hasTable('PandiveTag')) return const [];
     final rows = _db.select('SELECT Id, Name FROM PandiveTag');
-    return rows
-        .map((r) => Tag(id: r['Id'] as int, name: _str(r['Name']) ?? ''))
-        .toList()
+    return rows.map(_tagFromRow).toList()
       ..sort((a, b) => compareFold(a.name, b.name));
   }
 
@@ -23,21 +22,22 @@ extension DivemateDbTags on DivemateDb {
   /// IDs of dives that have a tag by name (case-insensitive): the dive's own,
   /// or inherited from its site's (Place) or its dive type's tags.
   Set<int> diveIdsWithTag(String name) {
+    if (!_hasTable('PandiveTag')) return const {};
     const byName = 'SELECT Id FROM PandiveTag WHERE Name = ?1 COLLATE NOCASE';
     final rows = _db.select(
-      'SELECT L.ID FROM Logbook L WHERE '
-      'L.ID IN (SELECT DiveId FROM PandiveDiveTag WHERE TagId IN ($byName)) '
-      '${_inheritedTagClause('IN ($byName)')}',
+      'SELECT L.ID FROM Logbook L WHERE ${_live('L')} '
+      'AND (${_hasTagClause('IN ($byName)')})',
       [name],
     );
     return {for (final r in rows) r['ID'] as int};
   }
 
-  /// `OR …` matching Logbook `L` rows that inherit a tag whose id satisfies
-  /// [tagCond] (e.g. `= ?1`) from their site or their dive type. Empty for
-  /// external .ddb files without our tables.
-  String _inheritedTagClause(String tagCond) {
-    final b = StringBuffer();
+  /// SQL matching Logbook `L` rows with a tag whose id satisfies [tagCond]
+  /// (e.g. `= ?1`): their own, or inherited from their site or dive type (the
+  /// latter only if this .ddb has those tables).
+  String _hasTagClause(String tagCond) {
+    final b = StringBuffer(
+        'L.ID IN (SELECT DiveId FROM PandiveDiveTag WHERE TagId $tagCond) ');
     if (_hasTable('PandiveSiteTag')) {
       b.write('OR L.PlaceID IN (SELECT PlaceId FROM PandiveSiteTag '
           'WHERE TagId $tagCond) ');
@@ -53,15 +53,14 @@ extension DivemateDbTags on DivemateDb {
   /// The dive's own tags (only the PandiveDiveTag link). This is what the editor
   /// edits and saves; it doesn't include those inherited from the site.
   List<Tag> tagsForDive(int diveId) {
+    if (!_hasTable('PandiveDiveTag')) return const [];
     final rows = _db.select(
       'SELECT T.Id, T.Name FROM PandiveTag T '
       'JOIN PandiveDiveTag D ON D.TagId = T.Id WHERE D.DiveId = ? '
       'ORDER BY T.Name COLLATE NOCASE',
       [diveId],
     );
-    return rows
-        .map((r) => Tag(id: r['Id'] as int, name: _str(r['Name']) ?? ''))
-        .toList();
+    return rows.map(_tagFromRow).toList();
   }
 
   /// Effective tags of the dive: own + those of its site (Place) + those of
@@ -103,7 +102,7 @@ extension DivemateDbTags on DivemateDb {
         [type],
       );
       for (final r in rows) {
-        final t = Tag(id: r['Id'] as int, name: _str(r['Name']) ?? '');
+        final t = _tagFromRow(r);
         if (seen.add(t.id)) out.add(InheritedTag(t, TagSource.diveType));
       }
     }
@@ -118,9 +117,7 @@ extension DivemateDbTags on DivemateDb {
       'ORDER BY T.Name COLLATE NOCASE',
       [placeId],
     );
-    return rows
-        .map((r) => Tag(id: r['Id'] as int, name: _str(r['Name']) ?? ''))
-        .toList();
+    return rows.map(_tagFromRow).toList();
   }
 
   void setSiteTags(int placeId, List<Tag> tags) {
@@ -209,19 +206,8 @@ extension DivemateDbTags on DivemateDb {
   }
 
   /// Dives with a tag (the dive's own or inherited from its site or type).
-  List<Dive> listDivesByTag(int tagId) {
-    final owner = ownerId;
-    final diver = owner != null ? 'AND L.DiverID = $owner' : '';
-    final rows = _db.select(
-      'SELECT ${DivemateDbQueries._diveColumns} FROM Logbook L '
-      'WHERE (L.ID IN (SELECT DiveId FROM PandiveDiveTag WHERE TagId = ?1) '
-      '${_inheritedTagClause('= ?1')}) '
-      'AND (L.Status IS NULL OR L.Status != 2) $diver '
-      'ORDER BY L.Divedate DESC, L.Entrytime DESC',
-      [tagId],
-    );
-    return rows.map(_diveFromRow).toList();
-  }
+  List<Dive> listDivesByTag(int tagId) =>
+      _divesWhere(_hasTagClause('= ?1'), [tagId]);
 
   void setDiveTags(int diveId, List<Tag> tags) {
     _db.execute('DELETE FROM PandiveDiveTag WHERE DiveId = ?', [diveId]);

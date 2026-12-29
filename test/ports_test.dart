@@ -72,7 +72,7 @@ void main() {
 
     final out = DivemateDb.createEmpty('${tmp.path}/out.ddb');
     final trip = db.listTrips().single;
-    await writeTripDdb(db, trip, out, db.listDivesByTrip(tripId));
+    await copyTrip(from: db, to: out, trip: trip);
     final outTrip = out.listTrips().single;
     final ports = out.tripPorts(outTrip.id);
     expect(ports.departure?.name, 'Port Balís');

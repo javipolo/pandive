@@ -79,7 +79,7 @@ class ToolsScreen extends StatelessWidget {
             ListTile(
               leading: const Icon(Icons.ios_share),
               title: Text(t.exportLogbook),
-              onTap: () => exportDdb(context, settings),
+              onTap: () => exportDdb(context, db),
             ),
             ListTile(
               leading: const Icon(Icons.ios_share),

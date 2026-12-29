@@ -9,6 +9,7 @@
 /// takes that time), in SSI number order.
 library;
 
+import 'package:pandive/core/db/chunked_writes.dart';
 import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/core/import/ssi_csv_fields.dart';
 
@@ -172,36 +173,23 @@ class SsiPlanEntry {
   return (entries: entries, skipped: parsed.skipped);
 }
 
-/// Imports [dives] in chunks (one transaction each) yielding the thread
-/// between chunks: the UI paints progress and Android doesn't show "not responding".
-/// Returns how many were added.
+/// Imports [dives]. Returns how many were added.
 Future<int> applySsiImport(DivemateDb db, List<SsiDive> dives,
         {void Function(int done, int total)? onProgress}) async =>
     (await applySsiChanges(db, insert: dives, onProgress: onProgress)).added;
 
 /// Inserts [insert] as new dives and fills the existing dives of [fill]
 /// (entries with a [SsiPlanEntry.matchId]) with their CSV data, keeping what
-/// they already have (see `fillDiveFromImport`). Chunked like
-/// [applySsiImport]. Returns how many were added and how many changed.
+/// they already have (see `fillDiveFromImport`). Returns how many were added and how many changed.
 Future<({int added, int filled})> applySsiChanges(DivemateDb db,
     {List<SsiDive> insert = const [],
     List<SsiPlanEntry> fill = const [],
     void Function(int done, int total)? onProgress}) async {
-  const chunk = 25;
   final total = insert.length + fill.length;
-  var added = 0, filled = 0;
-  for (var i = 0; i < fill.length; i += chunk) {
-    final part = fill.sublist(i, (i + chunk).clamp(0, fill.length));
-    filled += db.inTransaction(() => part.where((e) => _fill(db, e)).length);
-    onProgress?.call(i + part.length, total);
-    await Future<void>.delayed(Duration.zero);
-  }
-  for (var i = 0; i < insert.length; i += chunk) {
-    final part = insert.sublist(i, (i + chunk).clamp(0, insert.length));
-    added += db.inTransaction(() => part.where((d) => _insert(db, d)).length);
-    onProgress?.call(fill.length + i + part.length, total);
-    await Future<void>.delayed(Duration.zero);
-  }
+  final filled = await writeInChunks(db, fill, (e) => _fill(db, e),
+      onProgress: (done, _) => onProgress?.call(done, total));
+  final added = await writeInChunks(db, insert, (d) => _insert(db, d),
+      onProgress: (done, _) => onProgress?.call(fill.length + done, total));
   if (added > 0) db.autoRenumber();
   return (added: added, filled: filled);
 }

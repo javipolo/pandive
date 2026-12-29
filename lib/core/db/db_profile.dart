@@ -28,20 +28,15 @@ extension DivemateDbProfile on DivemateDb {
       for (var i = 0; i < depths.length; i++) i * interval / 60.0,
     ];
 
-    var temps = List<double?>.filled(depths.length, null);
+    final temps = List<double?>.filled(depths.length, null);
     final p2 = _str(r['Profile2']) ?? '';
     if (p2.isNotEmpty &&
         p2.length % 11 == 0 &&
         p2.length ~/ 11 == depths.length) {
-      var anyTemp = false;
       for (var i = 0, k = 0; i < p2.length; i += 11, k++) {
         final v = int.tryParse(p2.substring(i, i + 4)) ?? 0;
-        if (v != 0 && v > -500 && v < 6000) {
-          temps[k] = v / 100.0;
-          anyTemp = true;
-        }
+        if (v != 0 && v > -500 && v < 6000) temps[k] = v / 100.0;
       }
-      if (!anyTemp) temps = List<double?>.filled(depths.length, null);
     }
 
     // Profile4 (9 chars/sample = NDL/TTS/stop + ceiling), DiveMate format.
@@ -80,19 +75,22 @@ extension DivemateDbProfile on DivemateDb {
   }
 
   /// Persisted average temp (own column `PandiveAvgTemp`), or null.
-  double? diveAvgTemp(int logId) {
-    final r =
-        _db.select('SELECT PandiveAvgTemp FROM Logbook WHERE ID=?', [logId]);
-    return r.isEmpty ? null : _temp(r.first['PandiveAvgTemp']);
-  }
+  double? diveAvgTemp(int logId) =>
+      _temp(_logbookValue(logId, 'PandiveAvgTemp'));
+
+  /// Works out and stores the figures that dives lack but can be derived from
+  /// their own data. In order: the SAC needs the average depth.
+  void fillMissingFigures() => inTransaction(() {
+        fillMissingAvgDepth();
+        fillMissingTemps();
+        fillMissingSac();
+      });
 
   /// Fills average temp (`PandiveAvgTemp`) and minimum (`Watertemp`, if missing or
   /// sentinel) from the temperature profile. Returns how many were updated.
   int fillMissingTemps() {
-    final owner = ownerId;
-    final filter = owner != null ? 'AND DiverID = $owner' : '';
     final rows = _db.select(
-      'SELECT ID FROM Logbook WHERE (Status IS NULL OR Status != 2) $filter '
+      'SELECT ID FROM Logbook WHERE ${_live()} '
       "AND ProfileInt > 0 AND Profile2 IS NOT NULL AND Profile2 <> '' "
       'AND PandiveAvgTemp IS NULL',
     );
@@ -120,10 +118,8 @@ extension DivemateDbProfile on DivemateDb {
   /// lack it, so it gets persisted (and exportable to DiveMate: its SAC is
   /// derived from DepthAvg + pressures + time). Returns how many were updated.
   int fillMissingAvgDepth() {
-    final owner = ownerId;
-    final filter = owner != null ? 'AND DiverID = $owner' : '';
     final rows = _db.select(
-      'SELECT ID FROM Logbook WHERE (Status IS NULL OR Status != 2) $filter '
+      'SELECT ID FROM Logbook WHERE ${_live()} '
       "AND (DepthAvg IS NULL OR DepthAvg = 0) AND ProfileInt > 0 "
       "AND Profile IS NOT NULL AND Profile <> ''",
     );

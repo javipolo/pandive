@@ -4,6 +4,7 @@
 /// ("H:MM"). Plan first (for the review list), then apply the ticked ones.
 library;
 
+import 'package:pandive/core/db/chunked_writes.dart';
 import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/core/models/models.dart';
 import 'package:pandive/features/dives/logic/surface_interval.dart';
@@ -44,20 +45,10 @@ List<SurfintFillEntry> planSurfintFill(DivemateDb db) {
   return out.reversed.toList();
 }
 
-/// Writes the entries' Surfint in chunks (one transaction each, yielding in
-/// between so the UI stays responsive). Returns how many were written.
+/// Writes the entries' Surfint. Returns how many were written.
 Future<int> applySurfintFill(DivemateDb db, List<SurfintFillEntry> entries,
-    {void Function(int done, int total)? onProgress}) async {
-  const chunk = 100;
-  for (var i = 0; i < entries.length; i += chunk) {
-    final part = entries.skip(i).take(chunk);
-    db.inTransaction(() {
-      for (final e in part) {
-        db.updateDive(e.dive.id, {'Surfint': formatSurfint(e.minutes)});
-      }
+        {void Function(int done, int total)? onProgress}) =>
+    writeInChunks(db, entries, chunk: 100, onProgress: onProgress, (e) {
+      db.updateDive(e.dive.id, {'Surfint': formatSurfint(e.minutes)});
+      return true;
     });
-    onProgress?.call(i + part.length, entries.length);
-    await Future<void>.delayed(Duration.zero);
-  }
-  return entries.length;
-}

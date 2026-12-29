@@ -6,7 +6,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/core/models/models.dart';
-import 'package:pandive/features/dives/logic/export_selection.dart';
+import 'package:pandive/core/export/ddb_export.dart';
 import 'package:pandive/features/settings/logic/import_dives.dart';
 import 'package:sqlite3/open.dart';
 
@@ -47,9 +47,9 @@ void main() {
   Future<DivemateDb> roundTrip({required bool withProfiles}) async {
     final picked = src.listDives().where((d) => d.date!.day == 1).toList();
     final out = DivemateDb.createEmpty('${tmp.path}/out.ddb');
-    await writeSelectionDdb(src, out, picked, withProfiles: withProfiles);
+    await copyDives(from: src, to: out, dives: picked, withProfiles: withProfiles);
     final dst = DivemateDb.createEmpty('${tmp.path}/dst.ddb');
-    final r = await importDivesFromDb(dst, out);
+    final r = await importDivesFromDb(from: out, to: dst);
     out.close();
     expect(r.imported, 1);
     return dst;

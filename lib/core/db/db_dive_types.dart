@@ -3,6 +3,7 @@ part of 'divemate_db.dart';
 /// Configurable dive types and their cylinder template.
 extension DivemateDbDiveTypes on DivemateDb {
   List<DiveType> listDiveTypes() {
+    if (!_hasTable('PandiveDiveType')) return const [];
     final rows = _db.select('SELECT Id, Name FROM PandiveDiveType');
     return rows
         .map((r) => DiveType(
@@ -40,9 +41,7 @@ extension DivemateDbDiveTypes on DivemateDb {
       'ORDER BY T.Name COLLATE NOCASE',
       [typeId],
     );
-    return rows
-        .map((r) => Tag(id: r['Id'] as int, name: _str(r['Name']) ?? ''))
-        .toList();
+    return rows.map(_tagFromRow).toList();
   }
 
   int addDiveType(String name, List<Cylinder> tanks,

@@ -25,13 +25,6 @@ extension DivemateDbSites on DivemateDb {
 
   /// Dive sites with the owner's dive count, most visited first.
   List<DiveSite> listSites() {
-    final owner = ownerId;
-    final diveFilter = StringBuffer('(L.Status IS NULL OR L.Status != 2)');
-    final params = <Object?>[];
-    if (owner != null) {
-      diveFilter.write(' AND L.DiverID = ?');
-      params.add(owner);
-    }
     // PandiveSiteTag only exists in our own DBs (not in external read-only .ddb files).
     final tagsCol = _hasTable('PandiveSiteTag')
         ? "(SELECT GROUP_CONCAT(T.Name, char(10)) FROM PandiveSiteTag S "
@@ -40,11 +33,10 @@ extension DivemateDbSites on DivemateDb {
     final rows = _db.select(
       'SELECT $_siteCols, '
       '       (SELECT COUNT(*) FROM Logbook L '
-      '        WHERE L.PlaceID = P.ID AND $diveFilter) AS dives, '
+      '        WHERE L.PlaceID = P.ID AND ${_live('L')}) AS dives, '
       '       $tagsCol AS tags '
       'FROM Place P '
       'ORDER BY dives DESC, P.Place COLLATE NOCASE',
-      params,
     );
     return [
       for (final r in rows)
@@ -89,13 +81,15 @@ extension DivemateDbSites on DivemateDb {
 
   void deleteSite(int id) => _db.execute('DELETE FROM Place WHERE ID=?', [id]);
 
-  /// Deletes sites without any (owner) dive. Returns how many.
+  List<Dive> listDivesBySite(int placeId) =>
+      _divesWhere('L.PlaceID = ?', [placeId]);
+
+  /// Deletes sites that no dive refers to, not even one in the trash (it can
+  /// still be restored) or another diver's. Returns how many.
   int purgeUnusedSites() {
-    final unused = [for (final s in listSites()) if (s.diveCount == 0) s.id];
-    for (final id in unused) {
-      deleteSite(id);
-    }
-    return unused.length;
+    _db.execute('DELETE FROM Place WHERE ID NOT IN '
+        '(SELECT PlaceID FROM Logbook WHERE PlaceID IS NOT NULL)');
+    return _db.updatedRows;
   }
 
   /// [fields] with Lat/Lon (number or text in any style) as text in [style]

@@ -12,6 +12,35 @@ const _editableColumns = {
   'PresS', 'PresE', 'Divedate', 'Entrytime',
 };
 
+/// SQL conditions that keep each query to the owner's dives. [alias] is the
+/// name Logbook has in the query.
+extension _DiveFilters on DivemateDb {
+  /// The owner's dives, trash included.
+  String _ofOwner([String alias = 'Logbook']) =>
+      ownerId == null ? '1' : '$alias.DiverID = $ownerId';
+
+  /// The owner's dives that aren't in the trash (Status 2). What every list,
+  /// count and calculation works on.
+  String _live([String alias = 'Logbook']) =>
+      '($alias.Status IS NULL OR $alias.Status != 2) AND ${_ofOwner(alias)}';
+}
+
+/// Shown for a buddy without a name.
+const _noName = '—';
+
+/// Display name of a Buddy row (FirstName, LastName).
+String _buddyName(Row r) {
+  final name = [_str(r['FirstName']), _str(r['LastName'])].nonNulls.join(' ');
+  return name.isEmpty ? _noName : name;
+}
+
+/// The IDs in a Logbook.BuddyIDs value ("3,8").
+List<int> _parseIds(Object? csv) => [
+      for (final id in (_str(csv) ?? '').split(',')) ?int.tryParse(id.trim()),
+    ];
+
+Tag _tagFromRow(Row r) => Tag(id: r['Id'] as int, name: _str(r['Name']) ?? '');
+
 Dive _diveFromRow(Row r) {
   return Dive(
     id: r['ID'] as int,

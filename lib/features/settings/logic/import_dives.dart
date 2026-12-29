@@ -1,8 +1,8 @@
-/// Copies dives from another .ddb into our own logbook (e.g. handing the trip to a
-/// buddy without a computer). Reuses `importExternalDive` (dedupe by
-/// date/time, copies profile, site with coords, buddies, tags and cylinders).
+/// Copies dives from another .ddb into our own logbook (e.g. handing the trip to
+/// a buddy without a computer), leaving out those already there.
 library;
 
+import 'package:pandive/core/db/chunked_writes.dart';
 import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/core/models/models.dart';
 
@@ -30,82 +30,43 @@ class DdbImportResult {
   });
 }
 
-/// Dated dives of [source], marking those already in [target].
-List<DdbImportEntry> planDdbImport(DivemateDb target, DivemateDb source) => [
-      for (final d in source.listDives())
-        if (d.date != null)
-          DdbImportEntry(d, duplicate: target.hasDiveAt(d.date!)),
+/// Dated dives of [from], marking those already in [to].
+List<DdbImportEntry> planDdbImport(
+        {required DivemateDb from, required DivemateDb to}) =>
+    [
+      for (final d in from.listDives())
+        if (d.date != null) DdbImportEntry(d, duplicate: to.hasDiveAt(d.date!)),
     ];
 
-/// Imports the dives of [source] into [target] (only those in [only] if given).
-/// Those matching the date/time of an existing one are ignored. Writes in
-/// chunks (one transaction each) and yields the thread between chunks so as not
-/// to freeze the UI (on Android, >5 s in a row = "app not responding").
-Future<DdbImportResult> importDivesFromDb(DivemateDb target, DivemateDb source,
-    {Set<int>? only, void Function(int done, int total)? onProgress}) async {
-  final all = planDdbImport(target, source);
-  final sitesBefore = target.listSites().length;
-  final buddiesBefore = target.listBuddies().length;
+/// Imports the dives of [from] into [to] (only those in [only] if given).
+/// Those matching the date/time of an existing one are ignored.
+Future<DdbImportResult> importDivesFromDb(
+    {required DivemateDb from,
+    required DivemateDb to,
+    Set<int>? only,
+    void Function(int done, int total)? onProgress}) async {
+  final all = planDdbImport(from: from, to: to);
+  final sitesBefore = to.listSites().length;
+  final buddiesBefore = to.listBuddies().length;
   final chosen = [
     for (final e in all)
-      if (only == null || only.contains(e.dive.id)) e
+      if (only == null || only.contains(e.dive.id)) e.dive,
   ];
-  final notSel = all.length - chosen.length;
-  var imported = 0;
-  const chunk = 20;
-  for (var i = 0; i < chosen.length; i += chunk) {
-    final part = chosen.sublist(i, (i + chunk).clamp(0, chosen.length));
-    imported += target.inTransaction(() => part
-        .where((e) => !e.duplicate && _importOne(target, source, e.dive))
-        .length);
-    onProgress?.call(i + part.length, chosen.length);
-    await Future<void>.delayed(Duration.zero);
+  final imported = await writeInChunks(
+      to,
+      chosen,
+      // Checked again here: the file itself may have two at the same time.
+      (d) => !to.hasDiveAt(d.date!) && to.copyDiveFrom(from, d.id) != null,
+      onProgress: onProgress);
+  if (imported > 0) {
+    to.fillMissingFigures(); // DiveMate files lack some
+    to.autoRenumber();
   }
-  final dups = chosen.length - imported;
-  if (imported > 0) target.autoRenumber();
   return DdbImportResult(
     imported: imported,
-    duplicates: dups,
-    notSelected: notSel,
-    newSites: target.listSites().length - sitesBefore,
-    newBuddies: target.listBuddies().length - buddiesBefore,
+    duplicates: chosen.length - imported,
+    notSelected: all.length - chosen.length,
+    newSites: to.listSites().length - sitesBefore,
+    newBuddies: to.listBuddies().length - buddiesBefore,
   );
-}
-
-bool _importOne(DivemateDb target, DivemateDb source, Dive d) {
-  final site = d.placeId != null ? source.getSite(d.placeId!) : null;
-  return target.importExternalDive(
-    dateTime: d.date!,
-    placeName: site?.name ?? d.place,
-    country: site?.country ?? d.country,
-    lat: site?.lat,
-    lon: site?.lon,
-    comments: d.comments,
-    buddies: [for (final b in source.diveBuddies(d.id)) b.name],
-    tagNames: [for (final tg in source.tagsForDive(d.id)) tg.name],
-    maxDepth: d.maxDepth,
-    avgDepth: d.avgDepth,
-    durationMin: d.durationMin,
-    waterTemp: d.waterTemp,
-    airTemp: d.airTemp,
-    computer: d.computer,
-    o2: d.o2,
-    samples: _samples(source, d.id),
-    cylinders: source.cylinders(d.id),
-    surfaceInterval: d.surfaceInterval,
-  );
-}
-
-List<DiveSample> _samples(DivemateDb source, int diveId) {
-  final p = source.diveProfile(diveId);
-  if (p == null) return const [];
-  double? at(List<double?> xs, int i) => i < xs.length ? xs[i] : null;
-  return [
-    for (var i = 0; i < p.depths.length; i++)
-      DiveSample(
-        (p.timesMinutes[i] * 60000).round(),
-        p.depths[i],
-        at(p.temps, i),
-      ),
-  ];
 }

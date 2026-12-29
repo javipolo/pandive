@@ -25,6 +25,8 @@ part 'db_writes.dart';
 part 'db_dive_draft.dart';
 part 'db_import.dart';
 part 'db_create.dart';
+part 'db_schema.dart';
+part 'db_copy.dart';
 part 'db_helpers.dart';
 part 'db_buddies.dart';
 part 'db_buddies_merge.dart';
@@ -62,16 +64,11 @@ class DivemateDb {
         db.dispose();
         throw const InvalidLogbook();
       }
-      _ensureSyncTable(db); // fingerprints per device
+      _ensurePandiveSchema(db);
       _ensureLastWriteTriggers(db); // UTC last-write stamp
     }
     final inst = DivemateDb._(db);
-    // Persist avg depth (exportable) and SAC (own column) where missing.
-    if (!readOnly) {
-      inst.fillMissingAvgDepth();
-      inst.fillMissingTemps();
-      inst.fillMissingSac();
-    }
+    if (!readOnly) inst.fillMissingFigures();
     return inst;
   }
 
@@ -79,7 +76,7 @@ class DivemateDb {
   factory DivemateDb.createEmpty(String path) {
     final db = openSqlite(path, create: true);
     _createSchema(db);
-    _ensureSyncTable(db);
+    _ensurePandiveSchema(db);
     _ensureLastWriteTriggers(db);
     return DivemateDb._(db);
   }
@@ -102,11 +99,6 @@ class DivemateDb {
       rethrow;
     }
   }
-
-  /// Whether a table exists (Pandive tables aren't in external read-only .ddb files).
-  bool _hasTable(String name) => _db
-      .select("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?", [name])
-      .isNotEmpty;
 
   /// "Owner" DiverID = the profile with the most dives (see owner_id in the CLI).
   /// A .ddb may contain several diver profiles (demo/imports).

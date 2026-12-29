@@ -3,27 +3,17 @@ part of 'divemate_db.dart';
 /// Dive trips: group dives (column `PandiveTripId`) and store the
 /// trip buddies (`PandiveTripBuddy`). Pandive's own tables/column.
 extension DivemateDbTrips on DivemateDb {
-  bool get _hasTrips => _db
-      .select("SELECT 1 FROM pragma_table_info('Logbook') "
-          "WHERE name='PandiveTripId'")
-      .isNotEmpty;
-
-  String get _ownerDiveFilter {
-    final owner = ownerId;
-    return owner != null ? 'AND DiverID = $owner' : '';
-  }
+  bool get _hasTrips => _hasColumn('Logbook', 'PandiveTripId');
 
   List<Trip> listTrips() {
     if (!_hasTrips) return const [];
-    final f = _ownerDiveFilter;
     final rows = _db.select(
-      'SELECT T.Id, T.Name, '
-      '  (SELECT COUNT(*) FROM Logbook L WHERE L.PandiveTripId = T.Id '
-      "   AND (L.Status IS NULL OR L.Status != 2) ${f.replaceAll('DiverID', 'L.DiverID')}) dives, "
+      'SELECT T.Id, T.Name, COUNT(L.ID) dives, '
       '  (SELECT COUNT(*) FROM PandiveTripBuddy B WHERE B.TripId = T.Id) buds, '
-      '  (SELECT MIN(Divedate) FROM Logbook L WHERE L.PandiveTripId = T.Id) first, '
-      '  (SELECT MAX(Divedate) FROM Logbook L WHERE L.PandiveTripId = T.Id) last '
-      'FROM PandiveTrip T ORDER BY last DESC, T.Name COLLATE NOCASE',
+      '  MIN(L.Divedate) first, MAX(L.Divedate) last '
+      'FROM PandiveTrip T '
+      'LEFT JOIN Logbook L ON L.PandiveTripId = T.Id AND ${_live('L')} '
+      'GROUP BY T.Id ORDER BY last DESC, T.Name COLLATE NOCASE',
     );
     return [
       for (final r in rows)
@@ -74,15 +64,8 @@ extension DivemateDbTrips on DivemateDb {
         [tripId, _nowStamp()]);
   }
 
-  List<Dive> listDivesByTrip(int tripId) {
-    final rows = _db.select(
-      'SELECT ${DivemateDbQueries._diveColumns} FROM Logbook '
-      'WHERE (Status IS NULL OR Status != 2) $_ownerDiveFilter '
-      'AND PandiveTripId = ? ORDER BY Divedate DESC, Entrytime DESC',
-      [tripId],
-    );
-    return rows.map(_diveFromRow).toList();
-  }
+  List<Dive> listDivesByTrip(int tripId) =>
+      _divesWhere('L.PandiveTripId = ?', [tripId]);
 
   List<Buddy> tripBuddies(int tripId) {
     final rows = _db.select(
@@ -92,14 +75,7 @@ extension DivemateDbTrips on DivemateDb {
       [tripId],
     );
     return [
-      for (final r in rows)
-        Buddy(
-          id: r['ID'] as int,
-          name: [_str(r['FirstName']), _str(r['LastName'])]
-              .whereType<String>()
-              .join(' ')
-              .trim(),
-        ),
+      for (final r in rows) Buddy(id: r['ID'] as int, name: _buddyName(r)),
     ];
   }
 

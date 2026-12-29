@@ -2,6 +2,7 @@
 /// previous downloads, excluding those already in the DB.
 library;
 
+import 'package:pandive/core/db/chunked_writes.dart';
 import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/core/models/models.dart';
 import 'package:pandive/features/dive_computer/widgets/download_result_list.dart';
@@ -26,9 +27,7 @@ import 'package:pandive/features/dive_computer/widgets/download_result_list.dart
 /// Applies the selection: saves the ticked ones and DISCARDS the unticked ones at once.
 /// Advances the fingerprint to the device's most recent (so they aren't downloaded again).
 /// Leaving with "back" (without saving) doesn't advance the fingerprint, and the device
-/// offers them again on the next download. Works in chunks, each in one
-/// transaction, yielding the thread between them (no ANR with many dives);
-/// reports (done, total) through [onProgress]. Returns how many were added.
+/// offers them again on the next download. Returns how many were added.
 Future<int> applyDownloadSelection({
   required DivemateDb db,
   required String deviceId,
@@ -38,25 +37,12 @@ Future<int> applyDownloadSelection({
   String? computer,
   void Function(int done, int total)? onProgress,
 }) async {
-  const chunk = 20;
-  var added = 0;
-  for (var i = 0; i < items.length; i += chunk) {
-    final part = items.sublist(i, (i + chunk).clamp(0, items.length));
-    added += db.inTransaction(() {
-      var n = 0;
-      for (final it in part) {
-        final fp = it.dive.fingerprint;
-        if (selected.contains(fp) &&
-            db.importDownloaded(it.dive, computer: computer)) {
-          n++;
-        }
-        db.removePending(deviceId, fp); // saved or discarded: out of the cache
-      }
-      return n;
-    });
-    onProgress?.call(i + part.length, items.length);
-    await Future<void>.delayed(Duration.zero);
-  }
+  final added = await writeInChunks(db, items, onProgress: onProgress, (it) {
+    final fp = it.dive.fingerprint;
+    db.removePending(deviceId, fp); // saved or discarded: out of the cache
+    return selected.contains(fp) &&
+        db.importDownloaded(it.dive, computer: computer);
+  });
   if (added > 0) db.autoRenumber();
   if (deviceDives.isNotEmpty) {
     db.setFingerprintFor(deviceId, deviceDives.first.fingerprint);

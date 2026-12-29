@@ -1,6 +1,6 @@
 part of 'divemate_db.dart';
 
-/// Cylinders per dive, "my cylinders" presets, and filtered listings.
+/// Cylinders per dive, and the "my cylinders" presets.
 extension DivemateDbTanks on DivemateDb {
   /// Replaces a dive's cylinders with [tanks] and recomputes the SAC.
   void setDiveTanks(int logId, List<Cylinder> tanks) {
@@ -53,18 +53,8 @@ extension DivemateDbTanks on DivemateDb {
 
   /// Gas index per sample (from PandiveGas), or null if there is no data.
   List<int?>? gasPerSample(int diveId) {
-    final r = _db.select('SELECT Json FROM PandiveGas WHERE DiveId=?', [diveId]);
-    if (r.isEmpty) return null;
-    final s = _str(r.first['Json']);
-    if (s == null) return null;
-    try {
-      return [
-        for (final e in jsonDecode(s) as List)
-          e == null ? null : (e as num).toInt(),
-      ];
-    } catch (_) {
-      return null;
-    }
+    final gas = _sampleJson('PandiveGas', diveId);
+    return gas is! List ? null : [for (final g in gas) (g as num?)?.toInt()];
   }
 
   /// Stores the gas index of each sample, if any of them has one.
@@ -75,10 +65,7 @@ extension DivemateDbTanks on DivemateDb {
   }
 
   /// Persisted SAC/RMV of a dive (own column), or null.
-  double? diveSac(int logId) {
-    final r = _db.select('SELECT PandiveSac FROM Logbook WHERE ID=?', [logId]);
-    return r.isEmpty ? null : _num(r.first['PandiveSac']);
-  }
+  double? diveSac(int logId) => _num(_logbookValue(logId, 'PandiveSac'));
 
   /// Computes the SAC/RMV and stores it in our own column `Logbook.PandiveSac`.
   void recomputeSac(int logId) {
@@ -96,11 +83,9 @@ extension DivemateDbTanks on DivemateDb {
 
   /// Fills `PandiveSac` where missing and there are cylinders with pressures (on open).
   int fillMissingSac() {
-    final owner = ownerId;
-    final filter = owner != null ? 'AND L.DiverID = $owner' : '';
     final rows = _db.select(
-      'SELECT L.ID FROM Logbook L WHERE (L.Status IS NULL OR L.Status != 2) '
-      '$filter AND L.PandiveSac IS NULL AND EXISTS (SELECT 1 FROM Tank T '
+      'SELECT L.ID FROM Logbook L WHERE ${_live('L')} '
+      'AND L.PandiveSac IS NULL AND EXISTS (SELECT 1 FROM Tank T '
       'WHERE T.LogID = L.ID AND T.PresS IS NOT NULL AND T.PresE IS NOT NULL '
       'AND T.Tanksize IS NOT NULL)',
     );
@@ -150,33 +135,6 @@ extension DivemateDbTanks on DivemateDb {
 
   void deleteTankPreset(int id) =>
       _db.execute('DELETE FROM PandiveTankPreset WHERE Id = ?', [id]);
-
-  // --- listados filtrados ---
-
-  List<Dive> listDivesByBuddy(int buddyId) {
-    final owner = ownerId;
-    final diver = owner != null ? 'AND DiverID = $owner' : '';
-    final rows = _db.select(
-      'SELECT ${DivemateDbQueries._diveColumns} FROM Logbook '
-      "WHERE (Status IS NULL OR Status != 2) $diver "
-      "AND (',' || IFNULL(BuddyIDs,'') || ',') LIKE ('%,' || ? || ',%') "
-      'ORDER BY Divedate DESC, Entrytime DESC',
-      [buddyId],
-    );
-    return rows.map(_diveFromRow).toList();
-  }
-
-  List<Dive> listDivesBySite(int placeId) {
-    final owner = ownerId;
-    final diver = owner != null ? 'AND DiverID = $owner' : '';
-    final rows = _db.select(
-      'SELECT ${DivemateDbQueries._diveColumns} FROM Logbook '
-      'WHERE (Status IS NULL OR Status != 2) $diver AND PlaceID = ? '
-      'ORDER BY Divedate DESC, Entrytime DESC',
-      [placeId],
-    );
-    return rows.map(_diveFromRow).toList();
-  }
 }
 
 /// A cylinder row that says nothing: no size, no pressures, air or unset mix.
