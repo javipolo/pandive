@@ -3,10 +3,15 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/features/tools/logic/surfint_fill.dart';
+import 'package:pandive/features/tools/screens/fill_surfint_screen.dart';
+import 'package:pandive/l10n/app_localizations_en.dart';
 
 import '../support/new_dive.dart';
+import '../support/pump_screen.dart';
+import '../support/wait_for.dart';
 
 void main() {
   late Directory tmp;
@@ -60,4 +65,22 @@ void main() {
     final plan = planSurfintFill(db); // most recent first
     expect([for (final e in plan) e.approx], [false, true, true, true]);
   });
+
+  testWidgets('the review leaves the guesses unticked and fills the rest',
+      (tester) async {
+    final t = AppLocalizationsEn();
+    newDive(db, DateTime(2024, 1, 1, 10), durationMin: 50);
+    final sure = newDive(db, DateTime(2024, 1, 1, 13), durationMin: 45);
+    final guess = newDive(db, DateTime(2024, 1, 3, 12)); // SSI without time
+    await pumpAndGo(tester, (c) => openFillSurfint(c, db), settle: false);
+    await waitUntil(
+        tester, () => find.byType(FillSurfintScreen).evaluate().isNotEmpty);
+    expect(find.text('${t.fillSurfintAction} (1)'), findsOne);
+    await tester.tap(find.byType(FilledButton));
+    await waitUntil(
+        tester, () => find.byType(SnackBar).evaluate().isNotEmpty);
+    expect(find.text(t.fillSurfintResult(1)), findsOne);
+    expect(db.getDive(sure)!.surfaceInterval, '2:10');
+    expect(db.getDive(guess)!.surfaceInterval, isNull);
+  }, variant: onLinux);
 }
