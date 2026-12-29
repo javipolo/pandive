@@ -74,9 +74,7 @@ extension DivemateDbNumbering on DivemateDb {
   /// Number a new dive at [when] would get with automatic
   /// numbering (goes after those with the same date and time).
   int numberForNewDive(DateTime when) {
-    String p(int v) => v.toString().padLeft(2, '0');
-    final date = '${when.year}-${p(when.month)}-${p(when.day)}';
-    final time = '${p(when.hour)}:${p(when.minute)}:00';
+    final date = _sqlDate(when), time = _sqlTime(when);
     final owner = ownerId;
     final rows = _db.select(
         'SELECT COUNT(*) c FROM Logbook WHERE (Status IS NULL OR Status != 2) '
@@ -112,17 +110,12 @@ extension DivemateDbNumbering on DivemateDb {
     final plan = renumberPlan();
     if (plan.isEmpty) return 0;
     final now = _nowStamp();
-    _db.execute('BEGIN');
-    try {
+    inTransaction(() {
       for (final c in plan) {
         _db.execute('UPDATE Logbook SET Number = ?, Updated = ? WHERE ID = ?',
             [c.to, now, c.id]);
       }
-      _db.execute('COMMIT');
-    } catch (_) {
-      _db.execute('ROLLBACK');
-      rethrow;
-    }
+    });
     return plan.length;
   }
 

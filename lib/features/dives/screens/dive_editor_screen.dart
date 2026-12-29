@@ -1,0 +1,212 @@
+/// Dive editor: new dive (manual entry) or editing an existing one. Fields,
+/// site, port, buddies, tags, dive type and cylinders.
+library;
+
+import 'package:material_ui/material_ui.dart';
+
+import 'package:pandive/core/db/divemate_db.dart';
+import 'package:pandive/core/models/models.dart';
+import 'package:pandive/core/sac.dart';
+import 'package:pandive/core/widgets/save_action.dart';
+import 'package:pandive/features/buddies/screens/buddy_picker_screen.dart';
+import 'package:pandive/features/dives/logic/apply_dive_type.dart';
+import 'package:pandive/features/dives/logic/renumber_after_save.dart';
+import 'package:pandive/features/dives/screens/tag_picker_screen.dart';
+import 'package:pandive/features/dives/widgets/buddies_picker_field.dart';
+import 'package:pandive/features/dives/widgets/dive_form.dart';
+import 'package:pandive/features/dives/widgets/dive_type_picker_field.dart';
+import 'package:pandive/features/dives/widgets/site_picker_field.dart';
+import 'package:pandive/features/dives/widgets/tags_picker_field.dart';
+import 'package:pandive/features/dives/widgets/tanks_editor.dart';
+import 'package:pandive/features/ports/widgets/port_picker_field.dart';
+import 'package:pandive/features/sites/screens/site_picker_screen.dart';
+import 'package:pandive/l10n/app_localizations.dart';
+
+/// Returns (pop) the dive's ID if saved.
+class DiveEditorScreen extends StatefulWidget {
+  final DivemateDb db;
+  final Dive? dive; // null = new
+  const DiveEditorScreen({super.key, required this.db, this.dive});
+
+  @override
+  State<DiveEditorScreen> createState() => _DiveEditorScreenState();
+}
+
+class _DiveEditorScreenState extends State<DiveEditorScreen> {
+  late final DiveFormControllers _c = DiveFormControllers(widget.dive);
+  late final List<TankPreset> _presets = widget.db.listTankPresets();
+  late DateTime _when;
+  late int _rating;
+  String? _typeName;
+  DiveSite? _site;
+  Port? _port;
+  List<Buddy> _buddies = [];
+  List<Tag> _tags = [];
+  List<Cylinder> _tanks = [];
+  bool _saving = false;
+  late final DiveDraft _initial; // to save only what changes
+
+  DivemateDb get _db => widget.db;
+
+  @override
+  void initState() {
+    super.initState();
+    final d = widget.dive;
+    _when = d?.date ?? DateTime.now();
+    _rating = d?.rating ?? 0;
+    if (d != null) {
+      _typeName = d.diveType;
+      _site = d.placeId != null ? _db.getSite(d.placeId!) : null;
+      _port = _db.portForDive(d.id);
+      _buddies = _db.diveBuddies(d.id);
+      _tags = _db.tagsForDive(d.id);
+      _tanks = _db.cylinders(d.id);
+    }
+    _initial = _draft();
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  DiveDraft _draft() => DiveDraft(
+        when: _when,
+        maxDepth: _c.maxDepth.number,
+        avgDepth: _c.avgDepth.number,
+        durationMin: _c.duration.number,
+        waterTemp: _c.waterTemp.number,
+        airTemp: _c.airTemp.number,
+        weight: _c.weight.number,
+        surfaceInterval: _c.surfaceInterval.textOrNull,
+        comments: _c.comments.textOrNull,
+        rating: _rating,
+        diveType: _typeName,
+        site: _site,
+        port: _port,
+        buddies: _buddies,
+        tags: _tags,
+        tanks: _tanks,
+      );
+
+  Future<T?> _push<T>(Widget screen) =>
+      Navigator.of(context).push<T>(MaterialPageRoute(builder: (_) => screen));
+
+  Future<void> _pickSite() async {
+    final s = await _push<DiveSite>(SitePickerScreen(db: _db));
+    if (s != null && mounted) setState(() => _site = s);
+  }
+
+  Future<void> _pickPort() async {
+    final p = await pickPort(context, _db, selectedId: _port?.id);
+    if (p != null && mounted) setState(() => _port = p);
+  }
+
+  Future<void> _pickBuddies() async {
+    final r = await _push<List<Buddy>>(BuddyPickerScreen(
+        db: _db, selectedIds: [for (final b in _buddies) b.id]));
+    if (r != null && mounted) setState(() => _buddies = r);
+  }
+
+  Future<void> _pickTags() async {
+    final r = await _push<List<Tag>>(
+        TagPickerScreen(db: _db, selectedIds: [for (final t in _tags) t.id]));
+    if (r != null && mounted) setState(() => _tags = r);
+  }
+
+  Future<void> _pickType() async {
+    final chosen = await showDiveTypePicker(context, _db.listDiveTypes());
+    if (chosen == null || !mounted) return;
+    setState(() {
+      _typeName = chosen.name;
+      _tanks = applyDiveTypeTanks(_tanks, chosen.tanks,
+          computerO2: widget.dive?.o2);
+    });
+  }
+
+  // Number of a new dive. With automatic numbering, the one it gets by date;
+  // otherwise max + 1.
+  int get _newNumber =>
+      _db.autoNumber ? _db.numberForNewDive(_when) : _db.nextDiveNumber();
+
+  Future<void> _save() async {
+    final t = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    setState(() => _saving = true);
+    final dive = widget.dive;
+    try {
+      final int id;
+      if (dive == null) {
+        id = _db.createDiveFromDraft(_draft(), number: _newNumber);
+      } else {
+        id = dive.id;
+        _db.updateDiveFromDraft(id, _initial, _draft());
+      }
+      await renumberAfterSave(context, _db, id);
+      if (mounted) Navigator.of(context).pop(id);
+    } catch (e) {
+      messenger.showSnackBar(SnackBar(
+          content: Text(
+              dive == null ? t.errorCreate('$e') : t.errorSave('$e'))));
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final number = widget.dive == null ? _newNumber : widget.dive!.number;
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(number == null
+            ? t.editDive
+            : widget.dive == null
+                ? t.newDiveNumber(number)
+                : t.editDiveNumber(number)),
+        actions: [SaveAction(saving: _saving, onSave: _save)],
+      ),
+      body: ListView(
+        padding: EdgeInsets.fromLTRB(
+            16, 16, 16, 16 + MediaQuery.of(context).viewInsets.bottom),
+        children: [
+          SitePickerField(
+              site: _site,
+              onTap: _pickSite,
+              onClear: () => setState(() => _site = null)),
+          PortPickerField(
+              port: _port,
+              placeholder: t.selectPortOptional,
+              label: t.port,
+              onTap: _pickPort,
+              onClear: () => setState(() => _port = null)),
+          BuddiesPickerField(buddies: _buddies, onTap: _pickBuddies),
+          TagsPickerField(
+              tags: _tags,
+              inherited:
+                  _db.inheritedTags(placeId: _site?.id, diveType: _typeName),
+              onTap: _pickTags),
+          DiveTypePickerField(
+              typeName: _typeName,
+              onTap: _pickType,
+              onClear: () => setState(() => _typeName = null)),
+          DiveForm(
+            c: _c,
+            when: _when,
+            onWhen: (v) => setState(() => _when = v),
+            rating: _rating,
+            onRating: (v) => setState(() => _rating = v),
+          ),
+          const SizedBox(height: 16),
+          TanksEditor(
+              tanks: _tanks,
+              presets: _presets,
+              sac: computeSac(_tanks,
+                  divetimeMin: _c.duration.number,
+                  avgDepthM: _c.avgDepth.number),
+              onChanged: (list) => setState(() => _tanks = list)),
+        ],
+      ),
+    );
+  }
+}

@@ -1,0 +1,48 @@
+/// The editable part of a dive, as the dive editor handles it.
+library;
+
+import 'buddy.dart';
+import 'cylinder.dart';
+import 'dive_site.dart';
+import 'port.dart';
+import 'tag.dart';
+
+/// Immutable: saving an edit compares the draft from before with the one from
+/// after and writes only what differs.
+class DiveDraft {
+  final DateTime when;
+  final double? maxDepth;
+  final double? avgDepth;
+  final double? durationMin;
+  final double? waterTemp;
+  final double? airTemp;
+  final double? weight;
+  final String? surfaceInterval;
+  final String? comments;
+  final int rating;
+  final String? diveType;
+  final DiveSite? site;
+  final Port? port;
+  final List<Buddy> buddies;
+  final List<Tag> tags;
+  final List<Cylinder> tanks;
+
+  const DiveDraft({
+    required this.when,
+    this.maxDepth,
+    this.avgDepth,
+    this.durationMin,
+    this.waterTemp,
+    this.airTemp,
+    this.weight,
+    this.surfaceInterval,
+    this.comments,
+    this.rating = 0,
+    this.diveType,
+    this.site,
+    this.port,
+    this.buddies = const [],
+    this.tags = const [],
+    this.tanks = const [],
+  });
+}

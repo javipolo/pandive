@@ -114,9 +114,7 @@ extension DivemateDbImport on DivemateDb {
   /// Ignores deleted ones (Status=2) so a deleted dive can be re-downloaded.
   bool hasDiveAt(DateTime dt) {
     final owner = ownerId;
-    String p(int v) => v.toString().padLeft(2, '0');
-    final date = '${dt.year}-${p(dt.month)}-${p(dt.day)}';
-    final time = '${p(dt.hour)}:${p(dt.minute)}:00';
+    final date = _sqlDate(dt), time = _sqlTime(dt);
     final live = '(Status IS NULL OR Status != 2)';
     final sql = owner != null
         ? 'SELECT 1 FROM Logbook WHERE DiverID=? AND Divedate=? AND Entrytime=? AND $live LIMIT 1'
@@ -130,8 +128,7 @@ extension DivemateDbImport on DivemateDb {
   List<({int id, String? time, double? depth, double? minutes})> divesOnDay(
       DateTime day) {
     final owner = ownerId;
-    String p(int v) => v.toString().padLeft(2, '0');
-    final date = '${day.year}-${p(day.month)}-${p(day.day)}';
+    final date = _sqlDate(day);
     final rows = _db.select(
         'SELECT ID, Entrytime, Depth, Divetime FROM Logbook WHERE Divedate = ? '
         'AND (Status IS NULL OR Status != 2)'
@@ -156,24 +153,16 @@ extension DivemateDbImport on DivemateDb {
 
     final owner = ownerId ?? 1;
     final now = _nowStamp();
-    String p(int v) => v.toString().padLeft(2, '0');
-    final date = dt != null ? '${dt.year}-${p(dt.month)}-${p(dt.day)}' : null;
-    final time = dt != null ? '${p(dt.hour)}:${p(dt.minute)}:00' : null;
+    final date = dt != null ? _sqlDate(dt) : null;
+    final time = dt != null ? _sqlTime(dt) : null;
     final (interval, prof, prof2) = _encodeProfile(d.samples);
     final prof4 = _encodeProfile4(d.samples);
     final o2 = d.gasmixes.isNotEmpty ? d.gasmixes.first.o2 * 100 : null;
     // Avg depth: the device's or, if missing, computed from the samples.
-    var avgDepth = d.avgDepth;
-    if (avgDepth == null) {
-      final xs = [for (final s in d.samples) if (s.depth > 0) s.depth];
-      if (xs.isNotEmpty) avgDepth = xs.reduce((a, b) => a + b) / xs.length;
-    }
+    final avgDepth = d.avgDepth ?? _avgSampleDepth(d.samples);
     // Sample temperatures: minimum (Watertemp) and average (PandiveAvgTemp).
     final temps = [for (final s in d.samples) if (s.temp != null) s.temp!];
-    final minTemp =
-        d.tempMin ?? (temps.isEmpty ? null : temps.reduce((a, b) => a < b ? a : b));
-    final avgTemp =
-        temps.isEmpty ? null : temps.reduce((a, b) => a + b) / temps.length;
+    final minTemp = d.tempMin ?? _min(temps), avgTemp = _avg(temps);
 
     _db.execute(
       'INSERT INTO Logbook (Number, Divedate, Entrytime, DiverID, UUID, Updated, '
@@ -202,10 +191,7 @@ extension DivemateDbImport on DivemateDb {
       );
     }
     // Gas per sample (if the computer logged mix switches).
-    if (d.samples.any((s) => s.gasIndex != null)) {
-      _db.execute('INSERT OR REPLACE INTO PandiveGas (DiveId, Json) VALUES (?,?)',
-          [id, jsonEncode([for (final s in d.samples) s.gasIndex])]);
-    }
+    _storeGasPerSample(id, d.samples);
     storeSampleExtra(id, d.samples);
     linkSurfint(id);
     return true;

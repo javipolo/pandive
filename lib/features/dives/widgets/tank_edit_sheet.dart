@@ -5,6 +5,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import 'package:pandive/core/text/decimal.dart';
 import 'package:pandive/core/models/models.dart';
 import 'package:pandive/core/widgets/labeled_field.dart';
 import 'package:pandive/l10n/app_localizations.dart';
@@ -52,8 +53,6 @@ class _TankSheetState extends State<_TankSheet> {
   TextEditingController _intCtrl(double? v) =>
       TextEditingController(text: v == null ? '' : '${v.round()}');
 
-  double? _d(TextEditingController c) =>
-      double.tryParse(c.text.trim().replaceAll(',', '.'));
   String? _s(TextEditingController c) =>
       c.text.trim().isEmpty ? null : c.text.trim();
 
@@ -70,11 +69,11 @@ class _TankSheetState extends State<_TankSheet> {
       context,
       Cylinder(
         name: _s(_name),
-        size: _d(_litres),
-        pressureStart: widget.template ? null : _d(_presIn)?.roundToDouble(),
-        pressureEnd: widget.template ? null : _d(_presOut)?.roundToDouble(),
-        o2: widget.template ? null : _d(_o2),
-        he: widget.template ? null : _d(_he),
+        size: parseDecimal(_litres.text),
+        pressureStart: widget.template ? null : parseDecimal(_presIn.text)?.roundToDouble(),
+        pressureEnd: widget.template ? null : parseDecimal(_presOut.text)?.roundToDouble(),
+        o2: widget.template ? null : parseDecimal(_o2.text),
+        he: widget.template ? null : parseDecimal(_he.text),
         material: _material,
       ),
     );

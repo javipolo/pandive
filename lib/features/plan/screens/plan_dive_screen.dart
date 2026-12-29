@@ -5,6 +5,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import 'package:pandive/core/text/decimal.dart';
 import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/core/gas_plan.dart';
 import 'package:pandive/features/dives/widgets/dive_type_picker_field.dart';
@@ -74,9 +75,6 @@ class _PlanDiveScreenState extends State<PlanDiveScreen> {
   }
 
   static String _fmt(double? v, int d) => v == null ? '' : v.toStringAsFixed(d);
-  double? _d(TextEditingController c) =>
-      double.tryParse(c.text.trim().replaceAll(',', '.'));
-
   Future<void> _pickType() async {
     final chosen = await showDiveTypePicker(context, widget.db.listDiveTypes());
     if (chosen == null) return;
@@ -97,16 +95,16 @@ class _PlanDiveScreenState extends State<PlanDiveScreen> {
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
     final plan = computeGasPlan(
-      rmv: _d(rmv),
-      avgDepthM: _d(depth),
-      timeMin: _d(time),
+      rmv: parseDecimal(rmv.text),
+      avgDepthM: parseDecimal(depth.text),
+      timeMin: parseDecimal(time.text),
       cylinders: [
         for (final c in _cyls)
-          PlanCylinder(_d(c.litres) ?? 0, keepsReserve: c.reserve),
+          PlanCylinder(parseDecimal(c.litres.text) ?? 0, keepsReserve: c.reserve),
       ],
-      startBar: _d(start),
+      startBar: parseDecimal(start.text),
       rule: rule,
-      customBar: _d(custom),
+      customBar: parseDecimal(custom.text),
     );
     return Scaffold(
       appBar: AppBar(title: Text(t.planTitle)),

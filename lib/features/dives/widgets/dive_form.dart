@@ -5,6 +5,7 @@ library;
 import 'package:material_ui/material_ui.dart';
 
 import 'package:pandive/core/models/models.dart';
+import 'package:pandive/core/text/decimal.dart';
 import 'package:pandive/core/widgets/date_time_field.dart';
 import 'package:pandive/core/widgets/labeled_field.dart';
 import 'package:pandive/core/widgets/star_rating.dart';
@@ -21,9 +22,9 @@ class DiveFormControllers {
   final surfaceInterval = TextEditingController();
   final comments = TextEditingController();
 
-  DiveFormControllers.empty();
-
-  DiveFormControllers.fromDive(Dive d) {
+  /// With the values of [d], or empty.
+  DiveFormControllers(Dive? d) {
+    if (d == null) return;
     String n(double? v) => v == null ? '' : '$v';
     maxDepth.text = n(d.maxDepth);
     avgDepth.text = n(d.avgDepth);
@@ -43,6 +44,12 @@ class DiveFormControllers {
       c.dispose();
     }
   }
+}
+
+/// What the user typed in a field.
+extension FieldValue on TextEditingController {
+  double? get number => parseDecimal(text);
+  String? get textOrNull => text.trim().isEmpty ? null : text.trim();
 }
 
 /// (Embeddable) Column with the scalar fields.

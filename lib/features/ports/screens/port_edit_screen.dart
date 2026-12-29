@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:latlong2/latlong.dart';
 
 import 'package:pandive/core/db/divemate_db.dart';
+import 'package:pandive/core/geo/coords.dart';
 import 'package:pandive/core/models/models.dart';
 import 'package:pandive/core/widgets/labeled_field.dart';
 import 'package:pandive/core/widgets/save_action.dart';
@@ -38,9 +39,6 @@ class _PortEditScreenState extends State<PortEditScreen> {
     super.dispose();
   }
 
-  double? _d(TextEditingController c) =>
-      double.tryParse(c.text.trim().replaceAll(',', '.'));
-
   void _save() {
     final t = AppLocalizations.of(context);
     final name = _name.text.trim();
@@ -49,20 +47,25 @@ class _PortEditScreenState extends State<PortEditScreen> {
           .showSnackBar(SnackBar(content: Text(t.portNameRequired)));
       return;
     }
-    final lat = _d(_lat), lon = _d(_lon);
-    // Only a full pair counts as a position.
-    final (la, lo) = (lat != null && lon != null) ? (lat, lon) : (null, null);
+    final lat = parseLat(_lat.text), lon = parseLon(_lon.text);
+    final empty = _lat.text.trim().isEmpty && _lon.text.trim().isEmpty;
+    // Only a full pair counts as a position: say so instead of dropping it.
+    if (!empty && (lat == null || lon == null)) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(t.invalidCoordinates)));
+      return;
+    }
     final p = widget.port;
     if (p == null) {
-      Navigator.of(context).pop(widget.db.createPort(name, lat: la, lon: lo));
+      Navigator.of(context).pop(widget.db.createPort(name, lat: lat, lon: lon));
     } else {
-      widget.db.updatePort(p.id, name, lat: la, lon: lo);
+      widget.db.updatePort(p.id, name, lat: lat, lon: lon);
       Navigator.of(context).pop(p.id);
     }
   }
 
   Future<void> _pickLocation() async {
-    final lat = _d(_lat), lon = _d(_lon);
+    final lat = parseLat(_lat.text), lon = parseLon(_lon.text);
     final picked = await pickLocation(
       context,
       (lat != null && lon != null) ? LatLng(lat, lon) : null,

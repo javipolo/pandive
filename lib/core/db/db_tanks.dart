@@ -67,6 +67,13 @@ extension DivemateDbTanks on DivemateDb {
     }
   }
 
+  /// Stores the gas index of each sample, if any of them has one.
+  void _storeGasPerSample(int diveId, List<DiveSample> samples) {
+    if (!samples.any((s) => s.gasIndex != null)) return;
+    _db.execute('INSERT OR REPLACE INTO PandiveGas (DiveId, Json) VALUES (?,?)',
+        [diveId, jsonEncode([for (final s in samples) s.gasIndex])]);
+  }
+
   /// Persisted SAC/RMV of a dive (own column), or null.
   double? diveSac(int logId) {
     final r = _db.select('SELECT PandiveSac FROM Logbook WHERE ID=?', [logId]);

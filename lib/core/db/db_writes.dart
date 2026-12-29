@@ -30,11 +30,7 @@ extension DivemateDbWrites on DivemateDb {
 
   /// Sets the date/time of a dive (for batch adjustments).
   void setDiveDateTime(int id, DateTime dt) {
-    String p(int v) => v.toString().padLeft(2, '0');
-    updateDive(id, {
-      'Divedate': '${dt.year}-${p(dt.month)}-${p(dt.day)}',
-      'Entrytime': '${p(dt.hour)}:${p(dt.minute)}:00',
-    });
+    updateDive(id, {'Divedate': _sqlDate(dt), 'Entrytime': _sqlTime(dt)});
   }
 
   /// Removes rows associated with a LogID (cylinders, gas, extras, tags). Used
@@ -43,9 +39,7 @@ extension DivemateDbWrites on DivemateDb {
   void clearDiveAssoc(int id) {
     _db.execute('DELETE FROM Tank WHERE LogID=?', [id]);
     for (final tbl in ['PandiveDiveTag', 'PandiveGas', 'PandiveSampleExtra']) {
-      try {
-        _db.execute('DELETE FROM $tbl WHERE DiveId=?', [id]);
-      } catch (_) {/* tabla ausente */}
+      _db.execute('DELETE FROM $tbl WHERE DiveId=?', [id]);
     }
   }
 
@@ -57,10 +51,8 @@ extension DivemateDbWrites on DivemateDb {
         0;
     _db.execute('DELETE FROM Tank WHERE LogID NOT IN (SELECT ID FROM Logbook)');
     for (final tbl in ['PandiveDiveTag', 'PandiveGas', 'PandiveSampleExtra']) {
-      try {
-        _db.execute(
-            'DELETE FROM $tbl WHERE DiveId NOT IN (SELECT ID FROM Logbook)');
-      } catch (_) {/* tabla ausente */}
+      _db.execute(
+          'DELETE FROM $tbl WHERE DiveId NOT IN (SELECT ID FROM Logbook)');
     }
     return n;
   }
@@ -98,9 +90,6 @@ extension DivemateDbWrites on DivemateDb {
     final owner = ownerId ?? 1;
     final num = number ?? nextDiveNumber();
     final now = _nowStamp();
-    String p(int v) => v.toString().padLeft(2, '0');
-    final divedate = '${dateTime.year}-${p(dateTime.month)}-${p(dateTime.day)}';
-    final entrytime = '${p(dateTime.hour)}:${p(dateTime.minute)}:00';
 
     _db.execute(
       'INSERT INTO Logbook (Number, Divedate, Entrytime, DiverID, UUID, '
@@ -108,7 +97,7 @@ extension DivemateDbWrites on DivemateDb {
       'Watertemp, Airtemp, Weight, Surfint, Rating, Buddy, BuddyIDs, Comments) '
       'VALUES (?,?,?,?,?,?,1,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
       [
-        num, divedate, entrytime, owner, _uuid(), now,
+        num, _sqlDate(dateTime), _sqlTime(dateTime), owner, _uuid(), now,
         place, country, placeId, maxDepth, avgDepth, durationMin, waterTemp,
         airTemp, weight, surfaceInterval, rating, buddy, buddyIds, comments,
       ],

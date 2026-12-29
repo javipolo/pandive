@@ -102,10 +102,9 @@ extension DivemateDbProfile on DivemateDb {
       final id = r['ID'] as int;
       final p = diveProfile(id);
       if (p == null) continue;
-      final ts = p.temps.whereType<double>().toList();
+      final ts = p.temps.whereType<double>();
       if (ts.isEmpty) continue;
-      final minT = ts.reduce((a, b) => a < b ? a : b);
-      final avgT = ts.reduce((a, b) => a + b) / ts.length;
+      final minT = _min(ts), avgT = _avg(ts);
       _db.execute(
         'UPDATE Logbook SET PandiveAvgTemp=?, Watertemp=CASE WHEN Watertemp '
         'IS NULL OR Watertemp<=-50 OR Watertemp>=60 THEN ? ELSE Watertemp END, '
@@ -134,9 +133,8 @@ extension DivemateDbProfile on DivemateDb {
       final id = r['ID'] as int;
       final p = diveProfile(id);
       if (p == null || p.isEmpty) continue;
-      final xs = p.depths.where((d) => d > 0).toList();
-      if (xs.isEmpty) continue;
-      final avg = xs.reduce((a, b) => a + b) / xs.length;
+      final avg = _avg(p.depths.where((d) => d > 0));
+      if (avg == null) continue;
       _db.execute('UPDATE Logbook SET DepthAvg = ?, Updated = ? WHERE ID = ?',
           [avg, now, id]);
       n++;

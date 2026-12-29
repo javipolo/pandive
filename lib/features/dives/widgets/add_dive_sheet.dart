@@ -7,7 +7,7 @@ import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/core/platform.dart';
 import 'package:pandive/core/settings/settings.dart';
 import 'package:pandive/features/dive_computer/screens/computer_pick_screen.dart';
-import 'package:pandive/features/dives/screens/new_dive_screen.dart';
+import 'package:pandive/features/dives/screens/dive_editor_screen.dart';
 import 'package:pandive/l10n/app_localizations.dart';
 
 /// Shows the sheet and navigates to the chosen screen (manual entry or transfer).
@@ -38,7 +38,7 @@ Future<int?> showAddDiveSheet(
   if (!context.mounted || choice == null) return null;
   if (choice == 'new') {
     return Navigator.of(context)
-        .push<int>(MaterialPageRoute(builder: (_) => NewDiveScreen(db: db)));
+        .push<int>(MaterialPageRoute(builder: (_) => DiveEditorScreen(db: db)));
   }
   await Navigator.of(context).push(
       MaterialPageRoute(builder: (_) => ComputerPickScreen(db: db, settings: settings)));

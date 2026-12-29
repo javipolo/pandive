@@ -6,11 +6,15 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pandive/core/db/divemate_db.dart';
-import 'package:pandive/features/dives/screens/edit_dive_screen.dart';
-import 'package:pandive/features/dives/screens/new_dive_screen.dart';
+import 'package:pandive/core/models/models.dart';
+import 'package:pandive/features/dives/screens/dive_detail_screen.dart';
+import 'package:pandive/features/dives/screens/dive_editor_screen.dart';
+import 'package:pandive/features/dives/widgets/dive_type_picker_field.dart';
+import 'package:pandive/features/ports/screens/port_edit_screen.dart';
 import 'package:pandive/features/sites/screens/site_edit_screen.dart';
 import 'package:pandive/l10n/app_localizations.dart';
 import 'package:sqlite3/open.dart';
+import 'package:sqlite3/sqlite3.dart';
 
 void main() {
   late Directory tmp;
@@ -98,25 +102,136 @@ void main() {
     });
   });
 
+  group('ports', () {
+    testWidgets('an unreadable coordinate stops the save', (tester) async {
+      final id = db.createPort('Estartit', lat: 42.05, lon: 3.2);
+      final port = db.listPorts().single;
+      await show(tester, PortEditScreen(db: db, port: port));
+      await tester.enterText(find.byType(TextField).at(1), 'north');
+      await save(tester);
+      expect(find.byType(PortEditScreen), findsOneWidget);
+      expect(db.listPorts().singleWhere((p) => p.id == id).lat, 42.05);
+    });
+  });
+
   group('dives', () {
     testWidgets('editing keeps place and buddy text that is not linked',
         (tester) async {
       final id = db.createDive(
           dateTime: DateTime(2024, 6, 1, 10),
           place: 'Old reef', country: 'Spain', buddy: 'Anna');
-      await show(tester, EditDiveScreen(db: db, dive: db.getDive(id)!));
+      await show(tester, DiveEditorScreen(db: db, dive: db.getDive(id)!));
       await save(tester);
-      expect(find.byType(EditDiveScreen), findsNothing);
+      expect(find.byType(DiveEditorScreen), findsNothing);
       final d = db.getDive(id)!;
       expect(d.place, 'Old reef');
       expect(d.country, 'Spain');
       expect(d.buddy, 'Anna');
     });
 
-    testWidgets('a new dive keeps the surface interval', (tester) async {
-      await show(tester, NewDiveScreen(db: db));
+    /// The raw Logbook row and Tank rows of dive [id].
+    (Map<String, Object?>, List<Map<String, Object?>>) raw(int id) {
+      final c = sqlite3.open('${tmp.path}/a.ddb');
+      try {
+        return (
+          Map.of(c.select('SELECT * FROM Logbook WHERE ID=?', [id]).single),
+          [
+            for (final r in c.select('SELECT * FROM Tank WHERE LogID=?', [id]))
+              Map.of(r),
+          ],
+        );
+      } finally {
+        c.dispose();
+      }
+    }
+
+    testWidgets('saving without changes leaves the dive as it was',
+        (tester) async {
+      final site = db.createSite({'Place': 'Medes'});
+      final id = db.createDive(
+          dateTime: DateTime(2024, 6, 1, 10),
+          place: 'Medes', placeId: site, maxDepth: 21.37, avgDepth: 11.123,
+          durationMin: 56.78, waterTemp: 17.5, weight: 6, rating: 4);
+      db.setDiveTanks(id, const [Cylinder(size: 12, pressureStart: 200)]);
+      sqlite3.open('${tmp.path}/a.ddb')
+        ..execute("UPDATE Logbook SET Entrytime='10:00:35', Updated='x' "
+            'WHERE ID=?', [id])
+        ..dispose();
+      final before = raw(id);
+      await show(tester, DiveEditorScreen(db: db, dive: db.getDive(id)!));
+      await save(tester);
+      expect(find.byType(DiveEditorScreen), findsNothing);
+      final after = raw(id);
+      expect(after.$1, before.$1);
+      expect(after.$2, before.$2);
+    });
+
+    testWidgets('editing from the detail screen shows the change',
+        (tester) async {
+      final id =
+          db.createDive(dateTime: DateTime(2024, 6, 1, 10), maxDepth: 20);
+      await show(tester,
+          DiveDetailScreen(db: db, dives: [db.getDive(id)!], initialIndex: 0));
+      await tester.tap(find.byIcon(Icons.edit));
+      await tester.pumpAndSettle();
       final label = AppLocalizations.of(
-              tester.element(find.byType(NewDiveScreen))).fieldSurfaceInt;
+              tester.element(find.byType(DiveEditorScreen))).fieldMaxDepthM;
+      await tester.enterText(find.widgetWithText(TextField, label), '33.3');
+      await save(tester);
+      expect(tester.takeException(), isNull);
+      expect(find.byType(DiveEditorScreen), findsNothing);
+      expect(find.textContaining('33.3'), findsWidgets);
+    });
+
+    testWidgets('a dive without a date is not given one', (tester) async {
+      final id = db.createDive(dateTime: DateTime(2024, 6, 1, 10));
+      sqlite3.open('${tmp.path}/a.ddb')
+        ..execute('UPDATE Logbook SET Divedate=NULL, Entrytime=NULL')
+        ..dispose();
+      await show(tester, DiveEditorScreen(db: db, dive: db.getDive(id)!));
+      await save(tester);
+      expect(db.getDive(id)!.date, isNull);
+    });
+
+    testWidgets('a changed field is saved and the rest stays', (tester) async {
+      final id = db.createDive(
+          dateTime: DateTime(2024, 6, 1, 10), maxDepth: 20, durationMin: 56.78);
+      await show(tester, DiveEditorScreen(db: db, dive: db.getDive(id)!));
+      final label = AppLocalizations.of(
+              tester.element(find.byType(DiveEditorScreen))).fieldMaxDepthM;
+      await tester.enterText(find.widgetWithText(TextField, label), '22,5');
+      await save(tester);
+      expect(db.getDive(id)!.maxDepth, 22.5);
+      expect(db.getDive(id)!.durationMin, 56.78);
+    });
+
+    testWidgets('if saving fails nothing is half written', (tester) async {
+      final id = db.createDive(dateTime: DateTime(2024, 6, 1, 10), maxDepth: 20);
+      final tag = db.findOrCreateTag('wreck');
+      db.setDiveTags(id, [Tag(id: tag, name: 'wreck')]);
+      sqlite3.open('${tmp.path}/a.ddb')
+        ..execute('CREATE TRIGGER boom BEFORE INSERT ON Tank '
+            "BEGIN SELECT RAISE(ABORT, 'boom'); END")
+        ..dispose();
+      db.addDiveType('Boat', const [Cylinder(size: 12)]);
+      await show(tester, DiveEditorScreen(db: db, dive: db.getDive(id)!));
+      final t = AppLocalizations.of(tester.element(find.byType(DiveEditorScreen)));
+      await tester.enterText(
+          find.widgetWithText(TextField, t.fieldMaxDepthM), '22');
+      await tester.tap(find.byType(DiveTypePickerField));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Boat').last);
+      await tester.pumpAndSettle();
+      await save(tester);
+      expect(find.byType(DiveEditorScreen), findsOneWidget);
+      expect(db.getDive(id)!.maxDepth, 20);
+      expect(db.getDive(id)!.diveType, isNull);
+    });
+
+    testWidgets('a new dive keeps the surface interval', (tester) async {
+      await show(tester, DiveEditorScreen(db: db));
+      final label = AppLocalizations.of(
+              tester.element(find.byType(DiveEditorScreen))).fieldSurfaceInt;
       await tester.enterText(find.widgetWithText(TextField, label), '1:30');
       await save(tester);
       expect(db.listDives().single.surfaceInterval, '1:30');

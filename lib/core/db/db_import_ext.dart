@@ -30,21 +30,12 @@ extension DivemateDbImportExt on DivemateDb {
     if (hasDiveAt(dateTime)) return false;
     final owner = ownerId ?? 1;
     final now = _nowStamp();
-    String p(int v) => v.toString().padLeft(2, '0');
-    final date = '${dateTime.year}-${p(dateTime.month)}-${p(dateTime.day)}';
-    final time = '${p(dateTime.hour)}:${p(dateTime.minute)}:00';
+    final date = _sqlDate(dateTime), time = _sqlTime(dateTime);
     final (interval, prof, prof2) = _encodeProfile(samples);
 
     final temps = [for (final s in samples) if (s.temp != null) s.temp!];
-    final minTemp =
-        waterTemp ?? (temps.isEmpty ? null : temps.reduce((a, b) => a < b ? a : b));
-    final avgTemp =
-        temps.isEmpty ? null : temps.reduce((a, b) => a + b) / temps.length;
-    var avg = avgDepth;
-    if (avg == null) {
-      final xs = [for (final s in samples) if (s.depth > 0) s.depth];
-      if (xs.isNotEmpty) avg = xs.reduce((a, b) => a + b) / xs.length;
-    }
+    final minTemp = waterTemp ?? _min(temps), avgTemp = _avg(temps);
+    final avg = avgDepth ?? _avgSampleDepth(samples);
 
     final placeId = (placeName != null && placeName.trim().isNotEmpty)
         ? findOrCreateSite(placeName.trim(), country: country, lat: lat, lon: lon)

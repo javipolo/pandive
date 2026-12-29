@@ -58,6 +58,7 @@ with `screens/` and, if needed, `widgets/`).
 - `lib/core/db/db_profile.dart` -> profile decode (depth/temperature)
 - `lib/core/db/db_stats.dart` -> aggregate stats + personalRecords
 - `lib/core/db/db_writes.dart` -> writes: edit and create dives
+- `lib/core/db/db_dive_draft.dart` -> save the dive editor's DiveDraft: create, or write only what changed
 - `lib/core/db/db_import.dart` -> import downloaded dives (dedupe, Profile4 deco, gas)
 - `lib/core/db/db_encode.dart` -> encode profiles to DiveMate format (Profile/Profile2/Profile4)
 - `lib/core/db/db_sync.dart` -> per-dive fingerprint + sync point (debug) +
@@ -92,12 +93,14 @@ with `screens/` and, if needed, `widgets/`).
 - `lib/core/import/ssi_csv_fields.dart` -> SSI CSV cell parsing: CSV, multi-language dates, duration, depth, glued buddies + center + computer
 - `lib/core/widgets/import_progress.dart` -> progress-bar dialog for long imports (withProgressBar with optional text format; importSsrfWithProgress)
 - `lib/core/db/db_import_ext.dart` -> inserts an external dive (profile, cylinders, site, buddies, tags) + copyDiveDetailsFrom (copies computer/cylinders/tags/profile between .ddb files)
+- `lib/core/text/decimal.dart` -> parseDecimal: number typed by the user (comma or point)
 - `lib/core/text/collate.dart` -> accent-insensitive alphabetical comparison
 - `lib/core/geo/coords.dart` -> coordinates: parseCoord/parseLat/parseLon (decimal, DiveMate DMS, deg+min; range-checked) and formatCoord (CoordStyle decimal/dms)
 
 ### Core · models (`models.dart` is the barrel)
 - `lib/core/models/models.dart` -> barrel: re-exports all models
 - `lib/core/models/dive.dart` -> dive (Logbook row)
+- `lib/core/models/dive_draft.dart` -> DiveDraft: the editable part of a dive, as the editor handles it
 - `lib/core/models/dive_profile.dart` -> sampled profile (times/depths/temps)
 - `lib/core/models/cylinder.dart` -> cylinder/mix (+ gas label)
 - `lib/core/models/dive_site.dart` -> dive site with dive count
@@ -194,8 +197,7 @@ with `screens/` and, if needed, `widgets/`).
 - `lib/features/dives/screens/dives_screen.dart` -> list + search + "New" + batch selection (delete/merge)
 - `lib/features/dives/screens/dive_detail_screen.dart` -> detail: data, profile, cylinders, edit
 - `lib/features/dives/screens/filtered_dives_screen.dart` -> filtered list (site/buddy/tag) with batch actions + inner search
-- `lib/features/dives/screens/edit_dive_screen.dart` -> edit editable fields
-- `lib/features/dives/screens/new_dive_screen.dart` -> manual entry form
+- `lib/features/dives/screens/dive_editor_screen.dart` -> dive editor: new (manual entry) or existing; saves a DiveDraft
 - `lib/features/dives/screens/profile_fullscreen_screen.dart` -> full-screen profile (landscape)
 - `lib/features/dives/screens/tag_picker_screen.dart` -> tag multi-select
 - `lib/features/dives/widgets/cylinder_tile.dart` -> cylinder card in the detail
@@ -207,7 +209,6 @@ with `screens/` and, if needed, `widgets/`).
 - `lib/features/dives/widgets/choice_sheet.dart` -> showChoiceSheet: generic titled bottom-sheet list of options (batch pickers)
 - `lib/features/dives/logic/bulk_edit.dart` -> batch actions on the selection: set/clear dive type (+ type cylinders like the editor), add tag (existing/new), remove own tag (reports those still inheriting it)
 - `lib/features/dives/logic/adjust_time.dart` -> batch time adjustment: new time of the first dive, same offset to all
-- `lib/features/dives/widgets/dive_editor_form.dart` -> shared body for new/edit (site/port/buddies/tags/type/fields/cylinders)
 - `lib/features/dives/widgets/dive_type_picker_field.dart` -> field + picker sheet for dive type
 - `lib/features/dives/widgets/gas_segments.dart` -> gas switches (color/label) for the enlarged chart
 - `lib/features/dives/widgets/tags_picker_field.dart` -> chosen tags field (chips; inherited site/type tags shown tinted, read-only)

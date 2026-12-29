@@ -3,6 +3,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import 'package:pandive/core/text/decimal.dart';
 import 'package:pandive/core/models/models.dart';
 import 'package:pandive/core/widgets/labeled_field.dart';
 import 'package:pandive/l10n/app_localizations.dart';
@@ -44,8 +45,7 @@ class _SheetState extends State<_Sheet> {
   }
 
   void _save() {
-    final litres =
-        double.tryParse(_litres.text.trim().replaceAll(',', '.')) ?? 0;
+    final litres = parseDecimal(_litres.text) ?? 0;
     if (_name.text.trim().isEmpty || litres <= 0) return;
     Navigator.pop(context,
         (name: _name.text.trim(), litres: litres, material: _material));

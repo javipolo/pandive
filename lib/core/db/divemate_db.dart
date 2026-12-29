@@ -22,6 +22,7 @@ part 'db_queries.dart';
 part 'db_profile.dart';
 part 'db_stats.dart';
 part 'db_writes.dart';
+part 'db_dive_draft.dart';
 part 'db_import.dart';
 part 'db_create.dart';
 part 'db_helpers.dart';
@@ -87,8 +88,10 @@ class DivemateDb {
 
   /// Runs [f] in a transaction (all or nothing). Grouping many writes
   /// like this is much faster: without it each statement does its own commit
-  /// to disk. Don't nest (nor call something inside that opens another).
+  /// to disk. Inside another transaction it just runs as part of it, so the
+  /// methods that need one can call it themselves.
   T inTransaction<T>(T Function() f) {
+    if (!_db.autocommit) return f();
     _db.execute('BEGIN');
     try {
       final r = f();

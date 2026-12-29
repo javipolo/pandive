@@ -5,6 +5,7 @@ export 'buddy.dart';
 export 'cylinder.dart';
 export 'dive.dart';
 export 'dive_computer_ref.dart';
+export 'dive_draft.dart';
 export 'dive_profile.dart';
 export 'dive_site.dart';
 export 'dive_type.dart';

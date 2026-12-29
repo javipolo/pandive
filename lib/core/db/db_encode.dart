@@ -40,3 +40,7 @@ String? _encodeProfile4(List<DiveSample> samples) {
   }
   return b.toString();
 }
+
+/// Average depth of the samples under water, or null if there are none.
+double? _avgSampleDepth(List<DiveSample> samples) =>
+    _avg([for (final s in samples) if (s.depth > 0) s.depth]);

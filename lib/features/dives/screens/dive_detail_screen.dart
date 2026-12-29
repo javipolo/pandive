@@ -11,7 +11,7 @@ import 'package:pandive/features/dives/widgets/dive_detail_body.dart';
 import 'package:pandive/features/sites/screens/site_info_screen.dart';
 import 'package:pandive/features/sites/screens/sites_map_screen.dart';
 import 'package:pandive/l10n/app_localizations.dart';
-import 'edit_dive_screen.dart';
+import 'dive_editor_screen.dart';
 
 class DiveDetailScreen extends StatefulWidget {
   final DivemateDb db;
@@ -68,10 +68,10 @@ class _DiveDetailScreenState extends State<DiveDetailScreen> {
 
   Future<void> _edit() async {
     final dive = _dives[_index];
-    final changed = await Navigator.of(context).push<bool>(
-      MaterialPageRoute(builder: (_) => EditDiveScreen(db: db, dive: dive)),
+    final saved = await Navigator.of(context).push<int>(
+      MaterialPageRoute(builder: (_) => DiveEditorScreen(db: db, dive: dive)),
     );
-    if (changed == true) {
+    if (saved != null) {
       final reloaded = db.getDive(dive.id);
       if (reloaded != null && mounted) setState(() => _dives[_index] = reloaded);
     }

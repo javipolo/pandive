@@ -76,9 +76,8 @@ double? _temp(Object? v) {
 /// Timestamp in DiveMate format: YYYY-MM-DDTHH:MM:SS (local time).
 String _nowStamp() {
   final n = DateTime.now();
-  String p(int v) => v.toString().padLeft(2, '0');
-  return '${n.year}-${p(n.month)}-${p(n.day)}T'
-      '${p(n.hour)}:${p(n.minute)}:${p(n.second)}';
+  return '${_sqlDate(n)}T'
+      '${_two(n.hour)}:${_two(n.minute)}:${_two(n.second)}';
 }
 
 /// UUID v4 (no external dependency).
@@ -91,6 +90,20 @@ String _uuid() {
   return '${h(0)}${h(1)}${h(2)}${h(3)}-${h(4)}${h(5)}-${h(6)}${h(7)}-'
       '${h(8)}${h(9)}-${h(10)}${h(11)}${h(12)}${h(13)}${h(14)}${h(15)}';
 }
+
+/// [d] as stored in Divedate: "YYYY-MM-DD".
+String _sqlDate(DateTime d) =>
+    '${d.year}-${_two(d.month)}-${_two(d.day)}';
+
+/// [d] as stored in Entrytime: "HH:MM:00".
+String _sqlTime(DateTime d) => '${_two(d.hour)}:${_two(d.minute)}:00';
+
+String _two(int v) => v.toString().padLeft(2, '0');
+
+double? _avg(Iterable<double> xs) =>
+    xs.isEmpty ? null : xs.reduce((a, b) => a + b) / xs.length;
+
+double? _min(Iterable<double> xs) => xs.isEmpty ? null : xs.reduce(min);
 
 /// Divedate = "YYYY-MM-DD", Entrytime = "HH:MM" (or "HH:MM:SS").
 DateTime? _parseDate(String? date, String? time) {
