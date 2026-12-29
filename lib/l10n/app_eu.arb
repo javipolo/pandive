@@ -1,6 +1,9 @@
 {
   "openFromDrive": "Berreskuratu nire logbook-a Google Drive-tik",
   "driveDownloading": "Logbook-a Google Drive-tik deskargatzen…",
+  "driveSignedOut": "Google Drive-rekin konektatu gabe. Konektatu berriro zure kontua.",
+  "driveError": "Google Drive-ren errorea: {error}",
+  "syncStatusError": "Sinkronizazioak huts egin du",
   "driveUnreachable": "Ezin izan da Google Drive-rekin konektatu.",
   "driveNoLogbook": "Oraindik ez dago logbook-ik Google Drive-n (ez sinkronizaturik, ez babeskopian).",
   "webPreviewBanner": "Nabigatzaile honetan bakarrik gordeta. Aktibatu Drive-ren sinkronizazioa ez galtzeko.",

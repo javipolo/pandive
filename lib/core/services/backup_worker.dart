@@ -9,7 +9,7 @@ import 'package:workmanager/workmanager.dart';
 
 import 'package:pandive/core/services/drive_backup.dart';
 import 'package:pandive/core/settings/settings.dart';
-import 'sync_controller.dart';
+import 'sync_upload.dart';
 import '../platform.dart';
 
 const _taskName = 'pandive.autoBackup';

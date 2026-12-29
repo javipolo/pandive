@@ -25,14 +25,14 @@ class HomeScreen extends StatefulWidget {
   final DivemateDb db;
   final Settings settings;
   final VoidCallback onChangeDb;
-  final VoidCallback onReloadDb;
+  final Future<void> Function(List<int> bytes) onReplaceContent;
   final void Function(String path) onReplaceDb;
   const HomeScreen({
     super.key,
     required this.db,
     required this.settings,
     required this.onChangeDb,
-    required this.onReloadDb,
+    required this.onReplaceContent,
     required this.onReplaceDb,
   });
   @override
@@ -143,7 +143,7 @@ class _HomeScreenState extends State<HomeScreen> {
     return Scaffold(
       drawer: HomeDrawer(
           selectedIndex: _index, onSelected: _go, db: widget.db,
-          settings: widget.settings, onReloadDb: widget.onReloadDb,
+          settings: widget.settings, onReplaceContent: widget.onReplaceContent,
           onChangeDb: widget.onChangeDb),
       appBar: HomeAppBar(
         db: widget.db,

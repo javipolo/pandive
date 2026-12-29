@@ -41,8 +41,9 @@ class DesktopOAuth {
   const DesktopOAuth(this.clientId, this.clientSecret);
 
   /// Interactive consent in the browser. [doneText] is shown in the
-  /// tab on return. Throws if cancelled, failed or after 5 minutes.
-  Future<OAuthTokens> authorize(List<String> scopes, {String doneText = ''}) async {
+  /// tab on return. Null if the user refuses; throws if it fails or after
+  /// 5 minutes.
+  Future<OAuthTokens?> authorize(List<String> scopes, {String doneText = ''}) async {
     final verifier = _random(64);
     final challenge = base64Url
         .encode(sha256.convert(ascii.encode(verifier)).bytes)
@@ -67,6 +68,7 @@ class DesktopOAuth {
       }
       final code = await _awaitCode(server, state, doneText)
           .timeout(const Duration(minutes: 5));
+      if (code == null) return null;
       return await _token({
         'grant_type': 'authorization_code',
         'code': code,
@@ -85,7 +87,8 @@ class DesktopOAuth {
       });
 
   // Waits for Google's redirect (ignores other requests, e.g. favicon).
-  Future<String> _awaitCode(HttpServer server, String state, String doneText) async {
+  // Null: the user refused the consent.
+  Future<String?> _awaitCode(HttpServer server, String state, String doneText) async {
     await for (final req in server) {
       final q = req.uri.queryParameters;
       if (!q.containsKey('code') && !q.containsKey('error')) {
@@ -98,6 +101,7 @@ class DesktopOAuth {
           '<body style="font-family:sans-serif;text-align:center;padding-top:4em">'
           '<h2>Pandive</h2><p>${htmlEscape.convert(doneText)}</p></body>');
       await req.response.close();
+      if (q['error'] == 'access_denied') return null;
       if (q['error'] != null) throw StateError('OAuth: ${q['error']}');
       if (q['state'] != state) throw StateError('OAuth: state mismatch');
       return q['code']!;

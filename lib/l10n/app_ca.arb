@@ -1,6 +1,9 @@
 {
   "openFromDrive": "Recupera el meu logbook de Google Drive",
   "driveDownloading": "S'està baixant el logbook de Google Drive…",
+  "driveSignedOut": "Sense connexió amb Google Drive. Torna a connectar el compte.",
+  "driveError": "Error de Google Drive: {error}",
+  "syncStatusError": "Ha fallat la sincronització",
   "driveUnreachable": "No s'ha pogut connectar amb Google Drive.",
   "driveNoLogbook": "Encara no hi ha cap logbook a Google Drive (ni sincronitzat ni en còpia de seguretat).",
   "webPreviewBanner": "Desat només en aquest navegador. Activa la sincronització amb Drive per no perdre'l.",

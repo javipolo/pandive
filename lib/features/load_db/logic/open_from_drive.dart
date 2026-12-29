@@ -7,7 +7,6 @@ library;
 import 'package:material_ui/material_ui.dart';
 
 import 'package:pandive/core/db/divemate_db.dart';
-import 'package:pandive/core/db/open/sqlite_open.dart';
 import 'package:pandive/core/platform.dart';
 import 'package:pandive/core/services/drive_backup.dart';
 import 'package:pandive/core/settings/settings.dart';
@@ -28,7 +27,6 @@ Future<String?> openFromDrive(BuildContext context, Settings s) async {
   if (!context.mounted) return null;
   return withProgress(context, t.driveDownloading, () async {
     final remote = await svc.remoteSync();
-    if (remote == null) throw StateError(t.driveUnreachable);
     final backups = await svc.listBackups();
     final backup = backups.isEmpty ? null : backups.first; // latest first
     final useSync = remote.exists &&
@@ -38,13 +36,12 @@ Future<String?> openFromDrive(BuildContext context, Settings s) async {
     if (!useSync && backup == null) return null;
     final bytes = useSync
         ? await svc.downloadSync(remote)
-        : await svc.downloadBackupBytes(backup!.id);
-    if (bytes == null) throw StateError(t.driveUnreachable);
+        : await svc.downloadBackup(backup!.id);
     final path = isWeb ? webDbPath : await newDbPath();
-    await writeDbFile(path, bytes);
+    await replaceLogbookFile(path, bytes);
     await svc.syncDocumentsDown(); // document images (native only)
     if (!useSync) {
-      await detachWebSync(s);
+      await detachSync(s);
       return path;
     }
     // Base stamp = that of the opened DB (opening may fill in columns).
@@ -59,7 +56,7 @@ Future<String?> openFromDrive(BuildContext context, Settings s) async {
 
 /// A logbook not from the sync file: sync off and no base (turning sync on
 /// later asks what to keep instead of overwriting either side).
-Future<void> detachWebSync(Settings s) async {
+Future<void> detachSync(Settings s) async {
   await s.setSyncEnabled(false);
   await s.setSyncBase(null, null);
 }

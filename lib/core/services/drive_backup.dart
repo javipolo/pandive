@@ -11,20 +11,24 @@ library;
 
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:archive/archive.dart';
 import 'package:crypto/crypto.dart';
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter_appauth/flutter_appauth.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:googleapis/drive/v3.dart' as drive;
 import 'package:http/http.dart' as http;
 
+import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/core/settings/settings.dart';
 import 'package:pandive/core/storage/documents_storage.dart';
 import 'backup_util.dart';
 import 'desktop_oauth.dart';
 import 'drive_web_session.dart';
 import 'network.dart';
+import 'snapshot.dart';
 import '../platform.dart';
 
 part 'drive_backup_ops.dart';
@@ -63,7 +67,30 @@ class BackupEntry {
   const BackupEntry(this.id, this.name, this.modified, this.isLatest);
 }
 
+/// There is no usable Google session: never connected, signed out, or access
+/// revoked/expired. The user has to connect the account again.
+class DriveNoSession implements Exception {
+  const DriveNoSession();
+  @override
+  String toString() => 'Not connected to Google Drive';
+}
+
+/// The app has one Google session, so every `DriveBackupService()` is the same
+/// object: signing out or switching account reaches sync and backups alike.
+///
+/// Operations return their result or throw: [DriveNoSession] without a session,
+/// the network/API exception otherwise. Never null/false for a failure.
 class DriveBackupService {
+  static final DriveBackupService _shared = DriveBackupService._(null);
+  factory DriveBackupService() => _shared;
+  DriveBackupService._(this._fixedApi);
+
+  /// Talks to [api] with no sign-in (tests: a fake Drive over HTTP).
+  @visibleForTesting
+  DriveBackupService.withApi(drive.DriveApi api) : this._(api);
+
+  final drive.DriveApi? _fixedApi;
+
   static const _folderName = 'Pandive Backups';
 
   final FlutterAppAuth _appAuth = const FlutterAppAuth();
@@ -88,6 +115,9 @@ class DriveBackupService {
           ? _desktopClientId.isNotEmpty && _desktopClientSecret.isNotEmpty
           : _clientId.isNotEmpty;
 
+  /// Can this service reach a Drive at all (see [configured])?
+  bool get available => _fixedApi != null || configured;
+
   // reversed scheme from the client id -> AppAuth redirect.
   String get _scheme =>
       'com.googleusercontent.apps.${_clientId.replaceAll('.apps.googleusercontent.com', '')}';
@@ -101,6 +131,7 @@ class DriveBackupService {
     if (isWeb) return DriveWebSession.signIn(_scopes);
     if (_desktop) {
       final r = await _desktopAuth.authorize(_scopes, doneText: browserDoneText);
+      if (r == null) return; // refused in the browser: stay disconnected
       await _saveTokens(r.accessToken, r.expiresAt, r.refreshToken, r.idToken);
       return;
     }
@@ -125,6 +156,7 @@ class DriveBackupService {
 
   Future<void> _saveTokens(String? access, DateTime? exp, String? refresh,
       String? idToken) async {
+    _folderId = null; // may be another account's
     _accessToken = access;
     _accessExp = exp;
     _email = _emailFromIdToken(idToken);
@@ -150,6 +182,7 @@ class DriveBackupService {
   /// Silent reconnection (no UI): true if a refresh token is stored.
   /// Works in the background isolate (only reads the storage).
   Future<bool> signInSilently() async {
+    if (_fixedApi != null) return true;
     if (isWeb) return DriveWebSession.active; // no silent refresh on web
     _refreshToken ??= await _storage.read(key: _kRefresh);
     _email ??= await _storage.read(key: _kEmail);
@@ -167,6 +200,19 @@ class DriveBackupService {
     }
     final refresh = _refreshToken ??= await _storage.read(key: _kRefresh);
     if (refresh == null) return null;
+    try {
+      return await _refreshAccessToken(refresh);
+    } catch (e) {
+      // Google no longer accepts the refresh token (access revoked, password
+      // changed, unused for months): forget it, so the app shows as
+      // disconnected instead of failing forever.
+      if (!'$e'.contains('invalid_grant')) rethrow;
+      await signOut();
+      return null;
+    }
+  }
+
+  Future<String?> _refreshAccessToken(String refresh) async {
     if (_desktop) {
       final r = await _desktopAuth.refresh(refresh);
       _accessToken = r.accessToken;
@@ -189,15 +235,16 @@ class DriveBackupService {
     return _accessToken;
   }
 
-  /// Authenticated Drive client, or null if there's no session. If [interactive] and there's
-  /// no refresh token, starts the consent.
-  Future<drive.DriveApi?> _api({bool interactive = false}) async {
+  /// Authenticated Drive client. Without a session: starts the consent if
+  /// [interactive], and throws [DriveNoSession] if there's still none.
+  Future<drive.DriveApi> _api({bool interactive = false}) async {
+    if (_fixedApi != null) return _fixedApi;
     var token = await _freshAccessToken();
     if (token == null && interactive) {
       await signIn();
       token = await _freshAccessToken();
     }
-    if (token == null) return null;
+    if (token == null) throw const DriveNoSession();
     return drive.DriveApi(_BearerClient(token));
   }
 

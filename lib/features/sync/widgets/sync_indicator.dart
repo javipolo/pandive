@@ -26,7 +26,10 @@ class SyncIndicator extends StatelessWidget {
           SyncStatus.pendingRemote => (Icons.cloud_download_outlined, scheme.primary),
           SyncStatus.diverged => (Icons.sync_problem, scheme.error),
           SyncStatus.manual => (Icons.signal_cellular_alt, null),
-          _ => (Icons.cloud_off_outlined, null),
+          SyncStatus.signedOut ||
+          SyncStatus.error => (Icons.cloud_off_outlined, scheme.error),
+          SyncStatus.offline ||
+          SyncStatus.off => (Icons.cloud_off_outlined, null),
         };
         return IconButton(
           tooltip: syncStatusText(AppLocalizations.of(context), c.status),
@@ -42,13 +45,3 @@ class SyncIndicator extends StatelessWidget {
     );
   }
 }
-
-String syncStatusText(AppLocalizations t, SyncStatus s) => switch (s) {
-      SyncStatus.synced => t.syncStatusSynced,
-      SyncStatus.syncing => t.syncStatusSyncing,
-      SyncStatus.pendingRemote => t.syncStatusPending,
-      SyncStatus.diverged => t.syncStatusDiverged,
-      SyncStatus.offline => t.syncStatusOffline,
-      SyncStatus.manual => t.syncStatusManual,
-      SyncStatus.off => '',
-    };

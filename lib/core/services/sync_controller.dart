@@ -7,21 +7,45 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
-import 'package:path_provider/path_provider.dart';
 
 import 'package:pandive/core/db/divemate_db.dart';
-import 'package:pandive/core/db/open/sqlite_open.dart';
 import 'package:pandive/core/settings/settings.dart';
 import 'backup_worker.dart';
 import 'drive_backup.dart';
 import 'drive_web_session.dart';
 import 'network.dart';
+import 'snapshot.dart';
 import 'sync_logic.dart';
+import 'sync_upload.dart';
 import '../platform.dart';
 
 enum SyncStatus {
   off, synced, syncing, pendingRemote, diverged, offline,
   manual, // mobile data with "WiFi only": doesn't sync by itself
+  signedOut, // Google session missing or no longer valid
+  error, // anything else: see [SyncController.lastError]
+}
+
+/// What the controller needs from the app.
+class SyncHost {
+  final Settings settings;
+
+  /// The currently open DB.
+  final DivemateDb? Function() db;
+
+  /// Closes the DB, replaces it with the given content and reopens it.
+  final Future<void> Function(List<int> bytes) replace;
+
+  /// Whether it can be replaced without disturbing (no screen open on top of
+  /// the main one).
+  final bool Function() canAutoReplace;
+
+  const SyncHost({
+    required this.settings,
+    required this.db,
+    required this.replace,
+    required this.canAutoReplace,
+  });
 }
 
 /// Single instance (attached by AppRoot with [SyncController.attach]).
@@ -32,11 +56,13 @@ class SyncController extends ChangeNotifier with WidgetsBindingObserver {
   static const _presenceEvery = Duration(minutes: 1);
   static const _presenceFresh = Duration(minutes: 5);
 
-  final _svc = DriveBackupService();
-  Settings? _s;
-  DivemateDb? Function()? _db;
-  Future<void> Function(List<int>)? _replace;
-  bool Function()? _canAutoReplace;
+  SyncController([DriveBackupService? svc])
+      : _svc = svc ?? DriveBackupService();
+
+  final DriveBackupService _svc;
+  SyncHost? _host; // null until AppRoot attaches it
+  Settings? get _s => _host?.settings;
+  DivemateDb? get _db => _host?.db();
   Timer? _timer;
   int _ticks = 0;
   String? _lastSeenStamp;
@@ -50,38 +76,33 @@ class SyncController extends ChangeNotifier with WidgetsBindingObserver {
   DevicePresence? otherActive; // another device open < 5 min ago
 
   bool get enabled =>
-      (_s?.syncEnabled ?? false) && DriveBackupService.configured;
+      (_s?.syncEnabled ?? false) && _svc.available;
 
-  /// [db]: currently open DB; [replace]: closes the DB, replaces it with the
-  /// given content and reopens it; [canAutoReplace]: whether it can be replaced without
-  /// disturbing (no screen open on top of the main one).
-  void attach({
-    required Settings settings,
-    required DivemateDb? Function() db,
-    required Future<void> Function(List<int>) replace,
-    required bool Function() canAutoReplace,
-  }) {
-    _s = settings;
-    _db = db;
-    _replace = replace;
-    _canAutoReplace = canAutoReplace;
+  /// Starts working for [host] (again after each DB reload).
+  void attach(SyncHost host) {
+    _host = host;
     if (_timer == null) {
       WidgetsBinding.instance.addObserver(this);
       _timer = Timer.periodic(_tickEvery, (_) => _onTick());
     }
   }
 
-  /// Web: sync is on but there's no Google token (new visit or expired):
-  /// only a user tap can get one ([reconnect]).
+  /// Sync is on but there's no Google session: on web, no token (new visit or
+  /// expired); elsewhere, Google stopped accepting ours. Only a user tap can
+  /// get one ([reconnect]).
   bool get needsReconnect =>
-      isWeb && enabled && !DriveWebSession.connected.value;
+      enabled &&
+      (isWeb
+          ? !DriveWebSession.connected.value
+          : status == SyncStatus.signedOut);
 
-  /// Web: sign in again (call it straight from a tap so the browser allows
-  /// the popup) and sync. Closed or failed: stays as it was.
-  Future<void> reconnect() async {
+  /// Signs in again (on web call it straight from a tap, so the browser allows
+  /// the popup) and syncs. Closed or failed: stays as it was.
+  Future<void> reconnect({String browserDoneText = ''}) async {
     try {
-      await _svc.signIn();
-    } catch (_) {
+      await _svc.signIn(browserDoneText: browserDoneText);
+    } catch (e) {
+      lastError = '$e';
       return;
     }
     await sync();
@@ -107,7 +128,7 @@ class SyncController extends ChangeNotifier with WidgetsBindingObserver {
       sync(allowDownload: false, auto: true); // upload what's pending as we leave
       // Android freezes the app in the background after a few seconds: if the
       // upload doesn't finish, WorkManager does it as soon as there's network.
-      final stamp = _db?.call()?.lastWriteRaw;
+      final stamp = _db?.lastWriteRaw;
       if (enabled && stamp != _s!.syncBaseStamp) {
         enqueueSyncUpload(wifiOnly: _s!.syncWifiOnly);
       }
@@ -118,13 +139,15 @@ class SyncController extends ChangeNotifier with WidgetsBindingObserver {
   void _onTick() {
     if (!enabled || _running || status == SyncStatus.diverged) return;
     _ticks++;
-    final stamp = _db?.call()?.lastWriteRaw;
+    final stamp = _db?.lastWriteRaw;
     _quietTicks = stamp == _lastSeenStamp ? _quietTicks + 1 : 0;
     // Upload after 6 ticks (~2 min) without writing: groups an editing session
     // (with pauses to look things up) into a single upload.
     if (stamp != _s!.syncBaseStamp && _quietTicks >= 6) {
       sync(allowDownload: false, auto: true);
-    } else if (_ticks % 6 == 0) {
+    } else if (stamp == _s!.syncBaseStamp && _ticks % 6 == 0) {
+      // Nothing of ours to upload: look for the other device's changes. (With
+      // changes pending, the upload above will check Drive anyway.)
       sync(allowDownload: false, auto: true);
     }
     _lastSeenStamp = stamp;
@@ -137,55 +160,56 @@ class SyncController extends ChangeNotifier with WidgetsBindingObserver {
   Future<void> sync(
       {bool allowDownload = true, bool force = false, bool auto = false}) async {
     if (!enabled) return _set(SyncStatus.off);
-    if (_running) return;
-    if (auto && _s!.syncWifiOnly && !await onUnmeteredNetwork()) {
-      // keep important warnings already known
-      if (status != SyncStatus.diverged && status != SyncStatus.pendingRemote) {
-        _set(SyncStatus.manual);
+    await _exclusive(() async {
+      if (auto && _s!.syncWifiOnly && !await onUnmeteredNetwork()) {
+        // keep important warnings already known
+        if (status != SyncStatus.diverged &&
+            status != SyncStatus.pendingRemote) {
+          _set(SyncStatus.manual);
+        }
+        return;
       }
-      return;
-    }
-    _running = true;
-    _set(SyncStatus.syncing);
-    try {
+      _set(SyncStatus.syncing);
       await _s!.reload(); // the worker may have moved the base
       await _syncOnce(allowDownload, force);
+    });
+  }
+
+  /// Runs [pass] unless another is running, and turns its failure into a status.
+  Future<void> _exclusive(Future<void> Function() pass) async {
+    if (_running) return;
+    _running = true;
+    try {
+      await pass();
     } catch (e) {
       lastError = '$e';
-      _set(SyncStatus.offline);
+      _set(e is DriveNoSession
+          ? SyncStatus.signedOut
+          : isOfflineError(e)
+              ? SyncStatus.offline
+              : SyncStatus.error);
     } finally {
       _running = false;
     }
   }
 
   Future<void> _syncOnce(bool allowDownload, bool force) async {
-    final s = _s!;
-    final db = _db?.call();
+    final db = _db;
     if (db == null) return _set(SyncStatus.off);
     final remote = await _svc.remoteSync();
-    if (remote == null) return _set(SyncStatus.offline);
     await _presence();
-    final action = decideSync(SyncObservation(
-      baseMd5: s.syncBaseMd5,
-      baseStamp: s.syncBaseStamp,
-      localStamp: db.lastWriteRaw,
-      localEmpty: db.listDives().isEmpty,
-      remoteExists: remote.exists,
-      remoteMd5: remote.md5,
-    ));
-    switch (action) {
+    final stamp = db.lastWriteRaw;
+    switch (decideSync(observeSync(_s!, db, remote))) {
       case SyncAction.none:
         _synced();
       case SyncAction.upload:
         await _upload(db, remote);
         _synced();
       case SyncAction.download:
-        if (force || (allowDownload && _canAutoReplace!())) {
-          await _download(remote);
-          _synced();
-        } else {
-          _set(SyncStatus.pendingRemote);
-        }
+        bool mayReplace() =>
+            force || (allowDownload && _host!.canAutoReplace());
+        if (!mayReplace()) return _set(SyncStatus.pendingRemote);
+        await _download(remote, stamp, mayReplace);
       case SyncAction.diverged:
         _set(SyncStatus.diverged);
     }
@@ -193,44 +217,42 @@ class SyncController extends ChangeNotifier with WidgetsBindingObserver {
 
   /// Divergence: keep this version ([keepLocal]) or Drive's.
   /// The discarded one is saved as a timestamped backup.
-  Future<void> resolve({required bool keepLocal}) async {
-    if (_running) return;
-    _running = true;
-    _set(SyncStatus.syncing);
-    try {
-      final db = _db!()!;
-      final remote = await _svc.remoteSync();
-      if (remote == null) return _set(SyncStatus.offline);
-      if (keepLocal) {
-        final theirs = await _svc.downloadSync(remote);
-        if (theirs != null) await _svc.uploadDiscarded(theirs);
-        await _upload(db, remote);
-      } else {
-        await _svc.uploadDiscarded((await _snapshot(db)).$1);
-        await _download(remote);
-      }
-      _synced();
-    } catch (e) {
-      lastError = '$e';
-      _set(SyncStatus.offline);
-    } finally {
-      _running = false;
-    }
-  }
+  Future<void> resolve({required bool keepLocal}) => _exclusive(() async {
+        _set(SyncStatus.syncing);
+        final db = _db!;
+        final remote = await _svc.remoteSync();
+        if (keepLocal) {
+          if (remote.exists) {
+            await _svc.uploadDiscarded(await _svc.downloadSync(remote));
+          }
+          await _upload(db, remote);
+          _synced();
+        } else {
+          final (mine, stamp) = await snapshotBytes(db);
+          await _svc.uploadDiscarded(mine);
+          await _download(remote, stamp, () => true);
+        }
+      });
 
   Future<void> _upload(DivemateDb db, RemoteSync remote) =>
-      _uploadSnapshot(_svc, _s!, db, remote);
+      uploadSnapshot(_svc, _s!, db, remote);
 
-  Future<void> _download(RemoteSync remote) async {
+  /// Replaces the local DB with Drive's. Everything that needs the network goes
+  /// first, so a failure leaves the DB as it was. And since that takes a while,
+  /// it's only replaced if meanwhile nobody wrote to it ([stamp]: what it had
+  /// when deciding) and it [mayReplace] still.
+  Future<void> _download(
+      RemoteSync remote, String? stamp, bool Function() mayReplace) async {
     final bytes = await _svc.downloadSync(remote);
-    if (bytes == null) throw StateError('empty download');
-    await _replace!(bytes);
     await _svc.syncDocumentsDown();
+    if (_db?.lastWriteRaw != stamp) return _set(SyncStatus.diverged);
+    if (!mayReplace()) return _set(SyncStatus.pendingRemote);
+    await _host!.replace(bytes);
     // The base stamp is that of the reopened DB (in case opening writes something).
-    await _s!.setSyncBase(remote.md5, _db?.call()?.lastWriteRaw);
-    await _saveBaseCopy(bytes);
+    await _s!.setSyncBase(remote.md5, _db?.lastWriteRaw);
+    await saveBaseCopy(bytes);
+    _synced();
   }
-
 
   Future<void> _presence() async {
     final now = DateTime.now();
@@ -258,75 +280,18 @@ class SyncController extends ChangeNotifier with WidgetsBindingObserver {
     if (!enabled) return false;
     return _running ||
         status == SyncStatus.diverged ||
-        _db?.call()?.lastWriteRaw != _s!.syncBaseStamp;
+        _db?.lastWriteRaw != _s!.syncBaseStamp;
   }
 
   void _synced() {
     lastSync = DateTime.now();
     lastError = null;
-    _lastSeenStamp = _db?.call()?.lastWriteRaw;
+    _lastSeenStamp = _db?.lastWriteRaw;
     _set(SyncStatus.synced);
   }
 
   void _set(SyncStatus st) {
     status = st;
     notifyListeners();
-  }
-}
-
-// ---------------------------------------------------------------------------
-// Shared with the background worker
-// ---------------------------------------------------------------------------
-
-// Consistent snapshot + its stamp (read at the same instant).
-Future<(List<int>, String?)> _snapshot(DivemateDb db) async {
-  final path =
-      tempDbPath('pandive-snap-${DateTime.now().microsecondsSinceEpoch}.ddb');
-  final stamp = db.lastWriteRaw;
-  db.snapshotTo(path);
-  final bytes = await readDbFile(path);
-  await deleteDbFile(path);
-  return (bytes, stamp);
-}
-
-Future<void> _uploadSnapshot(DriveBackupService svc, Settings s, DivemateDb db,
-    RemoteSync remote) async {
-  final (bytes, stamp) = await _snapshot(db);
-  final md5 = await svc.uploadSync(bytes, remote);
-  if (md5 == null) throw StateError('upload without md5');
-  await s.setSyncBase(md5, stamp);
-  await _saveBaseCopy(bytes);
-  await svc.syncDocumentsUp(s);
-}
-
-// Copy of the base version (the three-way merge, layer 2, will need it).
-Future<void> _saveBaseCopy(List<int> bytes) async {
-  if (isWeb) return; // in-memory only there: nothing to keep
-  final dir = await getApplicationSupportDirectory();
-  await File('${dir.path}/sync-base.ddb').writeAsBytes(bytes, flush: true);
-}
-
-/// Upload from WorkManager (app frozen or closed): opens the DB read-only
-/// and uploads only if the only change is local. Never downloads or resolves
-/// divergences (that needs the UI).
-Future<void> syncUploadInBackground(Settings s) async {
-  final path = s.dbPath;
-  if (!s.syncEnabled || path == null) return;
-  final svc = DriveBackupService();
-  final remote = await svc.remoteSync();
-  if (remote == null) throw StateError('no network'); // WorkManager retries
-  final db = DivemateDb.open(path, readOnly: true);
-  try {
-    final action = decideSync(SyncObservation(
-      baseMd5: s.syncBaseMd5,
-      baseStamp: s.syncBaseStamp,
-      localStamp: db.lastWriteRaw,
-      localEmpty: db.listDives().isEmpty,
-      remoteExists: remote.exists,
-      remoteMd5: remote.md5,
-    ));
-    if (action == SyncAction.upload) await _uploadSnapshot(svc, s, db, remote);
-  } finally {
-    db.close();
   }
 }

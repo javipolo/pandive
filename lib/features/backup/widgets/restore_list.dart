@@ -1,15 +1,15 @@
 /// List of Drive backups to restore (latest first). On choosing one,
 /// it confirms, downloads it, warns if the current DB has newer changes
-/// (last-write stamp) and overwrites the active DB; then reloads.
+/// (last-write stamp) and replaces the content of the active DB.
 library;
-
-import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
 
 import 'package:pandive/core/db/divemate_db.dart';
+import 'package:pandive/core/db/open/sqlite_open.dart';
 import 'package:pandive/core/services/backup_util.dart';
 import 'package:pandive/core/services/drive_backup.dart';
+import 'package:pandive/core/services/drive_error_text.dart';
 import 'package:pandive/core/settings/settings.dart';
 import 'package:pandive/core/widgets/confirm_dialog.dart';
 import 'package:pandive/core/widgets/progress_dialog.dart';
@@ -19,12 +19,12 @@ import 'package:pandive/l10n/app_localizations.dart';
 class RestoreList extends StatefulWidget {
   final DriveBackupService svc;
   final Settings settings;
-  final VoidCallback onReloadDb;
+  final Future<void> Function(List<int> bytes) onReplaceContent;
   const RestoreList({
     super.key,
     required this.svc,
     required this.settings,
-    required this.onReloadDb,
+    required this.onReplaceContent,
   });
 
   @override
@@ -36,40 +36,43 @@ class _RestoreListState extends State<RestoreList> {
 
   Future<void> _restore(BackupEntry e) async {
     final t = AppLocalizations.of(context);
+    // The app's messenger: this screen is gone when the restore ends.
     final messenger = ScaffoldMessenger.of(context);
-    final nav = Navigator.of(context);
     if (!await confirmDialog(context, t.restoreConfirm(e.name),
         confirmLabel: t.restore)) {
       return;
     }
     if (!mounted) return;
-    final file = await withProgress(
-        context, t.working, () => widget.svc.downloadBackup(e.id));
-    if (!mounted) return;
-    if (file == null) {
-      messenger.showSnackBar(SnackBar(content: Text(t.backupFailed)));
-      return;
-    }
-    if (!await _confirmIfOlder(file)) {
-      await file.delete();
-      return;
-    }
-    final ok = await widget.svc.applyRestore(file, widget.settings);
-    if (!mounted) return;
-    messenger.showSnackBar(
-        SnackBar(content: Text(ok ? t.restoreDone : t.backupFailed)));
-    if (ok) {
-      widget.onReloadDb();
-      nav.popUntil((r) => r.isFirst); // back to the start with the reloaded DB
+    try {
+      final bytes = await withProgress(
+          context, t.working, () => widget.svc.downloadBackup(e.id));
+      if (!mounted || !await _confirmIfOlder(bytes) || !mounted) return;
+      // Everything that needs the network goes first: if it fails, the current
+      // logbook hasn't been touched.
+      await withProgress(context, t.working, widget.svc.syncDocumentsDown);
+      await widget.onReplaceContent(bytes); // goes back to the main screen
+      messenger.showSnackBar(SnackBar(content: Text(t.restoreDone)));
+    } catch (err) {
+      messenger.showSnackBar(SnackBar(content: Text(driveErrorText(t, err))));
     }
   }
 
   /// Failsafe: if the current DB has writes newer than the backup,
   /// warns with both dates before overwriting it. true = continue.
-  Future<bool> _confirmIfOlder(File backup) async {
+  /// Throws [InvalidLogbook] if the backup isn't a logbook.
+  Future<bool> _confirmIfOlder(List<int> backup) async {
+    final tmp = tempDbPath(
+        'pandive-restore-${DateTime.now().millisecondsSinceEpoch}.ddb');
+    final DateTime? remote;
+    try {
+      await writeDbFile(tmp, backup);
+      checkLogbookFile(tmp);
+      remote = lastWriteUtcOf(tmp);
+    } finally {
+      await deleteDbFile(tmp);
+    }
     final dbPath = widget.settings.dbPath;
     final local = dbPath == null ? null : lastWriteUtcOf(dbPath);
-    final remote = lastWriteUtcOf(backup.path);
     if (!restoreWouldLoseData(local, remote) || !mounted) return true;
     final t = AppLocalizations.of(context);
     final locale = Localizations.localeOf(context).languageCode;
@@ -93,6 +96,15 @@ class _RestoreListState extends State<RestoreList> {
         builder: (context, snap) {
           if (snap.connectionState != ConnectionState.done) {
             return const Center(child: CircularProgressIndicator());
+          }
+          if (snap.hasError) {
+            return Center(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Text(driveErrorText(t, snap.error!),
+                    textAlign: TextAlign.center),
+              ),
+            );
           }
           final items = snap.data ?? const <BackupEntry>[];
           if (items.isEmpty) {

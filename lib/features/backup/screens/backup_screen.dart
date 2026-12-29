@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:pandive/core/services/backup_worker.dart';
 import 'package:pandive/core/services/drive_backup.dart';
+import 'package:pandive/core/services/drive_error_text.dart';
 import 'package:pandive/core/services/sync_controller.dart';
 import 'package:pandive/core/settings/settings.dart';
 import 'package:pandive/features/backup/widgets/restore_list.dart';
@@ -16,9 +17,10 @@ import 'package:pandive/core/platform.dart';
 
 class BackupScreen extends StatefulWidget {
   final Settings settings;
-  final VoidCallback onReloadDb;
+  /// Replaces the content of the open logbook (restoring a backup).
+  final Future<void> Function(List<int> bytes) onReplaceContent;
   const BackupScreen(
-      {super.key, required this.settings, required this.onReloadDb});
+      {super.key, required this.settings, required this.onReplaceContent});
 
   @override
   State<BackupScreen> createState() => _BackupScreenState();
@@ -38,14 +40,18 @@ class _BackupScreenState extends State<BackupScreen> {
     });
   }
 
-  Future<void> _run(Future<bool> Function() action, String okMsg) async {
+  Future<void> _backupNow() async {
     setState(() => _busy = true);
+    final messenger = ScaffoldMessenger.of(context);
     final t = AppLocalizations.of(context);
-    final ok = await action();
-    if (!mounted) return;
-    setState(() => _busy = false);
-    ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(ok ? okMsg : t.backupFailed)));
+    var msg = t.backupDone;
+    try {
+      await _svc.backupNow(widget.settings);
+    } catch (e) {
+      msg = '${t.backupFailed}. ${driveErrorText(t, e)}';
+    }
+    messenger.showSnackBar(SnackBar(content: Text(msg)));
+    if (mounted) setState(() => _busy = false);
   }
 
   Future<void> _toggleAccount() async {
@@ -68,7 +74,7 @@ class _BackupScreenState extends State<BackupScreen> {
         }
       }
     } catch (e) {
-      messenger.showSnackBar(SnackBar(content: Text('$e')));
+      messenger.showSnackBar(SnackBar(content: Text(driveErrorText(t, e))));
     }
     if (mounted) setState(() => _busy = false);
   }
@@ -163,7 +169,7 @@ class _BackupScreenState extends State<BackupScreen> {
               leading: const Icon(Icons.backup_outlined),
               title: Text(t.backupNow),
               enabled: connected && !_busy,
-              onTap: () => _run(() => _svc.backupNow(widget.settings), t.backupDone),
+              onTap: _backupNow,
             ),
             ListTile(
               leading: const Icon(Icons.restore),
@@ -173,7 +179,7 @@ class _BackupScreenState extends State<BackupScreen> {
                 builder: (_) => RestoreList(
                     svc: _svc,
                     settings: widget.settings,
-                    onReloadDb: widget.onReloadDb),
+                    onReplaceContent: widget.onReplaceContent),
               )),
             ),
           ],

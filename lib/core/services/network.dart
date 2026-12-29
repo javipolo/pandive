@@ -1,7 +1,13 @@
 /// Current network type, for the "WiFi only" backup and sync options.
 library;
 
+import 'dart:async';
+import 'dart:io';
+
 import 'package:connectivity_plus/connectivity_plus.dart';
+
+import 'package:flutter/services.dart' show PlatformException;
+import 'package:http/http.dart' as http;
 
 import '../platform.dart';
 
@@ -18,3 +24,13 @@ Future<bool> onUnmeteredNetwork() async {
     return true;
   }
 }
+
+/// Is [e] a connection problem (as opposed to the server refusing, a bad file
+/// or a bug)?
+bool isOfflineError(Object e) =>
+    e is SocketException ||
+    e is TimeoutException ||
+    e is HandshakeException ||
+    e is http.ClientException ||
+    // flutter_appauth reports it only in the text
+    (e is PlatformException && '$e'.toLowerCase().contains('network'));

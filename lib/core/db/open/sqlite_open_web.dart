@@ -84,6 +84,12 @@ Future<void> writeDbFile(String path, List<int> bytes) async {
   await _idb?.flush();
 }
 
+/// Moves [from] over [to].
+Future<void> moveDbFile(String from, String to) async {
+  await writeDbFile(to, await readDbFile(from));
+  await deleteDbFile(from);
+}
+
 Future<void> deleteDbFile(String path) async {
   if (dbFileExists(path)) _fs.xDelete(path, 0);
   await _idb?.flush();

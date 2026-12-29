@@ -31,6 +31,14 @@ extension DriveBackupOps on DriveBackupService {
     );
   }
 
+  Future<List<int>> _download(drive.DriveApi api, String fileId) async {
+    final media = await api.files.get(fileId,
+        downloadOptions: drive.DownloadOptions.fullMedia) as drive.Media;
+    final out = BytesBuilder(copy: false);
+    await media.stream.forEach(out.add);
+    return out.takeBytes();
+  }
+
   Future<void> _prune(drive.DriveApi api, String folderId) async {
     final res = await api.files.list(
       q: "'$folderId' in parents and trashed=false",
@@ -48,21 +56,31 @@ extension DriveBackupOps on DriveBackupService {
 
   /// Uploads the DB as latest + timestamped copy and prunes to 10. Stores state.
   /// Also uploads the document images as a zip ("latest" only).
-  Future<bool> backupNow(Settings s, {bool interactive = true}) async {
+  Future<void> backupNow(Settings s, {bool interactive = true}) async {
     final path = s.dbPath;
-    if (path == null) return false;
+    if (path == null) throw StateError('No logbook open');
     final api = await _api(interactive: interactive);
-    if (api == null) return false;
-    final bytes = await File(path).readAsBytes();
+    // Hash of the file as it is on disk: what [backupIfChanged] compares.
+    final hash = await dbHash(path);
+    final bytes = await _snapshotOf(path);
     final gz = GZipEncoder().encodeBytes(bytes);
     final folder = await _ensureFolder(api);
     await _upload(api, folder, latestBackupName, gz, replace: true);
     await _upload(api, folder, backupFileName(DateTime.now()), gz);
     await _prune(api, folder);
     await _backupDocuments(api, folder);
-    await s.setBackupState(
-        sha256.convert(bytes).toString(), DateTime.now().millisecondsSinceEpoch);
-    return true;
+    await s.setBackupState(hash!, DateTime.now().millisecondsSinceEpoch);
+  }
+
+  /// Consistent content of the logbook at [path], which may be open and being
+  /// written to.
+  Future<List<int>> _snapshotOf(String path) async {
+    final db = DivemateDb.open(path, readOnly: true);
+    try {
+      return (await snapshotBytes(db)).$1;
+    } finally {
+      db.close();
+    }
   }
 
   /// Compresses the images in `documents/` and uploads them as [documentsBackupName]
@@ -90,12 +108,7 @@ extension DriveBackupOps on DriveBackupService {
     final existing = await _findInFolder(api, folder, documentsBackupName) ??
         await _findInFolder(api, folder, legacyDocumentsBackupName);
     if (existing == null) return;
-    final media = await api.files.get(existing.id!,
-        downloadOptions: drive.DownloadOptions.fullMedia) as drive.Media;
-    final bytes = <int>[];
-    await for (final chunk in media.stream) {
-      bytes.addAll(chunk);
-    }
+    final bytes = await _download(api, existing.id!);
     final dir = await documentsDir();
     for (final file in ZipDecoder().decodeBytes(bytes)) {
       if (!file.isFile) continue;
@@ -116,7 +129,8 @@ extension DriveBackupOps on DriveBackupService {
       await s.setBackupState(hash, now); // no changes: only refreshes the date
       return false;
     }
-    return backupNow(s, interactive: false);
+    await backupNow(s, interactive: false);
+    return true;
   }
 
   /// Daily automatic backup: only if there's an account, >24 h passed and the DB changed.
@@ -127,19 +141,12 @@ extension DriveBackupOps on DriveBackupService {
       return;
     }
     if (s.backupWifiOnly && !await onUnmeteredNetwork()) return;
-    if (!await signInSilently()) return;
-    final hash = await dbHash(s.dbPath);
-    if (hash == null) return;
-    if (hash == s.backupLastHash) {
-      await s.setBackupState(hash, now); // no changes: only refreshes the date
-      return;
-    }
-    await backupNow(s, interactive: false);
+    await backupIfChanged(s);
   }
 
+  /// Backups on Drive, latest first.
   Future<List<BackupEntry>> listBackups() async {
     final api = await _api(interactive: true);
-    if (api == null) return const [];
     final folder = await _ensureFolder(api);
     final res = await api.files.list(
       q: "'$folder' in parents and trashed=false",
@@ -163,39 +170,7 @@ extension DriveBackupOps on DriveBackupService {
     return out;
   }
 
-  /// Downloads backup [fileId] to a temp file, to review it (last-write
-  /// stamp) before applying it with [applyRestore]. Null on failure.
-  Future<File?> downloadBackup(String fileId) async {
-    final bytes = await downloadBackupBytes(fileId);
-    if (bytes == null) return null;
-    final f = File('${Directory.systemTemp.path}/pandive-restore-'
-        '${DateTime.now().millisecondsSinceEpoch}.ddb');
-    await f.writeAsBytes(bytes, flush: true);
-    return f;
-  }
-
-  /// Content (uncompressed) of backup [fileId]. Null without session.
-  Future<List<int>?> downloadBackupBytes(String fileId) async {
-    final api = await _api(interactive: true);
-    if (api == null) return null;
-    final media = await api.files.get(fileId,
-        downloadOptions: drive.DownloadOptions.fullMedia) as drive.Media;
-    final bytes = <int>[];
-    await for (final chunk in media.stream) {
-      bytes.addAll(chunk);
-    }
-    return maybeGunzip(bytes);
-  }
-
-  /// Replaces the active DB with [file] (from [downloadBackup]) and restores the
-  /// documents. Deletes the temp file.
-  Future<bool> applyRestore(File file, Settings s) async {
-    final path = s.dbPath;
-    final api = await _api(interactive: true);
-    if (path == null || api == null) return false;
-    await file.copy(path);
-    await file.delete();
-    await _restoreDocuments(api, await _ensureFolder(api));
-    return true;
-  }
+  /// Content (uncompressed) of backup [fileId].
+  Future<List<int>> downloadBackup(String fileId) async =>
+      maybeGunzip(await _download(await _api(interactive: true), fileId));
 }

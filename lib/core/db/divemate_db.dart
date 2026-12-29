@@ -52,10 +52,15 @@ class DivemateDb {
 
   DivemateDb._(this._db);
 
-  /// Opens an existing .ddb at [path].
+  /// Opens an existing .ddb at [path]. For writing it must be a logbook: throws
+  /// [InvalidLogbook], without touching the file, if it isn't.
   factory DivemateDb.open(String path, {bool readOnly = false}) {
     final db = openSqlite(path, readOnly: readOnly);
     if (!readOnly) {
+      if (!_isLogbook(db)) {
+        db.dispose();
+        throw const InvalidLogbook();
+      }
       _ensureSyncTable(db); // fingerprints per device
       _ensureLastWriteTriggers(db); // UTC last-write stamp
     }
@@ -113,14 +118,48 @@ class DivemateDb {
   }
 
   /// Checks that the file looks like a valid DiveMate DB.
-  bool get looksValid {
-    try {
-      final t = _db.select(
-        "SELECT name FROM sqlite_master WHERE type='table' AND name='Logbook'",
-      );
-      return t.isNotEmpty;
-    } catch (_) {
-      return false;
-    }
+  bool get looksValid => _isLogbook(_db);
+}
+
+/// The file isn't a DiveMate/PanDive logbook.
+class InvalidLogbook implements Exception {
+  const InvalidLogbook();
+  @override
+  String toString() => 'Not a DiveMate/PanDive logbook';
+}
+
+bool _isLogbook(CommonDatabase db) {
+  try {
+    return db
+        .select("SELECT 1 FROM sqlite_master WHERE type='table' AND name='Logbook'")
+        .isNotEmpty;
+  } on SqliteException catch (e) {
+    // Not even a SQLite file. Anything else (locked, I/O) is another problem.
+    if (e.resultCode == SqlError.SQLITE_NOTADB) return false;
+    rethrow;
+  }
+}
+
+/// Throws [InvalidLogbook] unless the file at [path] is a logbook. Doesn't
+/// modify it.
+void checkLogbookFile(String path) {
+  final db = openSqlite(path, readOnly: true);
+  try {
+    if (!_isLogbook(db)) throw const InvalidLogbook();
+  } finally {
+    db.dispose();
+  }
+}
+
+/// Replaces the (closed) logbook file at [path] with [bytes], once checked that
+/// they are a logbook. If anything fails, the file at [path] is left as it was.
+Future<void> replaceLogbookFile(String path, List<int> bytes) async {
+  final incoming = '$path.new'; // same folder: the final step is a rename
+  try {
+    await writeDbFile(incoming, bytes);
+    checkLogbookFile(incoming);
+    await moveDbFile(incoming, path);
+  } finally {
+    await deleteDbFile(incoming);
   }
 }

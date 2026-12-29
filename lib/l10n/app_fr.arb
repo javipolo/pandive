@@ -1,6 +1,9 @@
 {
   "openFromDrive": "Récupérer mon carnet depuis Google Drive",
   "driveDownloading": "Téléchargement du carnet depuis Google Drive…",
+  "driveSignedOut": "Non connecté à Google Drive. Reconnectez votre compte.",
+  "driveError": "Erreur Google Drive : {error}",
+  "syncStatusError": "Échec de la synchronisation",
   "driveUnreachable": "Impossible de joindre Google Drive.",
   "driveNoLogbook": "Il n'y a pas encore de carnet sur Google Drive (ni synchronisé ni sauvegardé).",
   "webPreviewBanner": "Enregistré uniquement dans ce navigateur. Activez la synchronisation Drive pour ne pas le perdre.",

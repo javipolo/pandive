@@ -24,18 +24,14 @@ class DevicePresence {
 
 /// Drive operations for [SyncController] (always silent auth).
 extension DriveSyncOps on DriveBackupService {
-  Future<(drive.DriveApi, String)?> _syncApi() async {
-    if (!await signInSilently()) return null;
+  Future<(drive.DriveApi, String)> _syncApi() async {
     final api = await _api();
-    if (api == null) return null;
     return (api, await _ensureFolder(api));
   }
 
-  /// State of the sync file, or null without session/network.
-  Future<RemoteSync?> remoteSync() async {
-    final a = await _syncApi();
-    if (a == null) return null;
-    final (api, folder) = a;
+  /// State of the sync file ([RemoteSync.exists] false if there's none yet).
+  Future<RemoteSync> remoteSync() async {
+    final (api, folder) = await _syncApi();
     final res = await api.files.list(
       q: "'$folder' in parents and name='$syncFileName' and trashed=false",
       $fields: 'files(id,md5Checksum,modifiedTime)',
@@ -46,10 +42,8 @@ extension DriveSyncOps on DriveBackupService {
   }
 
   /// Uploads [raw] (the uncompressed DB) as the sync file; returns its md5.
-  Future<String?> uploadSync(List<int> raw, RemoteSync remote) async {
-    final a = await _syncApi();
-    if (a == null) return null;
-    final (api, folder) = a;
+  Future<String> uploadSync(List<int> raw, RemoteSync remote) async {
+    final (api, folder) = await _syncApi();
     final bytes = GZipEncoder().encodeBytes(raw);
     final media = drive.Media(Stream.value(bytes), bytes.length);
     final f = remote.exists
@@ -61,27 +55,19 @@ extension DriveSyncOps on DriveBackupService {
               ..parents = [folder],
             uploadMedia: media,
             $fields: 'md5Checksum');
-    return f.md5Checksum;
+    return f.md5Checksum ?? (throw StateError('upload without md5'));
   }
 
-  Future<List<int>?> downloadSync(RemoteSync remote) async {
-    final a = await _syncApi();
-    if (a == null || !remote.exists) return null;
-    final media = await a.$1.files.get(remote.id!,
-        downloadOptions: drive.DownloadOptions.fullMedia) as drive.Media;
-    final bytes = <int>[];
-    await for (final chunk in media.stream) {
-      bytes.addAll(chunk);
-    }
-    return GZipDecoder().decodeBytes(bytes);
+  /// Content (uncompressed) of the sync file [remote], which must exist.
+  Future<List<int>> downloadSync(RemoteSync remote) async {
+    final (api, _) = await _syncApi();
+    return GZipDecoder().decodeBytes(await _download(api, remote.id!));
   }
 
   /// Saves the version discarded in a divergence as a timestamped
   /// backup (shows up in Restore).
   Future<void> uploadDiscarded(List<int> bytes) async {
-    final a = await _syncApi();
-    if (a == null) return;
-    final (api, folder) = a;
+    final (api, folder) = await _syncApi();
     await _upload(api, folder, backupFileName(DateTime.now()), GZipEncoder().encodeBytes(bytes));
     await _prune(api, folder);
   }
@@ -96,35 +82,32 @@ extension DriveSyncOps on DriveBackupService {
     ]..sort();
     final sig = parts.join('|');
     if (sig == s.syncDocsSig) return;
-    final a = await _syncApi();
-    if (a == null) return;
-    await _backupDocuments(a.$1, a.$2);
+    final (api, folder) = await _syncApi();
+    await _backupDocuments(api, folder);
     await s.setSyncDocsSig(sig);
   }
 
+  /// Brings the document images from Drive into `documents/`, if there are any.
   Future<void> syncDocumentsDown() async {
     if (isWeb) return;
-    final a = await _syncApi();
-    if (a != null) await _restoreDocuments(a.$1, a.$2);
+    final (api, folder) = await _syncApi();
+    await _restoreDocuments(api, folder);
   }
 
   /// Marks this device as active now.
   Future<void> writePresence(String deviceId, String deviceName) async {
-    final a = await _syncApi();
-    if (a == null) return;
+    final (api, folder) = await _syncApi();
     final body = utf8.encode(jsonEncode({
       'device': deviceName,
       'time': DateTime.now().toUtc().toIso8601String(),
     }));
-    await _upload(a.$1, a.$2, '$_presencePrefix$deviceId.json', body,
+    await _upload(api, folder, '$_presencePrefix$deviceId.json', body,
         replace: true);
   }
 
   /// Presence of the other devices (any age).
   Future<List<DevicePresence>> otherPresence(String deviceId) async {
-    final a = await _syncApi();
-    if (a == null) return const [];
-    final (api, folder) = a;
+    final (api, folder) = await _syncApi();
     final res = await api.files.list(
       q: "'$folder' in parents and name contains '$_presencePrefix' "
           'and trashed=false',
@@ -134,13 +117,13 @@ extension DriveSyncOps on DriveBackupService {
     for (final f in res.files ?? const <drive.File>[]) {
       if (f.name == '$_presencePrefix$deviceId.json') continue;
       try {
-        final media = await api.files.get(f.id!,
-            downloadOptions: drive.DownloadOptions.fullMedia) as drive.Media;
-        final j = jsonDecode(await utf8.decodeStream(media.stream))
+        final j = jsonDecode(utf8.decode(await _download(api, f.id!)))
             as Map<String, dynamic>;
         final t = DateTime.tryParse(j['time'] as String? ?? '');
         if (t != null) out.add(DevicePresence(j['device'] as String? ?? '?', t));
-      } catch (_) {/* presencia corrupta: ignorar */}
+      } on FormatException {
+        continue; // half-written or foreign file: not a device
+      }
     }
     return out;
   }

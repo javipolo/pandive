@@ -22,7 +22,7 @@ class HomeDrawer extends StatelessWidget {
   final ValueChanged<int> onSelected;
   final DivemateDb db;
   final Settings settings;
-  final VoidCallback onReloadDb;
+  final Future<void> Function(List<int> bytes) onReplaceContent;
   final VoidCallback onChangeDb;
   const HomeDrawer({
     super.key,
@@ -30,7 +30,7 @@ class HomeDrawer extends StatelessWidget {
     required this.onSelected,
     required this.db,
     required this.settings,
-    required this.onReloadDb,
+    required this.onReplaceContent,
     required this.onChangeDb,
   });
 
@@ -76,7 +76,7 @@ class HomeDrawer extends StatelessWidget {
             _push(context, Icons.build_outlined, t.tools,
                 (_) => ToolsScreen(settings: settings, db: db)),
             _push(context, Icons.cloud_upload_outlined, t.backup,
-                (_) => BackupScreen(settings: settings, onReloadDb: onReloadDb)),
+                (_) => BackupScreen(settings: settings, onReplaceContent: onReplaceContent)),
             _push(context, Icons.settings_outlined, t.settings,
                 (_) => SettingsScreen(
                     settings: settings, db: db, onChangeDb: onChangeDb)),

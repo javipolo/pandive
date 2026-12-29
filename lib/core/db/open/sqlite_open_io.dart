@@ -34,6 +34,9 @@ Future<Uint8List> readDbFile(String path) => File(path).readAsBytes();
 Future<void> writeDbFile(String path, List<int> bytes) =>
     File(path).writeAsBytes(bytes, flush: true);
 
+/// Moves [from] over [to] in one step: [to] is either the old file or the new.
+Future<void> moveDbFile(String from, String to) => File(from).rename(to);
+
 Future<void> deleteDbFile(String path) async {
   final f = File(path);
   if (await f.exists()) await f.delete();

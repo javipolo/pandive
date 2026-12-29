@@ -35,12 +35,15 @@ with `screens/` and, if needed, `widgets/`).
 - `lib/core/services/unload_guard_web.dart` -> beforeunload listener
 - `lib/core/services/unload_guard_stub.dart` -> native no-op
 - `lib/core/services/desktop_oauth.dart` -> Google OAuth on desktop (Linux): loopback 127.0.0.1 + PKCE, refresh over HTTP
-- `lib/core/services/drive_backup_ops.dart` -> operations: backupNow/backupIfNeeded/backupIfChanged/list/downloadBackup+applyRestore/pruning
+- `lib/core/services/drive_backup_ops.dart` -> operations: backupNow/backupIfNeeded/backupIfChanged/list/downloadBackup/pruning
 - `lib/core/services/drive_sync_ops.dart` -> Drive for sync: sync-logbook.ddb.gz file (gzip, md5), discarded version as backup, documents zip if changed, per-device presence
-- `lib/core/services/network.dart` -> onUnmeteredNetwork (WiFi/ethernet vs mobile data) for the "WiFi only" options
+- `lib/core/services/network.dart` -> onUnmeteredNetwork (WiFi/ethernet vs mobile data) for the "WiFi only" options; isOfflineError
 - `lib/core/services/sync_logic.dart` -> pure sync decision (none/upload/download/diverged) from remote md5 + local stamp vs base
 - `lib/core/services/image_clipboard.dart` -> copy PNG to the clipboard (Linux: native channel `pandive/clipboard`, GTK)
-- `lib/core/services/sync_controller.dart` -> global SyncController (syncController): state, triggers (open/resume, after editing, ~2 min, exit), upload/download/resolve divergence; syncUploadInBackground for the worker
+- `lib/core/services/sync_controller.dart` -> global SyncController (syncController) + SyncHost (what AppRoot gives it): state, triggers (open/resume, after editing, ~2 min, exit), upload/download/resolve divergence
+- `lib/core/services/sync_upload.dart` -> sync upload shared by the controller and the worker: observeSync, uploadSnapshot, saveBaseCopy, syncUploadInBackground
+- `lib/core/services/snapshot.dart` -> snapshotBytes: consistent copy of an open logbook + its last-write stamp
+- `lib/core/services/drive_error_text.dart` -> driveErrorText: user text for an exception of a Drive operation (signed out / offline / not a logbook / other)
 - `lib/core/services/backup_worker.dart` -> WorkManager: periodic background backup (~12h, WiFi) if the DB changed + fallback sync upload on exit (enqueueSyncUpload)
 - `lib/core/services/backup_util.dart` -> pure helpers: names (PanDive-….ddb.gz; old latest/pandive-/.ddb names still listed and pruned), maybeGunzip, prune to 10, restoreWouldLoseData
 - `lib/core/storage/documents_storage.dart` -> documents/ folder on disk (save/delete/path); used by UI and backup
@@ -136,7 +139,7 @@ with `screens/` and, if needed, `widgets/`).
 - `lib/features/load_db/screens/load_db_screen.dart` -> pick/create a .ddb or import .ssrf (with enum DbLoadError)
 - `lib/features/load_db/widgets/load_db_buttons.dart` -> buttons: restore from Google Drive (card) / open .ddb / create new / import Subsurface
 - `lib/features/load_db/widgets/drive_restore_card.dart` -> "Already using PanDive?" card: explains PanDive fetches the logbook from Drive + button
-- `lib/features/load_db/logic/open_from_drive.dart` -> openFromDrive: sign in, download the newest of sync logbook / latest backup (sync file -> sync base, sync on); detachWebSync for other logbooks
+- `lib/features/load_db/logic/open_from_drive.dart` -> openFromDrive: sign in, download the newest of sync logbook / latest backup (sync file -> sync base, sync on); detachSync for other logbooks
 - `lib/features/load_db/logic/load_db_files.dart` -> new logbook path (web: the single webDbPath), pick .ddb (own copy: documents dir, or IndexedDB on web), pick text file
 
 ### tags
@@ -144,8 +147,8 @@ with `screens/` and, if needed, `widgets/`).
 - `lib/core/db/db_tags.dart` -> tags: per-dive link + per-site link (PandiveSiteTag) + per-dive-type link (PandiveDiveTypeTag, matched by Logbook.Divetype name); effective tags = own ∪ site ∪ type (effectiveTagsForDive); inheritedTags(placeId, diveType) with source; diveIdsWithTag/listDivesByTag include inherited
 
 ### sync (between devices)
-- `lib/features/sync/widgets/sync_indicator.dart` -> status icon in the top bar (+ syncStatusText)
-- `lib/features/sync/widgets/sync_sheet.dart` -> sheet: status, other device open, sync/update/choose version
+- `lib/features/sync/widgets/sync_indicator.dart` -> status icon in the top bar
+- `lib/features/sync/widgets/sync_sheet.dart` -> sheet: status (syncStatusText), other device open, sync/update/choose version
 
 ### backup (Drive backup)
 - `lib/features/backup/screens/backup_screen.dart` -> connect account, manual backup, daily auto backup, sync between devices, restore

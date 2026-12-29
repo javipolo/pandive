@@ -8,8 +8,19 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:pandive/core/services/drive_web_session.dart';
 import 'package:pandive/core/services/sync_controller.dart';
-import 'package:pandive/features/sync/widgets/sync_indicator.dart';
 import 'package:pandive/l10n/app_localizations.dart';
+
+String syncStatusText(AppLocalizations t, SyncStatus s) => switch (s) {
+      SyncStatus.synced => t.syncStatusSynced,
+      SyncStatus.syncing => t.syncStatusSyncing,
+      SyncStatus.pendingRemote => t.syncStatusPending,
+      SyncStatus.diverged => t.syncStatusDiverged,
+      SyncStatus.offline => t.syncStatusOffline,
+      SyncStatus.manual => t.syncStatusManual,
+      SyncStatus.signedOut => t.driveSignedOut,
+      SyncStatus.error => t.syncStatusError,
+      SyncStatus.off => '',
+    };
 
 class SyncSheet extends StatelessWidget {
   const SyncSheet({super.key});
@@ -35,6 +46,9 @@ class SyncSheet extends StatelessWidget {
                 Text(t.syncTitle, style: Theme.of(context).textTheme.titleLarge),
                 const SizedBox(height: 8),
                 Text(syncStatusText(t, c.status)),
+                if (c.status == SyncStatus.error && c.lastError != null)
+                  Text(c.lastError!,
+                      style: Theme.of(context).textTheme.bodySmall),
                 if (c.lastSync != null)
                   Text(t.syncLast(DateFormat.Hm(locale).format(c.lastSync!)),
                       style: Theme.of(context).textTheme.bodySmall),
@@ -68,7 +82,8 @@ class SyncSheet extends StatelessWidget {
         _Note(icon: Icons.cloud_off_outlined, text: t.webDriveReconnect),
         const SizedBox(height: 12),
         FilledButton.icon(
-            onPressed: () => run(c.reconnect),
+            onPressed: () => run(
+                () => c.reconnect(browserDoneText: t.oauthBrowserDone)),
             icon: const Icon(Icons.login),
             label: Text(t.webReconnect)),
       ];

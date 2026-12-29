@@ -6,8 +6,8 @@ library;
 import 'package:material_ui/material_ui.dart';
 
 import 'package:pandive/core/db/divemate_db.dart';
-import 'package:pandive/core/platform.dart';
 import 'package:pandive/core/services/drive_backup.dart';
+import 'package:pandive/core/services/drive_error_text.dart';
 import 'package:pandive/core/settings/settings.dart';
 import 'package:pandive/core/widgets/import_progress.dart';
 import 'package:pandive/features/load_db/logic/load_db_files.dart';
@@ -41,7 +41,7 @@ class _LoadDbScreenState extends State<LoadDbScreen> {
 
   // Runs [action] with the busy flag and catches localised errors.
   Future<void> _run(
-      Future<void> Function() action, String Function(String) err) async {
+      Future<void> Function() action, String Function(Object) err) async {
     setState(() {
       _busy = true;
       _localError = null;
@@ -49,13 +49,14 @@ class _LoadDbScreenState extends State<LoadDbScreen> {
     try {
       await action();
     } catch (e) {
-      if (mounted) setState(() => (_busy = false, _localError = err('$e')));
+      if (mounted) setState(() => (_busy = false, _localError = err(e)));
     }
   }
 
-  // A logbook from a file or a new one. On web it isn't Drive's: sync off.
+  // A logbook from a file or a new one isn't Drive's: sync off, or it would be
+  // uploaded over the one there.
   Future<void> _loaded(String path) async {
-    if (isWeb) await detachWebSync(widget.settings);
+    await detachSync(widget.settings);
     await widget.onLoaded(path);
   }
 
@@ -63,13 +64,15 @@ class _LoadDbScreenState extends State<LoadDbScreen> {
         final dest = await pickDdbCopy();
         if (dest == null) return setState(() => _busy = false);
         await _loaded(dest);
-      }, (e) => AppLocalizations.of(context).errorLoad(e));
+      }, (e) => e is InvalidLogbook
+          ? AppLocalizations.of(context).invalidDb
+          : AppLocalizations.of(context).errorLoad('$e'));
 
   void _createNew() => _run(() async {
         final dest = await newDbPath();
         DivemateDb.createEmpty(dest).close();
         await _loaded(dest);
-      }, (e) => AppLocalizations.of(context).errorCreate(e));
+      }, (e) => AppLocalizations.of(context).errorCreate('$e'));
 
   // The newest logbook on Google Drive (synced or latest backup).
   void _fromDrive() => _run(() async {
@@ -86,7 +89,7 @@ class _LoadDbScreenState extends State<LoadDbScreen> {
           return setState(() => (_busy = false, _localError = t.driveNoLogbook));
         }
         await widget.onLoaded(path);
-      }, (e) => AppLocalizations.of(context).errorLoad(e));
+      }, (e) => driveErrorText(AppLocalizations.of(context), e));
 
   // Imports a .ssrf creating a new logbook and dumping it into it.
   void _importSsrf() => _run(() async {
@@ -98,7 +101,7 @@ class _LoadDbScreenState extends State<LoadDbScreen> {
         await importSsrfWithProgress(context, db, xml);
         db.close();
         await _loaded(dest);
-      }, (e) => AppLocalizations.of(context).errorCreate(e));
+      }, (e) => AppLocalizations.of(context).errorCreate('$e'));
 
   @override
   Widget build(BuildContext context) {

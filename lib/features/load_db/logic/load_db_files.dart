@@ -9,6 +9,7 @@ import 'dart:io';
 import 'package:file_picker/file_picker.dart';
 import 'package:path_provider/path_provider.dart';
 
+import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/core/db/open/sqlite_open.dart';
 import 'package:pandive/core/platform.dart';
 
@@ -28,7 +29,8 @@ Future<String> newDbPath() async {
 }
 
 /// Lets the user pick a .ddb and makes the app's own copy of it. Returns
-/// the copy's path, or null if cancelled.
+/// the copy's path, or null if cancelled. Throws [InvalidLogbook] if it isn't a
+/// logbook, leaving the current one alone.
 Future<String?> pickDdbCopy() async {
   final res = await FilePicker.platform.pickFiles(withData: isWeb);
   if (res == null) return null;
@@ -36,13 +38,14 @@ Future<String?> pickDdbCopy() async {
   if (isWeb) {
     final bytes = file.bytes;
     if (bytes == null) return null;
-    await writeDbFile(webDbPath, bytes);
+    await replaceLogbookFile(webDbPath, bytes);
     return webDbPath;
   }
   final path = file.path;
   if (path == null) return null;
-  final docs = await getApplicationDocumentsDirectory();
-  final dest = '${docs.path}/logbook.ddb';
+  checkLogbookFile(path);
+  // A new file: the picked one never overwrites a logbook already there.
+  final dest = await newDbPath();
   await File(path).copy(dest);
   return dest;
 }

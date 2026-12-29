@@ -62,15 +62,11 @@ class _AppRootState extends State<AppRoot> {
       return;
     }
     try {
-      final db = DivemateDb.open(path);
-      if (!db.looksValid) {
-        db.close();
-        _error = DbLoadError.invalid;
-      } else {
-        _db = db;
-        if (!isWeb) _maybeBackup(); // no Drive backup on web
-        _startSync();
-      }
+      _db = DivemateDb.open(path);
+      if (!isWeb) _maybeBackup(); // no Drive backup on web
+      _startSync();
+    } on InvalidLogbook {
+      _error = DbLoadError.invalid;
     } catch (e) {
       _error = DbLoadError.openFailed;
       _errorDetail = '$e';
@@ -96,35 +92,44 @@ class _AppRootState extends State<AppRoot> {
 
   // Drive backup: immediate copy on startup (silent) and, if automatic
   // backup is on, (re)schedules the periodic background task.
-  void _maybeBackup() {
-    DriveBackupService().backupIfNeeded(widget.settings);
-    if (widget.settings.autoBackup) {
-      registerAutoBackup(wifiOnly: widget.settings.backupWifiOnly);
+  Future<void> _maybeBackup() async {
+    final s = widget.settings;
+    try {
+      if (s.autoBackup) await registerAutoBackup(wifiOnly: s.backupWifiOnly);
+      await DriveBackupService().backupIfNeeded(s);
+    } catch (e) {
+      // Not asked for by the user, and retried on the next start or by the
+      // periodic task: e.g. opening the app with no network isn't an error.
+      debugPrint('Startup backup: $e');
     }
   }
 
   // Cross-device sync: attach the controller to this DB and sync
   // (also after reload/restore: a local change gets uploaded).
   void _startSync() {
-    syncController.attach(
+    syncController.attach(SyncHost(
       settings: widget.settings,
       db: () => _db,
-      replace: _replaceFromSync,
+      replace: _replaceContent,
       canAutoReplace: () => mounted && !Navigator.of(context).canPop(),
-    );
+    ));
     Future.microtask(() => syncController.sync(auto: true));
   }
 
-  // Replaces the active DB with the version downloaded from Drive (close,
-  // write, reopen). Goes back to the main screen: open ones use the old DB.
-  Future<void> _replaceFromSync(List<int> bytes) async {
+  // Replaces the content of the active DB with [bytes], downloaded from Drive
+  // (sync or restore): close, write, reopen. Goes back to the main screen: open
+  // ones use the old DB. On failure the old logbook is reopened, and it throws.
+  Future<void> _replaceContent(List<int> bytes) async {
     final path = widget.settings.dbPath;
     if (path == null) return;
     if (mounted) Navigator.of(context).popUntil((r) => r.isFirst);
     _db?.close();
     _db = null;
-    await writeDbFile(path, bytes);
-    _tryOpen(path);
+    try {
+      await replaceLogbookFile(path, bytes);
+    } finally {
+      if (mounted) _tryOpen(path);
+    }
   }
 
   @override
@@ -161,7 +166,7 @@ class _AppRootState extends State<AppRoot> {
         _forceLoad = true;
         _tryOpen(null);
       },
-      onReloadDb: () => _tryOpen(widget.settings.dbPath),
+      onReplaceContent: _replaceContent,
       onReplaceDb: _replaceDb,
     );
   }
@@ -172,6 +177,9 @@ class _AppRootState extends State<AppRoot> {
     final dest = '${docs.path}/logbook-${DateTime.now().millisecondsSinceEpoch}.ddb';
     await File(src).copy(dest);
     await widget.settings.setDbPath(dest);
+    // Another logbook: with sync on, ask which one to keep instead of uploading
+    // it over Drive's as if it were an edit.
+    await widget.settings.setSyncBase(null, null);
     _tryOpen(dest);
   }
 }

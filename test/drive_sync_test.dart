@@ -1,0 +1,276 @@
+// Backup, restore and sync against an in-memory Drive: what reaches Drive,
+// what replaces the logbook, and what happens when something fails.
+import 'dart:ffi';
+import 'dart:io';
+
+import 'package:archive/archive.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:pandive/core/db/divemate_db.dart';
+import 'package:pandive/core/services/backup_util.dart';
+import 'package:pandive/core/services/drive_backup.dart';
+import 'package:pandive/core/services/sync_controller.dart';
+import 'package:pandive/core/settings/settings.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:sqlite3/open.dart';
+import 'package:sqlite3/sqlite3.dart';
+
+import 'fake_drive.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  late Directory tmp;
+  late String path;
+  late Settings settings;
+  late FakeDrive fake;
+  late DriveBackupService svc;
+  late DivemateDb db;
+
+  setUp(() async {
+    open.overrideFor(
+        OperatingSystem.linux, () => DynamicLibrary.open('libsqlite3.so.0'));
+    tmp = Directory.systemTemp.createTempSync('pandive_drive');
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(
+            const MethodChannel('plugins.flutter.io/path_provider'),
+            (_) async => tmp.path);
+    path = '${tmp.path}/logbook.ddb';
+    DivemateDb.createEmpty(path).close();
+    db = DivemateDb.open(path);
+    db.createDive(dateTime: DateTime(2024, 1, 1, 10), place: 'Mine');
+    SharedPreferences.setMockInitialValues({});
+    settings = await Settings.load();
+    await settings.setDbPath(path);
+    await settings.setSyncEnabled(true);
+    fake = FakeDrive();
+    svc = DriveBackupService.withApi(fake.api);
+  });
+  tearDown(() {
+    db.close();
+    tmp.deleteSync(recursive: true);
+  });
+
+  /// Content of another logbook with one dive at [place].
+  List<int> logbook(String place) {
+    final p = '${tmp.path}/other.ddb';
+    final other = DivemateDb.createEmpty(p)
+      ..createDive(dateTime: DateTime(2024, 2, 2, 10), place: place)
+      ..close();
+    expect(other, isNotNull);
+    final bytes = File(p).readAsBytesSync();
+    File(p).deleteSync();
+    return bytes;
+  }
+
+  SyncController controller({bool Function()? canAutoReplace}) {
+    final c = SyncController(svc);
+    c.attach(SyncHost(
+      settings: settings,
+      db: () => db,
+      replace: (bytes) async {
+        db.close();
+        try {
+          await replaceLogbookFile(path, bytes);
+        } finally {
+          db = DivemateDb.open(path);
+        }
+      },
+      canAutoReplace: canAutoReplace ?? () => true,
+    ));
+    addTearDown(c.dispose);
+    return c;
+  }
+
+  List<String?> places() => [for (final d in db.listDives()) d.place];
+
+  group('replaceLogbookFile', () {
+    test('a file that is not a logbook leaves the current one alone', () async {
+      db.close();
+      await expectLater(replaceLogbookFile(path, [1, 2, 3, 4]),
+          throwsA(isA<InvalidLogbook>()));
+      db = DivemateDb.open(path);
+      expect(places(), ['Mine']);
+      expect(File('$path.new').existsSync(), isFalse);
+    });
+
+    test('a locked logbook is not reported as an invalid one', () {
+      final other = sqlite3.open(path)..execute('BEGIN EXCLUSIVE');
+      addTearDown(other.dispose);
+      expect(() => checkLogbookFile(path), throwsA(isA<SqliteException>()));
+    });
+
+    test('opening a file that is not a logbook does not modify it', () {
+      final f = File('${tmp.path}/notes.txt')..writeAsStringSync('hello' * 200);
+      expect(() => DivemateDb.open(f.path), throwsA(isA<InvalidLogbook>()));
+      expect(f.readAsStringSync(), 'hello' * 200);
+    });
+  });
+
+  group('backup', () {
+    test('uploads latest and a dated copy, and lists them back', () async {
+      await svc.backupNow(settings);
+      final list = await svc.listBackups();
+      expect(list, hasLength(2));
+      expect(list.first.isLatest, isTrue);
+      final bytes = await svc.downloadBackup(list.first.id);
+      db.close();
+      await replaceLogbookFile(path, bytes);
+      db = DivemateDb.open(path);
+      expect(places(), ['Mine']);
+    });
+
+    test('only backs up again if the logbook changed', () async {
+      expect(await svc.backupIfChanged(settings), isTrue);
+      expect(await svc.backupIfChanged(settings), isFalse);
+      db.createDive(dateTime: DateTime(2024, 1, 2, 10));
+      expect(await svc.backupIfChanged(settings), isTrue);
+    });
+
+    test('a network failure is thrown, not reported as an empty list', () async {
+      fake.failure = const SocketException('down');
+      await expectLater(svc.listBackups(), throwsA(isA<SocketException>()));
+      await expectLater(svc.backupNow(settings), throwsA(isA<SocketException>()));
+    });
+  });
+
+  group('sync', () {
+    test('first device uploads; an edit uploads again', () async {
+      final c = controller();
+      await c.sync();
+      expect(c.status, SyncStatus.synced);
+      final first = fake.named(syncFileName)!.bytes;
+      db.createDive(dateTime: DateTime(2024, 1, 2, 10));
+      await c.sync();
+      expect(c.status, SyncStatus.synced);
+      expect(fake.named(syncFileName)!.bytes, isNot(first));
+    });
+
+    test('changes only on Drive are downloaded', () async {
+      final c = controller();
+      await c.sync();
+      fake.named(syncFileName)!.bytes = GZipEncoder().encodeBytes(logbook('Theirs'));
+      await c.sync();
+      expect(c.status, SyncStatus.synced);
+      expect(places(), ['Theirs']);
+    });
+
+    test('with a screen open on top, the download waits', () async {
+      final c = controller(canAutoReplace: () => false);
+      await c.sync();
+      fake.named(syncFileName)!.bytes = GZipEncoder().encodeBytes(logbook('Theirs'));
+      await c.sync();
+      expect(c.status, SyncStatus.pendingRemote);
+      expect(places(), ['Mine']);
+    });
+
+    for (final keepLocal in [true, false]) {
+      test('divergence keeping ${keepLocal ? 'mine' : 'theirs'} saves the other',
+          () async {
+        final c = controller();
+        await c.sync();
+        fake.named(syncFileName)!.bytes =
+            GZipEncoder().encodeBytes(logbook('Theirs'));
+        db.updateDive(db.listDives().single.id, {'Comments': 'edited'});
+        await c.sync();
+        expect(c.status, SyncStatus.diverged);
+        expect(places(), ['Mine']);
+
+        await c.resolve(keepLocal: keepLocal);
+        expect(c.status, SyncStatus.synced);
+        expect(places(), [keepLocal ? 'Mine' : 'Theirs']);
+        final discarded =
+            fake.files.singleWhere((f) => isPrunableBackup(f.name));
+        db.close();
+        await replaceLogbookFile(path, maybeGunzip(discarded.bytes));
+        db = DivemateDb.open(path);
+        expect(places(), [keepLocal ? 'Theirs' : 'Mine']);
+      });
+    }
+
+    test('a broken file on Drive does not replace the logbook', () async {
+      final c = controller();
+      await c.sync();
+      fake.named(syncFileName)!.bytes = GZipEncoder().encodeBytes([1, 2, 3]);
+      await c.sync();
+      expect(c.status, SyncStatus.error);
+      expect(c.lastError, isNotNull);
+      expect(places(), ['Mine']);
+    });
+
+    /// Runs [f] when the content of [name] is requested.
+    void onDownload(String name, void Function() f) {
+      fake.onRequest = (r) async {
+        if (r.method == 'GET' &&
+            r.url.pathSegments.last == fake.named(name)?.id) {
+          f();
+        }
+      };
+    }
+
+    test('an edit made while downloading is not overwritten', () async {
+      final c = controller();
+      await c.sync();
+      fake.named(syncFileName)!.bytes = GZipEncoder().encodeBytes(logbook('Theirs'));
+      onDownload(syncFileName,
+          () => db.createDive(dateTime: DateTime(2024, 1, 3, 10), place: 'New'));
+      await c.sync();
+      expect(c.status, SyncStatus.diverged);
+      expect(places(), containsAll(['Mine', 'New']));
+    });
+
+    test('a screen opened while downloading is not closed', () async {
+      var free = true;
+      final c = controller(canAutoReplace: () => free);
+      await c.sync();
+      fake.named(syncFileName)!.bytes = GZipEncoder().encodeBytes(logbook('Theirs'));
+      onDownload(syncFileName, () => free = false);
+      await c.sync();
+      expect(c.status, SyncStatus.pendingRemote);
+      expect(places(), ['Mine']);
+    });
+
+    test('failing to download the documents is not a divergence', () async {
+      final c = controller();
+      await c.sync();
+      fake.named(syncFileName)!.bytes = GZipEncoder().encodeBytes(logbook('Theirs'));
+      final zip = ZipEncoder().encode(Archive()..addFile(ArchiveFile('a.jpg', 1, [7])));
+      fake.put(documentsBackupName, zip);
+      onDownload(documentsBackupName, () => throw const SocketException('down'));
+      await c.sync();
+      expect(c.status, SyncStatus.offline);
+      expect(places(), ['Mine']);
+
+      fake.onRequest = null;
+      await c.sync();
+      expect(c.status, SyncStatus.synced);
+      expect(places(), ['Theirs']);
+      expect(File('${tmp.path}/documents/a.jpg').existsSync(), isTrue);
+    });
+
+    test('offline, signed out and other errors are told apart', () async {
+      final c = controller();
+      fake.failure = const SocketException('down');
+      await c.sync();
+      expect(c.status, SyncStatus.offline);
+      fake.failure = const DriveNoSession();
+      await c.sync();
+      expect(c.status, SyncStatus.signedOut);
+      expect(c.needsReconnect, isTrue);
+      fake.failure = StateError('bug');
+      await c.sync();
+      expect(c.status, SyncStatus.error);
+    });
+
+    test('two triggers at once run a single pass', () async {
+      var uploads = 0;
+      fake.onRequest = (r) async {
+        if (r.url.path.startsWith('/upload/') && r.body.contains(syncFileName)) {
+          uploads++;
+        }
+      };
+      final c = controller();
+      await Future.wait([c.sync(auto: true), c.sync(auto: true)]);
+      expect(uploads, 1);
+    });
+  });
+}
