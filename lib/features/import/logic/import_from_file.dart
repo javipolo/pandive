@@ -60,8 +60,7 @@ typedef FileImport = Future<void> Function(
 /// Lets the user pick a file and imports it with [import].
 Future<void> pickAndImport(
     BuildContext context, DivemateDb db, FileImport import) async {
-  final res = await FilePicker.platform.pickFiles(withData: false);
-  final path = res?.files.single.path;
+  final path = (await FilePicker.pickFile())?.path;
   if (path != null && context.mounted) await import(context, db, path);
 }
 

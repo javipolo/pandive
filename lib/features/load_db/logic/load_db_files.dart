@@ -15,14 +15,11 @@ import 'package:pandive/core/storage/logbook_path.dart';
 /// the copy's path, or null if cancelled. Throws [InvalidLogbook] if it isn't a
 /// logbook, leaving the current one alone.
 Future<String?> pickDdbCopy() async {
-  final res = await FilePicker.platform.pickFiles(withData: isWeb);
-  if (res == null) return null;
-  final file = res.files.single;
+  final file = await FilePicker.pickFile();
+  if (file == null) return null;
   if (isWeb) {
-    final bytes = file.bytes;
-    if (bytes == null) return null;
     final dest = await newDbPath();
-    await replaceLogbookFile(dest, bytes);
+    await replaceLogbookFile(dest, await file.readAsBytes());
     return dest;
   }
   final path = file.path;
@@ -37,13 +34,8 @@ Future<String?> pickDdbCopy() async {
 /// Lets the user pick a text file (e.g. a .ssrf) and returns its content,
 /// or null if cancelled.
 Future<String?> pickTextFile() async {
-  final res = await FilePicker.platform.pickFiles(withData: isWeb);
-  if (res == null) return null;
-  final file = res.files.single;
-  if (isWeb) {
-    final bytes = file.bytes;
-    return bytes == null ? null : utf8.decode(bytes, allowMalformed: true);
-  }
-  final path = file.path;
-  return path == null ? null : File(path).readAsString();
+  final file = await FilePicker.pickFile();
+  return file == null
+      ? null
+      : utf8.decode(await file.readAsBytes(), allowMalformed: true);
 }

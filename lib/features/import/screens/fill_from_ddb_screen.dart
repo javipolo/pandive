@@ -20,10 +20,7 @@ Future<void> openFillFromDdb(BuildContext context, DivemateDb db,
   final nav = Navigator.of(context);
   final t = AppLocalizations.of(context);
   var path = sourcePath;
-  if (path == null) {
-    final res = await FilePicker.platform.pickFiles(withData: false);
-    path = res?.files.single.path;
-  }
+  path ??= (await FilePicker.pickFile())?.path;
   if (path == null || !context.mounted) return;
   final ({List<Dive> dives, Map<int, DiveMatch> matches})? r;
   try {

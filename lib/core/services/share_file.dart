@@ -25,13 +25,13 @@ Future<void> shareOrSaveFile(File file, {String? text}) async {
   }
   final messenger = appMessengerKey.currentState;
   final t = messenger == null ? null : AppLocalizations.of(messenger.context);
-  final dest = await FilePicker.platform.saveFile(
+  final dest = await FilePicker.saveFile(
     dialogTitle: t?.saveAs,
     fileName: file.uri.pathSegments.last,
+    bytes: await file.readAsBytes(),
   );
   if (dest == null) return; // cancelled
-  await file.copy(dest);
   if (t != null) {
-    messenger!.showSnackBar(SnackBar(content: Text(t.savedTo(dest))));
+    messenger!.showSnackBar(SnackBar(content: Text(t.savedTo(dest.toFilePath()))));
   }
 }

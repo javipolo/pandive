@@ -71,9 +71,9 @@ Future<Uint8List?> _fromPicker(ImageSource source) async {
 }
 
 Future<Uint8List?> _fromPdf(BuildContext context) async {
-  final res = await FilePicker.platform
-      .pickFiles(type: FileType.custom, allowedExtensions: ['pdf']);
-  final path = res?.files.single.path;
+  final file = await FilePicker.pickFile(
+      type: FileType.custom, allowedExtensions: ['pdf']);
+  final path = file?.path;
   if (path == null) return null;
   final doc = await PdfDocument.openFile(path);
   try {
