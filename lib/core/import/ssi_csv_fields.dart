@@ -127,7 +127,7 @@ double? parseSsiMinutes(String raw) {
       (mm != null ? int.parse(mm[1]!) : 0);
 }
 
-/// "21 m (69 ft)", "69 ft (21 m)", "21,5 m" -> metros.
+/// "21 m (69 ft)", "69 ft (21 m)", "21,5 m" -> metres.
 double? parseSsiDepth(String raw) {
   final s = raw.toLowerCase().replaceAll(',', '.');
   final m = RegExp(r'(\d+(?:\.\d+)?)\s*m\b').firstMatch(s);

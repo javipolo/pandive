@@ -15,8 +15,6 @@ import 'package:pandive/features/dives/logic/apply_dive_type.dart';
 import 'package:pandive/features/dives/widgets/choice_sheet.dart';
 import 'package:pandive/l10n/app_localizations.dart';
 
-const _none = -1; // "no dive type" / "new tag" in the pickers
-
 /// Sets a dive type on all [diveIds] (adding its cylinders as the editor
 /// does: empty cylinders are replaced, filled ones of the same kind kept) or
 /// clears it (cylinders untouched).
@@ -26,10 +24,11 @@ Future<bool> runBulkDiveType(
   final t = AppLocalizations.of(context);
   final messenger = ScaffoldMessenger.of(context);
   final types = db.listDiveTypes();
-  final pick = await showChoiceSheet<int>(context, t.bulkDiveType, [
-    Choice(Icons.block, t.bulkNoDiveType, _none),
+  final pick = await showChoiceSheet<({DiveType? type})>(
+      context, t.bulkDiveType, [
+    Choice(Icons.block, t.bulkNoDiveType, (type: null)),
     for (final d in types)
-      Choice(Icons.scuba_diving, d.name, d.id,
+      Choice(Icons.scuba_diving, d.name, (type: d),
           subtitle: d.tanks.isEmpty
               ? null
               : d.tanks
@@ -37,7 +36,7 @@ Future<bool> runBulkDiveType(
                   .join(' + ')),
   ]);
   if (pick == null || !context.mounted) return false;
-  final type = pick == _none ? null : types.firstWhere((d) => d.id == pick);
+  final type = pick.type;
   if (type != null &&
       type.tanks.isNotEmpty &&
       !await confirmDialog(
@@ -83,22 +82,14 @@ Future<bool> runBulkAddTag(
   final t = AppLocalizations.of(context);
   final messenger = ScaffoldMessenger.of(context);
   final tags = db.listTags();
-  final pick = await showChoiceSheet<int>(context, t.bulkAddTag, [
-    Choice(Icons.add, t.newTag, _none),
-    for (final tag in tags) Choice(Icons.label_outline, tag.name, tag.id),
+  final pick = await showChoiceSheet<({Tag? tag})>(context, t.bulkAddTag, [
+    Choice(Icons.add, t.newTag, (tag: null)),
+    for (final tag in tags) Choice(Icons.label_outline, tag.name, (tag: tag)),
   ]);
   if (pick == null || !context.mounted) return false;
-  String name;
-  int tagId;
-  if (pick == _none) {
-    final n = (await nameDialog(context, t.newTag))?.trim();
-    if (n == null || n.isEmpty) return false;
-    name = n;
-    tagId = db.findOrCreateTag(n);
-  } else {
-    tagId = pick;
-    name = tags.firstWhere((x) => x.id == pick).name;
-  }
+  final name = pick.tag?.name ?? (await nameDialog(context, t.newTag))?.trim();
+  if (name == null || name.isEmpty) return false;
+  final tagId = pick.tag?.id ?? db.findOrCreateTag(name);
   final n = db.inTransaction(() => db.addTagToDives(tagId, diveIds));
   bumpDataRevision();
   messenger.showSnackBar(SnackBar(content: Text(t.bulkTagAdded(name, n))));

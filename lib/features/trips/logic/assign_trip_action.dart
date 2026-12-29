@@ -16,13 +16,13 @@ Future<bool> runAssignToTrip(
   final messenger = ScaffoldMessenger.of(context);
   final trips = db.listTrips();
 
-  final choice = await showDialog<int>(
+  final pick = await showDialog<({int? tripId})>( // null ID = a new one
     context: context,
     builder: (ctx) => SimpleDialog(
       title: Text(t.assignToTrip),
       children: [
         SimpleDialogOption(
-          onPressed: () => Navigator.pop(ctx, -1),
+          onPressed: () => Navigator.pop(ctx, (tripId: null)),
           child: Row(children: [
             const Icon(Icons.add),
             const SizedBox(width: 12),
@@ -31,16 +31,16 @@ Future<bool> runAssignToTrip(
         ),
         for (final tr in trips)
           SimpleDialogOption(
-            onPressed: () => Navigator.pop(ctx, tr.id),
+            onPressed: () => Navigator.pop(ctx, (tripId: tr.id)),
             child: Text(tr.name),
           ),
       ],
     ),
   );
-  if (choice == null) return false;
+  if (pick == null) return false;
 
-  int tripId = choice;
-  if (choice == -1) {
+  var tripId = pick.tripId;
+  if (tripId == null) {
     if (!context.mounted) return false;
     final name = await nameDialog(context, t.newTrip);
     if (name == null || name.isEmpty) return false;

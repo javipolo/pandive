@@ -12,7 +12,7 @@ class StarRating extends StatelessWidget {
     super.key,
     required this.value,
     required this.onChanged,
-    this.label = 'Valoración',
+    required this.label,
   });
 
   @override

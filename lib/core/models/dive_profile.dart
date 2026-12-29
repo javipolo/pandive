@@ -4,7 +4,7 @@ library;
 class DiveProfile {
   final int intervalSeconds;
   final List<double> timesMinutes;
-  final List<double> depths; // metros
+  final List<double> depths; // metres
   final List<double?> temps; // °C, null where there is no sample
   final List<double> ceiling; // deco ceiling (m), 0 if none (aligned)
   final List<int?> ndl; // no-deco min (null in deco)

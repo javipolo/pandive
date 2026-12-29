@@ -24,7 +24,7 @@ class SsiDive {
   final String? site;
   final String? country;
   final double? minutes;
-  final double? depth; // metros
+  final double? depth; // metres
   final List<String> buddies;
   final List<String> tags; // specialties, centre, unusual activity/type
   final String? computer;

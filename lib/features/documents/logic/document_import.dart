@@ -1,7 +1,7 @@
 /// Import a document image: choose the source (camera / gallery / PDF),
 /// (if PDF, render the chosen page), crop with our screen and
 /// save as JPG. Returns the saved file name, or null if
-/// cancela.
+/// cancels.
 library;
 
 import 'dart:typed_data';

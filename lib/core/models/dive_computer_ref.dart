@@ -3,7 +3,7 @@ library;
 
 class DiveComputerRef {
   final String address; // MAC BLE
-  final String name; // nombre anunciado
+  final String name; // advertised name
   final String? vendor;
   final String? product;
 

@@ -63,7 +63,7 @@ void _createSchema(CommonDatabase db) {
   final now = _nowStamp();
   db.execute(
     'INSERT INTO Personal (ID, FirstName, UUID, Updated) VALUES (1, ?, ?, ?)',
-    ['Buceador', _uuid(), now],
+    ['Diver', _uuid(), now],
   );
   db.execute(
     'INSERT INTO DBInfo (PrgName, DBVersion, UUID, Updated) VALUES (?, ?, ?, ?)',

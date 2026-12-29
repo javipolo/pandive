@@ -29,7 +29,7 @@ Future<void> shareOrSaveFile(File file, {String? text}) async {
     dialogTitle: t?.saveAs,
     fileName: file.uri.pathSegments.last,
   );
-  if (dest == null) return; // cancelado
+  if (dest == null) return; // cancelled
   await file.copy(dest);
   if (t != null) {
     messenger!.showSnackBar(SnackBar(content: Text(t.savedTo(dest))));

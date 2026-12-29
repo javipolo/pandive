@@ -4,11 +4,11 @@ library;
 enum TankMaterial { aluminium, steel }
 
 class Cylinder {
-  final double? size; // litros
+  final double? size; // litres
   final double? pressureStart; // bar
   final double? pressureEnd; // bar
   final double? o2; // % oxygen
-  final double? he; // % helio
+  final double? he; // % helium
   final String? name;
   final TankMaterial? material;
 
