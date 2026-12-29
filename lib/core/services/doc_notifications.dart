@@ -87,8 +87,8 @@ Future<void> syncDocNotifications(DivemateDb db, AppLocalizations t) async {
   for (final d in docs) {
     final e = d.expiryDate!;
     for (var k = 0; k < _offsets.length; k++) {
-      final when = tz.TZDateTime(tz.local, e.year, e.month, e.day, 21)
-          .subtract(Duration(days: _offsets[k]));
+      final when = tz.TZDateTime(
+          tz.local, e.year, e.month, e.day - _offsets[k], 21);
       if (!when.isAfter(now)) continue;
       await _plugin.zonedSchedule(
         id: d.id * 10 + k,

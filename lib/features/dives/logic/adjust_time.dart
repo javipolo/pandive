@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/core/models/models.dart';
 import 'package:pandive/core/widgets/confirm_dialog.dart';
+import 'package:pandive/core/wall_clock.dart';
 import 'package:pandive/l10n/app_localizations.dart';
 
 Future<bool> adjustDivesTime(
@@ -37,13 +38,14 @@ Future<bool> adjustDivesTime(
       initialTime: TimeOfDay.fromDateTime(orig),
       helpText: help);
   if (time == null) return false;
-  final delta =
-      DateTime(date.year, date.month, date.day, time.hour, time.minute)
-          .difference(orig);
+  final delta = clockDifference(orig,
+      DateTime(date.year, date.month, date.day, time.hour, time.minute));
   if (delta == Duration.zero) return false;
-  for (final d in dives) {
-    if (d.date != null) db.setDiveDateTime(d.id, d.date!.add(delta));
-  }
-  db.autoRenumber();
+  db.inTransaction(() {
+    for (final d in withDate) {
+      db.setDiveDateTime(d.id, moveClock(d.date!, delta));
+    }
+    db.autoRenumber();
+  });
   return true;
 }

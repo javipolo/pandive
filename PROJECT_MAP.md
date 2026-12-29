@@ -91,6 +91,7 @@ with `screens/` and, if needed, `widgets/`).
 - `lib/core/db/db_documents.dart` -> documents (PandiveDocument): metadata CRUD (image on disk)
 - `lib/core/gas_consumption.dart` -> computeRmv (l/min) and computeSac (bar/min) from cylinder pressures
 - `lib/core/surface_interval.dart` -> surface interval basics: parseSurfint / formatSurfint ("H:MM") and gapMinutes (end of previous dive -> start)
+- `lib/core/wall_clock.dart` -> date arithmetic without time zones (clockDifference, moveClock, calendarDays): summer time doesn't shift dives or expiries
 - `lib/core/export/subsurface_export.dart` -> generates the Subsurface XML (.ssrf)
 - `lib/core/export/ddb_export.dart` -> builds shared .ddb files: buildTempDdb, copyDives (chunked), fileNameSafe; used by trip and selection export
 - `lib/core/import/subsurface_import.dart` -> imports the Subsurface XML (.xml/.ssrf) into the logbook; hands UDDF documents to uddf_import

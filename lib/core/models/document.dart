@@ -2,6 +2,8 @@
 /// metadata (title, notes, expiry). Row of `PandiveDocument`.
 library;
 
+import 'package:pandive/core/wall_clock.dart';
+
 enum DocStatus { none, valid, soon, expired }
 
 class DiveDoc {
@@ -28,9 +30,7 @@ class DiveDoc {
   /// Status relative to [now]: valid / due soon (≤30 days) / expired.
   DocStatus status(DateTime now) {
     if (!expires || expiryDate == null) return DocStatus.none;
-    final today = DateTime(now.year, now.month, now.day);
-    final exp = DateTime(expiryDate!.year, expiryDate!.month, expiryDate!.day);
-    final days = exp.difference(today).inDays;
+    final days = calendarDays(now, expiryDate!);
     if (days < 0) return DocStatus.expired;
     if (days <= 30) return DocStatus.soon;
     return DocStatus.valid;
