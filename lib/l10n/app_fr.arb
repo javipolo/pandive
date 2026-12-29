@@ -539,5 +539,8 @@
   "everyMinutes": "Toutes les {minutes} min",
   "deleteNamedConfirm": "Supprimer « {name} » ? Cette action est irréversible.",
   "nameRequired": "Le nom est obligatoire",
-  "exportFailed": "Impossible d'exporter : {error}"
+  "exportFailed": "Impossible d'exporter : {error}",
+  "debugSyncConfirm": "Le prochain téléchargement commencera après la plongée n° {number}. Les suivantes seront supprimées.",
+  "debugSyncConfirmNoFingerprint": "La plongée n° {number} ne vient pas d'un ordinateur de plongée : le prochain téléchargement sera complet. Les suivantes seront supprimées.",
+  "searchFailed": "Recherche impossible. Vérifiez votre connexion."
 }

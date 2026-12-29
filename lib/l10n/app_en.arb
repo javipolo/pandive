@@ -1037,5 +1037,10 @@
   "@deleteNamedConfirm": {"placeholders": {"name": {"type": "String"}}},
   "nameRequired": "A name is required",
   "exportFailed": "Couldn't export: {error}",
-  "@exportFailed": {"placeholders": {"error": {"type": "String"}}}
+  "@exportFailed": {"placeholders": {"error": {"type": "String"}}},
+  "debugSyncConfirm": "The next download will start after dive #{number}. Later dives will be deleted.",
+  "@debugSyncConfirm": {"placeholders": {"number": {"type": "String"}}},
+  "debugSyncConfirmNoFingerprint": "Dive #{number} didn't come from a dive computer, so the next download will be a full one. Later dives will be deleted.",
+  "@debugSyncConfirmNoFingerprint": {"placeholders": {"number": {"type": "String"}}},
+  "searchFailed": "Couldn't search. Check your connection."
 }

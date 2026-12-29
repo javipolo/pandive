@@ -539,5 +539,8 @@
   "everyMinutes": "Cada {minutes} min",
   "deleteNamedConfirm": "Vols esborrar \"{name}\"? Això no es pot desfer.",
   "nameRequired": "El nom és obligatori",
-  "exportFailed": "No s'ha pogut exportar: {error}"
+  "exportFailed": "No s'ha pogut exportar: {error}",
+  "debugSyncConfirm": "La propera baixada començarà després de la immersió núm. {number}. Les posteriors s'esborraran.",
+  "debugSyncConfirmNoFingerprint": "La immersió núm. {number} no ve d'un ordinador de busseig, així que la propera baixada serà completa. Les posteriors s'esborraran.",
+  "searchFailed": "No s'ha pogut cercar. Comprova la connexió."
 }

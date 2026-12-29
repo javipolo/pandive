@@ -539,5 +539,8 @@
   "everyMinutes": "{minutes} min-ro",
   "deleteNamedConfirm": "\"{name}\" ezabatu? Ezin da desegin.",
   "nameRequired": "Izena beharrezkoa da",
-  "exportFailed": "Ezin izan da esportatu: {error}"
+  "exportFailed": "Ezin izan da esportatu: {error}",
+  "debugSyncConfirm": "Hurrengo deskarga {number}. murgilketaren ondoren hasiko da. Ondorengoak ezabatuko dira.",
+  "debugSyncConfirmNoFingerprint": "{number}. murgilketa ez dator murgilketa-ordenagailu batetik; beraz, hurrengo deskarga osoa izango da. Ondorengoak ezabatuko dira.",
+  "searchFailed": "Ezin izan da bilatu. Egiaztatu konexioa."
 }

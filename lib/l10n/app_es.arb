@@ -539,5 +539,8 @@
   "everyMinutes": "Cada {minutes} min",
   "deleteNamedConfirm": "¿Eliminar \"{name}\"? No se puede deshacer.",
   "nameRequired": "El nombre es obligatorio",
-  "exportFailed": "No se pudo exportar: {error}"
+  "exportFailed": "No se pudo exportar: {error}",
+  "debugSyncConfirm": "La próxima descarga empezará después de la inmersión nº {number}. Las posteriores se borrarán.",
+  "debugSyncConfirmNoFingerprint": "La inmersión nº {number} no viene de un ordenador de buceo, así que la próxima descarga será completa. Las posteriores se borrarán.",
+  "searchFailed": "No se pudo buscar. Comprueba tu conexión."
 }

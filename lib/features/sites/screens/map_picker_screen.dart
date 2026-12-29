@@ -2,15 +2,13 @@
 /// centre. "My location" button (GPS) and search by name (Nominatim geocoding).
 library;
 
-import 'dart:convert';
-
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:geolocator/geolocator.dart';
-import 'package:http/http.dart' as http;
 import 'package:latlong2/latlong.dart';
 
 import 'package:pandive/core/widgets/site_map.dart';
+import 'package:pandive/features/sites/logic/find_place.dart';
 import 'package:pandive/l10n/app_localizations.dart';
 
 Future<LatLng?> pickLocation(BuildContext context, LatLng? initial) =>
@@ -38,22 +36,31 @@ class _MapPickerScreenState extends State<MapPickerScreen> {
 
   Future<void> _myLocation() async {
     final messenger = ScaffoldMessenger.of(context);
-    final t = AppLocalizations.of(context);
+    final denied = AppLocalizations.of(context).locationDenied;
     try {
-      if (!await Geolocator.isLocationServiceEnabled()) throw 'off';
-      var perm = await Geolocator.checkPermission();
-      if (perm == LocationPermission.denied) {
-        perm = await Geolocator.requestPermission();
-      }
-      if (perm == LocationPermission.denied ||
-          perm == LocationPermission.deniedForever) {
-        throw 'denied';
-      }
-      final pos = await Geolocator.getCurrentPosition();
-      _ctrl.move(LatLng(pos.latitude, pos.longitude), 15);
-    } catch (_) {
-      messenger.showSnackBar(SnackBar(content: Text(t.locationDenied)));
+      final pos = await _position();
+      if (pos != null) return _show(LatLng(pos.latitude, pos.longitude), 15);
+    } catch (e) {
+      debugPrint('Location: $e'); // no fix, or it went off meanwhile
     }
+    messenger.showSnackBar(SnackBar(content: Text(denied)));
+  }
+
+  // Null: location is off or not allowed.
+  Future<Position?> _position() async {
+    if (!await Geolocator.isLocationServiceEnabled()) return null;
+    var perm = await Geolocator.checkPermission();
+    if (perm == LocationPermission.denied) {
+      perm = await Geolocator.requestPermission();
+    }
+    return perm == LocationPermission.denied ||
+            perm == LocationPermission.deniedForever
+        ? null
+        : Geolocator.getCurrentPosition();
+  }
+
+  void _show(LatLng at, double zoom) {
+    if (mounted) _ctrl.move(at, zoom);
   }
 
   Future<void> _doSearch() async {
@@ -63,20 +70,15 @@ class _MapPickerScreenState extends State<MapPickerScreen> {
     final t = AppLocalizations.of(context);
     final focus = FocusScope.of(context);
     try {
-      final uri = Uri.parse('https://nominatim.openstreetmap.org/search'
-          '?format=json&limit=1&q=${Uri.encodeQueryComponent(q)}');
-      final res = await http
-          .get(uri, headers: {'User-Agent': 'Pandive/1.0 (dive logbook)'});
-      final list = res.statusCode == 200
-          ? jsonDecode(res.body) as List
-          : const [];
-      if (list.isEmpty) throw 'none';
-      final m = list.first as Map<String, dynamic>;
-      _ctrl.move(
-          LatLng(double.parse(m['lat']), double.parse(m['lon'])), 13);
-      focus.unfocus();
-    } catch (_) {
+      final found = await findPlace(q);
+      if (found != null) {
+        _show(found, 13);
+        return focus.unfocus();
+      }
       messenger.showSnackBar(SnackBar(content: Text(t.searchNoResults)));
+    } catch (e) {
+      debugPrint('Place search: $e');
+      messenger.showSnackBar(SnackBar(content: Text(t.searchFailed)));
     }
   }
 
