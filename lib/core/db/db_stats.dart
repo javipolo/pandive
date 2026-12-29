@@ -74,15 +74,17 @@ extension DivemateDbStats on DivemateDb {
     );
   }
 
-  /// What the profile says about the deco of each dive that had it (`Deco`
-  /// = 1), among those that satisfy [filter]. Only these are decoded, not the
-  /// whole logbook.
+  /// What the profile says about the deco of each dive that had it, among
+  /// those that satisfy [filter]. Only these are decoded, not the whole logbook.
   List<_DecoFigures> _decoFigures(String filter) {
-    final rows = _db.select('SELECT ID, Divedate, Entrytime, Place '
-        'FROM Logbook WHERE $filter AND Deco = 1');
+    // Dives downloaded before Deco was stored don't have it: see their profile.
+    final rows = _db.select('SELECT ID, Divedate, Entrytime, Place, Deco, '
+        'CASE WHEN Deco IS NULL THEN Profile4 END p4 '
+        'FROM Logbook WHERE $filter AND (Deco = 1 OR Deco IS NULL)');
     return [
       for (final r in rows)
-        _DecoFigures.of(r, diveProfile(r['ID'] as int)),
+        if ((r['Deco'] ?? _decoFlag(_str(r['p4']))) == 1)
+          _DecoFigures.of(r, diveProfile(r['ID'] as int)),
     ];
   }
 

@@ -1,10 +1,13 @@
 // The data layer on logbooks created by the test itself.
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/core/export/subsurface_export.dart';
 import 'package:pandive/core/import/subsurface_import.dart';
 import 'package:pandive/core/models/models.dart';
 import 'package:pandive/features/settings/logic/enrich_logbook.dart';
+import 'package:sqlite3/sqlite3.dart' show sqlite3;
 
 import 'temp_logbook.dart';
 
@@ -225,6 +228,49 @@ void main() {
     expect(p.ceiling, [0, 0, 6, 3, 0]);
     expect(p.tts, [null, null, 14, 999, null]);
     expect(p.ndl, [99, 0, null, null, 12]);
+  });
+
+  test('stats and records find the deco dive', () {
+    final w = tempLogbook();
+    for (final (day, tts) in const [(1, 5), (2, 20)]) {
+      w.importDownloaded(DownloadedDive(
+        fingerprint: '$day',
+        datetime: DateTime(2025, 1, day, 10),
+        samples: [
+          for (var i = 0; i < 5; i++)
+            DiveSample(i * 60000, 30, 18, ceiling: i < 3 ? 6 : 0, tts: tts),
+        ],
+      ));
+    }
+    expect(w.computeStats().decoDives, 2);
+    expect(w.computeStats().maxTts, 20);
+    expect(w.computeStats().maxCeiling, 6);
+    final r = w.personalRecords();
+    expect(r.highestTts!.value, 20);
+    expect(r.highestTts!.date, DateTime(2025, 1, 2, 10));
+    expect(r.longestCeiling!.value, 3);
+  });
+
+  test('dives downloaded before Deco was stored count too', () {
+    final dir = Directory.systemTemp.createTempSync('pandive_deco');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    final path = '${dir.path}/a.ddb';
+    DivemateDb.createEmpty(path)
+      ..importDownloaded(DownloadedDive(
+        fingerprint: 'x',
+        datetime: DateTime(2025, 1, 1, 10),
+        samples: const [
+          DiveSample(0, 30, 18, ceiling: 3, tts: 5),
+          DiveSample(60000, 0, 18, ndl: 9),
+        ],
+      ))
+      ..close();
+    sqlite3.open(path)
+      ..execute('UPDATE Logbook SET Deco = NULL')
+      ..dispose();
+    final db = DivemateDb.open(path);
+    addTearDown(db.close);
+    expect(db.computeStats().decoDives, 1);
   });
 
   test('enrich: empareja por fecha (±1h), copia el sitio y añade el buddy', () {

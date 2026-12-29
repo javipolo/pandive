@@ -41,6 +41,16 @@ String? _encodeProfile4(List<DiveSample> samples) {
   return b.toString();
 }
 
+/// Logbook.Deco for a dive with that [profile4]: 1 if there was a ceiling at any
+/// point, 0 if not, null if unknown (no deco data).
+int? _decoFlag(String? profile4) {
+  if (profile4 == null) return null;
+  for (var i = 0; i + 9 <= profile4.length; i += 9) {
+    if ((int.tryParse(profile4.substring(i + 6, i + 9)) ?? 0) > 0) return 1;
+  }
+  return 0;
+}
+
 /// Average depth of the samples under water, or null if there are none.
 double? _avgSampleDepth(List<DiveSample> samples) =>
     _avg([for (final s in samples) if (s.depth > 0) s.depth]);

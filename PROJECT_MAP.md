@@ -60,7 +60,7 @@ with `screens/` and, if needed, `widgets/`).
 - `lib/core/db/db_writes.dart` -> writes: edit and create dives
 - `lib/core/db/db_dive_draft.dart` -> save the dive editor's DiveDraft: create, or write only what changed
 - `lib/core/db/db_import.dart` -> import downloaded dives (dedupe, Profile4 deco, gas)
-- `lib/core/db/db_encode.dart` -> encode profiles to DiveMate format (Profile/Profile2/Profile4)
+- `lib/core/db/db_encode.dart` -> encode profiles to DiveMate format (Profile/Profile2/Profile4); _decoFlag (Logbook.Deco)
 - `lib/core/db/db_sync.dart` -> per-dive fingerprint + sync point (debug) +
   `sampleExtra`/`storeSampleExtra` (PandiveSampleExtra: ppo2/cns/pressure/rbt per sample)
 - `lib/core/db/db_copy.dart` -> copyDiveFrom: the one way to copy a dive between .ddb files (all data, site, port, buddies, cylinders, tags, optional profile with gas and sensors); copyPort

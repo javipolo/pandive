@@ -105,10 +105,17 @@ extension DivemateDbMerge on DivemateDb {
     final samples = _stitchProfiles(dives);
     if (samples.length < 2) return; // no profiles: nothing to store
     final (interval, prof, prof2) = _encodeProfile(samples);
+    final prof4 = _encodeProfile4(samples);
     _db.execute(
-      'UPDATE Logbook SET ProfileInt=?, Profile=?, Profile2=?, Profile4=? '
-      'WHERE ID=?',
-      [interval, prof, prof2, _encodeProfile4(samples), id],
+      'UPDATE Logbook SET ProfileInt=?, Profile=?, Profile2=?, Profile4=?, '
+      'Deco=? WHERE ID=?',
+      [
+        interval, prof, prof2, prof4,
+        // 1 if any of them had deco; null if none says.
+        [for (final d in dives) ?d.deco, ?_decoFlag(prof4)]
+            .fold<int?>(null, (a, b) => max(a ?? 0, b)),
+        id,
+      ],
     );
     _storeGasPerSample(id, samples);
     storeSampleExtra(id, samples);

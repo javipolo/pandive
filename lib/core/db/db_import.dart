@@ -70,13 +70,14 @@ extension DivemateDbImport on DivemateDb {
     _db.execute(
       'INSERT INTO Logbook (Number, Divedate, Entrytime, DiverID, UUID, Updated, '
       'Status, Depth, DepthAvg, Divetime, Watertemp, PandiveAvgTemp, Computer, '
-      'O2, ProfileInt, Profile, Profile2, Profile4) '
-      'VALUES (?,?,?,?,?,?,1,?,?,?,?,?,?,?,?,?,?,?)',
+      'O2, ProfileInt, Profile, Profile2, Profile4, Deco) '
+      'VALUES (?,?,?,?,?,?,1,?,?,?,?,?,?,?,?,?,?,?,?)',
       [
         nextDiveNumber(), date, time, owner, _uuid(), now,
         d.maxDepth, avgDepth,
         d.divetimeSec != null ? d.divetimeSec! / 60.0 : null,
         minTemp, avgTemp, computer, o2, interval, prof, prof2, prof4,
+        _decoFlag(prof4),
       ],
     );
     final id = _db.lastInsertRowId;

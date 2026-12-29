@@ -72,6 +72,7 @@ void main() {
     final p = db.diveProfile(id)!;
     expect(p.ndl.first, 50);
     expect(p.ceiling.last, 3);
+    expect(db.getDive(id)!.deco, 1);
     expect(p.tts.last, 6);
     expect(p.ppo2.first, 0.3);
     expect(p.ppo2.last, 0.6);
