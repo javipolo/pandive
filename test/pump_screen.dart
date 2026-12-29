@@ -19,7 +19,8 @@ Future<Settings> testSettings([Map<String, Object> values = const {}]) {
 
 /// Shows [screen] in English, in a phone-shaped window tall enough for the
 /// long menus.
-Future<void> pumpScreen(WidgetTester tester, Widget screen) async {
+Future<void> pumpScreen(WidgetTester tester, Widget screen,
+    {bool settle = true}) async {
   tester.view.physicalSize = const Size(500, 1600);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
@@ -29,7 +30,7 @@ Future<void> pumpScreen(WidgetTester tester, Widget screen) async {
     locale: const Locale('en'),
     home: screen,
   ));
-  await tester.pumpAndSettle();
+  if (settle) await tester.pumpAndSettle();
 }
 
 /// Taps the last [finder] match (the one on top, with a dialog open).

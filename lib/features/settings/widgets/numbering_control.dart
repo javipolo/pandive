@@ -2,11 +2,11 @@
 /// in the DB (the same on all synced devices).
 library;
 
-import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/core/services/data_revision.dart';
+import 'package:pandive/core/widgets/name_dialog.dart';
 import 'package:pandive/l10n/app_localizations.dart';
 
 class NumberingControl extends StatefulWidget {
@@ -33,28 +33,8 @@ class _NumberingControlState extends State<NumberingControl> {
 
   Future<void> _editFirst() async {
     final t = AppLocalizations.of(context);
-    final c = TextEditingController(text: '${db.firstNumber}');
-    final v = await showDialog<int>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(t.firstDiveNumber),
-        content: TextField(
-          controller: c,
-          autofocus: true,
-          keyboardType: TextInputType.number,
-          inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-          decoration: InputDecoration(helperText: t.firstDiveNumberHint),
-        ),
-        actions: [
-          TextButton(
-              onPressed: () => Navigator.pop(ctx), child: Text(t.cancel)),
-          FilledButton(
-              onPressed: () => Navigator.pop(ctx, int.tryParse(c.text)),
-              child: Text(t.save)),
-        ],
-      ),
-    );
-    c.dispose();
+    final v = await numberDialog(context, t.firstDiveNumber,
+        initial: db.firstNumber, helperText: t.firstDiveNumberHint);
     if (v == null || v == db.firstNumber || !mounted) return;
     _done(db.setFirstNumber(v));
   }

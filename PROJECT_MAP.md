@@ -137,7 +137,7 @@ with `screens/` and, if needed, `widgets/`).
 - `lib/core/widgets/multi_select.dart` -> MultiSelect mixin: selection mode of a list (start/toggle/all/clear)
 - `lib/core/widgets/rename_delete_menu.dart` -> "⋮" row menu with rename and delete
 - `lib/core/widgets/confirm_dialog.dart` -> confirmation dialog; confirmDelete (one item, by name)
-- `lib/core/widgets/name_dialog.dart` -> reusable single-field (name) dialog
+- `lib/core/widgets/name_dialog.dart` -> reusable single-field dialogs (name, whole number)
 - `lib/core/widgets/scroll_helpers.dart` -> scrollToHighlight: scrolls the list to the newly added item
 - `lib/core/widgets/progress_dialog.dart` -> modal progress dialog (withProgress) for long export/import
 - `lib/core/widgets/site_map.dart` -> reusable map (Esri satellite tiles + attribution)

@@ -86,6 +86,14 @@ class SyncController extends ChangeNotifier with WidgetsBindingObserver {
     }
   }
 
+  /// Stops working: the host is going away, and its DB with it.
+  void detach() {
+    _host = null;
+    _timer?.cancel();
+    _timer = null;
+    WidgetsBinding.instance.removeObserver(this);
+  }
+
   /// Sync is on but there's no Google session (on web, on each visit and every
   /// hour), and only a user tap can get one ([reconnect]). For the UI, listen to
   /// [sessionChanges] too.

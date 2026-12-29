@@ -135,6 +135,7 @@ class _AppRootState extends State<AppRoot> {
 
   @override
   void dispose() {
+    syncController.detach();
     _db?.close();
     super.dispose();
   }
