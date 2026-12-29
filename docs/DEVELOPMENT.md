@@ -44,6 +44,7 @@ The Makefile expects `flutter` on the `PATH` and `ANDROID_HOME` exported
 
 ```bash
 git clone https://github.com/libdivecomputer/libdivecomputer.git vendor/libdivecomputer
+git -C vendor/libdivecomputer checkout b33112baaca3418decb79e3d94eaab2bb8806867  # the revision the app is tested with
 make dc-libs        # cross-compile libdivecomputer for Android (NDK) and copy it in
 make deps           # flutter pub get
 make run            # build, install and launch on the connected device
