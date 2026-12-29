@@ -66,35 +66,45 @@ class DownloadedDive {
         ],
       };
 
-  factory DownloadedDive.fromJson(Map<String, dynamic> j) {
-    return DownloadedDive(
-      fingerprint: (j['fingerprint'] ?? '') as String,
-      datetime: j['datetime'] != null ? DateTime.tryParse(j['datetime']) : null,
-      divetimeSec: (j['divetime'] as num?)?.toInt(),
-      maxDepth: (j['maxdepth'] as num?)?.toDouble(),
-      avgDepth: (j['avgdepth'] as num?)?.toDouble(),
-      tempMin: (j['tempmin'] as num?)?.toDouble(),
-      gasmixes: [
-        for (final g in (j['gasmixes'] as List? ?? []))
-          GasMix((g['o2'] as num).toDouble(), (g['he'] as num).toDouble()),
-      ],
-      samples: [
-        for (final s in (j['samples'] as List? ?? []))
-          DiveSample(
-            (s[0] as num).toInt(),
-            (s[1] as num).toDouble(),
-            s[2] == null ? null : (s[2] as num).toDouble(),
-            ndl: s.length > 3 && s[3] != null ? (s[3] as num).toInt() : null,
-            tts: s.length > 4 && s[4] != null ? (s[4] as num).toInt() : null,
-            ceiling: s.length > 5 && s[5] != null ? (s[5] as num).toDouble() : 0,
-            gasIndex: s.length > 6 && s[6] != null ? (s[6] as num).toInt() : null,
-            ppo2: s.length > 7 && s[7] != null ? (s[7] as num).toDouble() : null,
-            cns: s.length > 8 && s[8] != null ? (s[8] as num).toDouble() : null,
-            pressure:
-                s.length > 9 && s[9] != null ? (s[9] as num).toDouble() : null,
-            rbt: s.length > 10 && s[10] != null ? (s[10] as num).toInt() : null,
-          ),
-      ],
+  factory DownloadedDive.fromJson(Map<String, dynamic> j) => DownloadedDive(
+        fingerprint: j['fingerprint'] as String? ?? '',
+        datetime: DateTime.tryParse(j['datetime'] as String? ?? ''),
+        divetimeSec: _int(j['divetime']),
+        maxDepth: _double(j['maxdepth']),
+        avgDepth: _double(j['avgdepth']),
+        tempMin: _double(j['tempmin']),
+        gasmixes: [
+          for (final g in j['gasmixes'] as List<dynamic>? ?? const [])
+            _gasMix(g as Map<String, dynamic>),
+        ],
+        samples: [
+          for (final s in j['samples'] as List<dynamic>? ?? const [])
+            _sample(s as List<dynamic>),
+        ],
+      );
+
+  static GasMix _gasMix(Map<String, dynamic> g) =>
+      GasMix(_double(g['o2'])!, _double(g['he'])!);
+
+  /// A sample in the order [toJson] writes it. Those kept by older versions of
+  /// the app are shorter.
+  static DiveSample _sample(List<dynamic> s) {
+    Object? at(int i) => i < s.length ? s[i] : null;
+    return DiveSample(
+      _int(at(0))!,
+      _double(at(1))!,
+      _double(at(2)),
+      ndl: _int(at(3)),
+      tts: _int(at(4)),
+      ceiling: _double(at(5)) ?? 0,
+      gasIndex: _int(at(6)),
+      ppo2: _double(at(7)),
+      cns: _double(at(8)),
+      pressure: _double(at(9)),
+      rbt: _int(at(10)),
     );
   }
+
+  static int? _int(Object? v) => (v as num?)?.toInt();
+  static double? _double(Object? v) => (v as num?)?.toDouble();
 }

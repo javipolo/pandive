@@ -49,40 +49,43 @@ typedef SsiImportResult = ({int added, int duplicates, int skipped});
 /// couldn't be read (no valid date). The header is recognised by
 /// having no date and is ignored.
 ({List<SsiDive> dives, int skipped}) parseSsiCsv(String text) {
+  final all = parseCsv(text);
+  String cell(List<String> row, int n) => n < row.length ? row[n] : '';
   final rows = [
-    for (final r in parseCsv(text))
-      if (parseSsiDate(r.length > 3 ? r[3] : '') != null) r,
+    for (final r in all)
+      if (parseSsiDate(cell(r, 3)) case final date?) (r, date),
   ];
-  final all = parseCsv(text).length;
   // Activity (col. 4) and type (col. 6): the value almost all rows carry
   // ("Buceo", "Inmersión de ocio") adds nothing; the rest become tags.
-  final usualActivity = _dominant(rows.map((r) => r[4]));
-  final usualType = _dominant(rows.map((r) => r.length > 6 ? r[6] : ''));
-  final out = <SsiDive>[];
-  for (final r in rows) {
-    String col(int n) => n < r.length ? r[n] : '';
-    final d = parseSsiDate(col(3))!;
-    final people = parseSsiPeople(col(9));
-    out.add(SsiDive(
-      number: int.tryParse(col(0).trim()),
-      date: d.date,
-      hasTime: d.hasTime,
-      site: _clean(col(1)),
-      country: _clean(col(2)),
-      minutes: parseSsiMinutes(col(7)),
-      depth: parseSsiDepth(col(8)),
+  final usualActivity = _dominant([for (final (r, _) in rows) cell(r, 4)]);
+  final usualType = _dominant([for (final (r, _) in rows) cell(r, 6)]);
+
+  SsiDive read(List<String> r, ({DateTime date, bool hasTime}) when) {
+    final people = parseSsiPeople(cell(r, 9));
+    return SsiDive(
+      number: int.tryParse(cell(r, 0).trim()),
+      date: when.date,
+      hasTime: when.hasTime,
+      site: _clean(cell(r, 1)),
+      country: _clean(cell(r, 2)),
+      minutes: parseSsiMinutes(cell(r, 7)),
+      depth: parseSsiDepth(cell(r, 8)),
       buddies: people.people,
       computer: people.computer,
       tags: {
-        ...splitSsiList(col(5)),
-        for (final x in splitSsiTabs(col(4))) if (x != usualActivity) x,
-        for (final x in splitSsiTabs(col(6))) if (x != usualType) x,
+        ...splitSsiList(cell(r, 5)),
+        for (final x in splitSsiTabs(cell(r, 4))) if (x != usualActivity) x,
+        for (final x in splitSsiTabs(cell(r, 6))) if (x != usualType) x,
         ?people.center,
       }.toList(),
-    ));
+    );
   }
-  // Rows without a valid date, except the header, couldn't be read.
-  return (dives: out, skipped: (all - rows.length - 1).clamp(0, all));
+
+  return (
+    dives: [for (final (r, date) in rows) read(r, date)],
+    // Rows without a valid date, except the header, couldn't be read.
+    skipped: (all.length - rows.length - 1).clamp(0, all.length),
+  );
 }
 
 String? _clean(String s) {
