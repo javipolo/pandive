@@ -99,7 +99,14 @@ class _LoadDbScreenState extends State<LoadDbScreen> {
   void _importSsrf() => _run(() async {
         final xml = await pickTextFile();
         if (xml == null) return setState(() => _busy = false);
-        final file = openDiveXml(xml); // not valid: leaves the logbook alone
+        final file = openDiveXml(xml);
+        if (!mounted) return;
+        if (file.isEmpty) {
+          return setState(() => (
+                _busy = false,
+                _localError = AppLocalizations.of(context).nothingToImport
+              ));
+        }
         final dest = await newDbPath();
         await deleteDbFile(dest); // web: the logbook it replaces
         final db = DivemateDb.createEmpty(dest);

@@ -66,6 +66,11 @@ void main() {
     expect((row.place, row.minutes, row.maxDepth), ('Medes', 40, 18.5));
   });
 
+  test('a file without dives is told apart before touching a logbook', () {
+    expect(openDiveXml('not a dive log').isEmpty, isTrue);
+    expect(openDiveXml(_uddf).isEmpty, isFalse);
+  });
+
   testWidgets('a dive already in the logbook cannot be ticked', (tester) async {
     Set<int>? imported;
     await tester.pumpWidget(MaterialApp(

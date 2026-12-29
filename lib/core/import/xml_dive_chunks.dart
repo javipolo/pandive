@@ -3,11 +3,11 @@
 /// single document, enough for Android to kill the app. The reference
 /// sections (sites, buddies, mixes) are parsed on their own with
 /// [xmlSection]; the dives are cut out as text and parsed in small batches
-/// off the main isolate, so the progress bar moves from the start.
+/// off the main isolate (except on web, which has none), so the progress bar
+/// moves from the start.
 library;
 
-import 'dart:isolate';
-
+import 'package:flutter/foundation.dart' show compute;
 import 'package:xml/xml.dart';
 
 import 'package:pandive/core/db/divemate_db.dart';
@@ -57,22 +57,24 @@ List<ExternalDive?> _read(List<String> texts, XmlDiveReader read) =>
 // Top level for the same reason: the DB can't be sent to an isolate.
 Future<List<ExternalDive?>> _readOffThread(
         List<String> texts, XmlDiveReader read) =>
-    Isolate.run(() => _read(texts, read));
+    compute((_) => _read(texts, read), null);
 
 Future<List<DiveImportRow?>> _summariseOffThread(
         List<String> texts, XmlDiveReader read) =>
-    Isolate.run(() => [
-          for (final d in _read(texts, read))
-            d == null
-                ? null
-                : DiveImportRow(
-                    key: 0,
-                    when: d.when,
-                    place: d.place,
-                    country: d.country,
-                    minutes: d.durationMin,
-                    maxDepth: d.maxDepth),
-        ]);
+    compute(
+        (_) => [
+              for (final d in _read(texts, read))
+                d == null
+                    ? null
+                    : DiveImportRow(
+                        key: 0,
+                        when: d.when,
+                        place: d.place,
+                        country: d.country,
+                        minutes: d.durationMin,
+                        maxDepth: d.maxDepth),
+            ],
+        null);
 
 /// The dives of a dive-log XML. They stay as text until needed, and only a
 /// batch at a time is read (off the main isolate).
@@ -81,6 +83,9 @@ class XmlDiveFile {
   final XmlDiveReader _reader;
   final List<(int, int)> _ranges;
   XmlDiveFile(this._xml, this._reader) : _ranges = xmlElementRanges(_xml, 'dive');
+
+  /// No dives, or not a dive log at all.
+  bool get isEmpty => _ranges.isEmpty;
 
   static const _batch = 20;
 
