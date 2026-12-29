@@ -10,10 +10,11 @@ import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/core/models/models.dart';
 import 'package:pandive/core/services/data_revision.dart';
 import 'package:pandive/core/widgets/confirm_dialog.dart';
+import 'package:pandive/core/widgets/import_progress.dart';
+import 'package:pandive/core/widgets/multi_select.dart';
 import 'package:pandive/core/widgets/progress_dialog.dart';
 import 'package:pandive/features/import/logic/ddb_fill.dart';
 import 'package:pandive/features/import/widgets/fill_dive_checklist.dart';
-import 'package:pandive/core/widgets/multi_select.dart';
 import 'package:pandive/l10n/app_localizations.dart';
 Future<void> openFillFromDdb(BuildContext context, DivemateDb db,
     {String? sourcePath}) async {
@@ -52,6 +53,7 @@ Future<({List<Dive> dives, Map<int, DiveMatch> matches})?> _match(
     return source.looksValid ? await matchDives(target: db, source: source) : null;
   } finally {
     source.close();
+    await tmp.delete();
   }
 }
 
@@ -95,7 +97,12 @@ class _FillFromDdbScreenState extends State<FillFromDdbScreen> {
       return;
     }
     final ids = {for (final i in _selected) widget.dives[i].id};
-    final n = applyDdbFill(widget.db, widget.matches, ids, _buddy.text);
+    if (!mounted) return;
+    final n = await withProgressBar(
+        context,
+        title: t.working,
+        (p) => applyDdbFill(widget.db, widget.matches, ids, _buddy.text,
+            onProgress: p));
     if (!mounted) return;
     bumpDataRevision(); // refreshes the tabs (same DB open)
     Navigator.of(context).pop();

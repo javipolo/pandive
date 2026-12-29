@@ -2,6 +2,7 @@
 /// by date/time, copies the dive site and adds a chosen buddy.
 library;
 
+import 'package:pandive/core/db/chunked_writes.dart';
 import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/core/models/models.dart';
 
@@ -69,20 +70,15 @@ DiveMatch _matchFrom(DivemateDb source, Dive best) {
 /// Applies the [matches] to the [selected] dives of logbook [db]: copies ONLY the
 /// dive site and adds the chosen [buddy]. Doesn't touch cylinders, notes or anything
 /// else of the dive. Returns the number of dives updated.
-int applyDdbFill(DivemateDb db, Map<int, DiveMatch> matches, Set<int> selected,
-    String? buddy) {
-  var n = 0;
-  for (final id in selected) {
-    final m = matches[id];
-    if (m == null) continue;
-    if (m.place != null && m.place!.trim().isNotEmpty) {
-      db.setDivePlace(id, m.place!,
-          country: m.country, lat: m.lat, lon: m.lon);
-    }
-    if (buddy != null && buddy.trim().isNotEmpty) {
-      db.addDiveBuddies(id, [buddy]);
-    }
-    n++;
-  }
-  return n;
-}
+Future<int> applyDdbFill(DivemateDb db, Map<int, DiveMatch> matches,
+        Set<int> selected, String buddy,
+        {void Function(int done, int total)? onProgress}) =>
+    writeInChunks(db, selected.toList(), onProgress: onProgress, (id) {
+      final m = matches[id];
+      if (m == null) return false;
+      if (m.place case final place? when place.trim().isNotEmpty) {
+        db.setDivePlace(id, place, country: m.country, lat: m.lat, lon: m.lon);
+      }
+      if (buddy.trim().isNotEmpty) db.addDiveBuddies(id, [buddy]);
+      return true;
+    });

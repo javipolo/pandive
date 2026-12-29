@@ -40,7 +40,7 @@ void main() {
     final r = await matchDives(target: mine, source: src);
     expect(r.dives.map((d) => d.id), [id]);
     expect(r.matches[id]!.place, 'Cova Negra');
-    expect(applyDdbFill(mine, r.matches, {id}, 'Ana'), 1);
+    expect(await applyDdbFill(mine, r.matches, {id}, 'Ana'), 1);
     final d = mine.getDive(id)!;
     expect(d.place, 'Cova Negra');
     final buds = mine.diveBuddies(id).map((b) => b.name).toSet();

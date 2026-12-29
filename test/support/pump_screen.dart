@@ -33,6 +33,21 @@ Future<void> pumpScreen(WidgetTester tester, Widget screen,
   if (settle) await tester.pumpAndSettle();
 }
 
+/// Opens a first screen whose "go" button runs [action], and taps it: for what
+/// needs a screen underneath to go back to. [settle] as in [pumpScreen].
+Future<void> pumpAndGo(
+    WidgetTester tester, Future<void> Function(BuildContext) action,
+    {bool settle = true}) async {
+  await pumpScreen(
+      tester,
+      Scaffold(
+          body: Builder(
+              builder: (context) => TextButton(
+                  onPressed: () => action(context), child: const Text('go')))));
+  await tester.tap(find.text('go'));
+  if (settle) await tester.pumpAndSettle();
+}
+
 /// Taps the last [finder] match (the one on top, with a dialog open).
 Future<void> tapOn(WidgetTester tester, Finder finder) async {
   await tester.tap(finder.last);
