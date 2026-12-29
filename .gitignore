@@ -47,3 +47,7 @@ lib/l10n/app_localizations*.dart
 
 # Reference material (DiveMate screenshots, not part of the app)
 /reference/
+
+# desloppify (code health scanner) local state and installed skill
+/.desloppify/
+/.claude/skills/desloppify/
