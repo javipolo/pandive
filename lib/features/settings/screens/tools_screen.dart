@@ -11,7 +11,7 @@ import 'package:pandive/core/platform.dart';
 import 'package:pandive/core/services/data_revision.dart';
 import 'package:pandive/core/settings/settings.dart';
 import 'package:pandive/core/widgets/option_dialog.dart';
-import 'package:pandive/features/settings/screens/debug_sync_screen.dart';
+import 'package:pandive/features/settings/screens/debug_downloads_screen.dart';
 import 'package:pandive/features/settings/screens/fill_from_ddb_screen.dart';
 import 'package:pandive/features/settings/screens/fill_surfint_screen.dart';
 import 'package:pandive/features/settings/logic/cleanup_tools.dart';
@@ -154,7 +154,7 @@ class ToolsScreen extends StatelessWidget {
               leading: const Icon(Icons.bug_report_outlined),
               title: Text(t.debugSyncPoint),
               onTap: () => Navigator.of(context).push(MaterialPageRoute(
-                  builder: (_) => DebugSyncScreen(db: db))),
+                  builder: (_) => DebugDownloadsScreen(db: db))),
             ),
           ],
         ],

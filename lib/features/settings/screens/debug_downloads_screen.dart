@@ -1,5 +1,5 @@
-/// DEBUG: sets the sync point at a dive (its fingerprint) and deletes
-/// the later ones, to be able to test "download new dives".
+/// DEBUG: makes a dive the last one downloaded from a computer and deletes the
+/// later ones, to be able to test "download new dives".
 library;
 
 import 'package:material_ui/material_ui.dart';
@@ -10,31 +10,31 @@ import 'package:pandive/core/models/models.dart';
 import 'package:pandive/core/widgets/confirm_dialog.dart';
 import 'package:pandive/l10n/app_localizations.dart';
 
-class DebugSyncScreen extends StatefulWidget {
+class DebugDownloadsScreen extends StatefulWidget {
   final DivemateDb db;
-  const DebugSyncScreen({super.key, required this.db});
+  const DebugDownloadsScreen({super.key, required this.db});
 
   @override
-  State<DebugSyncScreen> createState() => _DebugSyncScreenState();
+  State<DebugDownloadsScreen> createState() => _DebugDownloadsScreenState();
 }
 
-class _DebugSyncScreenState extends State<DebugSyncScreen> {
+class _DebugDownloadsScreenState extends State<DebugDownloadsScreen> {
   late final List<DiveComputerRef> _computers = widget.db.listComputers();
   late String? _device = _computers.isNotEmpty ? _computers.first.address : null;
   late List<Dive> _dives = widget.db.listDives();
 
   Future<void> _set(Dive d) async {
     final t = AppLocalizations.of(context);
-    final fp = widget.db.diveFingerprint(d.id);
-    final msg = 'Punto de sync en #${d.number} '
-        '(${fp != null ? "fp OK" : "sin fp → descarga completa"}). '
-        'Borra los posteriores.';
+    final n = '${d.number ?? '—'}';
+    final msg = widget.db.diveFingerprint(d.id) != null
+        ? t.debugSyncConfirm(n)
+        : t.debugSyncConfirmNoFingerprint(n);
     if (!await confirmDialog(context, msg, confirmLabel: t.confirm)) return;
-    widget.db.setSyncPoint(d.id, _device!);
+    widget.db.rewindDownloadsTo(d.id, _device!);
     if (!mounted) return;
     setState(() => _dives = widget.db.listDives());
     ScaffoldMessenger.of(context)
-        .showSnackBar(const SnackBar(content: Text('Hecho')));
+        .showSnackBar(SnackBar(content: Text(t.done)));
   }
 
   @override
@@ -45,16 +45,15 @@ class _DebugSyncScreenState extends State<DebugSyncScreen> {
     return Scaffold(
       appBar: AppBar(title: Text(t.debugSyncPoint)),
       body: _device == null
-          ? const Center(child: Padding(
-              padding: EdgeInsets.all(24),
-              child: Text('Guarda primero un ordenador de buceo.')))
+          ? Center(child: Text(t.noComputers))
           : Column(children: [
               Padding(
                 padding: const EdgeInsets.all(12),
                 child: DropdownButtonFormField<String>(
                   initialValue: _device,
-                  decoration: const InputDecoration(
-                      labelText: 'Ordenador', border: OutlineInputBorder()),
+                  decoration: InputDecoration(
+                      labelText: t.statComputer,
+                      border: const OutlineInputBorder()),
                   items: [
                     for (final c in _computers)
                       DropdownMenuItem(value: c.address, child: Text(c.name)),

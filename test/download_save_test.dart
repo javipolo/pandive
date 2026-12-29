@@ -5,7 +5,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/core/models/models.dart';
-import 'package:pandive/features/dive_computer/widgets/download_items.dart';
+import 'package:pandive/features/dive_computer/logic/download_items.dart';
 
 void main() {
   late Directory tmp;

@@ -5,7 +5,8 @@ library;
 import 'package:pandive/core/db/chunked_writes.dart';
 import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/core/models/models.dart';
-import 'package:pandive/features/dive_computer/widgets/download_result_list.dart';
+
+typedef DownloadItem = ({DownloadedDive dive, bool pending});
 
 ({List<DownloadItem> items, int existing}) buildDownloadItems(
     DivemateDb db, String deviceId, List<DownloadedDive> dives) {

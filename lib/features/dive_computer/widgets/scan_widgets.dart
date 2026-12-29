@@ -4,6 +4,7 @@ library;
 import 'package:material_ui/material_ui.dart';
 
 import 'package:pandive/core/services/dive_computer.dart';
+import 'package:pandive/features/dive_computer/logic/computer_action.dart';
 import 'package:pandive/l10n/app_localizations.dart';
 
 class ScannedDeviceTile extends StatelessWidget {
@@ -52,11 +53,10 @@ Future<void> showComputerNotSupported(BuildContext context, String name) {
   );
 }
 
-/// Action sheet when tapping a computer. Returns 'download', 'sync', 'mark'
-/// or null (cancel).
-Future<String?> showDiveComputerActionSheet(BuildContext context) {
+/// Action sheet when tapping a computer (null if cancelled).
+Future<ComputerAction?> showDiveComputerActionSheet(BuildContext context) {
   final t = AppLocalizations.of(context);
-  return showModalBottomSheet<String>(
+  return showModalBottomSheet<ComputerAction>(
     context: context,
     showDragHandle: true,
     builder: (_) => SafeArea(
@@ -65,27 +65,27 @@ Future<String?> showDiveComputerActionSheet(BuildContext context) {
           leading: const Icon(Icons.download),
           title: Text(t.actionDownload),
           subtitle: Text(t.actionDownloadSub),
-          onTap: () => Navigator.pop(context, 'download'),
+          onTap: () => Navigator.pop(context, ComputerAction.downloadNew),
         ),
         ListTile(
           leading: const Icon(Icons.history),
           title: Text(t.sync),
           subtitle: Text(t.syncSub),
-          onTap: () => Navigator.pop(context, 'sync'),
+          onTap: () => Navigator.pop(context, ComputerAction.recheckRecent),
         ),
         ListTile(
           leading: const Icon(Icons.flag_outlined),
           title: Text(t.actionMarkImported),
           subtitle: Text(t.actionMarkImportedSub),
-          onTap: () => Navigator.pop(context, 'mark'),
+          onTap: () => Navigator.pop(context, ComputerAction.markImported),
         ),
       ]),
     ),
   );
 }
 
-/// Asks how many recent dives to check when syncing.
-Future<int?> askSyncCount(BuildContext context) {
+/// Asks how many of the most recent dives to download.
+Future<int?> askRecentDiveCount(BuildContext context) {
   final t = AppLocalizations.of(context);
   var n = 5;
   return showDialog<int>(

@@ -4,11 +4,9 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
-import 'package:pandive/core/models/models.dart';
+import 'package:pandive/features/dive_computer/logic/download_items.dart';
 import 'package:pandive/features/dive_computer/widgets/downloaded_dive_tile.dart';
 import 'package:pandive/l10n/app_localizations.dart';
-
-typedef DownloadItem = ({DownloadedDive dive, bool pending});
 
 class DownloadResultList extends StatefulWidget {
   final List<DownloadItem> items;

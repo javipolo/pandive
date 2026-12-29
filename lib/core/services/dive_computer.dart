@@ -33,6 +33,15 @@ class ScannedDevice {
       );
 }
 
+/// The dive computer or its connection failed; [message] comes from the native
+/// side.
+class DiveDownloadException implements Exception {
+  final String message;
+  const DiveDownloadException(this.message);
+  @override
+  String toString() => message;
+}
+
 class DiveComputerService {
   static const _channel = MethodChannel('pandive/dc');
   static const _scanChannel = EventChannel('pandive/dc/scan');
@@ -107,7 +116,8 @@ class DiveComputerService {
 
   /// Connects over BLE to [address] and downloads the dives of model
   /// [vendor]/[product]. Blocking on the native side; may take a while.
-  Future<DownloadResult> download({
+  /// Throws [DiveDownloadException] if the computer or the connection fails.
+  Future<List<DownloadedDive>> download({
     required String vendor,
     required String product,
     required String address,
@@ -124,14 +134,11 @@ class DiveComputerService {
       'maxDives': maxDives,
     });
     final j = jsonDecode(raw ?? '{}') as Map<String, dynamic>;
-    if (j['error'] != null) {
-      return DownloadResult(error: j['error'] as String);
-    }
-    final dives = [
+    if (j['error'] case final String e) throw DiveDownloadException(e);
+    return [
       for (final d in (j['dives'] as List? ?? []))
         DownloadedDive.fromJson(d as Map<String, dynamic>),
     ];
-    return DownloadResult(dives: dives);
   }
 }
 

@@ -98,12 +98,3 @@ class DownloadedDive {
     );
   }
 }
-
-/// Result of a download: dives or an error.
-class DownloadResult {
-  final List<DownloadedDive> dives;
-  final String? error;
-  const DownloadResult({this.dives = const [], this.error});
-
-  bool get ok => error == null;
-}

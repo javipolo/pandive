@@ -1,45 +1,69 @@
 /// Downloads dives, lets you choose which to save and advances the fingerprint.
-/// In [baseline] mode it only reads the most recent to mark it as imported.
+/// With [ComputerAction.markImported] it only reads the most recent one.
 library;
+
 import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
+
 import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/core/models/models.dart';
 import 'package:pandive/core/services/dive_computer.dart';
 import 'package:pandive/core/services/home_navigation.dart';
-import 'package:pandive/core/widgets/import_progress.dart';
 import 'package:pandive/core/settings/settings.dart';
+import 'package:pandive/core/widgets/import_progress.dart';
+import 'package:pandive/features/dive_computer/logic/computer_action.dart';
+import 'package:pandive/features/dive_computer/logic/download_items.dart';
 import 'package:pandive/features/dive_computer/widgets/baseline_done.dart';
-import 'package:pandive/features/dive_computer/widgets/download_items.dart';
 import 'package:pandive/features/dive_computer/widgets/download_progress.dart';
 import 'package:pandive/features/dive_computer/widgets/download_result_list.dart';
 import 'package:pandive/features/dive_computer/widgets/scan_widgets.dart';
 import 'package:pandive/l10n/app_localizations.dart';
+
+/// Opens the download screen for [action], asking first how many dives if it is
+/// to recheck the recent ones.
+Future<void> runComputerAction(BuildContext context, ComputerAction action,
+    {required DivemateDb db,
+    required Settings settings,
+    required ScannedDevice device}) async {
+  final count = action == ComputerAction.recheckRecent
+      ? await askRecentDiveCount(context)
+      : 0;
+  if (count == null || !context.mounted) return;
+  await Navigator.of(context).push(MaterialPageRoute<void>(
+      builder: (_) => DownloadScreen(
+          device: device,
+          db: db,
+          settings: settings,
+          action: action,
+          recentCount: count)));
+}
+
+/// Why the download can't even start.
+enum _Blocked implements Exception { noPermission, bluetoothOff, unsupported }
+
 class DownloadScreen extends StatefulWidget {
   final ScannedDevice device;
   final DivemateDb db;
   final Settings settings;
-  final bool baseline;
-  final bool all; // ignores the fingerprint: downloads all dives
-  final int maxDives; // 0 = no limit; >0 = only the N most recent (sync)
-  final bool syncMode; // title "Sync and download"
+  final ComputerAction action;
+  final int recentCount; // how many dives [ComputerAction.recheckRecent] reads
   const DownloadScreen({
     super.key,
     required this.device,
     required this.db,
     required this.settings,
-    this.baseline = false,
-    this.all = false,
-    this.maxDives = 0,
-    this.syncMode = false,
+    this.action = ComputerAction.downloadNew,
+    this.recentCount = 0,
   });
   @override
   State<DownloadScreen> createState() => _DownloadScreenState();
 }
+
 class _DownloadScreenState extends State<DownloadScreen> {
   final _svc = DiveComputerService();
-  late Future<DownloadResult> _future;
+  late Future<List<DownloadedDive>> _future;
   (String, String)? _model;
   StreamSubscription<double>? _progressSub;
   double _progress = 0;
@@ -47,6 +71,7 @@ class _DownloadScreenState extends State<DownloadScreen> {
   List<DownloadItem>? _items; // new from the device + pending
   List<DownloadedDive> _deviceDives = const []; // what the device returned
   int _existing = 0;
+
   @override
   void initState() {
     super.initState();
@@ -55,36 +80,53 @@ class _DownloadScreenState extends State<DownloadScreen> {
         (p) => mounted ? setState(() => _progress = p) : null);
     _future = _download();
   }
+
   @override
   void dispose() {
     _progressSub?.cancel();
     WakelockPlus.disable();
     super.dispose();
   }
-  Future<DownloadResult> _download() async {
-    if (!await _svc.isBluetoothOn()) {
-      if (!mounted) return DownloadResult(error: '');
-      return DownloadResult(error: AppLocalizations.of(context).btDisabled);
-    }
+
+  Future<List<DownloadedDive>> _download() async {
+    // Asked here and not only when scanning: the saved computers travel with
+    // the logbook, so this phone may never have scanned.
+    if (!await _svc.requestBlePermissions()) throw _Blocked.noPermission;
+    if (!await _svc.isBluetoothOn()) throw _Blocked.bluetoothOff;
     final m = _model ??= await _svc.matchModel(widget.device.name);
-    if (m == null) {
-      if (!mounted) return DownloadResult(error: '');
-      return DownloadResult(
-          error: AppLocalizations.of(context).computerNotSupported);
-    }
-    final res = await _svc.download(
+    if (m == null) throw _Blocked.unsupported;
+    final id = widget.device.id;
+    final dives = await _svc.download(
       vendor: m.$1,
       product: m.$2,
-      address: widget.device.id,
-      fingerprint: (widget.baseline || widget.all)
-          ? '' : (widget.db.fingerprintFor(widget.device.id) ?? ''),
-      maxDives: widget.baseline ? 1 : widget.maxDives,
+      address: id,
+      fingerprint: widget.action.stopsAtLastDownload
+          ? widget.db.fingerprintFor(id) ?? ''
+          : '',
+      maxDives: switch (widget.action) {
+        ComputerAction.markImported => 1,
+        ComputerAction.recheckRecent => widget.recentCount,
+        ComputerAction.downloadNew || ComputerAction.downloadAll => 0,
+      },
     );
-    if (widget.baseline && res.ok && res.dives.isNotEmpty) {
-      widget.db.setFingerprintFor(widget.device.id, res.dives.first.fingerprint);
+    if (widget.action == ComputerAction.markImported && dives.isNotEmpty) {
+      widget.db.setFingerprintFor(id, dives.first.fingerprint);
     }
-    return res;
+    return dives;
   }
+
+  void _retry() {
+    final next = _download();
+    setState(() {
+      _future = next;
+    });
+  }
+
+  Future<void> _enableBt() async {
+    await _svc.requestEnableBluetooth();
+    if (mounted) _retry();
+  }
+
   Future<void> _save(Set<String> selected) async {
     setState(() => _saving = true);
     final t = AppLocalizations.of(context);
@@ -105,7 +147,7 @@ class _DownloadScreenState extends State<DownloadScreen> {
       );
     } catch (e) {
       if (mounted) setState(() => _saving = false);
-      messenger.showSnackBar(SnackBar(content: Text('$e')));
+      messenger.showSnackBar(SnackBar(content: Text(t.errorSave('$e'))));
       return;
     }
     showImportedDives(nav);
@@ -115,36 +157,49 @@ class _DownloadScreenState extends State<DownloadScreen> {
   // By default: new ones ticked, pending ones unticked.
   Set<String> get _defaultSel =>
       {for (final it in _items!) if (!it.pending) it.dive.fingerprint};
+
+  String _errorText(AppLocalizations t, Object e) => switch (e) {
+        _Blocked.noPermission => t.btPermsMissing,
+        _Blocked.bluetoothOff => t.btDisabled,
+        _Blocked.unsupported => t.computerNotSupported,
+        _ => '$e',
+      };
+
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
     final m = _model;
     final name = m != null ? '${m.$1} ${m.$2}' : widget.device.name;
-    final prefix = widget.syncMode ? t.sync : (widget.baseline ? t.markPrefix : t.downloadPrefix);
+    final prefix = switch (widget.action) {
+      ComputerAction.recheckRecent => t.sync,
+      ComputerAction.markImported => t.markPrefix,
+      ComputerAction.downloadNew ||
+      ComputerAction.downloadAll =>
+        t.downloadPrefix,
+    };
     return Scaffold(
       appBar: AppBar(title: Text('$prefix · $name')),
-      body: FutureBuilder<DownloadResult>(
+      body: FutureBuilder<List<DownloadedDive>>(
         future: _future,
         builder: (context, snap) {
           if (snap.connectionState != ConnectionState.done) {
             return DownloadProgress(progress: _progress);
           }
-          final res = snap.data;
-          final err = snap.hasError
-              ? '${snap.error}'
-              : (res == null || !res.ok ? (res?.error ?? 'Error') : null);
-          if (err != null) {
+          if (snap.error case final e?) {
             return ScanErrorView(
-                message: err, onRetry: () => setState(() => _future = _download()));
+                message: _errorText(t, e),
+                onRetry: _retry,
+                onEnableBt: e == _Blocked.bluetoothOff ? _enableBt : null);
           }
-          if (widget.baseline) {
+          if (widget.action == ComputerAction.markImported) {
             return BaselineDone(onDone: () => Navigator.of(context).pop());
           }
-          return _list(res!.dives);
+          return _list(snap.requireData);
         },
       ),
     );
   }
+
   Widget _list(List<DownloadedDive> dives) {
     if (_items == null) {
       _deviceDives = dives;

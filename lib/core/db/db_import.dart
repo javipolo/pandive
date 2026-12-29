@@ -2,24 +2,6 @@ part of 'divemate_db.dart';
 
 /// Import of dives downloaded from the computer into DiveMate format.
 extension DivemateDbImport on DivemateDb {
-  /// Fingerprint of the last dive imported from [deviceId] (or null).
-  String? fingerprintFor(String deviceId) {
-    final r = _db.select(
-        'SELECT Fingerprint FROM PandiveSync WHERE DeviceId = ?', [deviceId]);
-    return r.isEmpty ? null : r.first['Fingerprint'] as String?;
-  }
-
-  /// Stores the fingerprint of [deviceId]. INSERT OR REPLACE, not an upsert:
-  /// the DO UPDATE branch fires the last-write trigger under ABORT, which
-  /// overrides the trigger's own OR REPLACE and fails on PandiveMeta.Key.
-  void setFingerprintFor(String deviceId, String fingerprint) {
-    _db.execute(
-      'INSERT OR REPLACE INTO PandiveSync (DeviceId, Fingerprint, Updated) '
-      'VALUES (?,?,?)',
-      [deviceId, fingerprint, _nowStamp()],
-    );
-  }
-
   /// Is there already a (non-deleted) owner dive at that date/time? (dedupe).
   /// Ignores deleted ones (Status=2) so a deleted dive can be re-downloaded.
   bool hasDiveAt(DateTime dt) {

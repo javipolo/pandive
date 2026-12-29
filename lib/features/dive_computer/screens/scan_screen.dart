@@ -106,13 +106,8 @@ class _ScanScreenState extends State<ScanScreen> {
     if (!mounted) return;
     final action = await showDiveComputerActionSheet(context);
     if (action == null || !mounted) return;
-    final n = action == 'sync' ? await askSyncCount(context) : 0;
-    if (n == null || !mounted) return;
-    await Navigator.of(context).push(MaterialPageRoute(
-        builder: (_) => DownloadScreen(
-            device: d, db: widget.db, settings: widget.settings,
-            all: action == 'sync', maxDives: n, syncMode: action == 'sync',
-            baseline: action == 'mark')));
+    await runComputerAction(context, action,
+        db: widget.db, settings: widget.settings, device: d);
   }
   @override
   Widget build(BuildContext context) {

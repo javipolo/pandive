@@ -55,14 +55,13 @@ with `screens/` and, if needed, `widgets/`).
 - `lib/core/db/open/sqlite_open_io.dart` -> native backend (FFI, file on disk)
 - `lib/core/db/open/sqlite_open_web.dart` -> web backend (WASM sqlite3.wasm + IndexedDB file system, survives reloads)
 - `lib/core/db/db_queries.dart` -> reads: list/get dives, previousDive/nextDive, cylinders, next number
-- `lib/core/db/db_profile.dart` -> profile decode (depth/temperature)
+- `lib/core/db/db_profile.dart` -> profile decode (depth/temperature/deco), `sampleExtra`/`storeSampleExtra` (PandiveSampleExtra: ppo2/cns/pressure/rbt per sample) and the figures derived from it
 - `lib/core/db/db_stats.dart` -> aggregate stats + personalRecords
 - `lib/core/db/db_writes.dart` -> writes: edit and create dives
 - `lib/core/db/db_dive_draft.dart` -> createDive / updateDiveFromDraft (DiveDraft): writes only what changed
 - `lib/core/db/db_import.dart` -> import downloaded dives (dedupe, Profile4 deco, gas)
 - `lib/core/db/db_encode.dart` -> encode profiles to DiveMate format (Profile/Profile2/Profile4); _decoFlag (Logbook.Deco)
-- `lib/core/db/db_sync.dart` -> per-dive fingerprint + sync point (debug) +
-  `sampleExtra`/`storeSampleExtra` (PandiveSampleExtra: ppo2/cns/pressure/rbt per sample)
+- `lib/core/db/db_fingerprints.dart` -> where the download from each dive computer got to (fingerprints) + rewindDownloadsTo (debug)
 - `lib/core/db/db_copy.dart` -> copyDiveFrom: the one way to copy a dive between .ddb files (all data, site, port, buddies, cylinders, tags, optional profile with gas and sensors); copyPort
 - `lib/core/db/chunked_writes.dart` -> writeInChunks: long batches of writes, one transaction per chunk, yielding and reporting progress
 - `lib/core/db/db_schema.dart` -> Pandive's own tables and columns (add new ones here); _hasTable/_hasColumn checks for read-only files that lack them
@@ -192,7 +191,7 @@ with `screens/` and, if needed, `widgets/`).
 - `lib/features/settings/widgets/import_dive_tile.dart` -> checkbox row for the import lists (ddb and SSI)
 - `lib/features/settings/screens/fill_surfint_screen.dart` -> review list for "Fill surface intervals" (dive + new value, untick to skip; approx in amber, unticked) + openFillSurfint
 - `lib/features/settings/screens/trash_screen.dart` -> trash: lists deleted dives (Status=2) and restores them (undelete)
-- `lib/features/settings/screens/debug_sync_screen.dart` -> debug: set sync point and delete later dives
+- `lib/features/settings/screens/debug_downloads_screen.dart` -> debug: make a dive the last one downloaded and delete the later ones
 - `lib/features/settings/widgets/update_card.dart` -> "new version" card: download+install the APK (Android) or open the release page
 - `lib/features/settings/widgets/text_scale_control.dart` -> text size control (slider + −/+)
 - `lib/features/settings/widgets/export_tools.dart` -> export the logbook to DiveMate (.ddb)/Subsurface (.ssrf) and all sites (JSON), with progress and error notice
@@ -296,7 +295,8 @@ with `screens/` and, if needed, `widgets/`).
 - `lib/features/sites/screens/site_picker_screen.dart` -> pick a site for a dive (grouped list) or create a new one
 - `lib/features/sites/screens/site_info_screen.dart` -> site info (fields, tags, edit/delete, swipe between sites)
 - `lib/features/sites/screens/site_edit_screen.dart` -> add/edit site (fields + GPS location + tags)
-- `lib/features/sites/screens/map_picker_screen.dart` -> pick a location on the map (tap + my GPS)
+- `lib/features/sites/screens/map_picker_screen.dart` -> pick a location on the map (tap + my GPS + search)
+- `lib/features/sites/logic/find_place.dart` -> findPlace: coordinates of a place by name (Nominatim)
 - `lib/features/sites/screens/sites_map_screen.dart` -> viewer of all sites with coords (markers -> view dives); for a trip also its ports (boat markers, unnumbered) and the dives' ports
 - `lib/features/sites/widgets/sites_grouped_list.dart` -> list grouped by country (collapse/search by name/country/region/tags/sort by dives); filterSites = the search filter, also used by "select all"
 - `lib/features/sites/widgets/site_tile.dart` -> site row (avatar, region · dive count, tag chips, info eye)
@@ -310,15 +310,16 @@ with `screens/` and, if needed, `widgets/`).
 - `lib/features/stats/widgets/stats_buckets.dart` -> group dates by year/month/week (ISO)
 
 ### dive_computer
-- `lib/features/dive_computer/screens/computer_pick_screen.dart` -> "Dive transfer": tap=download; menu (download all/mark/delete); Search
+- `lib/features/dive_computer/logic/computer_action.dart` -> ComputerAction: what to ask the computer for (new dives, recent N, all, mark as imported)
+- `lib/features/dive_computer/screens/computer_pick_screen.dart` -> "Dive transfer": tap=download; menu (recent N/all/mark/delete); Search
 - `lib/features/dive_computer/screens/scan_screen.dart` -> BLE scan; checks each name against libdivecomputer (unsupported ones greyed, tap shows a notice); on pick, offers to save (checkbox)
-- `lib/features/dive_computer/screens/download_screen.dart` -> downloads dives from a device and shows them
+- `lib/features/dive_computer/screens/download_screen.dart` -> runComputerAction (opens it); checks permission and Bluetooth, downloads and shows the dives
 - `lib/features/dive_computer/widgets/scan_widgets.dart` -> device row (greyed + note if not supported), not-supported dialog, error view, action sheet (download/mark)
 - `lib/features/dive_computer/widgets/download_progress.dart` -> circular progress indicator with %
 - `lib/features/dive_computer/widgets/downloaded_dive_tile.dart` -> downloaded dive row
 - `lib/features/dive_computer/widgets/baseline_done.dart` -> "mark as already imported" confirmation
 - `lib/features/dive_computer/widgets/download_result_list.dart` -> selectable list (pick what to save) + mark all
-- `lib/features/dive_computer/widgets/download_items.dart` -> builds items (new+pending) and applies the selection (chunked transactions + progress)
+- `lib/features/dive_computer/logic/download_items.dart` -> builds items (new+pending) and applies the selection (chunked transactions + progress)
 
 ### equipment (dive / cylinder types)
 - `lib/features/equipment/screens/equipment_tab.dart` -> hub: dive types + cylinder types
