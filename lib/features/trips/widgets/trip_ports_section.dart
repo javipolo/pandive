@@ -30,8 +30,9 @@ class _TripPortsSectionState extends State<TripPortsSection> {
     final p = widget.db.tripPorts(widget.tripId);
     _dep = p.departure;
     _arr = p.arrival;
-    // Default ticked: most boat trips return to where they left from.
-    _same = _arr == null || _arr!.id == _dep?.id;
+    // Ticked too with no ports yet: most boat trips return to where they left
+    // from. A departure without arrival is not that: it was unticked.
+    _same = _arr?.id == _dep?.id;
     if (_same) _arr = null;
   }
 
