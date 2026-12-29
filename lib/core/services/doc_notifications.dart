@@ -6,7 +6,6 @@
 /// Android only: on Linux there are no scheduled notifications (zonedSchedule).
 library;
 
-
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
@@ -20,7 +19,8 @@ import '../platform.dart';
 const _offsets = [30, 7, 1, 0]; // days before expiry (0 = same day)
 
 final _plugin = FlutterLocalNotificationsPlugin();
-bool _inited = false;
+Future<void>? _ready;
+bool _launchConsumed = false;
 
 /// Document id of the last notification tapped with the app open (or in
 /// the background). HomeScreen listens to it to open that document.
@@ -34,15 +34,18 @@ void _onTap(NotificationResponse r) {
 /// If the app was opened (cold) by tapping a notification, returns the
 /// document id only once; otherwise null.
 Future<int?> consumeNotificationLaunch() async {
-  if (!isAndroid) return null;
+  if (!isAndroid || _launchConsumed) return null;
+  _launchConsumed = true; // Android keeps giving the same answer
   await _init();
   final d = await _plugin.getNotificationAppLaunchDetails();
   if (d?.didNotificationLaunchApp != true) return null;
   return int.tryParse(d!.notificationResponse?.payload ?? '');
 }
 
-Future<void> _init() async {
-  if (_inited) return;
+/// Shared by the callers that come in while it is still starting.
+Future<void> _init() => _ready ??= _start();
+
+Future<void> _start() async {
   tzdata.initializeTimeZones();
   try {
     final info = await FlutterTimezone.getLocalTimezone();
@@ -53,7 +56,6 @@ Future<void> _init() async {
         android: AndroidInitializationSettings('ic_stat_panda')),
     onDidReceiveNotificationResponse: _onTap,
   );
-  _inited = true;
 }
 
 /// Reschedules all expiry notifications from the current state.
