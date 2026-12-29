@@ -4,10 +4,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/features/sites/logic/site_import.dart';
 import 'package:pandive/core/models/models.dart';
+import 'package:pandive/features/buddies/screens/buddy_picker_screen.dart';
 import 'package:pandive/features/ports/screens/port_picker_screen.dart';
 import 'package:pandive/features/sites/screens/import_sites_screen.dart';
 import 'package:pandive/features/sites/screens/site_picker_screen.dart';
 import 'package:pandive/features/sites/screens/sites_map_screen.dart';
+import 'package:pandive/features/tags/screens/tag_picker_screen.dart';
 import 'package:pandive/l10n/app_localizations_en.dart';
 
 import '../support/pump_screen.dart';
@@ -22,14 +24,10 @@ void main() {
   Object? result;
   Future<void> open(WidgetTester tester, Widget screen) async {
     result = null;
-    await pumpScreen(
+    await pumpAndGo(
         tester,
-        Builder(
-            builder: (context) => TextButton(
-                onPressed: () async => result = await Navigator.of(context)
-                    .push<Object?>(MaterialPageRoute(builder: (_) => screen)),
-                child: const Text('go'))));
-    await tapText(tester, 'go');
+        (context) async => result = await Navigator.of(context)
+            .push<Object?>(MaterialPageRoute(builder: (_) => screen)));
   }
 
   testWidgets('picks a port', (tester) async {
@@ -89,5 +87,35 @@ void main() {
     expect({for (final s in db.listSites()) s.name: s.country},
         {'Medes': 'Spain', 'Ullastres': 'Spain'});
     expect(result, 2);
+  }, variant: onLinux);
+
+  testWidgets('picks buddies, finding them without accents and adding a new one',
+      (tester) async {
+    final ana = db.findOrCreateBuddy('Ana');
+    db.findOrCreateBuddy('Íñigo');
+    await open(tester, BuddyPickerScreen(db: db, selectedIds: [ana]));
+    await tester.enterText(find.byType(TextField), 'inigo');
+    await tester.pumpAndSettle();
+    expect(find.text('Ana'), findsNothing);
+    await tapText(tester, 'Íñigo');
+    await tapText(tester, t.create);
+    await tester.enterText(find.byType(TextField).last, 'Marta');
+    await tapText(tester, t.create);
+    await tapText(tester, t.confirm);
+    expect({for (final b in result! as List<Buddy>) b.name},
+        {'Ana', 'Íñigo', 'Marta'});
+  }, variant: onLinux);
+
+  testWidgets('picks tags, adding a new one', (tester) async {
+    final cave = db.findOrCreateTag('cave');
+    db.findOrCreateTag('wreck');
+    await open(tester, TagPickerScreen(db: db, selectedIds: [cave]));
+    await tapText(tester, 'cave'); // unticked
+    await tapText(tester, 'wreck');
+    await tapOn(tester, find.byIcon(Icons.add));
+    await tester.enterText(find.byType(TextField), 'night');
+    await tapText(tester, t.create);
+    await tapText(tester, t.confirm);
+    expect({for (final x in result! as List<Tag>) x.name}, {'wreck', 'night'});
   }, variant: onLinux);
 }

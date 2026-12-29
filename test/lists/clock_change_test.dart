@@ -2,7 +2,6 @@
 // an hour nor an expiry a day. Only proves something where clocks change
 // (Europe, 29 March 2026).
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/core/models/document.dart';
 import 'package:pandive/features/dives/logic/adjust_time.dart';
@@ -36,14 +35,10 @@ void main() {
     newDive(db, DateTime(2026, 3, 27, 10));
     newDive(db, DateTime(2026, 4, 10, 10));
     bool? changed;
-    await pumpScreen(
+    await pumpAndGo(
         tester,
-        Builder(
-            builder: (context) => TextButton(
-                onPressed: () async => changed =
-                    await adjustDivesTime(context, db, db.listDives()),
-                child: const Text('go'))));
-    await tapText(tester, 'go');
+        (context) async =>
+            changed = await adjustDivesTime(context, db, db.listDives()));
     await tapText(tester, t.continueLabel);
     await tapText(tester, '30');
     await tapText(tester, 'OK');
