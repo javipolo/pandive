@@ -81,7 +81,7 @@ void main() {
       try {
         return f(c);
       } finally {
-        c.dispose();
+        c.close();
       }
     }
 

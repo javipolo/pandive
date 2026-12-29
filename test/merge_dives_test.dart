@@ -116,7 +116,7 @@ void main() {
     sqlite3.open(path)
       ..execute('CREATE TRIGGER boom BEFORE UPDATE OF Status ON Logbook '
           "BEGIN SELECT RAISE(ABORT, 'boom'); END")
-      ..dispose();
+      ..close();
     expect(() => db.mergeDives([a, b], maxGapMin: 15),
         throwsA(isA<SqliteException>()));
     expect(db.getDive(a)!.maxDepth, 5);

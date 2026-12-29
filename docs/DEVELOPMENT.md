@@ -221,8 +221,9 @@ Write tests always work on a temp copy, never on the original.
 `make analyze` and `make test` also run before publishing the web version (on
 every push to `main`) and at the start of `make release`.
 
-On Linux hosts with only `libsqlite3.so.0` (no `sqlite-devel`),
-`test/flutter_test_config.dart` points the SQLite package at that file.
+SQLite comes with the `sqlite3` package: its build hook downloads a prebuilt
+library the first time (checked against a hash), for the tests too, so nothing has
+to be installed.
 
 ### Debugging a dive computer download
 

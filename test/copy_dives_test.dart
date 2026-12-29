@@ -61,7 +61,7 @@ void main() {
     sqlite3.open(srcPath)
       ..execute("UPDATE Logbook SET Boat = 'Reina', Divesuit = 'Dry', "
           "Weather = 'Sunny', VisHor = '20', Deco = 1")
-      ..dispose();
+      ..close();
   }
 
   void expectAllCopied(String path) {
@@ -88,7 +88,7 @@ void main() {
     final r = raw
         .select('SELECT Boat, Divesuit, Weather, VisHor, Deco FROM Logbook')
         .single;
-    raw.dispose();
+    raw.close();
     expect(r.values, ['Reina', 'Dry', 'Sunny', '20', 1]);
   }
 

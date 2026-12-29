@@ -61,7 +61,7 @@ class DivemateDb {
     final db = openSqlite(path, readOnly: readOnly);
     if (!readOnly) {
       if (!_isLogbook(db)) {
-        db.dispose();
+        db.close();
         throw const InvalidLogbook();
       }
       _ensurePandiveSchema(db);
@@ -81,7 +81,7 @@ class DivemateDb {
     return DivemateDb._(db);
   }
 
-  void close() => _db.dispose();
+  void close() => _db.close();
 
   /// Runs [f] in a transaction (all or nothing). Grouping many writes
   /// like this is much faster: without it each statement does its own commit
@@ -142,7 +142,7 @@ void checkLogbookFile(String path) {
   try {
     if (!_isLogbook(db)) throw const InvalidLogbook();
   } finally {
-    db.dispose();
+    db.close();
   }
 }
 

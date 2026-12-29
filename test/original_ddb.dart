@@ -21,5 +21,5 @@ void stripPandive(String path) {
       "WHERE name LIKE 'Pandive%'")) {
     db.execute('ALTER TABLE Logbook DROP COLUMN "${r['name']}"');
   }
-  db.dispose();
+  db.close();
 }

@@ -122,8 +122,8 @@ See `PROJECT_MAP.md` for every file in `lib/`. Highlights:
 - `test/real_db_test.dart` runs against a `DiveMate.ddb` at the repo root
   (skipped if absent).
 - Write tests must operate on a **temp copy**, never the original `.ddb`.
-- Tests override the SQLite lib path for hosts with only `libsqlite3.so.0`
-  (no `sqlite-devel`). On Android, `sqlite3_flutter_libs` bundles it.
+- The `sqlite3` package brings its own SQLite (build hook) on every platform,
+  tests included. On web it's `web/sqlite3.wasm`, which must match its version.
 
 ## Dive computers
 

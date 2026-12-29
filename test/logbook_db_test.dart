@@ -268,7 +268,7 @@ void main() {
       ..close();
     sqlite3.open(path)
       ..execute('UPDATE Logbook SET Deco = NULL')
-      ..dispose();
+      ..close();
     final db = DivemateDb.open(path);
     addTearDown(db.close);
     expect(db.computeStats().decoDives, 1);

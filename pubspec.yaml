@@ -36,8 +36,7 @@ dependencies:
     sdk: flutter
 
   # Direct SQLite access (opens the DiveMate .ddb at any path)
-  sqlite3: ^2.4.0
-  sqlite3_flutter_libs: ^0.5.24   # bundles the native sqlite lib in the APK
+  sqlite3: ^3.9.4 # brings its own SQLite (build hook)
   # Pick/open a .ddb file
   file_picker: ^13.6.3
   path_provider: ^2.1.4

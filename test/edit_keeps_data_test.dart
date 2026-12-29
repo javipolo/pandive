@@ -147,7 +147,7 @@ void main() {
           ],
         );
       } finally {
-        c.dispose();
+        c.close();
       }
     }
 
@@ -161,7 +161,7 @@ void main() {
       sqlite3.open('${tmp.path}/a.ddb')
         ..execute("UPDATE Logbook SET Entrytime='10:00:35', Updated='x' "
             'WHERE ID=?', [id])
-        ..dispose();
+        ..close();
       final before = raw(id);
       await show(tester, DiveEditorScreen(db: db, dive: db.getDive(id)!));
       await save(tester);
@@ -192,7 +192,7 @@ void main() {
       final id = newDive(db, DateTime(2024, 6, 1, 10));
       sqlite3.open('${tmp.path}/a.ddb')
         ..execute('UPDATE Logbook SET Divedate=NULL, Entrytime=NULL')
-        ..dispose();
+        ..close();
       await show(tester, DiveEditorScreen(db: db, dive: db.getDive(id)!));
       await save(tester);
       expect(db.getDive(id)!.date, isNull);
@@ -216,7 +216,7 @@ void main() {
       sqlite3.open('${tmp.path}/a.ddb')
         ..execute('CREATE TRIGGER boom BEFORE INSERT ON Tank '
             "BEGIN SELECT RAISE(ABORT, 'boom'); END")
-        ..dispose();
+        ..close();
       db.addDiveType('Boat', const [Cylinder(size: 12)]);
       await show(tester, DiveEditorScreen(db: db, dive: db.getDive(id)!));
       final t = AppLocalizations.of(tester.element(find.byType(DiveEditorScreen)));

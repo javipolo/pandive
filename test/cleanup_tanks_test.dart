@@ -58,7 +58,7 @@ void main() {
     raw.execute('CREATE TABLE IF NOT EXISTS PandiveGas '
         '(DiveId INTEGER PRIMARY KEY, Json TEXT)');
     raw.execute('INSERT INTO PandiveGas VALUES (?, ?)', [id, '[0,1,1,null]']);
-    raw.dispose();
+    raw.close();
     db = DivemateDb.open(path);
     // the blank at index 0 sits before a referenced tank: kept; the last goes
     expect(db.purgeBlankTanks(), 1);

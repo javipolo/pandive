@@ -94,7 +94,7 @@ void main() {
 
     test('a locked logbook is not reported as an invalid one', () {
       final other = sqlite3.open(path)..execute('BEGIN EXCLUSIVE');
-      addTearDown(other.dispose);
+      addTearDown(other.close);
       expect(() => checkLogbookFile(path), throwsA(isA<SqliteException>()));
     });
 
