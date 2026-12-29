@@ -35,9 +35,19 @@ class _BackupScreenState extends State<BackupScreen> {
   @override
   void initState() {
     super.initState();
-    _svc.signInSilently().then((_) {
-      if (mounted) setState(() => _connecting = false);
-    });
+    _reconnect();
+  }
+
+  Future<void> _reconnect() async {
+    try {
+      await _svc.signInSilently();
+    } catch (e) {
+      // The stored session can't be read (e.g. no keyring on Linux).
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text(driveErrorText(AppLocalizations.of(context), e))));
+    }
+    if (mounted) setState(() => _connecting = false);
   }
 
   Future<void> _backupNow() async {
