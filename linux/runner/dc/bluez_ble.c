@@ -234,7 +234,7 @@ static gboolean pick_in_service(BleConn *c, GPtrArray *chars, const gchar *svc) 
     c->write_path = g_strdup(w->path);
     c->write_cmd = w->wnr;
     c->notify_path = g_strdup(n->path);
-    g_message("PandiveBLE: servicio %s write=%s notify=%s", svc, w->uuid, n->uuid);
+    g_message("PandiveBLE: service %s write=%s notify=%s", svc, w->uuid, n->uuid);
     return TRUE;
 }
 
@@ -337,7 +337,7 @@ static gboolean start_notify(BleConn *c, const gchar *path, gchar **error) {
     g_autoptr(GError) err = NULL;
     g_autoptr(GVariant) r = call(c, path, IFACE_CHAR, "StartNotify", NULL, 10000, &err);
     if (!r && auth_error(err)) {
-        g_message("PandiveBLE: StartNotify pide seguridad (%s); emparejando", err->message);
+        g_message("PandiveBLE: StartNotify needs security (%s); pairing", err->message);
         g_clear_error(&err);
         g_autoptr(GVariant) p = call(c, c->dev_path, IFACE_DEVICE, "Pair", NULL, 60000, &err);
         if (p || (err && strstr(err->message, "AlreadyExists"))) {
@@ -366,7 +366,7 @@ static gboolean do_connect(BleConn *c, int timeout_ms, gchar **error) {
         g_autoptr(GVariant) r = call(c, c->dev_path, IFACE_DEVICE, "Connect", NULL,
                                      timeout_ms, &err);
         if (r || (err && strstr(err->message, "AlreadyConnected"))) return TRUE;
-        g_warning("PandiveBLE: Connect (intento %d): %s", attempt + 1, err->message);
+        g_warning("PandiveBLE: Connect (attempt %d): %s", attempt + 1, err->message);
         if (attempt == 1) *error = g_strdup_printf("Could not connect: %s", err->message);
         g_usleep(1000 * 1000);
     }

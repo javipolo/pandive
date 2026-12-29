@@ -13,7 +13,7 @@ static FlEventChannel *progress_channel = NULL;
 static gboolean progress_listening = FALSE;
 
 // ---------------------------------------------------------------------------
-// Progreso
+// Progress
 // ---------------------------------------------------------------------------
 
 typedef struct { int cur, max; } Progress;

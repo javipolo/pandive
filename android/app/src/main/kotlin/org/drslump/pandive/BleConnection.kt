@@ -9,6 +9,7 @@ import android.bluetooth.BluetoothAdapter
 import android.bluetooth.BluetoothDevice
 import android.bluetooth.BluetoothManager
 import android.bluetooth.BluetoothProfile
+import android.bluetooth.BluetoothStatusCodes
 import android.bluetooth.le.ScanCallback
 import android.bluetooth.le.ScanFilter
 import android.bluetooth.le.ScanResult
@@ -17,6 +18,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.os.Build
 import android.util.Log
 import java.util.UUID
 import java.util.concurrent.ArrayBlockingQueue
@@ -97,7 +99,7 @@ class BleConnection(private val context: Context, private val address: String) {
     private val callback = object : BluetoothGattCallback() {
         override fun onConnectionStateChange(g: BluetoothGatt, status: Int, newState: Int) {
             if (newState == BluetoothProfile.STATE_CONNECTED) {
-                Log.i(TAG, "Conectado; prioridad alta + MTU")
+                Log.i(TAG, "Connected; high priority + MTU")
                 // Short connection interval -> faster download.
                 g.requestConnectionPriority(BluetoothGatt.CONNECTION_PRIORITY_HIGH)
                 // Note: we do NOT force 2M PHY; some modules (Mares) fail data
@@ -112,7 +114,7 @@ class BleConnection(private val context: Context, private val address: String) {
         }
 
         override fun onMtuChanged(g: BluetoothGatt, mtu: Int, status: Int) {
-            Log.i(TAG, "MTU=$mtu; descubriendo servicios")
+            Log.i(TAG, "MTU=$mtu; discovering services")
             g.discoverServices()
         }
 
@@ -236,12 +238,8 @@ class BleConnection(private val context: Context, private val address: String) {
                 val n = MAX_CREDIT - hwCredit.get()
                 if (n <= 0) { gate.end(); return }
                 creditAck.clear()
-                @Suppress("DEPRECATION")
-                val sent = run {
-                    c.writeType = BluetoothGattCharacteristic.WRITE_TYPE_DEFAULT
-                    c.value = byteArrayOf(n.toByte())
-                    g.writeCharacteristic(c)
-                }
+                val sent = writeValue(g, c, byteArrayOf(n.toByte()),
+                    BluetoothGattCharacteristic.WRITE_TYPE_DEFAULT)
                 if (!sent) {
                     gate.end()
                     Thread.sleep(20)
@@ -281,7 +279,7 @@ class BleConnection(private val context: Context, private val address: String) {
             }
             if (w != null && n != null) {
                 writeChar = w; notifyChar = n
-                Log.i(TAG, "Servicio ${s.uuid} write=${w.uuid} notify=${n.uuid}")
+                Log.i(TAG, "Service ${s.uuid} write=${w.uuid} notify=${n.uuid}")
                 return true
             }
         }
@@ -351,32 +349,41 @@ class BleConnection(private val context: Context, private val address: String) {
     ) {
         g.setCharacteristicNotification(c, true)
         val cccd = c.getDescriptor(CCCD) ?: return fail("no CCCD descriptor")
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            g.writeDescriptor(cccd, value)
+        } else {
+            @Suppress("DEPRECATION")
+            run { cccd.value = value; g.writeDescriptor(cccd) }
+        }
+    }
+
+    /** Starts writing [value] to [c]; false if the stack doesn't take it (e.g.
+     *  busy with another operation). */
+    @SuppressLint("MissingPermission")
+    private fun writeValue(
+        g: BluetoothGatt, c: BluetoothGattCharacteristic, value: ByteArray, type: Int
+    ): Boolean {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            return g.writeCharacteristic(c, value, type) == BluetoothStatusCodes.SUCCESS
+        }
         @Suppress("DEPRECATION")
-        run { cccd.value = value; g.writeDescriptor(cccd) }
+        return run { c.writeType = type; c.value = value; g.writeCharacteristic(c) }
     }
 
     // Sends [n] UART credits to the module (credits RX characteristic).
     @SuppressLint("MissingPermission")
     private fun writeCredit(g: BluetoothGatt, n: Int) {
         val c = credRx ?: return
-        @Suppress("DEPRECATION")
-        run {
-            c.writeType = BluetoothGattCharacteristic.WRITE_TYPE_DEFAULT
-            c.value = byteArrayOf(n.toByte())
-            g.writeCharacteristic(c)
-        }
+        writeValue(g, c, byteArrayOf(n.toByte()),
+            BluetoothGattCharacteristic.WRITE_TYPE_DEFAULT)
     }
 
     @SuppressLint("MissingPermission")
     private fun enableNotifications(g: BluetoothGatt) {
         val n = notifyChar ?: return fail("no notify characteristic")
-        g.setCharacteristicNotification(n, true)
-        val cccd = n.getDescriptor(CCCD) ?: return fail("no CCCD descriptor")
-        val value = if (n.properties and BluetoothGattCharacteristic.PROPERTY_NOTIFY != 0)
+        writeCccd(g, n, if (n.properties and BluetoothGattCharacteristic.PROPERTY_NOTIFY != 0)
             BluetoothGattDescriptor.ENABLE_NOTIFICATION_VALUE
-        else BluetoothGattDescriptor.ENABLE_INDICATION_VALUE
-        @Suppress("DEPRECATION")
-        run { cccd.value = value; g.writeDescriptor(cccd) }
+        else BluetoothGattDescriptor.ENABLE_INDICATION_VALUE)
     }
 
     @SuppressLint("MissingPermission")
@@ -448,8 +455,7 @@ class BleConnection(private val context: Context, private val address: String) {
         for (attempt in 1..20) {
             if (!gate.begin()) Log.w(TAG, "Data write: forced the GATT gate")
             writeAck.clear()
-            @Suppress("DEPRECATION")
-            val sent = run { c.writeType = mode; c.value = data; g.writeCharacteristic(c) }
+            val sent = writeValue(g, c, data, mode)
             if (!sent) {
                 gate.end()
                 Thread.sleep(20)
