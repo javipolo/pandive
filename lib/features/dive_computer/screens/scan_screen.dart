@@ -34,7 +34,7 @@ class _ScanScreenState extends State<ScanScreen> {
   }
   Future<void> _enableBt() async {
     await _svc.requestEnableBluetooth();
-    _start();
+    if (mounted) await _start();
   }
   Future<void> _start() async {
     setState(() {
@@ -42,6 +42,7 @@ class _ScanScreenState extends State<ScanScreen> {
       _btOff = false;
       _devices.clear();
     });
+    await _sub?.cancel(); // the one that failed, when trying again
     final ok = await _svc.requestBlePermissions();
     if (!mounted) return;
     final t = AppLocalizations.of(context);
@@ -49,8 +50,10 @@ class _ScanScreenState extends State<ScanScreen> {
       setState(() => (_permissionOk = false, _error = t.btPermsMissing));
       return;
     }
-    if (!await _svc.isBluetoothOn()) {
-      if (mounted) setState(() => (_error = t.btDisabled, _btOff = true));
+    final btOn = await _svc.isBluetoothOn();
+    if (!mounted) return;
+    if (!btOn) {
+      setState(() => (_error = t.btDisabled, _btOff = true));
       return;
     }
     setState(() {
