@@ -63,7 +63,9 @@ extension DivemateDbSites on DivemateDb {
         'INSERT INTO Place (${cols.keys.join(', ')}) '
         'VALUES (${List.filled(cols.length, '?').join(', ')})',
         [...cols.values]);
-    return _db.lastInsertRowId;
+    final id = _db.lastInsertRowId;
+    _unlinkSite(id); // SQLite may reuse an ID that dives still refer to
+    return id;
   }
 
   /// Saves [site] over site [id], writing only what differs from what's stored.
@@ -104,7 +106,16 @@ extension DivemateDbSites on DivemateDb {
     };
   }
 
-  void deleteSite(int id) => _db.execute('DELETE FROM Place WHERE ID=?', [id]);
+  /// Deletes a site. Its dives keep the name of the place as text.
+  void deleteSite(int id) => inTransaction(() {
+        _unlinkSite(id);
+        _db.execute('DELETE FROM Place WHERE ID=?', [id]);
+      });
+
+  void _unlinkSite(int id) {
+    _updateColumns('Logbook', 'PlaceID', id, {'PlaceID': null});
+    _db.execute('DELETE FROM PandiveSiteTag WHERE PlaceId = ?', [id]);
+  }
 
   List<Dive> listDivesBySite(int placeId) =>
       _divesWhere('L.PlaceID = ?', [placeId]);

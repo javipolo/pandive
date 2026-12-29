@@ -72,7 +72,9 @@ extension DivemateDbBuddies on DivemateDb {
       'INSERT INTO Buddy (FirstName, UUID, Updated) VALUES (?,?,?)',
       [n, _uuid(), _nowStamp()],
     );
-    return _db.lastInsertRowId;
+    final id = _db.lastInsertRowId;
+    _unlinkBuddy(id); // SQLite may reuse an ID that dives still refer to
+    return id;
   }
 
   void renameBuddy(int id, String name) {
@@ -103,7 +105,22 @@ extension DivemateDbBuddies on DivemateDb {
     }
   }
 
-  void deleteBuddy(int id) => _db.execute('DELETE FROM Buddy WHERE ID=?', [id]);
+  /// Deletes a buddy. The dives keep the name as text.
+  void deleteBuddy(int id) => inTransaction(() {
+        _unlinkBuddy(id);
+        _db.execute('DELETE FROM Buddy WHERE ID=?', [id]);
+      });
+
+  void _unlinkBuddy(int id) {
+    final rows = _db.select(
+        'SELECT ID, BuddyIDs FROM Logbook L WHERE ${_hasBuddy('?')}', [id]);
+    for (final r in rows) {
+      final others = _parseIds(r['BuddyIDs']).where((b) => b != id);
+      updateDive(r['ID'] as int,
+          {'BuddyIDs': others.isEmpty ? null : others.join(',')});
+    }
+    _db.execute('DELETE FROM PandiveTripBuddy WHERE BuddyId = ?', [id]);
+  }
 
   /// Buddies of a dive (per Logbook.BuddyIDs).
   List<Buddy> diveBuddies(int diveId) {

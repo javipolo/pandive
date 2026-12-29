@@ -3,8 +3,8 @@ part of 'divemate_db.dart';
 /// Buddy merge: unifies several buddies into one.
 extension DivemateDbBuddiesMerge on DivemateDb {
   /// Merges buddies [fromIds] into [keepId]: reassigns the dives that
-  /// reference them (in BuddyIDs, without duplicates), rebuilds the Buddy text and
-  /// deletes the merged buddies. [keepId] is kept.
+  /// reference them (in BuddyIDs, without duplicates) and their trips, rebuilds
+  /// the Buddy text and deletes the merged buddies. [keepId] is kept.
   void mergeBuddies(int keepId, Iterable<int> fromIds) {
     final from = fromIds.where((id) => id != keepId).toSet();
     if (from.isEmpty) return;
@@ -18,6 +18,10 @@ extension DivemateDbBuddiesMerge on DivemateDb {
       updateDive(r['ID'] as int, {'BuddyIDs': remapped.join(',')});
     }
     for (final id in from) {
+      _db.execute(
+          'INSERT OR IGNORE INTO PandiveTripBuddy (TripId, BuddyId) '
+          'SELECT TripId, ? FROM PandiveTripBuddy WHERE BuddyId = ?',
+          [keepId, id]);
       deleteBuddy(id);
     }
     _refreshBuddyNames(keepId); // rebuilds Buddy (text) of the affected dives
