@@ -39,6 +39,10 @@ class _EditDiveScreenState extends State<EditDiveScreen> {
   List<Cylinder> _tanks = [];
   late final List<TankPreset> _presets = widget.db.listTankPresets();
   bool _saving = false;
+  // Old dives may have a place or buddies only as text, with nothing linked:
+  // that text is only replaced if the user picks or clears something.
+  bool _siteChanged = false;
+  bool _buddiesChanged = false;
   @override
   void initState() {
     super.initState();
@@ -61,8 +65,12 @@ class _EditDiveScreenState extends State<EditDiveScreen> {
   Future<void> _pickSite() async {
     final s = await Navigator.of(context).push<DiveSite>(
         MaterialPageRoute(builder: (_) => SitePickerScreen(db: widget.db)));
-    if (s != null) setState(() => _site = s);
+    if (s != null) _setSite(s);
   }
+  void _setSite(DiveSite? site) => setState(() {
+        _site = site;
+        _siteChanged = true;
+      });
   Future<void> _pickPort() async {
     final p = await pickPort(context, widget.db, selectedId: _port?.id);
     if (p != null) setState(() => _port = p);
@@ -71,7 +79,11 @@ class _EditDiveScreenState extends State<EditDiveScreen> {
     final r = await Navigator.of(context).push<List<Buddy>>(MaterialPageRoute(
         builder: (_) => BuddyPickerScreen(
             db: widget.db, selectedIds: [for (final b in _buddies) b.id])));
-    if (r != null) setState(() => _buddies = r);
+    if (r == null) return;
+    setState(() {
+      _buddies = r;
+      _buddiesChanged = true;
+    });
   }
   Future<void> _pickTags() async {
     final r = await Navigator.of(context).push<List<Tag>>(MaterialPageRoute(
@@ -105,11 +117,15 @@ class _EditDiveScreenState extends State<EditDiveScreen> {
         'Divetype': _typeName,
         'Divedate': '${_when.year}-${p(_when.month)}-${p(_when.day)}',
         'Entrytime': '${p(_when.hour)}:${p(_when.minute)}:00',
-        'Place': _site?.name,
-        'Country': _site?.country,
-        'PlaceID': _site?.id,
-        'Buddy': _buddies.isEmpty ? null : _buddies.map((b) => b.name).join(', '),
-        'BuddyIDs': _buddies.isEmpty ? null : _buddies.map((b) => b.id).join(','),
+        if (_siteChanged) ...{
+          'Place': _site?.name,
+          'Country': _site?.country,
+          'PlaceID': _site?.id,
+        },
+        if (_buddiesChanged) ...{
+          'Buddy': _buddies.isEmpty ? null : _buddies.map((b) => b.name).join(', '),
+          'BuddyIDs': _buddies.isEmpty ? null : _buddies.map((b) => b.id).join(','),
+        },
       });
       widget.db.setDivePort(widget.dive.id, _port?.id);
       widget.db.setDiveTanks(widget.dive.id, _tanks);
@@ -144,7 +160,7 @@ class _EditDiveScreenState extends State<EditDiveScreen> {
         onRating: (v) => setState(() => _rating = v),
         site: _site,
         onPickSite: _pickSite,
-        onClearSite: () => setState(() => _site = null),
+        onClearSite: () => _setSite(null),
         port: _port,
         onPickPort: _pickPort,
         onClearPort: () => setState(() => _port = null),

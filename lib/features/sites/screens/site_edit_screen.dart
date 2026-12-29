@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:latlong2/latlong.dart';
 
 import 'package:pandive/core/db/divemate_db.dart';
+import 'package:pandive/core/geo/coords.dart';
 import 'package:pandive/core/models/models.dart';
 import 'package:pandive/core/widgets/labeled_field.dart';
 import 'package:pandive/features/dives/screens/tag_picker_screen.dart';
@@ -53,13 +54,20 @@ class _SiteEditScreenState extends State<SiteEditScreen> {
   }
 
   void _save() {
+    final lat = parseLat(_lat.text), lon = parseLon(_lon.text);
+    // Not readable as a coordinate: say so instead of saving it as empty.
+    if ((lat == null && _s(_lat) != null) || (lon == null && _s(_lon) != null)) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text(AppLocalizations.of(context).invalidCoordinates)));
+      return;
+    }
     final map = <String, Object?>{
       'Place': _s(_name),
       'Country': _s(_country),
       'WaterName': _s(_water),
       'Region': _s(_region),
-      'Lat': double.tryParse(_lat.text.trim())?.toStringAsFixed(6),
-      'Lon': double.tryParse(_lon.text.trim())?.toStringAsFixed(6),
+      'Lat': lat,
+      'Lon': lon,
     };
     final int id;
     if (widget.site == null) {
@@ -124,8 +132,7 @@ class _SiteEditScreenState extends State<SiteEditScreen> {
   }
 
   Future<void> _pickLocation() async {
-    final lat = double.tryParse(_lat.text.trim());
-    final lon = double.tryParse(_lon.text.trim());
+    final lat = parseLat(_lat.text), lon = parseLon(_lon.text);
     final initial = (lat != null && lon != null) ? LatLng(lat, lon) : null;
     final picked = await pickLocation(context, initial);
     if (picked != null) {

@@ -1,49 +1,7 @@
 part of 'divemate_db.dart';
 
-/// Aggregates: dive sites and statistics.
+/// Aggregates: statistics.
 extension DivemateDbStats on DivemateDb {
-  /// Dive sites with the owner's dive count, most visited first.
-  List<DiveSite> listSites() {
-    final owner = ownerId;
-    final diveFilter = StringBuffer('(L.Status IS NULL OR L.Status != 2)');
-    final params = <Object?>[];
-    if (owner != null) {
-      diveFilter.write(' AND L.DiverID = ?');
-      params.add(owner);
-    }
-    // PandiveSiteTag only exists in our own DBs (not in external read-only .ddb files).
-    final tagsCol = _hasTable('PandiveSiteTag')
-        ? "(SELECT GROUP_CONCAT(T.Name, char(10)) FROM PandiveSiteTag S "
-            'JOIN PandiveTag T ON T.Id = S.TagId WHERE S.PlaceId = P.ID)'
-        : 'NULL';
-    final rows = _db.select(
-      'SELECT P.ID, P.Place, P.Country, P.Region, P.Lat, P.Lon, '
-      '       P.MaxDepth, P.Rating, '
-      '       (SELECT COUNT(*) FROM Logbook L '
-      '        WHERE L.PlaceID = P.ID AND $diveFilter) AS dives, '
-      '       $tagsCol AS tags '
-      'FROM Place P '
-      'ORDER BY dives DESC, P.Place COLLATE NOCASE',
-      params,
-    );
-    return rows
-        .map((r) => DiveSite(
-              id: r['ID'] as int,
-              name: _str(r['Place']),
-              country: _str(r['Country']),
-              region: _str(r['Region']),
-              lat: parseLat(r['Lat']),
-              lon: parseLon(r['Lon']),
-              maxDepth: _num(r['MaxDepth']),
-              rating: r['Rating'] as int?,
-              diveCount: (r['dives'] as int?) ?? 0,
-              tags: (_str(r['tags']) ?? '').isEmpty
-                  ? const []
-                  : _str(r['tags'])!.split('\n'),
-            ))
-        .toList();
-  }
-
   /// The owner's aggregate statistics. If [ids] is not null, only those
   /// dives (for the stats of a selection); same template and calculations.
   LogbookStats computeStats({Iterable<int>? ids}) {

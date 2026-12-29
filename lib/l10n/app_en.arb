@@ -1006,6 +1006,7 @@
   "exportPdfFailed": "Couldn't create the PDF",
   "pdfWithoutMap": "Couldn't download the map: the PDF doesn't include it",
   "fieldDiveMaster": "Divemaster",
+  "invalidCoordinates": "Those coordinates can't be read. Use degrees, e.g. 42.0500",
   "coordinates": "Coordinates",
   "trip": "Trip",
   "gas": "Gas",

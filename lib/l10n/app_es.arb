@@ -514,6 +514,7 @@
   "exportPdfFailed": "No se ha podido crear el PDF",
   "pdfWithoutMap": "No se ha podido descargar el mapa: el PDF no lo incluye",
   "fieldDiveMaster": "Guía",
+  "invalidCoordinates": "No se entienden esas coordenadas. Usa grados, p. ej. 42.0500",
   "coordinates": "Coordenadas",
   "trip": "Viaje",
   "gas": "Gas",

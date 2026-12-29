@@ -514,6 +514,7 @@
   "exportPdfFailed": "Impossible de créer le PDF",
   "pdfWithoutMap": "Impossible de télécharger la carte : le PDF ne la contient pas",
   "fieldDiveMaster": "Guide",
+  "invalidCoordinates": "Ces coordonnées sont illisibles. Utilisez des degrés, p. ex. 42.0500",
   "coordinates": "Coordonnées",
   "trip": "Voyage",
   "gas": "Gaz",

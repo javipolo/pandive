@@ -514,6 +514,7 @@
   "exportPdfFailed": "Ezin izan da PDFa sortu",
   "pdfWithoutMap": "Ezin izan da mapa deskargatu: PDFak ez dauka",
   "fieldDiveMaster": "Gida",
+  "invalidCoordinates": "Ezin dira koordenatu horiek irakurri. Erabili graduak, adib. 42.0500",
   "coordinates": "Koordenatuak",
   "trip": "Bidaia",
   "gas": "Gasa",

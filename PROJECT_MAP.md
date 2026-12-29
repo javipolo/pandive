@@ -53,7 +53,7 @@ with `screens/` and, if needed, `widgets/`).
 - `lib/core/db/open/sqlite_open_web.dart` -> web backend (WASM sqlite3.wasm + IndexedDB file system, survives reloads)
 - `lib/core/db/db_queries.dart` -> reads: list/get dives, previousDive, cylinders, next number
 - `lib/core/db/db_profile.dart` -> profile decode (depth/temperature)
-- `lib/core/db/db_stats.dart` -> dive sites and aggregate stats + personalRecords
+- `lib/core/db/db_stats.dart` -> aggregate stats + personalRecords
 - `lib/core/db/db_writes.dart` -> writes: edit and create dives
 - `lib/core/db/db_import.dart` -> import downloaded dives (dedupe, Profile4 deco, gas)
 - `lib/core/db/db_encode.dart` -> encode profiles to DiveMate format (Profile/Profile2/Profile4)
@@ -65,7 +65,7 @@ with `screens/` and, if needed, `widgets/`).
 - `lib/core/db/db_buddies_merge.dart` -> mergeBuddies: merges several buddies into one (reassigns BuddyIDs, deletes the rest)
 - `lib/core/db/db_trips.dart` -> trips: create/rename/delete, assign dives (PandiveTripId), trip buddies
 - `lib/core/db/db_ports.dart` -> ports (PandivePort: name + GPS): CRUD with usage count, findOrCreatePort, trip departure/arrival (PandiveTrip.DeparturePortId/ArrivalPortId; same port = arrival equals departure), per-dive port (Logbook.PandivePortId), portsForDives
-- `lib/core/db/db_sites.dart` -> sites (Place): get/create/update, find-or-create (Lat/Lon stored in the logbook's coordinate style)
+- `lib/core/db/db_sites.dart` -> sites (Place): list/get/create/update, find-or-create (Lat/Lon stored in the logbook's coordinate style)
 - `lib/core/db/db_coords.dart` -> coordinate style of the sites: coordStyleCounts, coordStyle (majority; decimal when none), convertCoordinates (DMS ↔ decimal)
 - `lib/core/db/db_tanks.dart` -> cylinders per dive, "my cylinders" presets, dives per site/buddy, purge of blank cylinders (purgeBlankTanks)
 - `lib/core/db/db_bulk.dart` -> batch edits on a selection: setDivesType, addTagToDives/removeTagFromDives (own link), ownTagCounts (caller wraps in inTransaction)

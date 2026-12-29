@@ -103,6 +103,7 @@ class _NewDiveScreenState extends State<NewDiveScreen> {
         waterTemp: _d(_c.waterTemp),
         airTemp: _d(_c.airTemp),
         weight: _d(_c.weight),
+        surfaceInterval: _s(_c.surfaceInterval),
         rating: _rating,
         buddy: _buddies.isEmpty ? null : _buddies.map((b) => b.name).join(', '),
         buddyIds: _buddies.isEmpty ? null : _buddies.map((b) => b.id).join(','),

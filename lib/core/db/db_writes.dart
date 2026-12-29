@@ -89,6 +89,7 @@ extension DivemateDbWrites on DivemateDb {
     double? waterTemp,
     double? airTemp,
     double? weight,
+    String? surfaceInterval,
     int rating = 0,
     String? buddy,
     String? buddyIds,
@@ -104,12 +105,12 @@ extension DivemateDbWrites on DivemateDb {
     _db.execute(
       'INSERT INTO Logbook (Number, Divedate, Entrytime, DiverID, UUID, '
       'Updated, Status, Place, Country, PlaceID, Depth, DepthAvg, Divetime, '
-      'Watertemp, Airtemp, Weight, Rating, Buddy, BuddyIDs, Comments) '
-      'VALUES (?,?,?,?,?,?,1,?,?,?,?,?,?,?,?,?,?,?,?,?)',
+      'Watertemp, Airtemp, Weight, Surfint, Rating, Buddy, BuddyIDs, Comments) '
+      'VALUES (?,?,?,?,?,?,1,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
       [
         num, divedate, entrytime, owner, _uuid(), now,
         place, country, placeId, maxDepth, avgDepth, durationMin, waterTemp,
-        airTemp, weight, rating, buddy, buddyIds, comments,
+        airTemp, weight, surfaceInterval, rating, buddy, buddyIds, comments,
       ],
     );
     final id = _db.lastInsertRowId;
