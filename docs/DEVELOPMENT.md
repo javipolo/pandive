@@ -98,10 +98,10 @@ How it differs from the native apps (preview):
   tabs on the same logbook aren't coordinated: use one.
 - **Google Drive**: *Restore my logbook from Google Drive* on the load screen (on every
   platform) signs in (on web: Google Identity Services popup,
-  `lib/core/services/web_oauth*.dart`) and downloads the newest of the sync
+  `lib/core/services/drive/web_oauth*.dart`) and downloads the newest of the sync
   file and the latest backup. The sync file becomes the sync base, so the
   usual `SyncController` uploads edits back. The token lasts ~1 h and isn't
-  stored (no refresh token without a backend; `drive_web_session.dart`).
+  stored (no refresh token without a backend; `web_drive_auth.dart`).
   Only the account email is kept in localStorage as the login hint: with
   sync on and no token (next visit, or expiry) a red strip on top shows a
   Reconnect button; the popup gets `prompt: ''` and closes by itself when

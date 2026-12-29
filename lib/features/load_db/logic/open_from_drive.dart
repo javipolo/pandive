@@ -7,11 +7,10 @@ library;
 import 'package:material_ui/material_ui.dart';
 
 import 'package:pandive/core/db/divemate_db.dart';
-import 'package:pandive/core/platform.dart';
 import 'package:pandive/core/services/drive/drive_backup.dart';
 import 'package:pandive/core/settings/settings.dart';
 import 'package:pandive/core/widgets/progress_dialog.dart';
-import 'package:pandive/features/load_db/logic/load_db_files.dart';
+import 'package:pandive/core/storage/logbook_path.dart';
 import 'package:pandive/l10n/app_localizations.dart';
 
 /// Signs in (web: popup, so call it from the button) and downloads the most
@@ -23,7 +22,6 @@ Future<String?> openFromDrive(BuildContext context, Settings s) async {
   final t = AppLocalizations.of(context);
   final svc = DriveBackupService();
   if (!svc.connected) await svc.signIn(browserDoneText: t.oauthBrowserDone);
-  if (!svc.connected) throw const DriveSignInCancelled();
   if (!context.mounted) return null;
   return withProgress(context, t.driveDownloading, () async {
     final remote = await svc.remoteSync();
@@ -37,7 +35,7 @@ Future<String?> openFromDrive(BuildContext context, Settings s) async {
     final bytes = useSync
         ? await svc.downloadSync(remote)
         : await svc.downloadBackup(backup!.id);
-    final path = isWeb ? webDbPath : await newDbPath();
+    final path = await newDbPath();
     await replaceLogbookFile(path, bytes);
     await svc.syncDocumentsDown(); // document images (native only)
     if (!useSync) {
@@ -59,9 +57,4 @@ Future<String?> openFromDrive(BuildContext context, Settings s) async {
 Future<void> detachSync(Settings s) async {
   await s.setSyncEnabled(false);
   await s.setSyncBase(null, null);
-}
-
-/// The user closed the Google sign-in: nothing to report.
-class DriveSignInCancelled implements Exception {
-  const DriveSignInCancelled();
 }

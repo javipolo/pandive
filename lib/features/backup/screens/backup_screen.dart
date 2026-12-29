@@ -63,16 +63,18 @@ class _BackupScreenState extends State<BackupScreen> {
         await _svc.signOut();
         await cancelAutoBackup();
         await syncController.setEnabled(false);
-      } else if (!DriveBackupService.configured) {
+      } else if (!_svc.available) {
         messenger.showSnackBar(SnackBar(content: Text(t.driveNotConfigured)));
       } else {
         await _svc.signIn(browserDoneText: t.oauthBrowserDone);
         // On connect, enable automatic backup by default (not on web).
-        if (_svc.connected && !isWeb) {
+        if (!isWeb) {
           await widget.settings.setAutoBackup(true);
           await registerAutoBackup(wifiOnly: widget.settings.backupWifiOnly);
         }
       }
+    } on DriveSignInCancelled {
+      // Their choice: it stays disconnected.
     } catch (e) {
       messenger.showSnackBar(SnackBar(content: Text(driveErrorText(t, e))));
     }

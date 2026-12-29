@@ -6,7 +6,6 @@ library;
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:pandive/core/services/drive/drive_web_session.dart';
 import 'package:pandive/core/services/drive/sync_controller.dart';
 import 'package:pandive/l10n/app_localizations.dart';
 
@@ -30,7 +29,7 @@ class SyncSheet extends StatelessWidget {
     final t = AppLocalizations.of(context);
     return ListenableBuilder(
       listenable:
-          Listenable.merge([syncController, DriveWebSession.connected]),
+          Listenable.merge([syncController, syncController.sessionChanges]),
       builder: (context, _) {
         final c = syncController;
         final busy = c.status == SyncStatus.syncing;

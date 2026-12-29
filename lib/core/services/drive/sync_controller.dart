@@ -12,7 +12,6 @@ import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/core/settings/settings.dart';
 import 'package:pandive/core/services/drive/backup_worker.dart';
 import 'package:pandive/core/services/drive/drive_backup.dart';
-import 'package:pandive/core/services/drive/drive_web_session.dart';
 import 'package:pandive/core/services/drive/network.dart';
 import 'package:pandive/core/services/drive/snapshot.dart';
 import 'package:pandive/core/services/drive/sync_logic.dart';
@@ -87,20 +86,22 @@ class SyncController extends ChangeNotifier with WidgetsBindingObserver {
     }
   }
 
-  /// Sync is on but there's no Google session: on web, no token (new visit or
-  /// expired); elsewhere, Google stopped accepting ours. Only a user tap can
-  /// get one ([reconnect]).
+  /// Sync is on but there's no Google session (on web, on each visit and every
+  /// hour), and only a user tap can get one ([reconnect]). For the UI, listen to
+  /// [sessionChanges] too.
   bool get needsReconnect =>
-      enabled &&
-      (isWeb
-          ? !DriveWebSession.connected.value
-          : status == SyncStatus.signedOut);
+      enabled && (_svc.needsSignIn.value || status == SyncStatus.signedOut);
+
+  /// Notifies when [needsReconnect] may have changed on its own.
+  Listenable get sessionChanges => _svc.needsSignIn;
 
   /// Signs in again (on web call it straight from a tap, so the browser allows
   /// the popup) and syncs. Closed or failed: stays as it was.
   Future<void> reconnect({String browserDoneText = ''}) async {
     try {
       await _svc.signIn(browserDoneText: browserDoneText);
+    } on DriveSignInCancelled {
+      return;
     } catch (e) {
       lastError = '$e';
       return;

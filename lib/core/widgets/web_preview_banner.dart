@@ -9,7 +9,6 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
-import 'package:pandive/core/services/drive/drive_web_session.dart';
 import 'package:pandive/core/services/drive/sync_controller.dart';
 import 'package:pandive/core/settings/settings.dart';
 import 'package:pandive/l10n/app_localizations.dart';
@@ -30,7 +29,7 @@ class WebPreviewBanner extends StatelessWidget {
   Widget _content() {
     return ListenableBuilder(
       listenable: Listenable.merge(
-          [syncController, settings, DriveWebSession.connected]),
+          [syncController, settings, syncController.sessionChanges]),
       builder: (context, _) {
         final t = AppLocalizations.of(context);
         if (syncController.needsReconnect) {

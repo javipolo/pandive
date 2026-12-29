@@ -26,15 +26,19 @@ with `screens/` and, if needed, `widgets/`).
 - `lib/core/settings/settings.dart` -> preferences: text scale, DB path, language, theme, night hours, merge gap, dive computer debug log
 - `lib/l10n/app_<code>.arb` -> translations (EN template + ES/CA/EU/FR); `AppLocalizations` is generated with `flutter gen-l10n`
 - `lib/core/services/dive_computer.dart` -> libdivecomputer bridge: models, BLE scan, permissions
-- `lib/core/services/drive/drive_backup.dart` -> Google Drive backup/restore: native OAuth (flutter_appauth + refresh token in secure_storage, headless), folder, hash (parts)
-- `lib/core/services/drive/drive_web_session.dart` -> Drive session on web: in-memory ~1 h token (DriveWebSession, `connected` notifier flips at expiry), remembered email as login hint, webClientId
+- `lib/core/services/drive/drive_backup.dart` -> DriveBackupService: the Drive client and its folder; operations in the parts, sign-in in drive_auth
+- `lib/core/services/drive/drive_auth.dart` -> DriveAuth: interface of the Google session, picks the platform's (forPlatform); DriveSignInCancelled
+- `lib/core/services/drive/stored_drive_auth.dart` -> StoredDriveAuth: session kept between runs (refresh token in secure storage; Android, Linux)
+- `lib/core/services/drive/oauth_tokens.dart` -> OAuthTokens, OAuthGrants (who gets them: AppAuthGrants, DesktopOAuth), GrantRefused
+- `lib/core/services/drive/app_auth_grants.dart` -> AppAuthGrants: Google OAuth on Android (flutter_appauth)
+- `lib/core/services/drive/web_drive_auth.dart` -> WebDriveAuth: session on web, ~1 h token in memory + remembered email as login hint
 - `lib/core/services/drive/web_oauth.dart` -> conditional export: browser Google OAuth (initWebOAuth/requestWebToken/revokeWebToken)
 - `lib/core/services/drive/web_oauth_web.dart` -> Google Identity Services token client (popup)
 - `lib/core/services/drive/web_oauth_stub.dart` -> native stub of web_oauth
 - `lib/core/services/drive/unload_guard.dart` -> conditional export: installUnloadGuard (web: ask before closing with unsynced changes)
 - `lib/core/services/drive/unload_guard_web.dart` -> beforeunload listener
 - `lib/core/services/drive/unload_guard_stub.dart` -> native no-op
-- `lib/core/services/drive/desktop_oauth.dart` -> Google OAuth on desktop (Linux): loopback 127.0.0.1 + PKCE, refresh over HTTP
+- `lib/core/services/drive/desktop_oauth.dart` -> DesktopOAuth (OAuthGrants): Google OAuth on Linux, loopback + PKCE in the system browser
 - `lib/core/services/drive/drive_backup_ops.dart` -> operations: backupNow/backupIfNeeded/backupIfChanged/list/downloadBackup/pruning
 - `lib/core/services/drive/drive_sync_ops.dart` -> Drive for sync: sync-logbook.ddb.gz file (gzip, md5), discarded version as backup, documents zip if changed, per-device presence
 - `lib/core/services/drive/network.dart` -> onUnmeteredNetwork (WiFi/ethernet vs mobile data) for the "WiFi only" options; isOfflineError
@@ -46,6 +50,7 @@ with `screens/` and, if needed, `widgets/`).
 - `lib/core/services/drive/drive_error_text.dart` -> driveErrorText: user text for an exception of a Drive operation (signed out / offline / not a logbook / other)
 - `lib/core/services/drive/backup_worker.dart` -> WorkManager: periodic background backup (~12h, WiFi) if the DB changed + fallback sync upload on exit (enqueueSyncUpload)
 - `lib/core/services/drive/backup_util.dart` -> pure helpers: names (PanDive-….ddb.gz; old latest/pandive-/.ddb names still listed and pruned), maybeGunzip, prune to 10, restoreWouldLoseData
+- `lib/core/storage/logbook_path.dart` -> newDbPath: where another logbook goes (new file; on web always the same one)
 - `lib/core/storage/documents_storage.dart` -> documents/ folder on disk (save/delete/path); used by UI and backup
 - `lib/core/services/doc_notifications.dart` -> local expiry notifications (30/7/1/0 days); permission only if there are docs with expiry; payload=docId, tapping opens the document (tappedDocId / consumeNotificationLaunch)
 
@@ -154,7 +159,7 @@ with `screens/` and, if needed, `widgets/`).
 - `lib/features/load_db/widgets/load_db_buttons.dart` -> buttons: restore from Google Drive (card) / open .ddb / create new / import Subsurface
 - `lib/features/load_db/widgets/drive_restore_card.dart` -> "Already using PanDive?" card: explains PanDive fetches the logbook from Drive + button
 - `lib/features/load_db/logic/open_from_drive.dart` -> openFromDrive: sign in, download the newest of sync logbook / latest backup (sync file -> sync base, sync on); detachSync for other logbooks
-- `lib/features/load_db/logic/load_db_files.dart` -> new logbook path (web: the single webDbPath), pick .ddb (own copy: documents dir, or IndexedDB on web), pick text file
+- `lib/features/load_db/logic/load_db_files.dart` -> pick .ddb (own copy: documents dir, or IndexedDB on web), pick text file
 
 ### tags
 - `lib/features/tags/screens/tags_tab.dart` -> tag list (create/rename/delete, view dives)

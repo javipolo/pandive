@@ -14,36 +14,29 @@ import 'package:crypto/crypto.dart';
 import 'package:http/http.dart' as http;
 import 'package:url_launcher/url_launcher.dart';
 
+import 'package:pandive/core/services/drive/drive_auth.dart';
+import 'package:pandive/core/services/drive/oauth_tokens.dart';
+
 const _authEndpoint = 'https://accounts.google.com/o/oauth2/v2/auth';
 const _tokenEndpoint = 'https://oauth2.googleapis.com/token';
 
-class OAuthTokens {
-  final String accessToken;
-  final DateTime? expiresAt;
-  final String? refreshToken;
-  final String? idToken;
-  const OAuthTokens(
-      this.accessToken, this.expiresAt, this.refreshToken, this.idToken);
+/// OAuth **Desktop app** client (same Google Cloud project as the others, so it
+/// sees the same backups). Via `--dart-define=GDRIVE_DESKTOP_CLIENT_ID=...` /
+/// `..._SECRET=...`.
+const _clientId = String.fromEnvironment('GDRIVE_DESKTOP_CLIENT_ID');
+const _clientSecret = String.fromEnvironment('GDRIVE_DESKTOP_CLIENT_SECRET');
 
-  factory OAuthTokens.fromJson(Map<String, dynamic> j) => OAuthTokens(
-        j['access_token'] as String,
-        j['expires_in'] is num
-            ? DateTime.now().add(Duration(seconds: (j['expires_in'] as num).toInt()))
-            : null,
-        j['refresh_token'] as String?,
-        j['id_token'] as String?,
-      );
-}
+class DesktopOAuth implements OAuthGrants {
+  const DesktopOAuth();
 
-class DesktopOAuth {
-  final String clientId;
-  final String clientSecret;
-  const DesktopOAuth(this.clientId, this.clientSecret);
+  @override
+  bool get configured => _clientId.isNotEmpty && _clientSecret.isNotEmpty;
 
-  /// Interactive consent in the browser. [doneText] is shown in the
-  /// tab on return. Null if the user refuses; throws if it fails or after
-  /// 5 minutes.
-  Future<OAuthTokens?> authorize(List<String> scopes, {String doneText = ''}) async {
+  /// Not answered in 5 minutes counts as cancelled: closing the browser tab
+  /// tells us nothing.
+  @override
+  Future<OAuthTokens> authorize(List<String> scopes,
+      {String doneText = ''}) async {
     final verifier = _random(64);
     final challenge = base64Url
         .encode(sha256.convert(ascii.encode(verifier)).bytes)
@@ -53,7 +46,7 @@ class DesktopOAuth {
     final redirect = 'http://127.0.0.1:${server.port}';
     try {
       final url = Uri.parse(_authEndpoint).replace(queryParameters: {
-        'client_id': clientId,
+        'client_id': _clientId,
         'redirect_uri': redirect,
         'response_type': 'code',
         'scope': scopes.join(' '),
@@ -66,9 +59,9 @@ class DesktopOAuth {
       if (!await launchUrl(url, mode: LaunchMode.externalApplication)) {
         throw StateError('Could not open the browser');
       }
-      final code = await _awaitCode(server, state, doneText)
-          .timeout(const Duration(minutes: 5));
-      if (code == null) return null;
+      final code = await _awaitCode(server, state, doneText).timeout(
+          const Duration(minutes: 5),
+          onTimeout: () => throw const DriveSignInCancelled());
       return await _token({
         'grant_type': 'authorization_code',
         'code': code,
@@ -80,15 +73,15 @@ class DesktopOAuth {
     }
   }
 
-  /// New access token from the refresh token (plain HTTP, no UI).
-  Future<OAuthTokens> refresh(String refreshToken) => _token({
+  @override
+  Future<OAuthTokens> refresh(String refreshToken, List<String> scopes) =>
+      _token({
         'grant_type': 'refresh_token',
         'refresh_token': refreshToken,
       });
 
   // Waits for Google's redirect (ignores other requests, e.g. favicon).
-  // Null: the user refused the consent.
-  Future<String?> _awaitCode(HttpServer server, String state, String doneText) async {
+  Future<String> _awaitCode(HttpServer server, String state, String doneText) async {
     await for (final req in server) {
       final q = req.uri.queryParameters;
       if (!q.containsKey('code') && !q.containsKey('error')) {
@@ -101,7 +94,7 @@ class DesktopOAuth {
           '<body style="font-family:sans-serif;text-align:center;padding-top:4em">'
           '<h2>Pandive</h2><p>${htmlEscape.convert(doneText)}</p></body>');
       await req.response.close();
-      if (q['error'] == 'access_denied') return null;
+      if (q['error'] == 'access_denied') throw const DriveSignInCancelled();
       if (q['error'] != null) throw StateError('OAuth: ${q['error']}');
       if (q['state'] != state) throw StateError('OAuth: state mismatch');
       return q['code']!;
@@ -112,10 +105,11 @@ class DesktopOAuth {
   Future<OAuthTokens> _token(Map<String, String> params) async {
     final res = await http.post(Uri.parse(_tokenEndpoint), body: {
       ...params,
-      'client_id': clientId,
-      'client_secret': clientSecret,
+      'client_id': _clientId,
+      'client_secret': _clientSecret,
     });
     if (res.statusCode != 200) {
+      if (res.body.contains('invalid_grant')) throw const GrantRefused();
       throw StateError('OAuth token ${res.statusCode}: ${res.body}');
     }
     return OAuthTokens.fromJson(jsonDecode(res.body) as Map<String, dynamic>);

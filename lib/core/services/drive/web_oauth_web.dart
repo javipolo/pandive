@@ -7,12 +7,8 @@ import 'dart:async';
 import 'package:google_identity_services_web/loader.dart';
 import 'package:google_identity_services_web/oauth2.dart';
 
-/// Access token from the browser popup.
-class WebToken {
-  final String accessToken;
-  final DateTime expiresAt;
-  const WebToken(this.accessToken, this.expiresAt);
-}
+import 'package:pandive/core/services/drive/drive_auth.dart';
+import 'package:pandive/core/services/drive/oauth_tokens.dart';
 
 Future<void>? _sdk;
 
@@ -22,13 +18,14 @@ Future<void> initWebOAuth() => _sdk ??= loadWebSdk();
 /// Opens Google's popup (account choice / consent) and returns a token.
 /// Call it from a user action, or the browser blocks the popup. [prompt]
 /// `''` with a [loginHint] skips the account/consent screens when already
-/// granted (the popup closes by itself).
-Future<WebToken> requestWebToken(String clientId, List<String> scopes,
+/// granted (the popup closes by itself). Throws [DriveSignInCancelled] if the
+/// user closes it or refuses.
+Future<OAuthTokens> requestWebToken(String clientId, List<String> scopes,
     {String? loginHint, String? prompt}) async {
   await initWebOAuth();
-  final done = Completer<WebToken>();
-  void fail(String msg) {
-    if (!done.isCompleted) done.completeError(StateError(msg));
+  final done = Completer<OAuthTokens>();
+  void fail(Object e) {
+    if (!done.isCompleted) done.completeError(e);
   }
 
   final client = oauth2.initTokenClient(TokenClientConfig(
@@ -39,14 +36,23 @@ Future<WebToken> requestWebToken(String clientId, List<String> scopes,
     callback: (r) {
       final token = r.access_token;
       if (r.error != null || token == null) {
-        return fail(r.error_description ?? r.error ?? 'no access token');
+        return fail(r.error == 'access_denied'
+            ? const DriveSignInCancelled()
+            : StateError(
+                r.error_description ?? r.error ?? 'no access token'));
       }
       if (!done.isCompleted) {
-        done.complete(WebToken(token,
-            DateTime.now().add(Duration(seconds: r.expires_in ?? 3600))));
+        done.complete(OAuthTokens(
+            token,
+            DateTime.now().add(Duration(seconds: r.expires_in ?? 3600)),
+            null,
+            null));
       }
     },
-    error_callback: (e) => fail(e?.message ?? e?.type.name ?? 'oauth error'),
+    error_callback: (e) => fail(
+        e?.type == GoogleIdentityServicesErrorType.popup_closed
+            ? const DriveSignInCancelled()
+            : StateError(e?.message ?? e?.type.name ?? 'oauth error')),
   ));
   client.requestAccessToken();
   return done.future;

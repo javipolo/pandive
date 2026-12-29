@@ -15,6 +15,7 @@ import 'package:pandive/core/services/drive/backup_worker.dart';
 import 'package:pandive/core/services/drive/drive_backup.dart';
 import 'package:pandive/core/services/drive/sync_controller.dart';
 import 'settings/settings.dart';
+import 'storage/logbook_path.dart';
 import '../features/home/screens/home_screen.dart';
 import '../features/load_db/screens/load_db_screen.dart';
 
@@ -173,8 +174,7 @@ class _AppRootState extends State<AppRoot> {
 
   // Replaces the active DB with the .ddb at [src] (copy to documents and open).
   Future<void> _replaceDb(String src) async {
-    final docs = await getApplicationDocumentsDirectory();
-    final dest = '${docs.path}/logbook-${DateTime.now().millisecondsSinceEpoch}.ddb';
+    final dest = await newDbPath();
     await File(src).copy(dest);
     await widget.settings.setDbPath(dest);
     // Another logbook: with sync on, ask which one to keep instead of uploading

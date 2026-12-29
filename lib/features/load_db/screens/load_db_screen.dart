@@ -6,10 +6,12 @@ library;
 import 'package:material_ui/material_ui.dart';
 
 import 'package:pandive/core/db/divemate_db.dart';
+import 'package:pandive/core/db/open/sqlite_open.dart';
 import 'package:pandive/core/import/subsurface_import.dart';
 import 'package:pandive/core/services/drive/drive_backup.dart';
 import 'package:pandive/core/services/drive/drive_error_text.dart';
 import 'package:pandive/core/settings/settings.dart';
+import 'package:pandive/core/storage/logbook_path.dart';
 import 'package:pandive/core/widgets/import_progress.dart';
 import 'package:pandive/features/load_db/logic/load_db_files.dart';
 import 'package:pandive/features/load_db/logic/open_from_drive.dart';
@@ -71,6 +73,7 @@ class _LoadDbScreenState extends State<LoadDbScreen> {
 
   void _createNew() => _run(() async {
         final dest = await newDbPath();
+        await deleteDbFile(dest); // web: the logbook it replaces
         DivemateDb.createEmpty(dest).close();
         await _loaded(dest);
       }, (e) => AppLocalizations.of(context).errorCreate('$e'));
@@ -96,12 +99,17 @@ class _LoadDbScreenState extends State<LoadDbScreen> {
   void _importSsrf() => _run(() async {
         final xml = await pickTextFile();
         if (xml == null) return setState(() => _busy = false);
+        final file = openDiveXml(xml); // not valid: leaves the logbook alone
         final dest = await newDbPath();
+        await deleteDbFile(dest); // web: the logbook it replaces
         final db = DivemateDb.createEmpty(dest);
-        if (!mounted) return db.close();
-        await withProgressBar(
-            context, (p) => importSubsurfaceXml(db, xml, onProgress: p));
-        db.close();
+        try {
+          if (!mounted) return;
+          await withProgressBar(
+              context, (p) => file.importInto(db, onProgress: p));
+        } finally {
+          db.close();
+        }
         await _loaded(dest);
       }, (e) => AppLocalizations.of(context).errorCreate('$e'));
 
@@ -154,7 +162,7 @@ class _LoadDbScreenState extends State<LoadDbScreen> {
                 onPick: _pick,
                 onCreate: _createNew,
                 onImport: _importSsrf,
-                onDrive: DriveBackupService.configured ? _fromDrive : null,
+                onDrive: DriveBackupService().available ? _fromDrive : null,
               ),
             ],
           ),

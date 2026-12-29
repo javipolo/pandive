@@ -7,7 +7,7 @@ import 'package:pandive/core/services/drive/drive_backup.dart';
 import 'package:pandive/core/services/drive/network.dart';
 
 String driveErrorText(AppLocalizations t, Object e) => switch (e) {
-      DriveNoSession() => t.driveSignedOut,
+      DriveNoSession() || DriveSignInCancelled() => t.driveSignedOut,
       InvalidLogbook() => t.invalidDb,
       _ when isOfflineError(e) => t.driveUnreachable,
       _ => t.driveError('$e'),
