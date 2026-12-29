@@ -235,7 +235,7 @@ class _BuddiesTabState extends State<BuddiesTab>
       onDelete: () => _delete(b),
     );
     if (b.id != _highlightId) return tile;
-    return Container(
+    return Material(
       key: _hlKey,
       color: Theme.of(context).colorScheme.primaryContainer.withValues(alpha: 0.6),
       child: tile,

@@ -138,7 +138,7 @@ class _MonthGroupedDivesState extends State<MonthGroupedDives> {
                 widget.onLongPress == null ? null : () => widget.onLongPress!(i),
           );
           rows.add(widget.dives[i].id == widget.highlightDiveId
-              ? Container(
+              ? Material(
                   key: _hlKey,
                   color: Theme.of(context)
                       .colorScheme

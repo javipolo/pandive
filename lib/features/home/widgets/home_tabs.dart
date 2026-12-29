@@ -37,40 +37,46 @@ class HomeTabs extends StatelessWidget {
 
   String _q(int i) => (searching && index == i) ? query : '';
 
+  List<Widget> _tabs(String v) => [
+        DivesTab(
+            key: ValueKey('dives-$v'),
+            db: db,
+            settings: settings,
+            query: _q(0),
+            collapseAll: collapseAll),
+        SitesTab(
+            key: ValueKey('sites-$v'),
+            db: db,
+            settings: settings,
+            query: _q(1),
+            collapseAll: collapseAll,
+            sortByDives: sortByDives),
+        BuddiesTab(
+            key: ValueKey('buddies-$v'),
+            db: db,
+            settings: settings,
+            query: _q(2)),
+        TagsTab(
+            key: ValueKey('tags-$v'),
+            db: db,
+            settings: settings,
+            query: _q(3)),
+        EquipmentTab(key: ValueKey('equip-$v'), db: db),
+        StatsTab(key: ValueKey('stats-$v'), db: db),
+      ];
+
   @override
   Widget build(BuildContext context) {
     return ValueListenableBuilder<int>(
       valueListenable: dataRevision,
       builder: (context, rev, _) {
-        final v = '$version-$rev';
         return IndexedStack(
           index: index,
           children: [
-            DivesTab(
-                key: ValueKey('dives-$v'),
-                db: db,
-                settings: settings,
-                query: _q(0),
-                collapseAll: collapseAll),
-            SitesTab(
-                key: ValueKey('sites-$v'),
-                db: db,
-                settings: settings,
-                query: _q(1),
-                collapseAll: collapseAll,
-                sortByDives: sortByDives),
-            BuddiesTab(
-                key: ValueKey('buddies-$v'),
-                db: db,
-                settings: settings,
-                query: _q(2)),
-            TagsTab(
-                key: ValueKey('tags-$v'),
-                db: db,
-                settings: settings,
-                query: _q(3)),
-            EquipmentTab(key: ValueKey('equip-$v'), db: db),
-            StatsTab(key: ValueKey('stats-$v'), db: db),
+            for (final (i, tab) in _tabs('$version-$rev').indexed)
+              // Hidden tabs are built too: without this their buttons take part
+              // in the animation when a page opens over this one.
+              HeroMode(enabled: i == index, child: tab),
           ],
         );
       },
