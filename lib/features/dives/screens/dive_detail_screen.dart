@@ -11,7 +11,7 @@ import 'package:pandive/features/dives/widgets/detail/dive_detail_body.dart';
 import 'package:pandive/features/sites/screens/site_info_screen.dart';
 import 'package:pandive/features/sites/screens/sites_map_screen.dart';
 import 'package:pandive/l10n/app_localizations.dart';
-import 'dive_editor_screen.dart';
+import 'package:pandive/features/dives/screens/dive_editor_screen.dart';
 
 class DiveDetailScreen extends StatefulWidget {
   final DivemateDb db;

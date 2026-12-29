@@ -3,6 +3,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import 'package:pandive/core/widgets/centered_message.dart';
 import 'package:pandive/l10n/app_localizations.dart';
 
 class BaselineDone extends StatelessWidget {
@@ -12,21 +13,10 @@ class BaselineDone extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          const Icon(Icons.check_circle_outline, size: 64),
-          const SizedBox(height: 12),
-          Text(
-            t.baselineDone,
-            textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.titleMedium,
-          ),
-          const SizedBox(height: 16),
-          FilledButton(onPressed: onDone, child: Text(t.done)),
-        ]),
-      ),
+    return CenteredMessage(
+      icon: Icons.check_circle_outline,
+      text: t.baselineDone,
+      actions: [FilledButton(onPressed: onDone, child: Text(t.done))],
     );
   }
 }

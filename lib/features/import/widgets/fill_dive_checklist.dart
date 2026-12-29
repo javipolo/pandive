@@ -5,6 +5,7 @@ library;
 import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 
+import 'package:pandive/core/text/date_formats.dart';
 import 'package:pandive/core/models/models.dart';
 import 'package:pandive/features/import/logic/ddb_fill.dart';
 
@@ -28,7 +29,7 @@ class FillDiveChecklist extends StatelessWidget {
     final cs = Theme.of(context).colorScheme;
     final locale = Localizations.localeOf(context).languageCode;
     final monthFmt = DateFormat('MMMM', locale);
-    final dayFmt = DateFormat('dd/MM/yyyy', locale);
+    final dayFmt = dayFormat(locale);
     // Groups by year and, within, by month, preserving the order of [dives].
     final yearIdx = <String, List<int>>{};
     final yearMonths = <String, List<String>>{};

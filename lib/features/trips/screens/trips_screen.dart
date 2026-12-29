@@ -4,6 +4,7 @@ library;
 import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 
+import 'package:pandive/core/text/date_formats.dart';
 import 'package:pandive/core/services/share_file.dart';
 import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/core/models/models.dart';
@@ -80,8 +81,7 @@ class _TripsScreenState extends State<TripsScreen>
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
-    final fmt = DateFormat(
-        'dd/MM/yyyy', Localizations.localeOf(context).languageCode);
+    final fmt = dayFormat(Localizations.localeOf(context).languageCode);
     return Scaffold(
       appBar: AppBar(title: Text(t.trips), actions: [
         if (_trips.isNotEmpty)

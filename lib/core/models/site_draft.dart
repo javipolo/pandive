@@ -2,7 +2,7 @@
 /// handle it.
 library;
 
-import 'dive_site.dart';
+import 'package:pandive/core/models/dive_site.dart';
 
 class SiteDraft {
   final String? name;

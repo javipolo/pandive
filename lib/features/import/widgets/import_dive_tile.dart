@@ -6,6 +6,7 @@ library;
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:pandive/core/text/date_formats.dart';
 import 'package:pandive/l10n/app_localizations.dart';
 
 class ImportDiveTile extends StatelessWidget {
@@ -37,7 +38,7 @@ class ImportDiveTile extends StatelessWidget {
     final locale = Localizations.localeOf(context).languageCode;
     final enabled = !duplicate || duplicateSelectable;
     final info = [
-      DateFormat('dd/MM/yyyy HH:mm', locale).format(date),
+      dayTimeFormat(locale).format(date),
       if (minutes != null) '${minutes!.round()} min',
       if (depth != null) '${NumberFormat('0.0', locale).format(depth)} m',
     ].join('   ');

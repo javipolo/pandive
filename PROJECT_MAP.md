@@ -9,13 +9,14 @@ with `screens/` and, if needed, `widgets/`).
 ## Core / Config
 
 - `lib/main.dart` -> startup: init locale, load settings, launch the app
-- `lib/core/app.dart` -> MaterialApp, global text scale
+- `lib/app.dart` -> MaterialApp, global text scale
 - `lib/core/build_info.dart` -> appVersion / appCommit baked in by the Makefile (--dart-define) for the About screen
-- `lib/core/app_root.dart` -> AppRoot: picks the screen; creates an empty DB on first launch, or the load screen (Change DB / error; on web when there's no stored logbook)
-- `lib/core/locale_resolution.dart` -> resolveAppLocale: English runs as en_GB (day/month/year, 24 h, also in the system date/time pickers)
+- `lib/features/home/screens/app_root.dart` -> AppRoot: picks the screen; creates an empty DB on first launch, or the load screen (Change DB / error; on web when there's no stored logbook)
+- `lib/core/text/locale_resolution.dart` -> resolveAppLocale: English runs as en_GB (day/month/year, 24 h, also in the system date/time pickers)
 - `lib/core/platform.dart` -> web-safe platform checks (isWeb/isAndroid/isLinux); use instead of dart:io Platform
 - `lib/core/widgets/web_preview_banner.dart` -> small strip on top of the web app: Reconnect to Drive (sync on, token missing/expired) or dismissible "only in this browser" notice (sync off)
 - `lib/core/text/relative_date.dart` -> "human" date: "Today 17:12" / "Yesterday 21:23" / full date (backup list)
+- `lib/core/text/date_formats.dart` -> dayFormat / dayTimeFormat: the app's date formats
 - `lib/core/services/app_update.dart` -> update check: GitHub latest release vs appVersion (isNewerVersion, availableUpdate, checkForUpdate once per run); repoUrl/releasesUrl
 - `lib/core/services/apk_update_install.dart` -> downloads the release APK to cache/updates and opens the installer (channel pandive/update, UpdateInstaller.kt)
 - `lib/core/services/home_navigation.dart` -> section requests to HomeScreen (requestDivesList) + showImportedDives: how every import ends (refresh, pop to root, dive list)
@@ -60,35 +61,35 @@ with `screens/` and, if needed, `widgets/`).
 - `lib/core/db/open/sqlite_open.dart` -> conditional export of the SQLite backend: initSqlite/openSqlite + DB file helpers (dbFileExists/readDbFile/writeDbFile/deleteDbFile/tempDbPath: disk or IndexedDB)
 - `lib/core/db/open/sqlite_open_io.dart` -> native backend (FFI, file on disk)
 - `lib/core/db/open/sqlite_open_web.dart` -> web backend (WASM sqlite3.wasm + IndexedDB file system, survives reloads)
-- `lib/core/db/db_queries.dart` -> reads: list/get dives, previousDive/nextDive, cylinders, next number
-- `lib/core/db/db_profile.dart` -> profile decode (depth/temperature/deco), `sampleExtra`/`storeSampleExtra` (PandiveSampleExtra: ppo2/cns/pressure/rbt per sample) and the figures derived from it
-- `lib/core/db/db_stats.dart` -> aggregate stats + personalRecords
-- `lib/core/db/db_writes.dart` -> writes: edit and create dives
-- `lib/core/db/db_dive_draft.dart` -> createDive / updateDiveFromDraft (DiveDraft): writes only what changed
-- `lib/core/db/db_import.dart` -> import downloaded dives (dedupe, Profile4 deco, gas)
-- `lib/core/db/db_encode.dart` -> encode profiles to DiveMate format (Profile/Profile2/Profile4); _decoFlag (Logbook.Deco)
-- `lib/core/db/db_fingerprints.dart` -> where the download from each dive computer got to (fingerprints) + rewindDownloadsTo (debug)
-- `lib/core/db/db_copy.dart` -> copyDiveFrom: the one way to copy a dive between .ddb files (all data, site, port, buddies, cylinders, tags, optional profile with gas and sensors); copyPort
+- `lib/core/db/dives/db_queries.dart` -> reads: list/get dives, previousDive/nextDive, cylinders, next number
+- `lib/core/db/dives/db_profile.dart` -> profile decode (depth/temperature/deco), `sampleExtra`/`storeSampleExtra` (PandiveSampleExtra: ppo2/cns/pressure/rbt per sample) and the figures derived from it
+- `lib/core/db/dives/db_stats.dart` -> aggregate stats + personalRecords
+- `lib/core/db/dives/db_writes.dart` -> writes: edit and create dives
+- `lib/core/db/dives/db_dive_draft.dart` -> createDive / updateDiveFromDraft (DiveDraft): writes only what changed
+- `lib/core/db/transfer/db_import.dart` -> import downloaded dives (dedupe, Profile4 deco, gas)
+- `lib/core/db/schema/db_encode.dart` -> encode profiles to DiveMate format (Profile/Profile2/Profile4); _decoFlag (Logbook.Deco)
+- `lib/core/db/transfer/db_fingerprints.dart` -> where the download from each dive computer got to (fingerprints) + rewindDownloadsTo (debug)
+- `lib/core/db/transfer/db_copy.dart` -> copyDiveFrom: the one way to copy a dive between .ddb files (all data, site, port, buddies, cylinders, tags, optional profile with gas and sensors); copyPort
 - `lib/core/db/chunked_writes.dart` -> writeInChunks: long batches of writes, one transaction per chunk, yielding and reporting progress
-- `lib/core/db/db_schema.dart` -> Pandive's own tables and columns (add new ones here); _hasTable/_hasColumn checks for read-only files that lack them
-- `lib/core/db/db_create.dart` -> create a new empty .ddb (DiveMate schema + diver)
-- `lib/core/db/db_helpers.dart` -> library helpers (parse, uuid, timestamp, row mapping) + _live()/_ofOwner(): the owner's-dives filter every query uses
-- `lib/core/db/db_buddies.dart` -> buddies (Buddy): list, create/rename/delete, dives per buddy, backfillBuddyIds (links old Buddy text)
-- `lib/core/db/db_buddies_merge.dart` -> mergeBuddies: merges several buddies into one (reassigns BuddyIDs, deletes the rest)
-- `lib/core/db/db_trips.dart` -> trips: create/rename/delete, assign dives (PandiveTripId), trip buddies
-- `lib/core/db/db_ports.dart` -> ports (PandivePort: name + GPS): CRUD with usage count, findOrCreatePort, trip departure/arrival (PandiveTrip.DeparturePortId/ArrivalPortId; same port = arrival equals departure), per-dive port (Logbook.PandivePortId), portsForDives
-- `lib/core/db/db_sites.dart` -> sites (Place): list/get/create/update, find-or-create (Lat/Lon stored in the logbook's coordinate style)
-- `lib/core/db/db_coords.dart` -> coordinate style of the sites: coordStyleCounts, coordStyle (majority; decimal when none), convertCoordinates (DMS ↔ decimal)
-- `lib/core/db/db_tanks.dart` -> cylinders per dive, "my cylinders" presets, purge of blank cylinders (purgeBlankTanks)
-- `lib/core/db/db_bulk.dart` -> batch edits on a selection: setDivesType, addTagToDives/removeTagFromDives (own link), ownTagCounts (caller wraps in inTransaction)
-- `lib/core/db/db_merge.dart` -> merge dives (concatenated profile, union of data)
-- `lib/core/db/db_pending.dart` -> cache of downloaded-but-unsaved dives (they reappear once)
-- `lib/core/db/db_dive_types.dart` -> dive types + cylinder template + tags (PandiveDiveTypeTag)
-- `lib/core/db/db_computers.dart` -> saved dive computers (by MAC)
-- `lib/core/db/db_meta.dart` -> UTC last-write stamp (PandiveMeta + per-table triggers); lastWriteUtc / lastWriteUtcOf(path); key/value in PandiveMeta
-- `lib/core/db/db_numbering.dart` -> automatic numbering (consecutive, chronological, from a first number; config in PandiveMeta): renumberPlan/renumberDives/autoRenumber, isOutOfOrder, numberForNewDive
-- `lib/core/db/db_surfint.dart` -> surface interval on dive computer download: linkSurfint (fills the new dive's Surfint from the previous logbook dive and recounts the next one if it was counted from that same dive); called by importDownloaded. File imports pass the file's own value to importExternalDive (surfaceInterval)
-- `lib/core/db/db_documents.dart` -> documents (PandiveDocument): metadata CRUD (image on disk)
+- `lib/core/db/schema/db_schema.dart` -> Pandive's own tables and columns (add new ones here); _hasTable/_hasColumn checks for read-only files that lack them
+- `lib/core/db/schema/db_create.dart` -> create a new empty .ddb (DiveMate schema + diver)
+- `lib/core/db/schema/db_helpers.dart` -> library helpers (parse, uuid, timestamp, row mapping) + _live()/_ofOwner(): the owner's-dives filter every query uses
+- `lib/core/db/lists/db_buddies.dart` -> buddies (Buddy): list, create/rename/delete, dives per buddy, backfillBuddyIds (links old Buddy text)
+- `lib/core/db/lists/db_buddies_merge.dart` -> mergeBuddies: merges several buddies into one (reassigns BuddyIDs, deletes the rest)
+- `lib/core/db/lists/db_trips.dart` -> trips: create/rename/delete, assign dives (PandiveTripId), trip buddies
+- `lib/core/db/lists/db_ports.dart` -> ports (PandivePort: name + GPS): CRUD with usage count, findOrCreatePort, trip departure/arrival (PandiveTrip.DeparturePortId/ArrivalPortId; same port = arrival equals departure), per-dive port (Logbook.PandivePortId), portsForDives
+- `lib/core/db/lists/db_sites.dart` -> sites (Place): list/get/create/update, find-or-create (Lat/Lon stored in the logbook's coordinate style)
+- `lib/core/db/lists/db_coords.dart` -> coordinate style of the sites: coordStyleCounts, coordStyle (majority; decimal when none), convertCoordinates (DMS ↔ decimal)
+- `lib/core/db/dives/db_tanks.dart` -> cylinders per dive, "my cylinders" presets, purge of blank cylinders (purgeBlankTanks)
+- `lib/core/db/dives/db_bulk.dart` -> batch edits on a selection: setDivesType, addTagToDives/removeTagFromDives (own link), ownTagCounts (caller wraps in inTransaction)
+- `lib/core/db/dives/db_merge.dart` -> merge dives (concatenated profile, union of data)
+- `lib/core/db/transfer/db_pending.dart` -> cache of downloaded-but-unsaved dives (they reappear once)
+- `lib/core/db/lists/db_dive_types.dart` -> dive types + cylinder template + tags (PandiveDiveTypeTag)
+- `lib/core/db/transfer/db_computers.dart` -> saved dive computers (by MAC)
+- `lib/core/db/schema/db_meta.dart` -> UTC last-write stamp (PandiveMeta + per-table triggers); lastWriteUtc / lastWriteUtcOf(path); key/value in PandiveMeta
+- `lib/core/db/dives/db_numbering.dart` -> automatic numbering (consecutive, chronological, from a first number; config in PandiveMeta): renumberPlan/renumberDives/autoRenumber, isOutOfOrder, numberForNewDive
+- `lib/core/db/dives/db_surfint.dart` -> surface interval on dive computer download: linkSurfint (fills the new dive's Surfint from the previous logbook dive and recounts the next one if it was counted from that same dive); called by importDownloaded. File imports pass the file's own value to importExternalDive (surfaceInterval)
+- `lib/core/db/lists/db_documents.dart` -> documents (PandiveDocument): metadata CRUD (image on disk)
 - `lib/core/gas_consumption.dart` -> computeRmv (l/min) and computeSac (bar/min) from cylinder pressures
 - `lib/core/surface_interval.dart` -> surface interval basics: parseSurfint / formatSurfint ("H:MM") and gapMinutes (end of previous dive -> start)
 - `lib/core/wall_clock.dart` -> date arithmetic without time zones (clockDifference, moveClock, calendarDays): summer time doesn't shift dives or expiries
@@ -103,7 +104,7 @@ with `screens/` and, if needed, `widgets/`).
 - `lib/core/widgets/import_progress.dart` -> withProgressBar: progress-bar dialog for long tasks (optional text format)
 - `lib/core/widgets/review_list_scaffold.dart` -> ReviewListScaffold: header + rows to tick + select all + action (n); the import and fill review screens
 - `lib/core/widgets/report_errors.dart` -> reportErrors: runs a task and shows a snackbar if it fails
-- `lib/core/db/db_import_ext.dart` -> inserts an external dive (profile, cylinders, site, buddies, tags); fillDiveFromImport (fills only what an existing dive lacks)
+- `lib/core/db/transfer/db_import_ext.dart` -> inserts an external dive (profile, cylinders, site, buddies, tags); fillDiveFromImport (fills only what an existing dive lacks)
 - `lib/core/text/decimal.dart` -> parseDecimal: number typed by the user (comma or point)
 - `lib/core/text/collate.dart` -> accent-insensitive alphabetical comparison
 - `lib/core/geo/coords.dart` -> coordinates: parseCoord/parseLat/parseLon (decimal, DiveMate DMS, deg+min; range-checked) and formatCoord (CoordStyle decimal/dms)
@@ -139,6 +140,8 @@ with `screens/` and, if needed, `widgets/`).
 - `lib/core/widgets/multi_select.dart` -> MultiSelect mixin: selection mode of a list (start/toggle/all/clear)
 - `lib/core/widgets/rename_delete_menu.dart` -> "⋮" row menu with rename and delete
 - `lib/core/widgets/confirm_dialog.dart` -> confirmation dialog; confirmDelete (one item, by name)
+- `lib/core/widgets/dialog_actions.dart` -> Cancel + go-ahead buttons of the dialogs that ask for something
+- `lib/core/widgets/centered_message.dart` -> icon + text + actions filling the screen
 - `lib/core/widgets/name_dialog.dart` -> reusable single-field dialogs (name, whole number)
 - `lib/core/widgets/section_header.dart` -> title of a group of rows (tools, settings)
 - `lib/core/widgets/export_profiles_tile.dart` -> "also export the profiles" checkbox of the export dialogs
@@ -167,7 +170,7 @@ with `screens/` and, if needed, `widgets/`).
 
 ### tags
 - `lib/features/tags/screens/tags_tab.dart` -> tag list (create/rename/delete, view dives)
-- `lib/core/db/db_tags.dart` -> tags: per-dive link + per-site link (PandiveSiteTag) + per-dive-type link (PandiveDiveTypeTag, matched by Logbook.Divetype name); effective tags = own ∪ site ∪ type (effectiveTagsForDive); inheritedTags(placeId, diveType) with source; diveIdsWithTag/listDivesByTag include inherited
+- `lib/core/db/lists/db_tags.dart` -> tags: per-dive link + per-site link (PandiveSiteTag) + per-dive-type link (PandiveDiveTypeTag, matched by Logbook.Divetype name); effective tags = own ∪ site ∪ type (effectiveTagsForDive); inheritedTags(placeId, diveType) with source; diveIdsWithTag/listDivesByTag include inherited
 - `lib/features/tags/screens/tag_picker_screen.dart` -> tag multi-select
 - `lib/features/tags/widgets/tags_picker_field.dart` -> chosen tags field (chips; inherited site/type tags shown tinted, read-only)
 - `lib/features/tags/widgets/tag_chips.dart` -> TagChips: manual tags plain + inherited (site/dive type) tinted with source icon; detail and editor
@@ -341,7 +344,7 @@ with `screens/` and, if needed, `widgets/`).
 - `lib/features/dive_types/screens/dive_type_edit_screen.dart` -> create/edit type (name + tags + cylinders)
 - `lib/features/tank_presets/screens/tank_presets_screen.dart` -> cylinder type management (presets)
 - `lib/features/tank_presets/widgets/tank_preset_sheet.dart` -> create/edit cylinder type sheet
-- `lib/features/tank_presets/widgets/tank_material_toggle.dart` -> aluminium/steel selector
+- `lib/features/tank_presets/widgets/tank_size_row.dart` -> litres field + aluminium/steel selector (cylinder and preset sheets)
 
 Native (outside lib/), same channels `pandive/dc`, `pandive/dc/scan`,
 `pandive/dc/progress` on both platforms:

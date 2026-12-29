@@ -5,6 +5,7 @@ library;
 import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 
+import 'package:pandive/core/text/date_formats.dart';
 import 'package:pandive/core/models/models.dart';
 import 'package:pandive/l10n/app_localizations.dart';
 
@@ -23,8 +24,7 @@ class RecordsCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
-    final fmt = DateFormat(
-        'dd/MM/yyyy', Localizations.localeOf(context).languageCode);
+    final fmt = dayFormat(Localizations.localeOf(context).languageCode);
     final next = _marks.firstWhere((m) => m > totalDives,
         orElse: () => ((totalDives ~/ 500) + 1) * 500);
     return Column(

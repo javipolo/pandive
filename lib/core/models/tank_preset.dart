@@ -1,7 +1,7 @@
 /// Reusable cylinder preset ("my cylinders"): litres + material.
 library;
 
-import 'cylinder.dart';
+import 'package:pandive/core/models/cylinder.dart';
 
 class TankPreset {
   final int id;

@@ -14,7 +14,7 @@ import 'package:timezone/timezone.dart' as tz;
 
 import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/l10n/app_localizations.dart';
-import '../platform.dart';
+import 'package:pandive/core/platform.dart';
 
 const _offsets = [30, 7, 1, 0]; // days before expiry (0 = same day)
 

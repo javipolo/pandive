@@ -5,10 +5,10 @@ library;
 import 'dart:typed_data';
 
 import 'package:flutter/services.dart' show rootBundle;
-import 'package:intl/intl.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
+import 'package:pandive/core/text/date_formats.dart';
 import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/core/geo/coords.dart';
 import 'package:pandive/core/models/models.dart';
@@ -62,7 +62,7 @@ Future<Uint8List> buildDivePdf({
   ].join('  '));
   final date = dive.date == null
       ? ''
-      : DateFormat('dd/MM/yyyy HH:mm', t.localeName).format(dive.date!);
+      : dayTimeFormat(t.localeName).format(dive.date!);
 
   final siteFields = pdfFields([
     (t.fieldSite, place),

@@ -3,8 +3,8 @@
 library;
 
 import 'package:material_ui/material_ui.dart';
-import 'package:intl/intl.dart';
 
+import 'package:pandive/core/text/date_formats.dart';
 import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/core/models/models.dart';
 import 'package:pandive/core/services/doc_notifications.dart';
@@ -99,7 +99,7 @@ class _DocumentEditScreenState extends State<DocumentEditScreen> {
               leading: const Icon(Icons.event_outlined),
               title: Text(_expiry == null
                   ? t.docPickExpiry
-                  : DateFormat('dd/MM/yyyy', locale).format(_expiry!)),
+                  : dayFormat(locale).format(_expiry!)),
               onTap: _pickDate,
             ),
         ],

@@ -3,8 +3,8 @@
 library;
 
 import 'package:material_ui/material_ui.dart';
-import 'package:intl/intl.dart';
 
+import 'package:pandive/core/text/date_formats.dart';
 import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/core/models/models.dart';
 import 'package:pandive/features/dives/logic/dive_metrics.dart';
@@ -51,7 +51,7 @@ class DiveDetailBody extends StatelessWidget {
         twoCol(
           LabeledValue(t.fieldNumber, dive.number?.toString()),
           LabeledValue(t.fieldDate,
-              dive.date == null ? null : DateFormat('dd/MM/yyyy HH:mm', locale).format(dive.date!)),
+              dive.date == null ? null : dayTimeFormat(locale).format(dive.date!)),
           leftFlex: 1,
           rightFlex: 2,
         ),

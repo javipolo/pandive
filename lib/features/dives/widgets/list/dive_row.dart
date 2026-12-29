@@ -5,6 +5,7 @@ library;
 import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 
+import 'package:pandive/core/text/date_formats.dart';
 import 'package:pandive/core/models/models.dart';
 import 'package:pandive/core/settings/settings.dart';
 import 'package:pandive/l10n/app_localizations.dart';
@@ -38,7 +39,7 @@ class DiveRow extends StatelessWidget {
         .join(', ');
 
     final parts = <String>[
-      if (dive.date != null) DateFormat('dd/MM/yyyy HH:mm', locale).format(dive.date!),
+      if (dive.date != null) dayTimeFormat(locale).format(dive.date!),
       if (dive.durationMin != null) '${dive.durationMin!.round()} min',
       if (dive.maxDepth != null) '${NumberFormat('0.0', locale).format(dive.maxDepth)} m',
     ].join('   ');

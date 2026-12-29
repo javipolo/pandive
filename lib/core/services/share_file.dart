@@ -10,7 +10,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:share_plus/share_plus.dart';
 
 import 'package:pandive/l10n/app_localizations.dart';
-import '../platform.dart';
+import 'package:pandive/core/platform.dart';
 
 /// The app's ScaffoldMessenger (MaterialApp.scaffoldMessengerKey): messages
 /// from logic without a BuildContext.

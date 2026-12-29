@@ -3,8 +3,8 @@
 library;
 
 import 'package:material_ui/material_ui.dart';
-import 'package:intl/intl.dart';
 
+import 'package:pandive/core/text/date_formats.dart';
 import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/core/models/models.dart';
 import 'package:pandive/core/widgets/confirm_dialog.dart';
@@ -41,7 +41,7 @@ class _DebugDownloadsScreenState extends State<DebugDownloadsScreen> {
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
     final fmt =
-        DateFormat('dd/MM/yyyy', Localizations.localeOf(context).languageCode);
+        dayFormat(Localizations.localeOf(context).languageCode);
     return Scaffold(
       appBar: AppBar(title: Text(t.debugSyncPoint)),
       body: _device == null

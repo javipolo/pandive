@@ -4,6 +4,7 @@ library;
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:pandive/core/widgets/dialog_actions.dart';
 import 'package:pandive/l10n/app_localizations.dart';
 
 /// Asks for a name. Returns it trimmed, or null if cancelled.
@@ -88,13 +89,7 @@ class _TextDialogState extends State<_TextDialog> {
         ],
         decoration: widget.decoration,
       ),
-      actions: [
-        TextButton(
-            onPressed: () => Navigator.pop(context), child: Text(t.cancel)),
-        FilledButton(
-            onPressed: () => Navigator.pop(context, _text.text),
-            child: Text(widget.confirmLabel ?? t.save)),
-      ],
+      actions: dialogActions(context, widget.confirmLabel ?? t.save, () => _text.text),
     );
   }
 }

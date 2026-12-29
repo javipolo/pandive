@@ -3,7 +3,7 @@
 /// 24); when missing it is the gap since the end of the previous dive.
 library;
 
-import 'models/models.dart';
+import 'package:pandive/core/models/models.dart';
 
 /// Minutes from a "H:MM" string, or null if it doesn't parse.
 int? parseSurfint(String? s) {

@@ -4,6 +4,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import 'package:pandive/core/widgets/dialog_actions.dart';
 import 'package:pandive/l10n/app_localizations.dart';
 
 Future<bool?> showOptionDialog(
@@ -40,13 +41,7 @@ class _OptionDialogState extends State<_OptionDialog> {
         onChanged: (v) => setState(() => _checked = v ?? false),
         title: Text(widget.checkboxLabel),
       ),
-      actions: [
-        TextButton(
-            onPressed: () => Navigator.pop(context), child: Text(t.cancel)),
-        FilledButton(
-            onPressed: () => Navigator.pop(context, _checked),
-            child: Text(t.confirm)),
-      ],
+      actions: dialogActions(context, t.confirm, () => _checked),
     );
   }
 }

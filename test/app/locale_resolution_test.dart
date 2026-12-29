@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:pandive/core/locale_resolution.dart';
+import 'package:pandive/core/text/locale_resolution.dart';
 import 'package:pandive/l10n/app_localizations.dart';
 
 void main() {

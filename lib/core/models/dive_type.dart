@@ -3,8 +3,8 @@
 /// that type (derived on read, like site tags).
 library;
 
-import 'cylinder.dart';
-import 'tag.dart';
+import 'package:pandive/core/models/cylinder.dart';
+import 'package:pandive/core/models/tag.dart';
 
 class DiveType {
   final int id;

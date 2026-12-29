@@ -3,6 +3,8 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import 'package:pandive/core/widgets/centered_message.dart';
+import 'package:pandive/core/widgets/dialog_actions.dart';
 import 'package:pandive/core/services/dive_computer.dart';
 import 'package:pandive/features/dive_computer/logic/computer_action.dart';
 import 'package:pandive/l10n/app_localizations.dart';
@@ -102,11 +104,7 @@ Future<int?> askRecentDiveCount(BuildContext context) {
               icon: const Icon(Icons.add),
               onPressed: () => setDlg(() => n = (n + 1).clamp(1, 50))),
         ]),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(c), child: Text(t.cancel)),
-          FilledButton(
-              onPressed: () => Navigator.pop(c, n), child: Text(t.sync)),
-        ],
+        actions: dialogActions(c, t.sync, () => n),
       ),
     ),
   );
@@ -128,12 +126,7 @@ Future<bool?> showSaveComputerDialog(BuildContext context, String name) {
           contentPadding: EdgeInsets.zero,
           title: Text(t.saveComputer),
         ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(c), child: Text(t.cancel)),
-          FilledButton(
-              onPressed: () => Navigator.pop(c, save),
-              child: Text(t.continueLabel)),
-        ],
+        actions: dialogActions(c, t.continueLabel, () => save),
       ),
     ),
   );
@@ -149,25 +142,17 @@ class ScanErrorView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Icon(Icons.bluetooth_disabled, size: 56),
-            const SizedBox(height: 12),
-            Text(message, textAlign: TextAlign.center),
-            const SizedBox(height: 16),
-            if (onEnableBt != null)
-              FilledButton.icon(
-                  onPressed: onEnableBt,
-                  icon: const Icon(Icons.bluetooth),
-                  label: Text(t.enableBluetooth)),
-            OutlinedButton(onPressed: onRetry, child: Text(t.retry)),
-          ],
-        ),
-      ),
+    return CenteredMessage(
+      icon: Icons.bluetooth_disabled,
+      text: message,
+      actions: [
+        if (onEnableBt != null)
+          FilledButton.icon(
+              onPressed: onEnableBt,
+              icon: const Icon(Icons.bluetooth),
+              label: Text(t.enableBluetooth)),
+        OutlinedButton(onPressed: onRetry, child: Text(t.retry)),
+      ],
     );
   }
 }

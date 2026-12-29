@@ -3,8 +3,8 @@
 library;
 
 import 'package:material_ui/material_ui.dart';
-import 'package:intl/intl.dart';
 
+import 'package:pandive/core/text/date_formats.dart';
 import 'package:pandive/core/models/models.dart';
 import 'package:pandive/core/widgets/dive_detail_fields.dart';
 import 'package:pandive/features/stats/widgets/records_card.dart';
@@ -59,8 +59,7 @@ class _StatsViewState extends State<StatsView> {
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
-    final fullFmt = DateFormat(
-        'dd/MM/yyyy', Localizations.localeOf(context).languageCode);
+    final fullFmt = dayFormat(Localizations.localeOf(context).languageCode);
     final s = widget.stats;
     LabeledValue date(String label, DateTime? d) =>
         LabeledValue(label, d == null ? null : fullFmt.format(d));

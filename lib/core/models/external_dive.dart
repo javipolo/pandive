@@ -2,8 +2,8 @@
 /// goes into the logbook: everything by name, nothing from the database.
 library;
 
-import 'cylinder.dart';
-import 'downloaded_dive.dart';
+import 'package:pandive/core/models/cylinder.dart';
+import 'package:pandive/core/models/downloaded_dive.dart';
 
 class ExternalDive {
   final DateTime when;

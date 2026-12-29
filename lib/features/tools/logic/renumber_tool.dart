@@ -3,6 +3,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import 'package:pandive/core/widgets/dialog_actions.dart';
 import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/core/services/data_revision.dart';
 import 'package:pandive/l10n/app_localizations.dart';
@@ -35,13 +36,7 @@ Future<void> runRenumberTool(BuildContext context, DivemateDb db) async {
           ],
         ),
       ),
-      actions: [
-        TextButton(
-            onPressed: () => Navigator.pop(ctx, false), child: Text(t.cancel)),
-        FilledButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child: Text(t.renumberDives)),
-      ],
+      actions: dialogActions(ctx, t.renumberDives, () => true),
     ),
   );
   if (ok != true) return;

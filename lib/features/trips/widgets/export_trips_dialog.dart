@@ -4,6 +4,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import 'package:pandive/core/widgets/dialog_actions.dart';
 import 'package:pandive/core/models/models.dart';
 import 'package:pandive/core/widgets/export_profiles_tile.dart';
 import 'package:pandive/l10n/app_localizations.dart';
@@ -55,14 +56,7 @@ class _ExportTripsDialogState extends State<_ExportTripsDialog> {
               onChanged: (v) => setState(() => _profiles = v)),
         ],
       ),
-      actions: [
-        TextButton(
-            onPressed: () => Navigator.of(context).pop(),
-            child: Text(t.cancel)),
-        FilledButton(
-            onPressed: () => Navigator.of(context).pop(_profiles),
-            child: Text(t.exportAction)),
-      ],
+      actions: dialogActions(context, t.exportAction, () => _profiles),
     );
   }
 }

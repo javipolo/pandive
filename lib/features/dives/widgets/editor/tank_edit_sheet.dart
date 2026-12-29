@@ -8,7 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:pandive/core/text/decimal.dart';
 import 'package:pandive/core/models/models.dart';
 import 'package:pandive/core/widgets/labeled_field.dart';
-import 'package:pandive/features/tank_presets/widgets/tank_material_toggle.dart';
+import 'package:pandive/features/tank_presets/widgets/tank_size_row.dart';
 import 'package:pandive/l10n/app_localizations.dart';
 
 Future<Cylinder?> showTankEditSheet(
@@ -113,14 +113,10 @@ class _TankSheetState extends State<_TankSheet> {
           ),
         LabeledField(controller: _name, label: t.tankName),
         const SizedBox(height: 8),
-        Row(children: [
-          Expanded(child: LabeledField(controller: _litres, label: t.liters, number: true)),
-          const SizedBox(width: 12),
-          Expanded(
-              child: TankMaterialToggle(
-                  value: _material,
-                  onChanged: (m) => setState(() => _material = m))),
-        ]),
+        TankSizeRow(
+            litres: _litres,
+            material: _material,
+            onMaterial: (m) => setState(() => _material = m)),
         if (!widget.template) ...[
           Row(children: [
             Expanded(child: LabeledField(controller: _presIn, label: t.pressureIn, integer: true)),

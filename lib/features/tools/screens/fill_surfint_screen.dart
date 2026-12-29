@@ -3,9 +3,9 @@
 /// has no real time (the value is a guess); untick to leave a dive as is.
 library;
 
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:pandive/core/text/date_formats.dart';
 import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/core/services/data_revision.dart';
 import 'package:pandive/core/widgets/import_progress.dart';
@@ -67,7 +67,7 @@ class _FillSurfintScreenState extends State<FillSurfintScreen> {
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
     final locale = Localizations.localeOf(context).languageCode;
-    final fmt = DateFormat('dd/MM/yyyy HH:mm', locale);
+    final fmt = dayTimeFormat(locale);
     final approx = _entries.where((e) => e.approx).length;
     final amber = Colors.amber.shade800;
     return ReviewListScaffold(

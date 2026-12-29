@@ -9,7 +9,7 @@ import 'package:permission_handler/permission_handler.dart';
 
 import 'package:pandive/core/models/models.dart';
 import 'package:pandive/core/settings/settings.dart';
-import '../platform.dart';
+import 'package:pandive/core/platform.dart';
 
 /// A BLE device found during the scan.
 class ScannedDevice {

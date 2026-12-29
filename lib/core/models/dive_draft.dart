@@ -1,11 +1,11 @@
 /// The editable part of a dive, as the dive editor handles it.
 library;
 
-import 'buddy.dart';
-import 'cylinder.dart';
-import 'dive_site.dart';
-import 'port.dart';
-import 'tag.dart';
+import 'package:pandive/core/models/buddy.dart';
+import 'package:pandive/core/models/cylinder.dart';
+import 'package:pandive/core/models/dive_site.dart';
+import 'package:pandive/core/models/port.dart';
+import 'package:pandive/core/models/tag.dart';
 
 /// Immutable: saving an edit compares the draft from before with the one from
 /// after and writes only what differs.

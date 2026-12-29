@@ -3,8 +3,8 @@
 library;
 
 import 'package:material_ui/material_ui.dart';
-import 'package:intl/intl.dart';
 
+import 'package:pandive/core/text/date_formats.dart';
 import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/core/models/models.dart';
 import 'package:pandive/features/dives/widgets/detail/profile_chart.dart';
@@ -28,7 +28,7 @@ class ProfileSection extends StatelessWidget {
     // Title for sharing: "DD/MM/YYYY - Site".
     final locale = Localizations.localeOf(context).languageCode;
     final shareTitle = dive.date != null
-        ? '${DateFormat('dd/MM/yyyy', locale).format(dive.date!)} - $title'
+        ? '${dayFormat(locale).format(dive.date!)} - $title'
         : title;
     final facts = DiveFacts.of(dive, profile);
     final gasChanges = buildGasChanges(

@@ -4,8 +4,8 @@ library;
 import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
-import 'package:intl/intl.dart';
 
+import 'package:pandive/core/text/date_formats.dart';
 import 'package:pandive/core/models/models.dart';
 import 'package:pandive/features/documents/widgets/document_status.dart';
 import 'package:pandive/l10n/app_localizations.dart';
@@ -38,7 +38,7 @@ class DocumentTile extends StatelessWidget {
     final color = docStatusColor(context, status);
     final sub = <String>[
       if (doc.expires && doc.expiryDate != null)
-        DateFormat('dd/MM/yyyy', locale).format(doc.expiryDate!),
+        dayFormat(locale).format(doc.expiryDate!),
       if (status != DocStatus.none) docStatusLabel(t, status, doc.expiryDate),
     ].join('  ·  ');
     return ListTile(

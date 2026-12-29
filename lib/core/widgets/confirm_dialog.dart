@@ -3,6 +3,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import 'package:pandive/core/widgets/dialog_actions.dart';
 import 'package:pandive/l10n/app_localizations.dart';
 
 Future<bool> confirmDialog(
@@ -17,14 +18,7 @@ Future<bool> confirmDialog(
     builder: (_) => AlertDialog(
       title: title == null ? null : Text(title),
       content: Text(message),
-      actions: [
-        TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: Text(t.cancel)),
-        FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: Text(confirmLabel ?? t.confirm)),
-      ],
+      actions: dialogActions(context, confirmLabel ?? t.confirm, () => true),
     ),
   );
   return r ?? false;
