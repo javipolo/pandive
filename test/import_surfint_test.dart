@@ -1,22 +1,18 @@
 // Surface interval on import. Dive computer: worked out from the logbook
 // (batch order doesn't matter, a dive left out like a bounce doesn't count).
 // Subsurface / UDDF files: their own value if they have one, else empty.
-import 'dart:ffi';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/core/import/subsurface_import.dart';
 import 'package:pandive/core/models/models.dart';
-import 'package:sqlite3/open.dart';
 
 void main() {
   late Directory tmp;
   late DivemateDb db;
 
   setUp(() {
-    open.overrideFor(
-        OperatingSystem.linux, () => DynamicLibrary.open('libsqlite3.so.0'));
     tmp = Directory.systemTemp.createTempSync('pandive_imp_si');
     DivemateDb.createEmpty('${tmp.path}/a.ddb').close();
     db = DivemateDb.open('${tmp.path}/a.ddb');

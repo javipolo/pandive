@@ -1,12 +1,10 @@
 // Merging dives: the profile keeps its real time scale and per-sample data,
 // nothing known about the dives is lost, and it's all or nothing.
-import 'dart:ffi';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/core/models/models.dart';
-import 'package:sqlite3/open.dart';
 import 'package:sqlite3/sqlite3.dart';
 
 void main() {
@@ -15,8 +13,6 @@ void main() {
   late DivemateDb db;
 
   setUp(() {
-    open.overrideFor(
-        OperatingSystem.linux, () => DynamicLibrary.open('libsqlite3.so.0'));
     tmp = Directory.systemTemp.createTempSync('pandive_merge');
     path = '${tmp.path}/a.ddb';
     DivemateDb.createEmpty(path).close();

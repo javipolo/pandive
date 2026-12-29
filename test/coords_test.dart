@@ -1,12 +1,10 @@
 // Coordinates: DiveMate's DMS text and decimal degrees are both read; writes
 // follow the logbook's style; the tool converts every site.
-import 'dart:ffi';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/core/geo/coords.dart';
-import 'package:sqlite3/open.dart';
 import 'package:sqlite3/sqlite3.dart';
 
 void main() {
@@ -66,8 +64,6 @@ void main() {
     late String path;
     late DivemateDb db;
     setUp(() {
-      open.overrideFor(
-          OperatingSystem.linux, () => DynamicLibrary.open('libsqlite3.so.0'));
       tmp = Directory.systemTemp.createTempSync('pandive_coords');
       path = '${tmp.path}/a.ddb';
       DivemateDb.createEmpty(path).close();

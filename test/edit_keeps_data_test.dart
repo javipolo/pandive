@@ -1,6 +1,5 @@
 // Saving a site or a dive must not lose data the user didn't touch (or typed
 // in a format the screen didn't expect).
-import 'dart:ffi' hide Size;
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -13,7 +12,6 @@ import 'package:pandive/features/dives/widgets/dive_type_picker_field.dart';
 import 'package:pandive/features/ports/screens/port_edit_screen.dart';
 import 'package:pandive/features/sites/screens/site_edit_screen.dart';
 import 'package:pandive/l10n/app_localizations.dart';
-import 'package:sqlite3/open.dart';
 import 'package:sqlite3/sqlite3.dart';
 
 void main() {
@@ -21,8 +19,6 @@ void main() {
   late DivemateDb db;
 
   setUp(() {
-    open.overrideFor(
-        OperatingSystem.linux, () => DynamicLibrary.open('libsqlite3.so.0'));
     tmp = Directory.systemTemp.createTempSync('pandive_edit_keeps');
     final path = '${tmp.path}/a.ddb';
     DivemateDb.createEmpty(path).close();

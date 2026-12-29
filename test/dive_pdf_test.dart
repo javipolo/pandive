@@ -1,7 +1,6 @@
 // PDF of a dive: it builds with every field, with none and with long notes;
 // the map image is composed from tiles and is optional (offline).
 // With PANDIVE_PDF=<path> it saves a full PDF (real map) for review.
-import 'dart:ffi';
 import 'dart:io';
 
 import 'package:flutter/services.dart';
@@ -23,7 +22,6 @@ import 'package:pandive/features/dives/screens/dive_detail_screen.dart';
 import 'package:pandive/features/dives/widgets/gas_segments.dart';
 import 'package:pandive/l10n/app_localizations.dart';
 import 'package:pdf/widgets.dart' as pw;
-import 'package:sqlite3/open.dart';
 
 // Ascending dive with deco and a switch to the second gas.
 final _samples = [
@@ -41,8 +39,6 @@ void main() {
   setUpAll(() => initializeDateFormatting());
 
   setUp(() {
-    open.overrideFor(
-        OperatingSystem.linux, () => DynamicLibrary.open('libsqlite3.so.0'));
     tmp = Directory.systemTemp.createTempSync('pandive_pdf');
     db = DivemateDb.createEmpty('${tmp.path}/a.ddb');
   });

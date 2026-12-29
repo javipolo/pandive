@@ -1,6 +1,5 @@
 // Backup, restore and sync against an in-memory Drive: what reaches Drive,
 // what replaces the logbook, and what happens when something fails.
-import 'dart:ffi';
 import 'dart:io';
 
 import 'package:archive/archive.dart';
@@ -12,7 +11,6 @@ import 'package:pandive/core/services/drive_backup.dart';
 import 'package:pandive/core/services/sync_controller.dart';
 import 'package:pandive/core/settings/settings.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:sqlite3/open.dart';
 import 'package:sqlite3/sqlite3.dart';
 
 import 'fake_drive.dart';
@@ -27,8 +25,6 @@ void main() {
   late DivemateDb db;
 
   setUp(() async {
-    open.overrideFor(
-        OperatingSystem.linux, () => DynamicLibrary.open('libsqlite3.so.0'));
     tmp = Directory.systemTemp.createTempSync('pandive_drive');
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(

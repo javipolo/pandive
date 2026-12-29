@@ -1,17 +1,11 @@
 // UTC last-write stamp (triggers) and the restore warning rule.
-import 'dart:ffi';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/core/services/backup_util.dart';
-import 'package:sqlite3/open.dart';
 
 void main() {
-  open.overrideFor(
-    OperatingSystem.linux,
-    () => DynamicLibrary.open('libsqlite3.so.0'),
-  );
 
   test('cualquier escritura actualiza el sello (UTC)', () async {
     final tmp = Directory.systemTemp.createTempSync('pandive_lw');

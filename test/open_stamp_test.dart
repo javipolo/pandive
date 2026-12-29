@@ -1,21 +1,17 @@
 // Opening a logbook must not move the last-write stamp: if it does,
 // sync sees "modified here" on every start and, with two devices,
 // a false divergence (happened with the non-computable SAC: NULL -> NULL).
-import 'dart:ffi';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/core/models/models.dart';
-import 'package:sqlite3/open.dart';
 
 void main() {
   late Directory tmp;
   late String path;
 
   setUp(() {
-    open.overrideFor(
-        OperatingSystem.linux, () => DynamicLibrary.open('libsqlite3.so.0'));
     tmp = Directory.systemTemp.createTempSync('pandive_stamp');
     path = '${tmp.path}/a.ddb';
     DivemateDb.createEmpty(path).close();

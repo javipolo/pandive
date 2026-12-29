@@ -1,12 +1,10 @@
 // Surface interval: parse DiveMate's "H:MM", readable format, and the
 // computed value matching the stored one on the real .ddb (if present).
-import 'dart:ffi';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/features/dives/logic/surface_interval.dart';
-import 'package:sqlite3/open.dart';
 
 void main() {
   test('parseSurfint reads H:MM with hours over 24', () {
@@ -27,8 +25,6 @@ void main() {
 
   final dbFile = File('DiveMate.ddb');
   if (!dbFile.existsSync()) return;
-  open.overrideFor(
-      OperatingSystem.linux, () => DynamicLibrary.open('libsqlite3.so.0'));
 
   test('computed interval matches stored Surfint on the real db', () {
     final db = DivemateDb.open('DiveMate.ddb', readOnly: true);

@@ -1,21 +1,17 @@
 // Saving the dives picked after a computer download (download_items.dart):
 // chunked transactions, progress, pending cache and fingerprint.
-import 'dart:ffi';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/core/models/models.dart';
 import 'package:pandive/features/dive_computer/widgets/download_items.dart';
-import 'package:sqlite3/open.dart';
 
 void main() {
   late Directory tmp;
   late DivemateDb db;
 
   setUp(() {
-    open.overrideFor(
-        OperatingSystem.linux, () => DynamicLibrary.open('libsqlite3.so.0'));
     tmp = Directory.systemTemp.createTempSync('pandive_dlsave');
     final path = '${tmp.path}/a.ddb';
     DivemateDb.createEmpty(path).close();

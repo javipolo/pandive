@@ -1,20 +1,16 @@
 // Ports (db_ports.dart): list with usage, trip departure/arrival, per-dive
 // port, delete unlinks, and the trip export carries them.
-import 'dart:ffi';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/features/trips/logic/export_trip.dart';
-import 'package:sqlite3/open.dart';
 
 void main() {
   late Directory tmp;
   late DivemateDb db;
 
   setUp(() {
-    open.overrideFor(
-        OperatingSystem.linux, () => DynamicLibrary.open('libsqlite3.so.0'));
     tmp = Directory.systemTemp.createTempSync('pandive_ports');
     final path = '${tmp.path}/a.ddb';
     DivemateDb.createEmpty(path).close();

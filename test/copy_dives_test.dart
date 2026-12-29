@@ -1,7 +1,6 @@
 // Copying dives between .ddb files, both ways (importing from another logbook
 // and exporting a selection), carries everything the dive has. And original
 // DiveMate files, without any Pandive table, can be read.
-import 'dart:ffi';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -10,7 +9,6 @@ import 'package:pandive/core/models/models.dart';
 import 'package:pandive/features/dives/logic/dive_metrics.dart';
 import 'package:pandive/core/export/ddb_export.dart';
 import 'package:pandive/features/settings/logic/import_dives.dart';
-import 'package:sqlite3/open.dart';
 import 'package:sqlite3/sqlite3.dart' show sqlite3;
 
 import 'original_ddb.dart';
@@ -20,8 +18,6 @@ void main() {
   late String srcPath;
 
   setUp(() {
-    open.overrideFor(
-        OperatingSystem.linux, () => DynamicLibrary.open('libsqlite3.so.0'));
     tmp = Directory.systemTemp.createTempSync('pandive_copy');
     srcPath = '${tmp.path}/src.ddb';
   });

@@ -1,20 +1,16 @@
 // Tool "Fill surface intervals": plans only dives without Surfint that have
 // a previous dive, and writes DiveMate's "H:MM" for the ticked ones.
-import 'dart:ffi';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/features/settings/logic/surfint_fill.dart';
-import 'package:sqlite3/open.dart';
 
 void main() {
   late Directory tmp;
   late DivemateDb db;
 
   setUp(() {
-    open.overrideFor(
-        OperatingSystem.linux, () => DynamicLibrary.open('libsqlite3.so.0'));
     tmp = Directory.systemTemp.createTempSync('pandive_surfint');
     DivemateDb.createEmpty('${tmp.path}/a.ddb').close();
     db = DivemateDb.open('${tmp.path}/a.ddb');

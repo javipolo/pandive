@@ -212,11 +212,16 @@ make test       # unit tests + tests against a real logbook
 make analyze
 ```
 
-`test/real_db_test.dart` runs against a `DiveMate.ddb` at the repo root and is
-skipped if it is absent. Tests that write always work on a temporary copy.
+Tests create their own logbooks (`tempLogbook()` in `test/temp_logbook.dart`),
+so they run anywhere. The exception is `test/real_db_test.dart`, which compares
+against a `DiveMate.ddb` at the repo root and is skipped if there is none.
+Write tests always work on a temp copy, never on the original.
 
-On Linux hosts with only `libsqlite3.so.0` (no `sqlite-devel`), the tests
-override the SQLite library path.
+`make analyze` and `make test` also run before publishing the web version (on
+every push to `main`) and at the start of `make release`.
+
+On Linux hosts with only `libsqlite3.so.0` (no `sqlite-devel`),
+`test/flutter_test_config.dart` points the SQLite package at that file.
 
 ### Debugging a dive computer download
 

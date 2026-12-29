@@ -1,12 +1,10 @@
 // MySSI CSV import (columns by position, localised header).
-import 'dart:ffi';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/core/import/ssi_csv_import.dart';
 import 'package:pandive/core/models/models.dart';
-import 'package:sqlite3/open.dart';
 
 const _header = '"inmersión #","Lugar de buceo","País","Fecha / Tiempo",'
     '"Tipo de actividad de buceo","Inmersión de especialidad",'
@@ -118,8 +116,6 @@ void main() {
     late Directory tmp;
     late DivemateDb db;
     setUp(() {
-      open.overrideFor(
-          OperatingSystem.linux, () => DynamicLibrary.open('libsqlite3.so.0'));
       tmp = Directory.systemTemp.createTempSync('pandive_ssi');
       DivemateDb.createEmpty('${tmp.path}/a.ddb').close();
       db = DivemateDb.open('${tmp.path}/a.ddb');

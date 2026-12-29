@@ -1,6 +1,5 @@
 // SSI CSV review screen: untick, import only the ticked ones and
 // go back to the root asking for the dives list.
-import 'dart:ffi';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -10,14 +9,13 @@ import 'package:pandive/core/import/ssi_csv_import.dart';
 import 'package:pandive/core/services/home_navigation.dart';
 import 'package:pandive/features/settings/screens/import_ssi_screen.dart';
 import 'package:pandive/l10n/app_localizations.dart';
-import 'package:sqlite3/open.dart';
+
+import 'wait_for.dart';
 
 void main() {
   late Directory tmp;
   late DivemateDb db;
   setUp(() {
-    open.overrideFor(
-        OperatingSystem.linux, () => DynamicLibrary.open('libsqlite3.so.0'));
     tmp = Directory.systemTemp.createTempSync('pandive_ssi_ui');
     DivemateDb.createEmpty('${tmp.path}/a.ddb').close();
     db = DivemateDb.open('${tmp.path}/a.ddb');
@@ -56,8 +54,8 @@ void main() {
     expect(find.textContaining('(2)'), findsOneWidget);
 
     await tester.tap(find.textContaining('(2)'));
-    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
-    await tester.pumpAndSettle();
+    await waitUntil(
+        tester, () => find.text('open').evaluate().isNotEmpty);
     expect(find.text('open'), findsOneWidget); // back at the root
     expect(homeSectionRequest.value, 0);
     expect(db.listDives().map((d) => d.place).toSet(), {'Uno', 'Tres'});
@@ -85,8 +83,7 @@ void main() {
     expect(find.textContaining('(2)'), findsOneWidget);
 
     await tester.tap(find.textContaining('(2)'));
-    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
-    await tester.pumpAndSettle();
+    await waitUntil(tester, () => db.countDives() == 2);
     expect(db.listDives(), hasLength(2));
     expect(db.listDives().map((d) => d.place).toSet(), {'Medas', 'Nueva'});
   });

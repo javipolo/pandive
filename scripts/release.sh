@@ -113,6 +113,7 @@ gh auth status >/dev/null 2>&1 || die "gh is not logged in (gh auth login)"
 git fetch -q "$REMOTE" "$BRANCH"
 git merge-base --is-ancestor "$REMOTE/$BRANCH" HEAD \
   || die "$REMOTE/$BRANCH has commits you don't have: pull first"
+make analyze test || die "analysis or tests failed"
 
 # --- Commit + tag ------------------------------------------------------------
 mkdir -p "$RELEASE_DIR"

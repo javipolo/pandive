@@ -1,11 +1,9 @@
 // Sync layer 1: decision table and consistent snapshot with its stamp.
-import 'dart:ffi';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/core/services/sync_logic.dart';
-import 'package:sqlite3/open.dart';
 
 SyncAction d({
   String? baseMd5 = 'm1',
@@ -44,8 +42,6 @@ void main() {
 
   test('snapshotTo: copia consistente con el mismo sello, sin escribir',
       () {
-    open.overrideFor(
-        OperatingSystem.linux, () => DynamicLibrary.open('libsqlite3.so.0'));
     final tmp = Directory.systemTemp.createTempSync('pandive_snap');
     addTearDown(() => tmp.deleteSync(recursive: true));
     DivemateDb.createEmpty('${tmp.path}/a.ddb').close();

@@ -1,18 +1,14 @@
 // Automatic numbering: consecutive, chronological, from the first number.
-import 'dart:ffi';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pandive/core/db/divemate_db.dart';
-import 'package:sqlite3/open.dart';
 
 void main() {
   late Directory tmp;
   late DivemateDb db;
 
   setUp(() {
-    open.overrideFor(
-        OperatingSystem.linux, () => DynamicLibrary.open('libsqlite3.so.0'));
     tmp = Directory.systemTemp.createTempSync('pandive_num');
     DivemateDb.createEmpty('${tmp.path}/a.ddb').close();
     db = DivemateDb.open('${tmp.path}/a.ddb');

@@ -1,11 +1,9 @@
 // purgeBlankTanks: deletes only cylinders that carry nothing, never the gas.
-import 'dart:ffi';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/core/models/models.dart';
-import 'package:sqlite3/open.dart';
 import 'package:sqlite3/sqlite3.dart';
 
 void main() {
@@ -14,8 +12,6 @@ void main() {
   late DivemateDb db;
 
   setUp(() {
-    open.overrideFor(
-        OperatingSystem.linux, () => DynamicLibrary.open('libsqlite3.so.0'));
     tmp = Directory.systemTemp.createTempSync('pandive_cleanup');
     path = '${tmp.path}/a.ddb';
     DivemateDb.createEmpty(path).close();

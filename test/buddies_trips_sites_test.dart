@@ -1,6 +1,5 @@
-// Validates backfillBuddyIds() on a TEMPORARY COPY of the user's real .ddb
-// (never the original). Skipped if it doesn't exist.
-import 'dart:ffi';
+// Buddies, trips and sites: linking, merging, cleaning up, site import/export
+// and exporting trips.
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -10,32 +9,36 @@ import 'package:pandive/features/settings/logic/import_dives.dart';
 import 'package:pandive/features/sites/logic/site_import.dart';
 import 'package:pandive/features/sites/logic/export_sites.dart';
 import 'package:pandive/features/trips/logic/export_trip.dart';
-import 'package:sqlite3/open.dart';
+
+import 'temp_logbook.dart';
 
 void main() {
-  final src = File(
-      '${Platform.environment['HOME']}/.config/divemate-cli/pandive.ddb');
-  if (!src.existsSync()) {
-    test('backfill skipped (no pandive.ddb)', () {}, skip: true);
-    return;
-  }
-
-  open.overrideFor(
-    OperatingSystem.linux,
-    () => DynamicLibrary.open('libsqlite3.so.0'),
-  );
-
   late Directory tmp;
   late DivemateDb db;
-  setUpAll(() {
-    tmp = Directory.systemTemp.createTempSync('pandive_backfill');
-    final copy = src.copySync('${tmp.path}/copy.ddb');
-    db = DivemateDb.open(copy.path);
+  setUp(() {
+    tmp = Directory.systemTemp.createTempSync('pandive_bts');
+    db = tempLogbook();
+    for (final (day, buddies) in const [
+      (1, ['Ana']),
+      (2, ['Luis']),
+      (3, ['Marta', 'Luis']),
+      (4, <String>[]),
+    ]) {
+      db.importExternalDive(
+        dateTime: DateTime(2024, 1, day, 10),
+        placeName: 'Site $day',
+        buddies: buddies,
+        maxDepth: 20.0 + day,
+        durationMin: 10,
+        samples: [
+          for (var i = 0; i <= 10; i++)
+            DiveSample(i * 60000, i == 0 || i == 10 ? 0 : 20.0 + day, 18),
+        ],
+        cylinders: const [Cylinder(size: 12)],
+      );
+    }
   });
-  tearDownAll(() {
-    db.close();
-    tmp.deleteSync(recursive: true);
-  });
+  tearDown(() => tmp.deleteSync(recursive: true));
 
   // Unique name: must not already exist as a buddy in the real DB.
   const name = 'ZZZ Test Backfill Buddy';

@@ -1,6 +1,5 @@
 // Exporting selected dives to .ddb and importing them into another logbook
 // keeps the dive data (not just date/time and site).
-import 'dart:ffi';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -8,15 +7,12 @@ import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/core/models/models.dart';
 import 'package:pandive/core/export/ddb_export.dart';
 import 'package:pandive/features/settings/logic/import_dives.dart';
-import 'package:sqlite3/open.dart';
 
 void main() {
   late Directory tmp;
   late DivemateDb src;
 
   setUp(() {
-    open.overrideFor(
-        OperatingSystem.linux, () => DynamicLibrary.open('libsqlite3.so.0'));
     tmp = Directory.systemTemp.createTempSync('pandive_expsel');
     src = DivemateDb.createEmpty('${tmp.path}/src.ddb');
     src.importExternalDive(
