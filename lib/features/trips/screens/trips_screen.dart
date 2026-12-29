@@ -11,6 +11,8 @@ import 'package:pandive/core/settings/settings.dart';
 import 'package:pandive/core/widgets/confirm_dialog.dart';
 import 'package:pandive/core/widgets/name_dialog.dart';
 import 'package:pandive/core/widgets/progress_dialog.dart';
+import 'package:pandive/core/widgets/multi_select.dart';
+import 'package:pandive/core/widgets/rename_delete_menu.dart';
 import 'package:pandive/core/widgets/selection_bar.dart';
 import 'package:pandive/features/trips/logic/export_trip.dart';
 import 'package:pandive/features/trips/widgets/export_trips_dialog.dart';
@@ -27,33 +29,22 @@ class TripsScreen extends StatefulWidget {
   State<TripsScreen> createState() => _TripsScreenState();
 }
 
-class _TripsScreenState extends State<TripsScreen> {
+class _TripsScreenState extends State<TripsScreen>
+    with MultiSelect {
   late List<Trip> _trips = widget.db.listTrips();
   bool _desc = true; // listTrips already comes in descending date order
-  bool _select = false;
-  final Set<int> _sel = {};
 
   void _reload() => setState(() => _trips = widget.db.listTrips());
 
-  void _exitSel() => setState(() {
-        _select = false;
-        _sel.clear();
-      });
-
-  void _toggle(int id) => setState(() {
-        if (!_sel.remove(id)) _sel.add(id);
-        if (_sel.isEmpty) _select = false;
-      });
-
   Future<void> _exportSel() async {
-    final trips = [for (final tr in _trips) if (_sel.contains(tr.id)) tr];
+    final trips = [for (final tr in _trips) if (selected.contains(tr.id)) tr];
     if (trips.isEmpty) return;
     final profiles = await showExportTripsDialog(context, trips);
     if (profiles == null || !mounted) return;
     final f = await withProgress(context, AppLocalizations.of(context).working,
         () => buildTripsDdb(widget.db, trips, withProfiles: profiles));
     if (f != null) await shareOrSaveFile(f);
-    _exitSel();
+    clearSelection();
   }
 
   // Current order (listTrips is descending; for ascending it's reversed).
@@ -89,7 +80,8 @@ class _TripsScreenState extends State<TripsScreen> {
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
-    final fmt = DateFormat('dd/MM/yyyy');
+    final fmt = DateFormat(
+        'dd/MM/yyyy', Localizations.localeOf(context).languageCode);
     return Scaffold(
       appBar: AppBar(title: Text(t.trips), actions: [
         if (_trips.isNotEmpty)
@@ -99,7 +91,7 @@ class _TripsScreenState extends State<TripsScreen> {
             onPressed: () => setState(() => _desc = !_desc),
           ),
       ]),
-      floatingActionButton: _select
+      floatingActionButton: selecting
           ? null
           : FloatingActionButton.extended(
               onPressed: _add,
@@ -109,8 +101,8 @@ class _TripsScreenState extends State<TripsScreen> {
       body: _trips.isEmpty
           ? Center(child: Text(t.noTrips))
           : Column(children: [
-              if (_select)
-                SelectionBar(count: _sel.length, onClose: _exitSel, actions: [
+              if (selecting)
+                SelectionBar(count: selected.length, onClose: clearSelection, actions: [
                   if (!isWeb)
                     IconButton(
                         tooltip: t.exportTrip,
@@ -161,19 +153,16 @@ class _TripsScreenState extends State<TripsScreen> {
       t.diveCountLabel(tr.diveCount),
       if (tr.buddyCount > 0) t.buddyCountLabel(tr.buddyCount),
     ].join(' · ');
-    final selected = _sel.contains(tr.id);
+    final isSelected = selected.contains(tr.id);
     return ListTile(
-      selected: selected,
+      selected: isSelected,
       leading: CircleAvatar(
-          child: Icon(selected ? Icons.check : Icons.luggage)),
+          child: Icon(isSelected ? Icons.check : Icons.luggage)),
       title: Text(tr.name),
       subtitle: Text(sub),
-      onLongPress: () => setState(() {
-        _select = true;
-        _sel.add(tr.id);
-      }),
-      onTap: _select
-          ? () => _toggle(tr.id)
+      onLongPress: () => startSelecting(tr.id),
+      onTap: selecting
+          ? () => toggleSelected(tr.id)
           : () async {
               await Navigator.of(context).push(MaterialPageRoute(
                 builder: (_) => TripDetailScreen(
@@ -181,15 +170,10 @@ class _TripsScreenState extends State<TripsScreen> {
               ));
               _reload();
             },
-      trailing: _select
+      trailing: selecting
           ? null
-          : PopupMenuButton<String>(
-              onSelected: (v) => v == 'rename' ? _rename(tr) : _delete(tr),
-              itemBuilder: (_) => [
-                PopupMenuItem(value: 'rename', child: Text(t.rename)),
-                PopupMenuItem(value: 'delete', child: Text(t.delete)),
-              ],
-            ),
+          : RenameDeleteMenu(
+              onRename: () => _rename(tr), onDelete: () => _delete(tr)),
     );
   }
 }

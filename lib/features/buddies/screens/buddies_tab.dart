@@ -13,6 +13,7 @@ import 'package:pandive/core/settings/settings.dart';
 import 'package:pandive/core/widgets/confirm_dialog.dart';
 import 'package:pandive/core/widgets/name_dialog.dart';
 import 'package:pandive/core/widgets/scroll_helpers.dart';
+import 'package:pandive/core/widgets/multi_select.dart';
 import 'package:pandive/core/widgets/selection_bar.dart';
 import 'package:pandive/features/buddies/logic/buddy_sort.dart';
 import 'package:pandive/features/buddies/logic/merge_buddies_action.dart';
@@ -33,14 +34,13 @@ class BuddiesTab extends StatefulWidget {
   State<BuddiesTab> createState() => _BuddiesTabState();
 }
 
-class _BuddiesTabState extends State<BuddiesTab> {
+class _BuddiesTabState extends State<BuddiesTab>
+    with MultiSelect {
   // Order and "old ones" section preference, remembered during the session.
   static BuddySort _lastSort = BuddySort.name;
   static bool _lastShowStale = true;
 
   late List<Buddy> _buddies = widget.db.listBuddies();
-  bool _select = false;
-  final Set<int> _sel = {};
   BuddySort _sort = _lastSort;
   bool _showStale = _lastShowStale; // group those >2 years old in a section
   bool _staleOpen = false; // ">2 years ago" section (collapsed by default)
@@ -63,33 +63,23 @@ class _BuddiesTabState extends State<BuddiesTab> {
     _hlTimer = Timer(const Duration(seconds: 3),
         () => mounted ? setState(() => _highlightId = null) : null);
   }
-  void _exitSel() => setState(() {
-        _select = false;
-        _sel.clear();
-      });
-
-  void _toggle(int id) => setState(() {
-        if (!_sel.remove(id)) _sel.add(id);
-        if (_sel.isEmpty) _select = false;
-      });
-
   Future<void> _deleteSel() async {
     final t = AppLocalizations.of(context);
-    if (!await confirmDialog(context, t.deleteConfirm(_sel.length),
+    if (!await confirmDialog(context, t.deleteConfirm(selected.length),
         confirmLabel: t.delete)) {
       return;
     }
-    for (final id in _sel) {
+    for (final id in selected) {
       widget.db.deleteBuddy(id);
     }
-    _exitSel();
+    clearSelection();
     _reload();
   }
 
   Future<void> _mergeSel() async {
-    final sel = _buddies.where((b) => _sel.contains(b.id)).toList();
+    final sel = _buddies.where((b) => selected.contains(b.id)).toList();
     if (await runMergeBuddies(context, widget.db, sel)) {
-      _exitSel();
+      clearSelection();
       _reload();
     }
   }
@@ -110,6 +100,12 @@ class _BuddiesTabState extends State<BuddiesTab> {
       widget.db.renameBuddy(b.id, name);
       _reload();
     }
+  }
+
+  Future<void> _delete(Buddy b) async {
+    if (!await confirmDelete(context, b.name)) return;
+    widget.db.deleteBuddy(b.id);
+    _reload();
   }
 
   @override
@@ -141,7 +137,7 @@ class _BuddiesTabState extends State<BuddiesTab> {
     ];
 
     return Scaffold(
-      floatingActionButton: _select
+      floatingActionButton: selecting
           ? null
           : FloatingActionButton.extended(
               onPressed: _add,
@@ -149,9 +145,9 @@ class _BuddiesTabState extends State<BuddiesTab> {
               label: Text(t.addBuddy),
             ),
       body: Column(children: [
-        if (_select)
-          SelectionBar(count: _sel.length, onClose: _exitSel, actions: [
-            if (_sel.length >= 2)
+        if (selecting)
+          SelectionBar(count: selected.length, onClose: clearSelection, actions: [
+            if (selected.length >= 2)
               IconButton(
                 tooltip: t.mergeBuddies,
                 icon: const Icon(Icons.merge_type),
@@ -163,7 +159,7 @@ class _BuddiesTabState extends State<BuddiesTab> {
               onPressed: _deleteSel,
             ),
           ]),
-        if (!_select) _controls(t),
+        if (!selecting) _controls(t),
         Expanded(
           child: shown.isEmpty
               ? Center(child: Text(t.noBuddies))
@@ -229,20 +225,14 @@ class _BuddiesTabState extends State<BuddiesTab> {
   Widget _tile(Buddy b) {
     final tile = BuddyTile(
       buddy: b,
-      selected: _sel.contains(b.id),
-      selectMode: _select,
+      selected: selected.contains(b.id),
+      selectMode: selecting,
       db: widget.db,
       settings: widget.settings,
-      onToggle: () => _toggle(b.id),
-      onLongPress: () => setState(() {
-        _select = true;
-        _sel.add(b.id);
-      }),
+      onToggle: () => toggleSelected(b.id),
+      onLongPress: () => startSelecting(b.id),
       onRename: () => _rename(b),
-      onDelete: () {
-        widget.db.deleteBuddy(b.id);
-        _reload();
-      },
+      onDelete: () => _delete(b),
     );
     if (b.id != _highlightId) return tile;
     return Container(

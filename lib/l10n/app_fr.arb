@@ -536,5 +536,6 @@
   "samplePeriod": "Période des échantillons",
   "samplePeriodOriginal": "Originale (toutes les {seconds} s)",
   "everySeconds": "Toutes les {seconds} s",
-  "everyMinutes": "Toutes les {minutes} min"
+  "everyMinutes": "Toutes les {minutes} min",
+  "deleteNamedConfirm": "Supprimer « {name} » ? Cette action est irréversible."
 }

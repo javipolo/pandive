@@ -10,6 +10,8 @@ import 'package:pandive/core/models/models.dart';
 import 'package:pandive/core/settings/settings.dart';
 import 'package:pandive/core/widgets/confirm_dialog.dart';
 import 'package:pandive/core/widgets/name_dialog.dart';
+import 'package:pandive/core/widgets/multi_select.dart';
+import 'package:pandive/core/widgets/rename_delete_menu.dart';
 import 'package:pandive/core/widgets/selection_bar.dart';
 import 'package:pandive/features/dives/screens/filtered_dives_screen.dart';
 import 'package:pandive/l10n/app_localizations.dart';
@@ -25,33 +27,22 @@ class TagsTab extends StatefulWidget {
   State<TagsTab> createState() => _TagsTabState();
 }
 
-class _TagsTabState extends State<TagsTab> {
+class _TagsTabState extends State<TagsTab>
+    with MultiSelect {
   late List<Tag> _tags = widget.db.listTags();
-  bool _select = false;
-  final Set<int> _sel = {};
 
   void _reload() => setState(() => _tags = widget.db.listTags());
 
-  void _exitSel() => setState(() {
-        _select = false;
-        _sel.clear();
-      });
-
-  void _toggle(int id) => setState(() {
-        if (!_sel.remove(id)) _sel.add(id);
-        if (_sel.isEmpty) _select = false;
-      });
-
   Future<void> _deleteSel() async {
     final t = AppLocalizations.of(context);
-    if (!await confirmDialog(context, t.deleteConfirm(_sel.length),
+    if (!await confirmDialog(context, t.deleteConfirm(selected.length),
         confirmLabel: t.delete)) {
       return;
     }
-    for (final id in _sel) {
+    for (final id in selected) {
       widget.db.deleteTag(id);
     }
-    _exitSel();
+    clearSelection();
     _reload();
   }
 
@@ -65,6 +56,12 @@ class _TagsTabState extends State<TagsTab> {
     } else {
       widget.db.renameTag(tag.id, name);
     }
+    _reload();
+  }
+
+  Future<void> _delete(Tag tag) async {
+    if (!await confirmDelete(context, tag.name)) return;
+    widget.db.deleteTag(tag.id);
     _reload();
   }
 
@@ -87,15 +84,15 @@ class _TagsTabState extends State<TagsTab> {
         ? _tags
         : _tags.where((e) => foldContains(e.name, q)).toList();
     return Scaffold(
-      floatingActionButton: _select
+      floatingActionButton: selecting
           ? null
           : FloatingActionButton(
               onPressed: () => _edit(),
               child: const Icon(Icons.add),
             ),
       body: Column(children: [
-        if (_select)
-          SelectionBar(count: _sel.length, onClose: _exitSel, actions: [
+        if (selecting)
+          SelectionBar(count: selected.length, onClose: clearSelection, actions: [
             IconButton(
               tooltip: t.delete,
               icon: const Icon(Icons.delete_outline),
@@ -109,39 +106,25 @@ class _TagsTabState extends State<TagsTab> {
                   padding: const EdgeInsets.only(bottom: 88), // room for the FAB
                   itemCount: shown.length,
                   separatorBuilder: (_, _) => const Divider(height: 1),
-                  itemBuilder: (context, i) => _tile(shown[i], t),
+                  itemBuilder: (context, i) => _tile(shown[i]),
                 ),
         ),
       ]),
     );
   }
 
-  Widget _tile(Tag tag, AppLocalizations t) {
-    final selected = _sel.contains(tag.id);
+  Widget _tile(Tag tag) {
+    final isSelected = selected.contains(tag.id);
     return ListTile(
-      selected: selected,
-      leading: Icon(selected ? Icons.check_circle : Icons.label_outline),
+      selected: isSelected,
+      leading: Icon(isSelected ? Icons.check_circle : Icons.label_outline),
       title: Text(tag.name),
-      onLongPress: () => setState(() {
-        _select = true;
-        _sel.add(tag.id);
-      }),
-      onTap: _select ? () => _toggle(tag.id) : () => _openDives(tag),
-      trailing: _select
+      onLongPress: () => startSelecting(tag.id),
+      onTap: selecting ? () => toggleSelected(tag.id) : () => _openDives(tag),
+      trailing: selecting
           ? null
-          : PopupMenuButton<String>(
-              onSelected: (v) {
-                if (v == 'rename') _edit(tag: tag);
-                if (v == 'delete') {
-                  widget.db.deleteTag(tag.id);
-                  _reload();
-                }
-              },
-              itemBuilder: (_) => [
-                PopupMenuItem(value: 'rename', child: Text(t.rename)),
-                PopupMenuItem(value: 'delete', child: Text(t.delete)),
-              ],
-            ),
+          : RenameDeleteMenu(
+              onRename: () => _edit(tag: tag), onDelete: () => _delete(tag)),
     );
   }
 }

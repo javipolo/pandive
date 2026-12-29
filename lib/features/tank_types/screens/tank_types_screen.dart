@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/core/models/models.dart';
+import 'package:pandive/core/widgets/confirm_dialog.dart';
 import 'package:pandive/features/tank_types/widgets/tank_type_edit_sheet.dart';
 import 'package:pandive/l10n/app_localizations.dart';
 
@@ -29,6 +30,12 @@ class _TankTypesScreenState extends State<TankTypesScreen> {
     } else {
       widget.db.updateTankPreset(preset.id, r.name, r.litres, r.material);
     }
+    _reload();
+  }
+
+  Future<void> _delete(TankPreset p) async {
+    if (!await confirmDelete(context, p.name)) return;
+    widget.db.deleteTankPreset(p.id);
     _reload();
   }
 
@@ -57,10 +64,7 @@ class _TankTypesScreenState extends State<TankTypesScreen> {
                   onTap: () => _edit(preset: p),
                   trailing: IconButton(
                     icon: const Icon(Icons.delete_outline),
-                    onPressed: () {
-                      widget.db.deleteTankPreset(p.id);
-                      _reload();
-                    },
+                    onPressed: () => _delete(p),
                   ),
                 );
               },

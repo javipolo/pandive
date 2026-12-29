@@ -59,7 +59,8 @@ class _StatsViewState extends State<StatsView> {
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
-    final fullFmt = DateFormat('dd/MM/yyyy');
+    final fullFmt = DateFormat(
+        'dd/MM/yyyy', Localizations.localeOf(context).languageCode);
     final s = widget.stats;
     LabeledValue date(String label, DateTime? d) =>
         LabeledValue(label, d == null ? null : fullFmt.format(d));

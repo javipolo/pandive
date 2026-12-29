@@ -11,6 +11,7 @@ import 'package:pandive/core/services/data_revision.dart';
 import 'package:pandive/core/settings/settings.dart';
 import 'package:pandive/core/widgets/confirm_dialog.dart';
 import 'package:pandive/core/widgets/progress_dialog.dart';
+import 'package:pandive/core/widgets/multi_select.dart';
 import 'package:pandive/core/widgets/selection_bar.dart';
 import 'package:pandive/features/dives/screens/filtered_dives_screen.dart';
 import 'package:pandive/features/sites/logic/export_sites.dart';
@@ -38,38 +39,18 @@ class SitesTab extends StatefulWidget {
   State<SitesTab> createState() => _SitesTabState();
 }
 
-class _SitesTabState extends State<SitesTab> {
+class _SitesTabState extends State<SitesTab>
+    with MultiSelect {
   late List<DiveSite> _sites = widget.db.listSites();
-  bool _select = false;
-  final Set<int> _sel = {};
 
   void _reload() => setState(() => _sites = widget.db.listSites());
 
-  void _exitSel() => setState(() {
-        _select = false;
-        _sel.clear();
-      });
-
-  void _toggle(DiveSite s) => setState(() {
-        if (!_sel.remove(s.id)) _sel.add(s.id);
-        if (_sel.isEmpty) _select = false;
-      });
-
   // "All" = those visible with the current search.
-  List<DiveSite> get _visible => filterSites(_sites, widget.query);
-
-  bool get _allSelected {
-    final v = _visible;
-    return v.isNotEmpty && v.every((s) => _sel.contains(s.id));
-  }
-
-  void _toggleAll() => setState(() {
-        final ids = _visible.map((s) => s.id);
-        _allSelected ? _sel.removeAll(ids) : _sel.addAll(ids);
-      });
+  List<int> get _visibleIds =>
+      [for (final s in filterSites(_sites, widget.query)) s.id];
 
   List<DiveSite> get _picked =>
-      _sites.where((s) => _sel.contains(s.id)).toList();
+      _sites.where((s) => selected.contains(s.id)).toList();
 
   Future<void> _exportSel() async {
     final t = AppLocalizations.of(context);
@@ -77,20 +58,20 @@ class _SitesTabState extends State<SitesTab> {
     final f =
         await withProgress(context, t.exporting, () => writeSitesJson(picked));
     await shareOrSaveFile(f);
-    _exitSel();
+    clearSelection();
   }
 
   Future<void> _deleteSel() async {
     final t = AppLocalizations.of(context);
-    if (!await confirmDialog(context, t.deleteConfirm(_sel.length),
+    if (!await confirmDialog(context, t.deleteConfirm(selected.length),
         confirmLabel: t.delete)) {
       return;
     }
-    for (final id in _sel) {
+    for (final id in selected) {
       widget.db.deleteSite(id);
     }
     bumpDataRevision();
-    _exitSel();
+    clearSelection();
     _reload();
   }
 
@@ -124,31 +105,32 @@ class _SitesTabState extends State<SitesTab> {
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
+    final all = allSelected(_visibleIds);
     return Scaffold(
-      floatingActionButton: _select
+      floatingActionButton: selecting
           ? null
           : FloatingActionButton(
               onPressed: _new,
               child: const Icon(Icons.add),
             ),
       body: Column(children: [
-        if (_select)
-          SelectionBar(count: _sel.length, onClose: _exitSel, actions: [
+        if (selecting)
+          SelectionBar(count: selected.length, onClose: clearSelection, actions: [
             IconButton(
-              tooltip: _allSelected ? t.deselectAll : t.selectAll,
-              icon: Icon(_allSelected ? Icons.deselect : Icons.select_all),
-              onPressed: _toggleAll,
+              tooltip: all ? t.deselectAll : t.selectAll,
+              icon: Icon(all ? Icons.deselect : Icons.select_all),
+              onPressed: () => toggleAll(_visibleIds),
             ),
             if (!isWeb)
               IconButton(
                 tooltip: t.exportSites,
                 icon: const Icon(Icons.ios_share),
-                onPressed: _sel.isEmpty ? null : _exportSel,
+                onPressed: _exportSel,
               ),
             IconButton(
               tooltip: t.delete,
               icon: const Icon(Icons.delete_outline),
-              onPressed: _sel.isEmpty ? null : _deleteSel,
+              onPressed: _deleteSel,
             ),
           ]),
         Expanded(
@@ -159,13 +141,10 @@ class _SitesTabState extends State<SitesTab> {
               externalQuery: widget.query,
               collapseAll: widget.collapseAll,
               sortByDives: widget.sortByDives,
-              selectedIds: _sel,
-              selectMode: _select,
-              onToggle: _toggle,
-              onLongPress: (s) => setState(() {
-                    _select = true;
-                    _sel.add(s.id);
-                  })),
+              selectedIds: selected,
+              selectMode: selecting,
+              onToggle: (s) => toggleSelected(s.id),
+              onLongPress: (s) => startSelecting(s.id)),
         ),
       ]),
     );

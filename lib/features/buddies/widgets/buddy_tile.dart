@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/core/models/models.dart';
 import 'package:pandive/core/settings/settings.dart';
+import 'package:pandive/core/widgets/rename_delete_menu.dart';
 import 'package:pandive/features/dives/screens/filtered_dives_screen.dart';
 import 'package:pandive/l10n/app_localizations.dart';
 
@@ -59,16 +60,7 @@ class BuddyTile extends StatelessWidget {
       onTap: selectMode ? onToggle : () => _openDives(context, t),
       trailing: selectMode
           ? null
-          : PopupMenuButton<String>(
-              onSelected: (v) {
-                if (v == 'rename') onRename();
-                if (v == 'delete') onDelete();
-              },
-              itemBuilder: (_) => [
-                PopupMenuItem(value: 'rename', child: Text(t.rename)),
-                PopupMenuItem(value: 'delete', child: Text(t.delete)),
-              ],
-            ),
+          : RenameDeleteMenu(onRename: onRename, onDelete: onDelete),
     );
   }
 }

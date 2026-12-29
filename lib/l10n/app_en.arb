@@ -1032,5 +1032,7 @@
   "everySeconds": "Every {seconds} s",
   "@everySeconds": {"placeholders": {"seconds": {"type": "int"}}},
   "everyMinutes": "Every {minutes} min",
-  "@everyMinutes": {"placeholders": {"minutes": {"type": "int"}}}
+  "@everyMinutes": {"placeholders": {"minutes": {"type": "int"}}},
+  "deleteNamedConfirm": "Delete \"{name}\"? This can't be undone.",
+  "@deleteNamedConfirm": {"placeholders": {"name": {"type": "String"}}}
 }

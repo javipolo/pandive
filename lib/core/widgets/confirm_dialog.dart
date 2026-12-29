@@ -27,3 +27,10 @@ Future<bool> confirmDialog(
   );
   return r ?? false;
 }
+
+/// Asks before deleting [name] (a buddy, a tag…).
+Future<bool> confirmDelete(BuildContext context, String name) {
+  final t = AppLocalizations.of(context);
+  return confirmDialog(context, t.deleteNamedConfirm(name),
+      confirmLabel: t.delete);
+}

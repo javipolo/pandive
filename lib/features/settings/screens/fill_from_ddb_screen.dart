@@ -10,7 +10,7 @@ import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/core/models/models.dart';
 import 'package:pandive/core/services/data_revision.dart';
 import 'package:pandive/core/widgets/confirm_dialog.dart';
-import 'package:pandive/core/widgets/loading_dialog.dart';
+import 'package:pandive/core/widgets/progress_dialog.dart';
 import 'package:pandive/features/settings/logic/enrich_logbook.dart';
 import 'package:pandive/features/settings/widgets/fill_dive_checklist.dart';
 import 'package:pandive/l10n/app_localizations.dart';
@@ -25,34 +25,38 @@ Future<void> openFillFromDdb(BuildContext context, DivemateDb db,
     path = res?.files.single.path;
   }
   if (path == null || !context.mounted) return;
-  showLoadingDialog(context, t.readingDdb);
-  await WidgetsBinding.instance.endOfFrame;
+  final ({List<Dive> dives, Map<int, DiveMatch> matches})? r;
   try {
-    final dir = await getTemporaryDirectory();
-    final tmp = File('${dir.path}/source.ddb');
-    await File(path).copy(tmp.path);
-    final source = DivemateDb.open(tmp.path, readOnly: true);
-    if (!source.looksValid) {
-      source.close();
-      nav.pop();
-      messenger.showSnackBar(SnackBar(content: Text(t.invalidDb)));
-      return;
-    }
-    final r = await computeMatches(db, source);
-    source.close();
-    nav.pop(); // close spinner
-    if (r.dives.isEmpty) {
-      messenger.showSnackBar(SnackBar(content: Text(t.noMatches)));
-      return;
-    }
-    nav.push(MaterialPageRoute(
-        builder: (_) =>
-            FillFromDdbScreen(db: db, dives: r.dives, matches: r.matches)));
+    r = await withProgress(context, t.readingDdb, () => _match(db, path!));
   } catch (e) {
-    nav.pop();
     messenger.showSnackBar(SnackBar(content: Text(t.errorLoad('$e'))));
+    return;
+  }
+  if (r == null || r.dives.isEmpty) {
+    messenger.showSnackBar(
+        SnackBar(content: Text(r == null ? t.invalidDb : t.noMatches)));
+    return;
+  }
+  final (:dives, :matches) = r;
+  await nav.push(MaterialPageRoute(
+      builder: (_) =>
+          FillFromDdbScreen(db: db, dives: dives, matches: matches)));
+}
+
+/// Pairs the dives of [db] with those of the .ddb at [path]; null if that isn't
+/// a logbook.
+Future<({List<Dive> dives, Map<int, DiveMatch> matches})?> _match(
+    DivemateDb db, String path) async {
+  final dir = await getTemporaryDirectory();
+  final tmp = await File(path).copy('${dir.path}/source.ddb');
+  final source = DivemateDb.open(tmp.path, readOnly: true);
+  try {
+    return source.looksValid ? await computeMatches(db, source) : null;
+  } finally {
+    source.close();
   }
 }
+
 class FillFromDdbScreen extends StatefulWidget {
   final DivemateDb db;
   final List<Dive> dives; // our dives with a match

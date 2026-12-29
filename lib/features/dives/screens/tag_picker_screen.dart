@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/core/models/models.dart';
+import 'package:pandive/core/widgets/name_dialog.dart';
 import 'package:pandive/l10n/app_localizations.dart';
 
 class TagPickerScreen extends StatefulWidget {
@@ -22,24 +23,7 @@ class _TagPickerScreenState extends State<TagPickerScreen> {
 
   Future<void> _create() async {
     final t = AppLocalizations.of(context);
-    final ctrl = TextEditingController();
-    final name = await showDialog<String>(
-      context: context,
-      builder: (_) => AlertDialog(
-        title: Text(t.newTag),
-        content: TextField(
-            controller: ctrl,
-            autofocus: true,
-            decoration: InputDecoration(labelText: t.name)),
-        actions: [
-          TextButton(
-              onPressed: () => Navigator.pop(context), child: Text(t.cancel)),
-          FilledButton(
-              onPressed: () => Navigator.pop(context, ctrl.text.trim()),
-              child: Text(t.create)),
-        ],
-      ),
-    );
+    final name = await nameDialog(context, t.newTag, confirmLabel: t.create);
     if (name == null || name.isEmpty) return;
     final id = widget.db.findOrCreateTag(name);
     setState(() {

@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/core/models/models.dart';
 import 'package:pandive/core/text/collate.dart';
+import 'package:pandive/core/widgets/name_dialog.dart';
 import 'package:pandive/features/buddies/logic/buddy_sort.dart';
 import 'package:pandive/l10n/app_localizations.dart';
 
@@ -50,26 +51,9 @@ class _BuddyPickerScreenState extends State<BuddyPickerScreen> {
   }
 
   Future<void> _createNew() async {
-    final c = TextEditingController();
     final t = AppLocalizations.of(context);
-    final name = await showDialog<String>(
-      context: context,
-      builder: (_) => AlertDialog(
-        title: Text(t.newBuddy),
-        content: TextField(
-          controller: c,
-          autofocus: true,
-          decoration: InputDecoration(labelText: t.name),
-        ),
-        actions: [
-          TextButton(
-              onPressed: () => Navigator.pop(context), child: Text(t.cancel)),
-          FilledButton(
-              onPressed: () => Navigator.pop(context, c.text.trim()),
-              child: Text(t.create)),
-        ],
-      ),
-    );
+    final name =
+        await nameDialog(context, t.newBuddy, confirmLabel: t.create);
     if (name == null || name.isEmpty) return;
     final id = widget.db.findOrCreateBuddy(name);
     setState(() {

@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/core/models/models.dart';
+import 'package:pandive/core/widgets/confirm_dialog.dart';
 import 'package:pandive/features/dive_types/screens/dive_type_edit_screen.dart';
 import 'package:pandive/l10n/app_localizations.dart';
 
@@ -35,6 +36,12 @@ class _DiveTypesScreenState extends State<DiveTypesScreen> {
         for (final tag in d.tags) '#${tag.name}',
       ].join(' · ');
 
+  Future<void> _delete(DiveType d) async {
+    if (!await confirmDelete(context, d.name)) return;
+    widget.db.deleteDiveType(d.id);
+    _reload();
+  }
+
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
@@ -60,10 +67,7 @@ class _DiveTypesScreenState extends State<DiveTypesScreen> {
                   onTap: () => _edit(type: d),
                   trailing: IconButton(
                     icon: const Icon(Icons.delete_outline),
-                    onPressed: () {
-                      widget.db.deleteDiveType(d.id);
-                      _reload();
-                    },
+                    onPressed: () => _delete(d),
                   ),
                 );
               },
