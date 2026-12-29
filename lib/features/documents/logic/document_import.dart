@@ -1,7 +1,6 @@
-/// Import a document image: choose the source (camera / gallery / PDF),
-/// (if PDF, render the chosen page), crop with our screen and
-/// save as JPG. Returns the saved file name, or null if
-/// cancels.
+/// Import a document image: choose the source (camera, gallery or a page of a
+/// PDF), crop it with our screen and save it as JPG. Returns the saved file name,
+/// or null if the user cancels.
 library;
 
 import 'dart:typed_data';
@@ -11,6 +10,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:pdfx/pdfx.dart';
 
+import 'package:pandive/core/platform.dart';
 import 'package:pandive/core/storage/documents_storage.dart';
 import 'package:pandive/features/documents/screens/crop_screen.dart';
 import 'package:pandive/l10n/app_localizations.dart';
@@ -38,7 +38,9 @@ Future<String?> importDocumentImage(BuildContext context) async {
   return saveDocImage(cropped);
 }
 
-Future<_Src?> _pickSource(BuildContext context) {
+Future<_Src?> _pickSource(BuildContext context) async {
+  // On Linux image_picker has no camera and pdfx can't open PDFs.
+  if (isLinux) return _Src.gallery;
   final t = AppLocalizations.of(context);
   return showModalBottomSheet<_Src>(
     context: context,
@@ -74,22 +76,21 @@ Future<Uint8List?> _fromPdf(BuildContext context) async {
   final path = res?.files.single.path;
   if (path == null) return null;
   final doc = await PdfDocument.openFile(path);
-  var pageNum = 1;
-  if (doc.pagesCount > 1 && context.mounted) {
-    pageNum = await _pickPage(context, doc.pagesCount) ?? 0;
-    if (pageNum == 0) {
-      await doc.close();
-      return null;
-    }
+  try {
+    if (!context.mounted) return null;
+    final pageNum =
+        doc.pagesCount > 1 ? await _pickPage(context, doc.pagesCount) : 1;
+    if (pageNum == null) return null;
+    final page = await doc.getPage(pageNum);
+    final rendered = await page.render(
+        width: page.width * 2,
+        height: page.height * 2,
+        format: PdfPageImageFormat.png);
+    await page.close();
+    return rendered?.bytes;
+  } finally {
+    await doc.close();
   }
-  final page = await doc.getPage(pageNum);
-  final rendered = await page.render(
-      width: page.width * 2,
-      height: page.height * 2,
-      format: PdfPageImageFormat.png);
-  await page.close();
-  await doc.close();
-  return rendered?.bytes;
 }
 
 Future<int?> _pickPage(BuildContext context, int count) {
