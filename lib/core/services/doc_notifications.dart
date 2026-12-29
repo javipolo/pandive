@@ -52,7 +52,7 @@ Future<void> _start() async {
     tz.setLocalLocation(tz.getLocation(info.identifier));
   } catch (_) {/* keep UTC by default */}
   await _plugin.initialize(
-    const InitializationSettings(
+    settings: const InitializationSettings(
         android: AndroidInitializationSettings('ic_stat_panda')),
     onDidReceiveNotificationResponse: _onTap,
   );
@@ -91,17 +91,15 @@ Future<void> syncDocNotifications(DivemateDb db, AppLocalizations t) async {
           .subtract(Duration(days: _offsets[k]));
       if (!when.isAfter(now)) continue;
       await _plugin.zonedSchedule(
-        d.id * 10 + k,
-        t.docNotifTitle,
-        t.docNotifBody(_offsets[k], d.title),
-        when,
-        details,
+        id: d.id * 10 + k,
+        title: t.docNotifTitle,
+        body: t.docNotifBody(_offsets[k], d.title),
+        scheduledDate: when,
+        notificationDetails: details,
         payload: '${d.id}',
         // Inexact: no exact-alarm permission (Play restricts it); a reminder
         // days ahead may arrive a little late, which is fine.
         androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
-        uiLocalNotificationDateInterpretation:
-            UILocalNotificationDateInterpretation.absoluteTime,
       );
     }
   }

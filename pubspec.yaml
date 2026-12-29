@@ -50,7 +50,7 @@ dependencies:
   # Open a site's coordinates in the maps app
   url_launcher: ^6.3.1
   # Runtime permissions (Bluetooth for the dive computer download)
-  permission_handler: ^11.3.1
+  permission_handler: ">=12.0.0 <13.0.0" # 13 needs compileSdk 37
   # Keep the screen on during the download
   wakelock_plus: ^1.2.8
   googleapis: ^19.0.0
@@ -66,8 +66,8 @@ dependencies:
   pdfx: ^2.11.0
   pdf: ^3.13.1
   archive: ^4.7.0
-  flutter_local_notifications: ^18.0.1
-  timezone: ^0.10.0
+  flutter_local_notifications: ">=22.2.0 <23.0.0" # 23 needs compileSdk 37
+  timezone: ^0.11.0
   flutter_timezone: ^5.1.1
   workmanager: ^0.10.10
   flutter_appauth: ^13.0.0
