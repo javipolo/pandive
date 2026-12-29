@@ -4,6 +4,7 @@
 library;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:sqlite3/common.dart' show SqliteException;
 
 import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/core/models/models.dart';
@@ -39,16 +40,18 @@ class _PreviewDdbScreenState extends State<PreviewDdbScreen> {
   @override
   void initState() {
     super.initState();
+    DivemateDb? db;
     try {
-      final db = DivemateDb.open(widget.path, readOnly: true);
+      db = DivemateDb.open(widget.path, readOnly: true);
       if (db.looksValid) {
-        _preview = db;
         _dives = db.listDives();
         _cave = db.diveIdsWithTag('cave');
-      } else {
-        db.close();
+        _preview = db;
       }
-    } catch (_) {/* invalid file */}
+    } on SqliteException {
+      // Not a database, or without the expected tables: said on screen.
+    }
+    if (_preview == null) db?.close();
   }
 
   @override

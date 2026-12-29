@@ -90,15 +90,16 @@ List<SiteImport> planSiteImport(DivemateDb db, String jsonStr) {
 }
 
 /// Applies the [selected] ones to the DB. Returns how many were added/modified.
-int applySiteImport(DivemateDb db, Iterable<SiteImport> selected) {
-  var n = 0;
-  for (final si in selected) {
-    if (si.action == SiteImportAction.add) {
-      db.createSite(si.site);
-    } else if (si.existingId != null) {
-      db.updateSite(si.existingId!, si.site);
-    }
-    n++;
-  }
-  return n;
-}
+int applySiteImport(DivemateDb db, Iterable<SiteImport> selected) =>
+    db.inTransaction(() {
+      var n = 0;
+      for (final si in selected) {
+        if (si.action == SiteImportAction.add) {
+          db.createSite(si.site);
+        } else if (si.existingId != null) {
+          db.updateSite(si.existingId!, si.site);
+        }
+        n++;
+      }
+      return n;
+    });
