@@ -6,8 +6,6 @@ library;
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:pandive/core/db/divemate_db.dart';
-import 'package:pandive/core/import/subsurface_import.dart';
 import 'package:pandive/l10n/app_localizations.dart';
 
 /// Runs [task] with the dialog open; [task] reports (done, total).
@@ -33,13 +31,6 @@ Future<T> withProgressBar<T>(BuildContext context,
     progress.dispose();
   }
 }
-
-/// Imports [xml] (Subsurface) into [db] with a progress bar. Returns how many
-/// dives were added.
-Future<int> importSsrfWithProgress(
-        BuildContext context, DivemateDb db, String xml) =>
-    withProgressBar(
-        context, (p) => importSubsurfaceXml(db, xml, onProgress: p));
 
 class _ProgressDialog extends StatelessWidget {
   final ValueListenable<(int, int)> progress;

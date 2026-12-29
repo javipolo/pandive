@@ -1,6 +1,6 @@
 /// Imports dives from UDDF (Universal Dive Data Format, 3.x), as exported by
 /// Subsurface, Shearwater, Suunto DM5, MacDive… Reached through
-/// `importSubsurfaceXml`, which hands over documents whose root is `<uddf>`.
+/// `openDiveXml`, which hands over documents whose root is `<uddf>`.
 /// UDDF uses SI units: depth m, time s, temperature K, pressure Pa, volume m³.
 /// Parsed dive by dive (`xml_dive_chunks.dart`): files can be tens of MB.
 library;
@@ -9,7 +9,6 @@ import 'dart:math' show max;
 
 import 'package:xml/xml.dart';
 
-import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/core/import/xml_dive_chunks.dart';
 import 'package:pandive/core/models/models.dart';
 import 'package:pandive/core/surface_interval.dart';
@@ -86,16 +85,15 @@ class _Refs {
   }
 }
 
-/// Imports the dives of a UDDF document. Returns how many were added.
-Future<int> importUddf(DivemateDb db, String xml,
-    {void Function(int done, int total)? onProgress}) {
-  final refs = _Refs([
-    for (final tag in ['diver', 'divesite', 'gasdefinitions'])
-      ?xmlSection(xml, tag),
-  ]);
-  return importXmlDives(db, xml, (d) => _readDive(d, refs),
-      onProgress: onProgress);
-}
+/// Opens a UDDF document to review or import its dives.
+XmlDiveFile openUddf(String xml) => XmlDiveFile(
+    xml,
+    _reader(_Refs([
+      for (final tag in ['diver', 'divesite', 'gasdefinitions'])
+        ?xmlSection(xml, tag),
+    ])));
+
+XmlDiveReader _reader(_Refs refs) => (d) => _readDive(d, refs);
 
 /// Whether [xml] is UDDF (its root element, near the start, is `<uddf`).
 bool isUddf(String xml) =>

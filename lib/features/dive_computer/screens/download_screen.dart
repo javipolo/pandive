@@ -5,7 +5,6 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 import 'package:pandive/core/db/divemate_db.dart';
-import 'package:pandive/core/services/data_revision.dart';
 import 'package:pandive/core/models/models.dart';
 import 'package:pandive/core/services/dive_computer.dart';
 import 'package:pandive/core/services/home_navigation.dart';
@@ -109,9 +108,7 @@ class _DownloadScreenState extends State<DownloadScreen> {
       messenger.showSnackBar(SnackBar(content: Text('$e')));
       return;
     }
-    bumpDataRevision(); // refreshes tabs (without reopening the DB)
-    requestDivesList();
-    nav.popUntil((r) => r.isFirst); // back to the dives list
+    showImportedDives(nav);
     messenger.showSnackBar(SnackBar(content: Text(t.savedNew(added))));
   }
 

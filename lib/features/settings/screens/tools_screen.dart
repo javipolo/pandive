@@ -4,7 +4,6 @@
 /// sync point).
 library;
 
-import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:pandive/core/db/divemate_db.dart';
@@ -51,21 +50,6 @@ class ToolsScreen extends StatelessWidget {
     messenger.showSnackBar(
         SnackBar(content: Text(t.tagsToHashtagsResult(n))));
   }
-  Future<void> _importSubsurface(BuildContext context) async {
-    final messenger = ScaffoldMessenger.of(context);
-    final t = AppLocalizations.of(context);
-    final n = await importSubsurface(context, db);
-    if (n == null) return;
-    bumpDataRevision();
-    messenger.showSnackBar(
-        SnackBar(content: Text(t.importSubsurfaceResult(n))));
-  }
-  Future<void> _importSites(BuildContext context) async {
-    final res = await FilePicker.platform.pickFiles(withData: false);
-    final path = res?.files.single.path;
-    if (path == null || !context.mounted) return;
-    await importSitesFile(context, db, path);
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -89,12 +73,12 @@ class ToolsScreen extends StatelessWidget {
             ListTile(
               leading: const Icon(Icons.file_download_outlined),
               title: Text(t.importSubsurface),
-              onTap: () => _importSubsurface(context),
+              onTap: () => pickAndImport(context, db, importSubsurfaceFile),
             ),
             ListTile(
               leading: const Icon(Icons.file_download_outlined),
               title: Text(t.importSsi),
-              onTap: () => importSsi(context, db),
+              onTap: () => pickAndImport(context, db, importSsiFile),
             ),
             ListTile(
               leading: const Icon(Icons.ios_share),
@@ -104,7 +88,7 @@ class ToolsScreen extends StatelessWidget {
             ListTile(
               leading: const Icon(Icons.place_outlined),
               title: Text(t.importSites),
-              onTap: () => _importSites(context),
+              onTap: () => pickAndImport(context, db, importSitesFile),
             ),
           ],
           _header(context, t.tags),

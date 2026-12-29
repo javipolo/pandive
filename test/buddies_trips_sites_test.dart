@@ -268,7 +268,7 @@ void main() {
     expect(plan.where((e) => e.duplicate), isEmpty);
 
     // Only the selected ones (all but C).
-    final only = {for (final e in plan) if (e.dive.id != c) e.dive.id};
+    final only = {for (final e in plan) if (e.key != c) e.key};
     final r1 = await importDivesFromDb(from: src, to: db, only: only);
     expect(r1.imported, 2);
     expect(r1.notSelected, 1);

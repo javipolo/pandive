@@ -11,6 +11,7 @@ import 'dart:isolate';
 import 'package:xml/xml.dart';
 
 import 'package:pandive/core/db/divemate_db.dart';
+import 'package:pandive/core/import/dive_import_row.dart';
 import 'package:pandive/core/models/models.dart';
 
 /// Start/end offsets of each `<tag …>…</tag>` (or `<tag …/>`) in [xml].
@@ -46,31 +47,96 @@ XmlDocument? xmlSection(String xml, String tag) {
   return r == null ? null : XmlDocument.parse(xml.substring(r.$1, r.$2));
 }
 
-// Top level, so the isolate's closure captures only [parts] (a closure
-// inside importXmlDives would drag the DB along, which can't be sent).
-Future<List<XmlElement>> _parseOffThread(List<String> parts) => Isolate.run(
-    () => [for (final p in parts) XmlDocument.parse(p).rootElement]);
+/// Reads one `<dive>`; null if it has no usable date. Runs in another isolate:
+/// build it in a top-level function, so it only captures what it needs.
+typedef XmlDiveReader = ExternalDive? Function(XmlElement dive);
 
-/// Imports what [read] gets out of every `<dive>` of [xml], in batches: each parsed off
-/// the main isolate and written in one transaction, yielding in between.
-/// Returns how many were added (not those already there), renumbering if any.
-Future<int> importXmlDives(
-  DivemateDb db,
-  String xml,
-  ExternalDive? Function(XmlElement dive) read, {
-  void Function(int done, int total)? onProgress,
-}) async {
-  final ranges = xmlElementRanges(xml, 'dive');
-  var added = 0;
-  const batch = 20;
-  for (var i = 0; i < ranges.length; i += batch) {
-    final part = ranges.sublist(i, (i + batch).clamp(0, ranges.length));
-    final texts = [for (final (s, e) in part) xml.substring(s, e)];
-    final dives = await _parseOffThread(texts);
-    added += db.inTransaction(() => dives.map(read).nonNulls.where(db.importExternalDive).length);
-    onProgress?.call(i + part.length, ranges.length);
-    await Future<void>.delayed(Duration.zero);
+List<ExternalDive?> _read(List<String> texts, XmlDiveReader read) =>
+    [for (final x in texts) read(XmlDocument.parse(x).rootElement)];
+
+// Top level for the same reason: the DB can't be sent to an isolate.
+Future<List<ExternalDive?>> _readOffThread(
+        List<String> texts, XmlDiveReader read) =>
+    Isolate.run(() => _read(texts, read));
+
+Future<List<DiveImportRow?>> _summariseOffThread(
+        List<String> texts, XmlDiveReader read) =>
+    Isolate.run(() => [
+          for (final d in _read(texts, read))
+            d == null
+                ? null
+                : DiveImportRow(
+                    key: 0,
+                    when: d.when,
+                    place: d.place,
+                    country: d.country,
+                    minutes: d.durationMin,
+                    maxDepth: d.maxDepth),
+        ]);
+
+/// The dives of a dive-log XML. They stay as text until needed, and only a
+/// batch at a time is read (off the main isolate).
+class XmlDiveFile {
+  final String _xml;
+  final XmlDiveReader _reader;
+  final List<(int, int)> _ranges;
+  XmlDiveFile(this._xml, this._reader) : _ranges = xmlElementRanges(_xml, 'dive');
+
+  static const _batch = 20;
+
+  /// What the file has, to review before importing, most recent first.
+  /// Without the profiles: with them a big file wouldn't fit in memory.
+  Future<List<DiveImportRow>> review(DivemateDb db,
+      {void Function(int done, int total)? onProgress}) async {
+    final rows = <DiveImportRow>[];
+    await _inBatches(List.generate(_ranges.length, (i) => i), onProgress,
+        (keys, texts) async {
+      final read = await _summariseOffThread(texts, _reader);
+      for (final (i, r) in read.indexed) {
+        if (r == null) continue;
+        rows.add(DiveImportRow(
+            key: keys[i],
+            when: r.when,
+            place: r.place,
+            country: r.country,
+            minutes: r.minutes,
+            maxDepth: r.maxDepth,
+            duplicate: db.hasDiveAt(r.when)));
+      }
+    });
+    return rows..sort((a, b) => b.when.compareTo(a.when));
   }
-  if (added > 0) db.autoRenumber();
-  return added;
+
+  /// Imports its dives into [db] (only those with a key in [only], if given),
+  /// each batch in one transaction. Returns how many were added (not those
+  /// already there), renumbering if any.
+  Future<int> importInto(DivemateDb db,
+      {Set<int>? only, void Function(int done, int total)? onProgress}) async {
+    var added = 0;
+    final keys = [
+      for (var i = 0; i < _ranges.length; i++)
+        if (only == null || only.contains(i)) i,
+    ];
+    await _inBatches(keys, onProgress, (_, texts) async {
+      final dives = await _readOffThread(texts, _reader);
+      added += db.inTransaction(
+          () => dives.nonNulls.where(db.importExternalDive).length);
+    });
+    if (added > 0) db.autoRenumber();
+    return added;
+  }
+
+  Future<void> _inBatches(
+      List<int> keys,
+      void Function(int done, int total)? onProgress,
+      Future<void> Function(List<int> keys, List<String> texts) run) async {
+    for (var i = 0; i < keys.length; i += _batch) {
+      final part = keys.skip(i).take(_batch).toList();
+      await run(part, [
+        for (final k in part) _xml.substring(_ranges[k].$1, _ranges[k].$2),
+      ]);
+      onProgress?.call(i + part.length, keys.length);
+      await Future<void>.delayed(Duration.zero); // lets the bar move
+    }
+  }
 }

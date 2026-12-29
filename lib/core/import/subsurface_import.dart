@@ -84,14 +84,19 @@ _Site? _diveSite(XmlElement dive, Map<String, _Site> sites) {
   return (name: loc.innerText.trim(), country: null, lat: lat, lon: lon);
 }
 
-Future<int> importSubsurfaceXml(DivemateDb db, String xml,
-    {void Function(int done, int total)? onProgress}) async {
-  if (isUddf(xml)) return importUddf(db, xml, onProgress: onProgress);
-  final sitesDoc = xmlSection(xml, 'divesites');
-  final sites = sitesDoc == null ? <String, _Site>{} : _readSites(sitesDoc);
-  return importXmlDives(db, xml, (d) => _readDive(d, sites),
-      onProgress: onProgress);
+/// Opens a dive-log XML, Subsurface or UDDF, to review or import its dives.
+XmlDiveFile openDiveXml(String xml) {
+  if (isUddf(xml)) return openUddf(xml);
+  final sites = xmlSection(xml, 'divesites');
+  return XmlDiveFile(xml, _reader(sites == null ? const {} : _readSites(sites)));
 }
+
+XmlDiveReader _reader(Map<String, _Site> sites) => (d) => _readDive(d, sites);
+
+/// Imports all the dives of [xml]. Returns how many were added.
+Future<int> importSubsurfaceXml(DivemateDb db, String xml,
+        {void Function(int done, int total)? onProgress}) =>
+    openDiveXml(xml).importInto(db, onProgress: onProgress);
 
 /// The dive as read; null if it has no usable date.
 ExternalDive? _readDive(XmlElement dive, Map<String, _Site> sites) {

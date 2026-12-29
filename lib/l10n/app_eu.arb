@@ -538,5 +538,6 @@
   "everySeconds": "{seconds} s-ro",
   "everyMinutes": "{minutes} min-ro",
   "deleteNamedConfirm": "\"{name}\" ezabatu? Ezin da desegin.",
-  "nameRequired": "Izena beharrezkoa da"
+  "nameRequired": "Izena beharrezkoa da",
+  "exportFailed": "Ezin izan da esportatu: {error}"
 }

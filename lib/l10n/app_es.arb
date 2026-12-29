@@ -538,5 +538,6 @@
   "everySeconds": "Cada {seconds} s",
   "everyMinutes": "Cada {minutes} min",
   "deleteNamedConfirm": "¿Eliminar \"{name}\"? No se puede deshacer.",
-  "nameRequired": "El nombre es obligatorio"
+  "nameRequired": "El nombre es obligatorio",
+  "exportFailed": "No se pudo exportar: {error}"
 }

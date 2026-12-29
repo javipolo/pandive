@@ -1035,5 +1035,7 @@
   "@everyMinutes": {"placeholders": {"minutes": {"type": "int"}}},
   "deleteNamedConfirm": "Delete \"{name}\"? This can't be undone.",
   "@deleteNamedConfirm": {"placeholders": {"name": {"type": "String"}}},
-  "nameRequired": "A name is required"
+  "nameRequired": "A name is required",
+  "exportFailed": "Couldn't export: {error}",
+  "@exportFailed": {"placeholders": {"error": {"type": "String"}}}
 }

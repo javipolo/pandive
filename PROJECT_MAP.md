@@ -18,7 +18,7 @@ with `screens/` and, if needed, `widgets/`).
 - `lib/core/text/relative_date.dart` -> "human" date: "Today 17:12" / "Yesterday 21:23" / full date (backup list)
 - `lib/core/services/app_update.dart` -> update check: GitHub latest release vs appVersion (isNewerVersion, availableUpdate, checkForUpdate once per run); repoUrl/releasesUrl
 - `lib/core/services/apk_update_install.dart` -> downloads the release APK to cache/updates and opens the installer (channel pandive/update, UpdateInstaller.kt)
-- `lib/core/services/home_navigation.dart` -> section requests to HomeScreen (requestDivesList: back to the dive list after importing)
+- `lib/core/services/home_navigation.dart` -> section requests to HomeScreen (requestDivesList) + showImportedDives: how every import ends (refresh, pop to root, dive list)
 - `lib/core/services/share_file.dart` -> shareOrSaveFile: share (mobile) or "Save as…" (Linux) a generated file + appMessengerKey (snackbars without context)
 - `lib/core/services/opened_file.dart` -> incoming file (open with / share; .ddb, SSI CSV, sites JSON, .ssrf): consume + stream
 - `lib/core/services/data_revision.dart` -> global signal for soft tab refresh (without reopening the DB)
@@ -91,10 +91,13 @@ with `screens/` and, if needed, `widgets/`).
 - `lib/core/export/ddb_export.dart` -> builds shared .ddb files: buildTempDdb, copyDives (chunked), fileNameSafe; used by trip and selection export
 - `lib/core/import/subsurface_import.dart` -> imports the Subsurface XML (.xml/.ssrf) into the logbook; hands UDDF documents to uddf_import
 - `lib/core/import/uddf_import.dart` -> imports UDDF 3.x (Subsurface, Shearwater, Suunto…): sites, buddies, mixes/tanks, computer, profile; SI units (K, Pa, m³)
-- `lib/core/import/xml_dive_chunks.dart` -> big XML imports dive by dive: xmlElementRanges/xmlSection + importXmlDives (batches parsed in an isolate, one transaction each); keeps memory low
+- `lib/core/import/xml_dive_chunks.dart` -> XmlDiveFile: a big XML's dives in batches read in an isolate: review (rows for the list) and importInto (all or the ticked ones); xmlElementRanges/xmlSection
+- `lib/core/import/dive_import_row.dart` -> DiveImportRow: a dive of a file in the import review list
 - `lib/core/import/ssi_csv_import.dart` -> imports the SSI logbook CSV (columns by position; tags; dedupe by day+depth+duration+time with the closest candidate; can fill matched dives instead of adding them)
 - `lib/core/import/ssi_csv_fields.dart` -> SSI CSV cell parsing: CSV, multi-language dates, duration, depth, glued buddies + center + computer
-- `lib/core/widgets/import_progress.dart` -> progress-bar dialog for long imports (withProgressBar with optional text format; importSsrfWithProgress)
+- `lib/core/widgets/import_progress.dart` -> withProgressBar: progress-bar dialog for long tasks (optional text format)
+- `lib/core/widgets/review_list_scaffold.dart` -> ReviewListScaffold: header + rows to tick + select all + action (n); the import and fill review screens
+- `lib/core/widgets/report_errors.dart` -> reportErrors: runs a task and shows a snackbar if it fails
 - `lib/core/db/db_import_ext.dart` -> inserts an external dive (profile, cylinders, site, buddies, tags); fillDiveFromImport (fills only what an existing dive lacks)
 - `lib/core/text/decimal.dart` -> parseDecimal: number typed by the user (comma or point)
 - `lib/core/text/collate.dart` -> accent-insensitive alphabetical comparison
@@ -174,8 +177,9 @@ with `screens/` and, if needed, `widgets/`).
 - `lib/features/settings/screens/about_screen.dart` -> about / contact: description + report email (mailto, from drawer), links to repo and releases, update card
 - `lib/features/settings/screens/fill_from_ddb_screen.dart` -> fills own dives by matching against a buddy's .ddb (site + a chosen buddy)
 - `lib/features/settings/widgets/fill_dive_checklist.dart` -> grouped list of our dives with the matching one, to tick
-- `lib/features/settings/logic/import_dives.dart` -> plan (new/duplicate by date/time) + copy of selected dives from another .ddb (profile/site/buddies/tags/cylinders) with summary (DdbImportResult)
-- `lib/features/settings/logic/import_from_file.dart` -> imports from a path (SSI CSV / sites JSON / .ssrf), detectIncomingKind (by content) + openIncomingFile: routes a shared/opened file to its import or the .ddb preview
+- `lib/features/settings/logic/import_dives.dart` -> planDdbImport (rows, duplicate by date/time) + importDivesFromDb: copies the chosen dives of another .ddb, with summary (DdbImportResult)
+- `lib/features/settings/logic/review_ddb_import.dart` -> reviewDdbImport: list, import with progress and summary dialog
+- `lib/features/settings/logic/import_from_file.dart` -> imports from a path, reporting errors (SSI CSV / sites JSON / Subsurface-UDDF XML), pickAndImport, detectIncomingKind (by content) + openIncomingFile: routes a shared/opened file
 - `lib/features/settings/logic/enrich_logbook.dart` -> matches by date/time with a buddy's .ddb; copies the site and adds a buddy
 - `lib/features/settings/logic/surfint_fill.dart` -> "Fill surface intervals" tool: plan dives without Surfint (gap from the previous dive; approx when a time looks like a placeholder: 00:00 or SSI 12:0x) + apply in chunks as "H:MM"
 - `lib/features/settings/logic/cleanup_tools.dart` -> "Cleanup" tools (unused buddies/sites, orphan and blank cylinders): confirm, purge, report count
@@ -183,7 +187,7 @@ with `screens/` and, if needed, `widgets/`).
 - `lib/features/settings/logic/coords_tool.dart` -> "Coordinate format" tool: counts per style, convert all sites to decimal or DiveMate DMS
 - `lib/features/settings/logic/link_buddies_tool.dart` -> tool: fills BuddyIDs of old dives (Buddy text without IDs) so they count
 - `lib/features/settings/screens/preview_ddb_screen.dart` -> previews a .ddb read-only; "Import options" FAB with menu (fill / import dives / replace DB)
-- `lib/features/settings/screens/import_ddb_dives_screen.dart` -> pick dives from the .ddb to import (green new / amber already exists, skipped) + summary dialog
+- `lib/features/settings/screens/import_dives_screen.dart` -> pick the dives of a file (.ddb, Subsurface, UDDF) to import (green new / amber already exists, skipped)
 - `lib/features/settings/screens/import_ssi_screen.dart` -> review the SSI CSV before importing (green new / amber seems to exist, tickable; "fill in existing" switch completes the matched dives), imports with a bar and goes back to the dive list
 - `lib/features/settings/widgets/import_dive_tile.dart` -> checkbox row for the import lists (ddb and SSI)
 - `lib/features/settings/screens/fill_surfint_screen.dart` -> review list for "Fill surface intervals" (dive + new value, untick to skip; approx in amber, unticked) + openFillSurfint
@@ -191,7 +195,7 @@ with `screens/` and, if needed, `widgets/`).
 - `lib/features/settings/screens/debug_sync_screen.dart` -> debug: set sync point and delete later dives
 - `lib/features/settings/widgets/update_card.dart` -> "new version" card: download+install the APK (Android) or open the release page
 - `lib/features/settings/widgets/text_scale_control.dart` -> text size control (slider + −/+)
-- `lib/features/settings/widgets/export_tools.dart` -> export to DiveMate (.ddb)/Subsurface (.ssrf)/all sites (JSON) with notice/progress bar, and import from Subsurface / SSI CSV
+- `lib/features/settings/widgets/export_tools.dart` -> export the logbook to DiveMate (.ddb)/Subsurface (.ssrf) and all sites (JSON), with progress and error notice
 - `lib/features/settings/widgets/language_theme_selectors.dart` -> language and theme radios
 - `lib/features/settings/widgets/merge_gap_control.dart` -> merge gap control (slider + visible value)
 - `lib/features/settings/widgets/debug_log_control.dart` -> dive computer debug log: on/off + send the saved file (Android)

@@ -6,6 +6,7 @@ library;
 import 'package:material_ui/material_ui.dart';
 
 import 'package:pandive/core/db/divemate_db.dart';
+import 'package:pandive/core/import/subsurface_import.dart';
 import 'package:pandive/core/services/drive_backup.dart';
 import 'package:pandive/core/services/drive_error_text.dart';
 import 'package:pandive/core/settings/settings.dart';
@@ -98,7 +99,8 @@ class _LoadDbScreenState extends State<LoadDbScreen> {
         final dest = await newDbPath();
         final db = DivemateDb.createEmpty(dest);
         if (!mounted) return db.close();
-        await importSsrfWithProgress(context, db, xml);
+        await withProgressBar(
+            context, (p) => importSubsurfaceXml(db, xml, onProgress: p));
         db.close();
         await _loaded(dest);
       }, (e) => AppLocalizations.of(context).errorCreate('$e'));

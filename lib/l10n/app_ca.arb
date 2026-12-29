@@ -538,5 +538,6 @@
   "everySeconds": "Cada {seconds} s",
   "everyMinutes": "Cada {minutes} min",
   "deleteNamedConfirm": "Vols esborrar \"{name}\"? Això no es pot desfer.",
-  "nameRequired": "El nom és obligatori"
+  "nameRequired": "El nom és obligatori",
+  "exportFailed": "No s'ha pogut exportar: {error}"
 }

@@ -15,8 +15,8 @@ You don't need to find the file in the file picker. In WhatsApp (or the mail
 app, Drive, a file manager…) tap the document and choose **Open with →
 PanDive**, or use **Share → PanDive**. PanDive recognises the file by its
 content and opens the right import: a `.ddb` opens its preview, the SSI CSV
-its review list, the sites JSON its preview and a Subsurface `.xml`/`.ssrf`
-or a `.uddf` is imported straight away.
+or a Subsurface `.xml`/`.ssrf` or `.uddf` the list of dives to review, and the
+sites JSON its preview.
 
 (Documents received on WhatsApp are not saved to the gallery: they live in
 WhatsApp's own folder, which is why the file picker doesn't show them.)
@@ -60,8 +60,10 @@ file it saves your logbook in: it's the same XML with Subsurface's own
 extension). **UDDF** files (from Subsurface, Shearwater, Suunto and other
 logbooks) go through the same button.
 
-- **Tools → Import from Subsurface / UDDF** adds the dives to the current
-  logbook.
+- **Tools → Import from Subsurface / UDDF** shows the list of dives in the file:
+  new ones in green (ticked) and, in amber, those at the same time as a dive
+  already in your logbook, which are left out. Untick what you don't want and
+  import.
 - On the start screen (no logbook open), *Import from Subsurface* creates a
   new logbook with them.
 

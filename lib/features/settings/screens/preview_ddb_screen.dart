@@ -10,7 +10,7 @@ import 'package:pandive/core/models/models.dart';
 import 'package:pandive/core/settings/settings.dart';
 import 'package:pandive/core/widgets/confirm_dialog.dart';
 import 'package:pandive/features/dives/widgets/month_grouped_dives.dart';
-import 'package:pandive/features/settings/screens/import_ddb_dives_screen.dart';
+import 'package:pandive/features/settings/logic/review_ddb_import.dart';
 import 'package:pandive/features/settings/screens/fill_from_ddb_screen.dart';
 import 'package:pandive/l10n/app_localizations.dart';
 
@@ -70,8 +70,7 @@ class _PreviewDdbScreenState extends State<PreviewDdbScreen> {
   Future<void> _importDives() async {
     final src = _preview;
     if (src == null) return;
-    await Navigator.of(context).push(MaterialPageRoute<void>(
-        builder: (_) => ImportDdbDivesScreen(target: widget.db, source: src)));
+    await reviewDdbImport(context, from: src, to: widget.db);
   }
 
   @override

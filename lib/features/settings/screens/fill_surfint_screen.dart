@@ -10,6 +10,7 @@ import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/core/services/data_revision.dart';
 import 'package:pandive/core/widgets/import_progress.dart';
 import 'package:pandive/core/widgets/progress_dialog.dart';
+import 'package:pandive/core/widgets/review_list_scaffold.dart';
 import 'package:pandive/features/dives/logic/surface_interval.dart';
 import 'package:pandive/features/settings/logic/surfint_fill.dart';
 import 'package:pandive/l10n/app_localizations.dart';
@@ -71,70 +72,46 @@ class _FillSurfintScreenState extends State<FillSurfintScreen> {
     final t = AppLocalizations.of(context);
     final locale = Localizations.localeOf(context).languageCode;
     final fmt = DateFormat('dd/MM/yyyy HH:mm', locale);
-    final allSel = _sel.length == _entries.length;
     final approx = _entries.where((e) => e.approx).length;
     final amber = Colors.amber.shade800;
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(t.fillSurfint),
-        actions: [
-          IconButton(
-            tooltip: allSel ? t.deselectAll : t.selectAll,
-            icon: Icon(allSel ? Icons.deselect : Icons.select_all),
-            onPressed: _toggleAll,
-          ),
-        ],
-      ),
-      body: Column(children: [
-        Padding(
-          padding: const EdgeInsets.all(12),
-          child: Text(
-              [
-                t.fillSurfintHeader(_entries.length),
-                if (approx > 0) t.fillSurfintApproxHint(approx),
-              ].join('\n\n'),
-              style: Theme.of(context).textTheme.bodyMedium),
-        ),
-        Expanded(
-          child: ListView.builder(
-            itemCount: _entries.length,
-            itemBuilder: (context, i) {
-              final e = _entries[i];
-              final d = e.dive;
-              final title = [
-                if (d.number != null) '#${d.number}',
-                if (d.date != null) fmt.format(d.date!),
-              ].join('  ');
-              return CheckboxListTile(
-                controlAffinity: ListTileControlAffinity.leading,
-                value: _sel.contains(d.id),
-                onChanged: (v) => setState(() =>
-                    v == true ? _sel.add(d.id) : _sel.remove(d.id)),
-                title: Text(title),
-                subtitle: Text(
-                    e.approx
-                        ? '${d.place ?? '—'}\n${t.fillSurfintApprox}'
-                        : d.place ?? '—',
-                    maxLines: e.approx ? 2 : 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: e.approx ? TextStyle(color: amber) : null),
-                secondary: Text(formatInterval(e.minutes),
-                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                        color: e.approx ? amber : null)),
-              );
-            },
-          ),
-        ),
-      ]),
-      bottomNavigationBar: Padding(
-        padding: EdgeInsets.fromLTRB(
-            12, 8, 12, 16 + MediaQuery.paddingOf(context).bottom),
-        child: FilledButton.icon(
-          onPressed: _sel.isEmpty ? null : _apply,
-          icon: const Icon(Icons.timer_outlined),
-          label: Text('${t.fillSurfintAction} (${_sel.length})'),
-        ),
-      ),
+    return ReviewListScaffold(
+      title: t.fillSurfint,
+      header: [
+        t.fillSurfintHeader(_entries.length),
+        if (approx > 0) t.fillSurfintApproxHint(approx),
+      ].join('\n\n'),
+      itemCount: _entries.length,
+      itemBuilder: (context, i) {
+        final e = _entries[i];
+        final d = e.dive;
+        final title = [
+          if (d.number != null) '#${d.number}',
+          if (d.date != null) fmt.format(d.date!),
+        ].join('  ');
+        return CheckboxListTile(
+          controlAffinity: ListTileControlAffinity.leading,
+          value: _sel.contains(d.id),
+          onChanged: (v) => setState(() =>
+              v == true ? _sel.add(d.id) : _sel.remove(d.id)),
+          title: Text(title),
+          subtitle: Text(
+              e.approx
+                  ? '${d.place ?? '—'}\n${t.fillSurfintApprox}'
+                  : d.place ?? '—',
+              maxLines: e.approx ? 2 : 1,
+              overflow: TextOverflow.ellipsis,
+              style: e.approx ? TextStyle(color: amber) : null),
+          secondary: Text(formatInterval(e.minutes),
+              style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                  color: e.approx ? amber : null)),
+        );
+      },
+      allSelected: _sel.length == _entries.length,
+      onToggleAll: _toggleAll,
+      actionLabel: t.fillSurfintAction,
+      actionIcon: Icons.timer_outlined,
+      selectedCount: _sel.length,
+      onApply: _apply,
     );
   }
 }

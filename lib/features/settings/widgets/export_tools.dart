@@ -1,68 +1,53 @@
-/// Export/import actions: DiveMate (native .ddb), Subsurface
-/// (.ssrf XML), SSI CSV and sites (JSON).
+/// Export the whole logbook: DiveMate (native .ddb), Subsurface (.ssrf XML) and
+/// its sites (JSON).
 library;
 
 import 'dart:io';
 
-import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
 
-import 'package:pandive/core/services/share_file.dart';
 import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/core/export/subsurface_export.dart';
+import 'package:pandive/core/services/share_file.dart';
 import 'package:pandive/core/widgets/import_progress.dart';
-import 'package:pandive/features/settings/logic/import_from_file.dart';
 import 'package:pandive/core/widgets/progress_dialog.dart';
+import 'package:pandive/core/widgets/report_errors.dart';
 import 'package:pandive/features/sites/logic/export_sites.dart';
 import 'package:pandive/l10n/app_localizations.dart';
 
+/// Shares what [build] writes; says so if it can't be written.
+Future<void> _export(
+        BuildContext context, Future<File> Function() build) =>
+    reportErrors(context, (t, e) => t.exportFailed('$e'),
+        () async => shareOrSaveFile(await build()));
+
 /// Shares a consistent copy of the logbook (not the file in use), with a clean
 /// name.
-Future<void> exportDdb(BuildContext context, DivemateDb db) async {
-  final f = await withProgress(
-      context, AppLocalizations.of(context).exporting, () async {
-    final dir = await getTemporaryDirectory();
-    final file = File('${dir.path}/pandive.ddb');
-    if (file.existsSync()) file.deleteSync(); // snapshotTo doesn't overwrite
-    db.snapshotTo(file.path);
-    return file;
-  });
-  await shareOrSaveFile(f);
-}
+Future<void> exportDdb(BuildContext context, DivemateDb db) => _export(
+    context,
+    () => withProgress(context, AppLocalizations.of(context).exporting,
+            () async {
+          final dir = await getTemporaryDirectory();
+          final file = File('${dir.path}/pandive.ddb');
+          // snapshotTo doesn't overwrite.
+          if (file.existsSync()) file.deleteSync();
+          db.snapshotTo(file.path);
+          return file;
+        }));
 
 /// Exports all sites to JSON (the "Import sites" format).
-Future<void> exportAllSites(BuildContext context, DivemateDb db) async {
-  final f = await withProgress(context, AppLocalizations.of(context).exporting,
-      () => writeSitesJson(db.listSites()));
-  await shareOrSaveFile(f);
-}
+Future<void> exportAllSites(BuildContext context, DivemateDb db) => _export(
+    context,
+    () => withProgress(context, AppLocalizations.of(context).exporting,
+        () => writeSitesJson(db.listSites())));
 
 /// Generates the Subsurface XML (with a progress bar) and shares it.
-Future<void> exportSubsurface(BuildContext context, DivemateDb db) async {
-  final t = AppLocalizations.of(context);
-  final f = await withProgressBar(context, title: t.exporting, (p) async {
-    final xml = await buildSubsurfaceXml(db, onProgress: p);
-    final dir = await getTemporaryDirectory();
-    return File('${dir.path}/pandive.ssrf').writeAsString(xml);
-  });
-  await shareOrSaveFile(f);
-}
-
-/// Picks a .ssrf and imports its dives, showing a progress dialog.
-/// Returns how many were added, or null if cancelled.
-Future<int?> importSubsurface(BuildContext context, DivemateDb db) async {
-  final res = await FilePicker.platform.pickFiles(withData: false);
-  final path = res?.files.single.path;
-  if (path == null || !context.mounted) return null;
-  return importSubsurfaceFile(context, db, path);
-}
-
-/// Picks the CSV exported from MySSI, parses it (with a "reading" notice) and
-/// opens the list to review and untick before importing.
-Future<void> importSsi(BuildContext context, DivemateDb db) async {
-  final res = await FilePicker.platform.pickFiles(withData: false);
-  final path = res?.files.single.path;
-  if (path == null || !context.mounted) return;
-  await importSsiFile(context, db, path);
-}
+Future<void> exportSubsurface(BuildContext context, DivemateDb db) => _export(
+    context,
+    () => withProgressBar(context,
+            title: AppLocalizations.of(context).exporting, (p) async {
+          final xml = await buildSubsurfaceXml(db, onProgress: p);
+          final dir = await getTemporaryDirectory();
+          return File('${dir.path}/pandive.ssrf').writeAsString(xml);
+        }));

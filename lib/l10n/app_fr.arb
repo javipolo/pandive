@@ -538,5 +538,6 @@
   "everySeconds": "Toutes les {seconds} s",
   "everyMinutes": "Toutes les {minutes} min",
   "deleteNamedConfirm": "Supprimer « {name} » ? Cette action est irréversible.",
-  "nameRequired": "Le nom est obligatoire"
+  "nameRequired": "Le nom est obligatoire",
+  "exportFailed": "Impossible d'exporter : {error}"
 }
