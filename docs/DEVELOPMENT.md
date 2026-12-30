@@ -99,7 +99,7 @@ How it differs from the native apps (preview):
   tabs on the same logbook aren't coordinated: use one.
 - **Google Drive**: *Restore my logbook from Google Drive* on the load screen (on every
   platform) signs in (on web: Google Identity Services popup,
-  `lib/core/services/drive/web_oauth*.dart`) and downloads the newest of the sync
+  `lib/core/services/drive/auth/web_oauth*.dart`) and downloads the newest of the sync
   file and the latest backup. The sync file becomes the sync base, so the
   usual `SyncController` uploads edits back. The token lasts ~1 h and isn't
   stored (no refresh token without a backend; `web_drive_auth.dart`).
@@ -199,7 +199,8 @@ They are read from untracked files and injected as `--dart-define`.
 4. **Linux**: in the same project, create a **Desktop app** client and save
    its ID and secret in `linux/gdrive_desktop_client_id.txt` and
    `linux/gdrive_desktop_client_secret.txt`. Same project means both apps see
-   the same backups.
+   the same backups, and also that revoking a token may end the access of
+   every device: that's why *Disconnect* only forgets the local session.
 5. **Web**: in the same project, create a **Web application** client with
    authorized JavaScript origins `https://javipolo.github.io` and
    `http://localhost:8765` (no redirect URIs: the token model uses a popup).

@@ -87,7 +87,9 @@ inside your browser; it isn't uploaded anywhere.
 3. **Menu → Backup / Sync** to connect your Google account. Backups go to a
    "Pandive Backups" folder; Pandive only sees the files it creates there.
    Turn on *Sync between devices* on each device to share the logbook between
-   phone and PC.
+   phone and PC. *Disconnect* only affects the device (or browser) you press it
+   on; to cut off all of them, remove Pandive's access in your
+   [Google account](https://myaccount.google.com/connections).
 
 > If connecting Google fails on Android with "No stored state" or "User
 > cancelled", your default browser (e.g. Brave) is losing the login redirect:

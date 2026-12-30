@@ -41,6 +41,9 @@ abstract interface class DriveAuth {
   /// (desktop only).
   Future<void> signIn({String doneText = ''});
 
+  /// Forgets the session of this device only. The access isn't revoked at
+  /// Google: that covers the whole project, so it could disconnect the user's
+  /// other devices too.
   Future<void> signOut();
 
   /// Access token valid for a couple of minutes at least, renewed if possible

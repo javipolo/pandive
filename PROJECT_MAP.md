@@ -34,7 +34,7 @@ with `screens/` and, if needed, `widgets/`).
 - `lib/core/services/drive/auth/oauth_tokens.dart` -> OAuthTokens, OAuthGrants (who gets them: AppAuthGrants, DesktopOAuth), GrantRefused
 - `lib/core/services/drive/auth/app_auth_grants.dart` -> AppAuthGrants: Google OAuth on Android (flutter_appauth)
 - `lib/core/services/drive/auth/web_drive_auth.dart` -> WebDriveAuth: session on web, ~1 h token in memory + remembered email as login hint
-- `lib/core/services/drive/auth/web_oauth.dart` -> conditional export: browser Google OAuth (initWebOAuth/requestWebToken/revokeWebToken)
+- `lib/core/services/drive/auth/web_oauth.dart` -> conditional export: browser Google OAuth (initWebOAuth/requestWebToken)
 - `lib/core/services/drive/auth/web_oauth_web.dart` -> Google Identity Services token client (popup)
 - `lib/core/services/drive/auth/web_oauth_stub.dart` -> native stub of web_oauth
 - `lib/core/services/drive/unload_guard.dart` -> conditional export: installUnloadGuard (web: ask before closing with unsynced changes)

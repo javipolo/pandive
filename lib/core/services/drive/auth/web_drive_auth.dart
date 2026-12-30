@@ -68,7 +68,6 @@ class WebDriveAuth implements DriveAuth {
 
   @override
   Future<void> signOut() async {
-    if (_tokens case final t?) revokeWebToken(t.accessToken);
     _tokens = null;
     email = null;
     _expiry?.cancel();

@@ -57,6 +57,3 @@ Future<OAuthTokens> requestWebToken(String clientId, List<String> scopes,
   client.requestAccessToken();
   return done.future;
 }
-
-/// Revokes the app's access (on disconnect).
-void revokeWebToken(String accessToken) => oauth2.revoke(accessToken);
