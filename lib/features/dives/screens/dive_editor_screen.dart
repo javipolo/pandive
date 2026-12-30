@@ -15,7 +15,7 @@ import 'package:pandive/features/dives/logic/renumber_after_save.dart';
 import 'package:pandive/features/tags/screens/tag_picker_screen.dart';
 import 'package:pandive/features/dives/widgets/editor/buddies_picker_field.dart';
 import 'package:pandive/features/dives/widgets/editor/dive_form.dart';
-import 'package:pandive/features/dives/widgets/editor/dive_type_picker_field.dart';
+import 'package:pandive/features/dive_types/widgets/dive_type_picker_field.dart';
 import 'package:pandive/features/dives/widgets/editor/site_picker_field.dart';
 import 'package:pandive/features/tags/widgets/tags_picker_field.dart';
 import 'package:pandive/features/dives/widgets/editor/tanks_editor.dart';

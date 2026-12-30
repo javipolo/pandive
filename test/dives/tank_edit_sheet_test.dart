@@ -2,7 +2,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pandive/core/models/models.dart';
-import 'package:pandive/features/dives/widgets/editor/tank_edit_sheet.dart';
+import 'package:pandive/features/tank_presets/widgets/tank_edit_sheet.dart';
 import 'package:pandive/features/dives/widgets/editor/tanks_editor.dart';
 import 'package:pandive/l10n/app_localizations_en.dart';
 

@@ -48,7 +48,7 @@ void main() {
 
   test('the session outlives the run, and renews itself', () async {
     final first = StoredDriveAuth(google);
-    await first.signIn();
+    await first.signIn(doneText: '');
     expect(first.connected, isTrue);
     expect(first.email, 'a@b.c');
     expect(await first.accessToken(), 'access1');
@@ -70,12 +70,12 @@ void main() {
   test('closing the Google page leaves it disconnected', () async {
     google.failure = const DriveSignInCancelled();
     final auth = StoredDriveAuth(google);
-    await expectLater(auth.signIn(), throwsA(isA<DriveSignInCancelled>()));
+    await expectLater(auth.signIn(doneText: ''), throwsA(isA<DriveSignInCancelled>()));
     expect(auth.connected, isFalse);
   });
 
   test('access revoked: forgets the session; no network: keeps it', () async {
-    await StoredDriveAuth(google).signIn();
+    await StoredDriveAuth(google).signIn(doneText: '');
     google.failure = StateError('down');
     await expectLater(
         StoredDriveAuth(google).accessToken(), throwsA(isA<StateError>()));
@@ -85,6 +85,9 @@ void main() {
     final auth = StoredDriveAuth(google);
     expect(await auth.accessToken(), isNull);
     expect(auth.needsSignIn.value, isTrue);
-    expect(await StoredDriveAuth(google).restore(), isFalse);
+    expect(auth.email, 'a@b.c'); // still known, to sign in again
+    final next = StoredDriveAuth(google);
+    expect(await next.restore(), isFalse);
+    expect(next.email, 'a@b.c');
   });
 }

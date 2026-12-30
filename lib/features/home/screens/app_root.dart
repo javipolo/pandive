@@ -14,6 +14,7 @@ import 'package:pandive/core/platform.dart';
 import 'package:pandive/core/services/drive/backup_worker.dart';
 import 'package:pandive/core/services/drive/drive_backup.dart';
 import 'package:pandive/core/services/drive/sync_controller.dart';
+import 'package:pandive/core/services/drive/sync_upload.dart';
 import 'package:pandive/core/settings/settings.dart';
 import 'package:pandive/core/storage/logbook_path.dart';
 import 'package:pandive/features/home/screens/home_screen.dart';
@@ -114,7 +115,7 @@ class _AppRootState extends State<AppRoot> {
       replace: _replaceContent,
       canAutoReplace: () => mounted && !Navigator.of(context).canPop(),
     ));
-    Future.microtask(() => syncController.sync(auto: true));
+    Future.microtask(() => syncController.sync(SyncTrigger.opened));
   }
 
   // Replaces the content of the active DB with [bytes], downloaded from Drive
@@ -178,9 +179,7 @@ class _AppRootState extends State<AppRoot> {
     final dest = await newDbPath();
     await File(src).copy(dest);
     await widget.settings.setDbPath(dest);
-    // Another logbook: with sync on, ask which one to keep instead of uploading
-    // it over Drive's as if it were an edit.
-    await widget.settings.setSyncBase(null, null);
+    await forgetSyncBase(widget.settings);
     _tryOpen(dest);
   }
 }

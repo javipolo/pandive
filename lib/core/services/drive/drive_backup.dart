@@ -88,9 +88,9 @@ class DriveBackupService {
   Future<void> prepare() => _auth.prepare();
 
   /// See [DriveAuth.signIn].
-  Future<void> signIn({String browserDoneText = ''}) async {
+  Future<void> signIn({required String doneText}) async {
     _folderId = null; // may be another account's
-    await _auth.signIn(doneText: browserDoneText);
+    await _auth.signIn(doneText: doneText);
   }
 
   Future<void> signOut() async {
@@ -102,15 +102,11 @@ class DriveBackupService {
   /// is a session.
   Future<bool> signInSilently() async => _fixedApi != null || await _auth.restore();
 
-  /// Authenticated Drive client. Without a session: starts the consent if
-  /// [interactive], and throws [DriveNoSession] if there's still none.
-  Future<drive.DriveApi> _api({bool interactive = false}) async {
+  /// Authenticated Drive client, or [DriveNoSession]: only [signIn] asks the
+  /// user for one.
+  Future<drive.DriveApi> _api() async {
     if (_fixedApi != null) return _fixedApi;
-    var token = await _auth.accessToken();
-    if (token == null && interactive) {
-      await signIn();
-      token = await _auth.accessToken();
-    }
+    final token = await _auth.accessToken();
     if (token == null) throw const DriveNoSession();
     return drive.DriveApi(_BearerClient(token));
   }

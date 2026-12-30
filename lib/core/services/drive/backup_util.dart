@@ -1,8 +1,6 @@
 /// Pure (testable) utilities for Drive backup names/pruning.
 library;
 
-import 'package:archive/archive.dart';
-
 /// Backups are uploaded gzip-compressed (12 MB -> <1 MB), all named
 /// `PanDive-…`.
 const backupPrefix = 'PanDive-';
@@ -15,12 +13,6 @@ String _p2(int v) => v.toString().padLeft(2, '0');
 String backupFileName(DateTime t) =>
     '$backupPrefix${t.year}${_p2(t.month)}${_p2(t.day)}-'
     '${_p2(t.hour)}${_p2(t.minute)}${_p2(t.second)}.ddb.gz';
-
-/// Decompresses if gzip (header 1f 8b); an old .ddb passes through as is.
-List<int> maybeGunzip(List<int> bytes) =>
-    bytes.length > 2 && bytes[0] == 0x1f && bytes[1] == 0x8b
-        ? GZipDecoder().decodeBytes(bytes)
-        : bytes;
 
 /// Would restoring a backup with stamp [backup] overwrite data newer than the
 /// local one ([local])? Without a local stamp we can't tell: no warning. Backup without a stamp

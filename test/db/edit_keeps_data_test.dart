@@ -8,7 +8,7 @@ import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/core/models/models.dart';
 import 'package:pandive/features/dives/screens/dive_detail_screen.dart';
 import 'package:pandive/features/dives/screens/dive_editor_screen.dart';
-import 'package:pandive/features/dives/widgets/editor/dive_type_picker_field.dart';
+import 'package:pandive/features/dive_types/widgets/dive_type_picker_field.dart';
 import 'package:pandive/features/ports/screens/port_edit_screen.dart';
 import 'package:pandive/features/sites/screens/site_edit_screen.dart';
 import 'package:pandive/l10n/app_localizations.dart';

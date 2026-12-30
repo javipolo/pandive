@@ -11,7 +11,7 @@ import 'package:pandive/core/text/locale_resolution.dart';
 import 'package:pandive/core/platform.dart';
 import 'package:pandive/core/settings/settings.dart';
 import 'package:pandive/core/theme/app_theme.dart';
-import 'package:pandive/core/widgets/web_preview_banner.dart';
+import 'package:pandive/features/sync/widgets/web_storage_notice.dart';
 
 class PandiveApp extends StatelessWidget {
   final Settings settings;
@@ -51,7 +51,7 @@ class PandiveApp extends StatelessWidget {
               // Web: notice strip on top (reconnect to Drive / kept in browser).
               child: isWeb
                   ? Column(children: [
-                      WebPreviewBanner(settings: settings),
+                      WebStorageNotice(settings: settings),
                       Expanded(child: child!),
                     ])
                   : child!,

@@ -25,6 +25,29 @@ enum SyncStatus {
   error, // anything else: see [SyncController.lastError]
 }
 
+/// Why a sync pass starts, which decides how far it may go without being asked.
+enum SyncTrigger {
+  /// The user tapped "sync": any network, replaces the logbook right away.
+  asked(auto: false, download: SyncDownload.always),
+
+  /// The user signed in again: any network, replaces it if nothing is open.
+  reconnected(auto: false, download: SyncDownload.undisturbed),
+
+  /// The app was opened or came back.
+  opened(auto: true, download: SyncDownload.undisturbed),
+
+  /// Every couple of minutes and on leaving: only uploads.
+  background(auto: true, download: SyncDownload.never);
+
+  const SyncTrigger({required this.auto, required this.download});
+
+  /// Not by the user: respects "WiFi only".
+  final bool auto;
+  final SyncDownload download;
+}
+
+enum SyncDownload { always, undisturbed, never }
+
 /// What the controller needs from the app.
 class SyncHost {
   final Settings settings;
@@ -38,6 +61,9 @@ class SyncHost {
   /// Whether it can be replaced without disturbing (no screen open on top of
   /// the main one).
   final bool Function() canAutoReplace;
+
+  /// Something written since the last sync.
+  bool get hasLocalChanges => db()?.lastWriteRaw != settings.syncBaseStamp;
 
   const SyncHost({
     required this.settings,
@@ -61,8 +87,6 @@ class SyncController extends ChangeNotifier with WidgetsBindingObserver {
 
   final DriveBackupService _svc;
   SyncHost? _host; // null until AppRoot attaches it
-  Settings? get _s => _host?.settings;
-  DivemateDb? get _db => _host?.db();
   Timer? _timer;
   int _ticks = 0;
   String? _lastSeenStamp;
@@ -76,7 +100,7 @@ class SyncController extends ChangeNotifier with WidgetsBindingObserver {
   DevicePresence? otherActive; // another device open < 5 min ago
 
   bool get enabled =>
-      (_s?.syncEnabled ?? false) && _svc.available;
+      (_host?.settings.syncEnabled ?? false) && _svc.available;
 
   /// Starts working for [host] (again after each DB reload).
   void attach(SyncHost host) {
@@ -106,21 +130,21 @@ class SyncController extends ChangeNotifier with WidgetsBindingObserver {
 
   /// Signs in again (on web call it straight from a tap, so the browser allows
   /// the popup) and syncs. Closed by the user: stays as it was.
-  Future<void> reconnect({String browserDoneText = ''}) async {
+  Future<void> reconnect({required String doneText}) async {
     try {
-      await _svc.signIn(browserDoneText: browserDoneText);
+      await _svc.signIn(doneText: doneText);
     } on DriveSignInCancelled {
       return;
     } catch (e) {
       return _failed(e);
     }
-    await sync();
+    await sync(SyncTrigger.reconnected);
   }
 
   Future<void> setEnabled(bool v) async {
-    await _s?.setSyncEnabled(v);
+    await _host?.settings.setSyncEnabled(v);
     if (v) {
-      await sync(force: true); // user action: may download right away
+      await sync(SyncTrigger.asked);
     } else {
       _set(SyncStatus.off);
     }
@@ -132,43 +156,44 @@ class SyncController extends ChangeNotifier with WidgetsBindingObserver {
     // just synced.
     final recent = lastSync != null &&
         DateTime.now().difference(lastSync!) < const Duration(seconds: 30);
-    if (state == AppLifecycleState.resumed && !recent) sync(auto: true);
+    if (state == AppLifecycleState.resumed && !recent) sync(SyncTrigger.opened);
     if (state == AppLifecycleState.paused || state == AppLifecycleState.hidden) {
-      sync(allowDownload: false, auto: true); // upload what's pending as we leave
+      sync(SyncTrigger.background); // upload what's pending as we leave
       // Android freezes the app in the background after a few seconds: if the
       // upload doesn't finish, WorkManager does it as soon as there's network.
-      final stamp = _db?.lastWriteRaw;
-      if (enabled && stamp != _s!.syncBaseStamp) {
-        enqueueSyncUpload(wifiOnly: _s!.syncWifiOnly);
+      final host = _host;
+      if (host != null && enabled && host.hasLocalChanges) {
+        enqueueSyncUpload(wifiOnly: host.settings.syncWifiOnly);
       }
     }
   }
 
   // Uploads after ~2 min without writes (debounce) and checks Drive every ~2 min.
   void _onTick() {
-    if (!enabled || _running || status == SyncStatus.diverged) return;
+    final host = _host;
+    if (host == null || !enabled) return;
+    if (_running || status == SyncStatus.diverged) return;
     _ticks++;
-    final stamp = _db?.lastWriteRaw;
+    final stamp = host.db()?.lastWriteRaw;
     _quietTicks = stamp == _lastSeenStamp ? _quietTicks + 1 : 0;
-    final pending = stamp != _s!.syncBaseStamp;
     // With something to upload, once nothing is written for a while: groups an
     // editing session (with pauses to look things up) into a single upload.
     // With nothing, looks for the other device's changes at the same pace.
-    if (pending ? _quietTicks >= _calmTicks : _ticks % _calmTicks == 0) {
-      sync(allowDownload: false, auto: true);
+    if (host.hasLocalChanges
+        ? _quietTicks >= _calmTicks
+        : _ticks % _calmTicks == 0) {
+      sync(SyncTrigger.background);
     }
     _lastSeenStamp = stamp;
   }
 
-  /// One pass. If it needs to download and [allowDownload] (or [force]) allows it and
-  /// it doesn't disturb, replaces the local DB; otherwise it stays pending. [auto]:
-  /// launched by a trigger (not the user); with "WiFi only" and mobile data it
-  /// does nothing (not even check) and marks sync as manual.
-  Future<void> sync(
-      {bool allowDownload = true, bool force = false, bool auto = false}) async {
+  /// One pass, as far as [trigger] allows: a download it can't put in place
+  /// stays pending. An automatic one with "WiFi only" and mobile data does
+  /// nothing (not even check) and marks sync as manual.
+  Future<void> sync(SyncTrigger trigger) async {
     if (!enabled) return _set(SyncStatus.off);
-    await _exclusive(() async {
-      if (auto && _s!.syncWifiOnly && !await onUnmeteredNetwork()) {
+    await _exclusive((host) async {
+      if (trigger.auto && host.settings.syncWifiOnly && !await onUnmeteredNetwork()) {
         // keep important warnings already known
         if (status != SyncStatus.diverged &&
             status != SyncStatus.pendingRemote) {
@@ -177,17 +202,18 @@ class SyncController extends ChangeNotifier with WidgetsBindingObserver {
         return;
       }
       _set(SyncStatus.syncing);
-      await _s!.reload(); // the worker may have moved the base
-      await _syncOnce(allowDownload, force);
+      await host.settings.reload(); // the worker may have moved the base
+      await _syncOnce(host, trigger);
     });
   }
 
   /// Runs [pass] unless another is running, and turns its failure into a status.
-  Future<void> _exclusive(Future<void> Function() pass) async {
-    if (_running) return;
+  Future<void> _exclusive(Future<void> Function(SyncHost) pass) async {
+    final host = _host;
+    if (host == null || _running) return;
     _running = true;
     try {
-      await pass();
+      await pass(host);
     } catch (e) {
       _failed(e);
     } finally {
@@ -204,23 +230,26 @@ class SyncController extends ChangeNotifier with WidgetsBindingObserver {
             : SyncStatus.error);
   }
 
-  Future<void> _syncOnce(bool allowDownload, bool force) async {
-    final db = _db;
+  Future<void> _syncOnce(SyncHost host, SyncTrigger trigger) async {
+    final db = host.db();
     if (db == null) return _set(SyncStatus.off);
     final remote = await _svc.remoteSync();
-    await _presence();
+    await _presence(host.settings.deviceId);
     final stamp = db.lastWriteRaw;
-    switch (decideSync(observeSync(_s!, db, remote))) {
+    switch (decideSync(observeSync(host.settings, db, remote))) {
       case SyncAction.none:
         _synced();
       case SyncAction.upload:
-        await _upload(db, remote);
+        await uploadSnapshot(_svc, host.settings, db, remote);
         _synced();
       case SyncAction.download:
-        bool mayReplace() =>
-            force || (allowDownload && _host!.canAutoReplace());
+        bool mayReplace() => switch (trigger.download) {
+              SyncDownload.always => true,
+              SyncDownload.undisturbed => host.canAutoReplace(),
+              SyncDownload.never => false,
+            };
         if (!mayReplace()) return _set(SyncStatus.pendingRemote);
-        await _download(remote, stamp, mayReplace);
+        await _download(host, remote!, stamp, mayReplace);
       case SyncAction.diverged:
         _set(SyncStatus.diverged);
     }
@@ -228,50 +257,49 @@ class SyncController extends ChangeNotifier with WidgetsBindingObserver {
 
   /// Divergence: keep this version ([keepLocal]) or Drive's.
   /// The discarded one is saved as a timestamped backup.
-  Future<void> resolve({required bool keepLocal}) => _exclusive(() async {
+  Future<void> resolve({required bool keepLocal}) => _exclusive((host) async {
         _set(SyncStatus.syncing);
-        final db = _db!;
+        final db = host.db();
+        if (db == null) return _set(SyncStatus.off);
         final remote = await _svc.remoteSync();
         // Deleted meanwhile: nothing to choose between.
-        if (!remote.exists) return _syncOnce(false, false);
+        if (remote == null) return _syncOnce(host, SyncTrigger.background);
         if (keepLocal) {
           await _svc.uploadDiscarded(await _svc.downloadSync(remote));
-          await _upload(db, remote);
+          await uploadSnapshot(_svc, host.settings, db, remote);
           _synced();
         } else {
           final (mine, stamp) = await snapshotBytes(db);
           await _svc.uploadDiscarded(mine);
-          await _download(remote, stamp, () => true);
+          await _download(host, remote, stamp, () => true);
         }
       });
-
-  Future<void> _upload(DivemateDb db, RemoteSync remote) =>
-      uploadSnapshot(_svc, _s!, db, remote);
 
   /// Replaces the local DB with Drive's. Everything that needs the network goes
   /// first, so a failure leaves the DB as it was. And since that takes a while,
   /// it's only replaced if meanwhile nobody wrote to it ([stamp]: what it had
   /// when deciding) and it [mayReplace] still.
-  Future<void> _download(
-      RemoteSync remote, String? stamp, bool Function() mayReplace) async {
+  Future<void> _download(SyncHost host, RemoteSync remote, String? stamp,
+      bool Function() mayReplace) async {
     final bytes = await _svc.downloadSync(remote);
     await _svc.syncDocumentsDown();
-    if (_db?.lastWriteRaw != stamp) return _set(SyncStatus.diverged);
+    if (_host == null) return; // the app is closing
+    if (host.db()?.lastWriteRaw != stamp) return _set(SyncStatus.diverged);
     if (!mayReplace()) return _set(SyncStatus.pendingRemote);
-    await _host!.replace(bytes);
+    await host.replace(bytes);
     // The base stamp is that of the reopened DB (in case opening writes something).
-    await _s!.setSyncBase(remote.md5, _db?.lastWriteRaw,
+    await host.settings.setSyncBase(remote.md5, host.db()?.lastWriteRaw,
         fileId: remote.id);
     await saveBaseCopy(bytes);
     _synced();
   }
 
-  Future<void> _presence() async {
+  Future<void> _presence(String deviceId) async {
     final now = DateTime.now();
     if (now.difference(_lastPresence) < _presenceEvery) return;
     _lastPresence = now;
-    await _svc.writePresence(_s!.deviceId, deviceName);
-    final others = await _svc.otherPresence(_s!.deviceId);
+    await _svc.writePresence(deviceId, deviceName);
+    final others = await _svc.otherPresence(deviceId);
     others.sort((a, b) => b.time.compareTo(a.time));
     otherActive = others.isNotEmpty &&
             now.toUtc().difference(others.first.time) < _presenceFresh
@@ -289,16 +317,17 @@ class SyncController extends ChangeNotifier with WidgetsBindingObserver {
   /// Local changes not on Drive yet (or a pass running): leaving the page
   /// now would lose them (web asks before closing).
   bool get hasUnsyncedChanges {
-    if (!enabled) return false;
+    final host = _host;
+    if (host == null || !enabled) return false;
     return _running ||
         status == SyncStatus.diverged ||
-        _db?.lastWriteRaw != _s!.syncBaseStamp;
+        host.hasLocalChanges;
   }
 
   void _synced() {
     lastSync = DateTime.now();
     lastError = null;
-    _lastSeenStamp = _db?.lastWriteRaw;
+    _lastSeenStamp = _host?.db()?.lastWriteRaw;
     _set(SyncStatus.synced);
   }
 

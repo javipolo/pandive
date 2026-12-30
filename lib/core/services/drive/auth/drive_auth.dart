@@ -39,7 +39,7 @@ abstract interface class DriveAuth {
   /// Asks the user, in Google's page. Throws [DriveSignInCancelled] if they
   /// close or refuse it. [doneText]: what the browser tab says at the end
   /// (desktop only).
-  Future<void> signIn({String doneText = ''});
+  Future<void> signIn({required String doneText});
 
   /// Forgets the session of this device only. The access isn't revoked at
   /// Google: that covers the whole project, so it could disconnect the user's

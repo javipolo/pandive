@@ -15,7 +15,6 @@ with `screens/` and, if needed, `widgets/`).
 - `lib/core/text/locale_resolution.dart` -> resolveAppLocale: English runs as en_GB (day/month/year, 24 h, also in the system date/time pickers)
 - `lib/core/pdf_theme.dart` -> pdfTheme(): Roboto for every exported PDF (the built-in fonts lack letters)
 - `lib/core/platform.dart` -> web-safe platform checks (isWeb/isAndroid/isLinux); use instead of dart:io Platform
-- `lib/core/widgets/web_preview_banner.dart` -> small strip on top of the web app: Reconnect to Drive (sync on, token missing/expired) or dismissible "only in this browser" notice (sync off)
 - `lib/core/text/relative_date.dart` -> "human" date: "Today 17:12" / "Yesterday 21:23" / full date (backup list)
 - `lib/core/text/date_formats.dart` -> dayFormat / dayTimeFormat: the app's date formats
 - `lib/core/services/app_update.dart` -> update check: GitHub latest release vs appVersion (isNewerVersion, availableUpdate, checkForUpdate once per run); repoUrl/releasesUrl
@@ -48,11 +47,11 @@ with `screens/` and, if needed, `widgets/`).
 - `lib/core/services/drive/sync_logic.dart` -> pure sync decision (none/upload/download/diverged) from remote md5 + local stamp vs base
 - `lib/features/dives/logic/export/image_clipboard.dart` -> copy PNG to the clipboard (Linux: native channel `pandive/clipboard`, GTK)
 - `lib/core/services/drive/sync_controller.dart` -> global SyncController (syncController) + SyncHost (what AppRoot gives it): state, triggers (open/resume, after editing, ~2 min, exit), upload/download/resolve divergence
-- `lib/core/services/drive/sync_upload.dart` -> sync upload shared by the controller and the worker: observeSync, uploadSnapshot, saveBaseCopy, syncUploadInBackground
+- `lib/core/services/drive/sync_upload.dart` -> sync upload shared by the controller and the worker: observeSync, uploadSnapshot, forgetSyncBase/detachSync (another logbook was opened), saveBaseCopy, syncUploadInBackground
 - `lib/core/services/drive/snapshot.dart` -> snapshotBytes: consistent copy of an open logbook + its last-write stamp
 - `lib/core/services/drive/drive_error_text.dart` -> driveErrorText: user text for an exception of a Drive operation (signed out / offline / not a logbook / other)
 - `lib/core/services/drive/backup_worker.dart` -> WorkManager: periodic background backup (~12h, WiFi) if the DB changed + fallback sync upload on exit (enqueueSyncUpload)
-- `lib/core/services/drive/backup_util.dart` -> pure helpers: names (PanDive-….ddb.gz), maybeGunzip, prune to 10, restoreWouldLoseData
+- `lib/core/services/drive/backup_util.dart` -> pure helpers: names (PanDive-….ddb.gz), prune to 10, restoreWouldLoseData
 - `lib/core/storage/logbook_path.dart` -> newDbPath: where another logbook goes (new file; on web always the same one)
 - `lib/core/storage/documents_storage.dart` -> documents/ folder on disk (save/delete/path); used by UI and backup
 - `lib/core/services/doc_notifications.dart` -> local expiry notifications (30/7/1/0 days); permission only if there are docs with expiry; payload=docId, tapping opens the document (tappedDocId / consumeNotificationLaunch)
@@ -151,6 +150,7 @@ with `screens/` and, if needed, `widgets/`).
 - `lib/core/widgets/site_map.dart` -> reusable map (Esri satellite tiles + attribution)
 - `lib/core/services/map_snapshot.dart` -> siteMapPng: still map image around a point (Esri tiles + pin), null offline; used by the dive PDF
 - `lib/core/widgets/dive_detail_fields.dart` -> label/value cell, 2/3-column rows, section separator
+- `lib/core/widgets/map/map_picker_screen.dart` -> pick a location on the map (tap + my GPS + search)
 
 ## Features
 
@@ -166,7 +166,7 @@ with `screens/` and, if needed, `widgets/`).
 - `lib/features/load_db/screens/load_db_screen.dart` -> pick/create a .ddb or import .ssrf (with enum DbLoadError)
 - `lib/features/load_db/widgets/load_db_buttons.dart` -> buttons: restore from Google Drive (card) / open .ddb / create new / import Subsurface
 - `lib/features/load_db/widgets/drive_restore_card.dart` -> "Already using PanDive?" card: explains PanDive fetches the logbook from Drive + button
-- `lib/features/load_db/logic/open_from_drive.dart` -> openFromDrive: sign in, download the newest of sync logbook / latest backup (sync file -> sync base, sync on); detachSync for other logbooks
+- `lib/features/load_db/logic/open_from_drive.dart` -> openFromDrive: sign in, download the newest of sync logbook / latest backup (sync file -> sync base, sync on)
 - `lib/features/load_db/logic/load_db_files.dart` -> pick .ddb (own copy: documents dir, or IndexedDB on web), pick text file
 
 ### tags
@@ -179,6 +179,7 @@ with `screens/` and, if needed, `widgets/`).
 ### sync (between devices)
 - `lib/features/sync/widgets/sync_indicator.dart` -> status icon in the top bar
 - `lib/features/sync/widgets/sync_sheet.dart` -> sheet: status (syncStatusText), other device open, sync/update/choose version
+- `lib/features/sync/widgets/web_storage_notice.dart` -> small strip on top of the web app: Reconnect to Drive (sync on, token missing/expired) or dismissible "only in this browser" notice (sync off), or a warning if the browser offers no storage
 
 ### backup (Drive backup)
 - `lib/features/backup/screens/backup_screen.dart` -> connect account, manual backup, daily auto backup, sync between devices, restore
@@ -242,7 +243,6 @@ with `screens/` and, if needed, `widgets/`).
 - `lib/features/dives/widgets/list/choice_sheet.dart` -> showChoiceSheet: generic titled bottom-sheet list of options (batch pickers)
 - `lib/features/dives/logic/bulk_edit.dart` -> batch actions on the selection: set/clear dive type (+ type cylinders like the editor), add tag (existing/new), remove own tag (reports those still inheriting it)
 - `lib/features/dives/logic/adjust_time.dart` -> batch time adjustment: new time of the first dive, same offset to all
-- `lib/features/dives/widgets/editor/dive_type_picker_field.dart` -> field + picker sheet for dive type
 - `lib/features/dives/widgets/detail/gas_segments.dart` -> gas switches (color/label) for the enlarged chart
 - `lib/features/dives/widgets/list/dives_action_list.dart` -> dive list with batch selection + actions (stats/merge/time/export/trip/dive type/tags/delete); used by the tab and filtered lists
 - `lib/features/dives/logic/export/export_selection.dart` -> exports the selected dives to a full .ddb (optional profiles) and shares it; works for "Import dives" and "Fill"
@@ -268,7 +268,6 @@ with `screens/` and, if needed, `widgets/`).
 - `lib/features/dives/widgets/editor/site_picker_field.dart` -> chosen site field
 - `lib/features/dives/widgets/editor/buddies_picker_field.dart` -> chosen buddies field (chips)
 - `lib/features/dives/widgets/editor/tanks_editor.dart` -> cylinder editor + SAC
-- `lib/features/dives/widgets/editor/tank_edit_sheet.dart` -> sheet to add/edit a cylinder
 - `lib/features/dives/widgets/detail/profile_chart.dart` -> profile chart (depth + temp on right axis, touch line)
 - `lib/features/dives/widgets/detail/profile_chart_axes.dart` -> profile chart axes and tooltip
 
@@ -314,7 +313,6 @@ with `screens/` and, if needed, `widgets/`).
 - `lib/features/sites/screens/site_picker_screen.dart` -> pick a site for a dive (grouped list) or create a new one
 - `lib/features/sites/screens/site_info_screen.dart` -> site info (fields, tags, edit/delete, swipe between sites)
 - `lib/features/sites/screens/site_edit_screen.dart` -> add/edit site (fields + GPS location + tags)
-- `lib/features/sites/screens/map_picker_screen.dart` -> pick a location on the map (tap + my GPS + search)
 - `lib/features/sites/logic/find_place.dart` -> findPlace: coordinates of a place by name (Nominatim)
 - `lib/features/sites/screens/sites_map_screen.dart` -> viewer of all sites with coords (markers -> view dives); for a trip also its ports (boat markers, unnumbered) and the dives' ports
 - `lib/features/sites/widgets/sites_grouped_list.dart` -> list grouped by country (collapse/search by name/country/region/tags/sort by dives); filterSites = the search filter, also used by "select all"
@@ -344,9 +342,11 @@ with `screens/` and, if needed, `widgets/`).
 - `lib/features/equipment/screens/equipment_tab.dart` -> hub: dive types + cylinder types
 - `lib/features/dive_types/screens/dive_types_screen.dart` -> dive type list (cylinders · #tags summary)
 - `lib/features/dive_types/screens/dive_type_edit_screen.dart` -> create/edit type (name + tags + cylinders)
+- `lib/features/dive_types/widgets/dive_type_picker_field.dart` -> field + picker sheet for dive type
 - `lib/features/tank_presets/screens/tank_presets_screen.dart` -> cylinder type management (presets)
 - `lib/features/tank_presets/widgets/tank_preset_sheet.dart` -> create/edit cylinder type sheet
 - `lib/features/tank_presets/widgets/tank_size_row.dart` -> litres field + aluminium/steel selector (cylinder and preset sheets)
+- `lib/features/tank_presets/widgets/tank_edit_sheet.dart` -> sheet to add/edit a cylinder
 
 Native (outside lib/), same channels `pandive/dc`, `pandive/dc/scan`,
 `pandive/dc/progress` on both platforms:

@@ -31,6 +31,9 @@ Future<void> initSqlite() async {
   _sqlite = s;
 }
 
+/// Do the files outlive the page? Not without IndexedDB.
+bool get dbStorageKept => _idb != null;
+
 WasmSqlite3 get _s =>
     _sqlite ?? (throw StateError('initSqlite() was not called'));
 

@@ -11,7 +11,7 @@ import 'package:pandive/core/widgets/labeled_field.dart';
 import 'package:pandive/core/widgets/save_action.dart';
 import 'package:pandive/features/tags/screens/tag_picker_screen.dart';
 import 'package:pandive/features/tags/widgets/tags_picker_field.dart';
-import 'package:pandive/features/dives/widgets/editor/tank_edit_sheet.dart';
+import 'package:pandive/features/tank_presets/widgets/tank_edit_sheet.dart';
 import 'package:pandive/l10n/app_localizations.dart';
 
 class DiveTypeEditScreen extends StatefulWidget {

@@ -6,7 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/core/models/models.dart';
 import 'package:pandive/core/widgets/site_map.dart';
-import 'package:pandive/features/sites/screens/map_picker_screen.dart';
+import 'package:pandive/core/widgets/map/map_picker_screen.dart';
 import 'package:pandive/features/sites/screens/site_info_screen.dart';
 import 'package:pandive/features/sites/screens/sites_map_screen.dart';
 import 'package:pandive/l10n/app_localizations_en.dart';

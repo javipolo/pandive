@@ -44,7 +44,7 @@ class StoredDriveAuth implements DriveAuth {
   }
 
   @override
-  Future<void> signIn({String doneText = ''}) async {
+  Future<void> signIn({required String doneText}) async {
     final t = await _grants.authorize(driveScopes, doneText: doneText);
     _tokens = t;
     email = t.email;
@@ -61,11 +61,16 @@ class StoredDriveAuth implements DriveAuth {
 
   @override
   Future<void> signOut() async {
-    _refreshToken = email = null;
+    email = null;
+    await _forgetSession();
+    await _storage.delete(key: _kEmail);
+  }
+
+  Future<void> _forgetSession() async {
+    _refreshToken = null;
     _tokens = null;
     needsSignIn.value = true;
     await _storage.delete(key: _kRefresh);
-    await _storage.delete(key: _kEmail);
   }
 
   @override
@@ -78,7 +83,7 @@ class StoredDriveAuth implements DriveAuth {
       return t.accessToken;
     } on GrantRefused {
       // Forget it, so the app shows as disconnected instead of failing forever.
-      await signOut();
+      await _forgetSession();
       return null;
     }
   }

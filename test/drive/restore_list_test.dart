@@ -1,6 +1,7 @@
 // Restoring a backup: what it asks before replacing the logbook.
 import 'dart:io';
 
+import 'package:archive/archive.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pandive/core/db/divemate_db.dart';
@@ -62,7 +63,7 @@ void main() {
       (tester) async {
     logbook(current, '2024-01-01T00:00:00Z');
     final bytes = logbook('${tmp.path}/b.ddb', '2025-01-01T00:00:00Z');
-    fake.put(latestBackupName, bytes);
+    fake.put(latestBackupName, GZipEncoder().encodeBytes(bytes));
     await choose(tester);
     await waitUntil(tester, () => restored != null);
     expect(restored, bytes);
@@ -73,7 +74,7 @@ void main() {
       (tester) async {
     logbook(current, '2025-01-01T00:00:00Z');
     fake.put(latestBackupName,
-        logbook('${tmp.path}/b.ddb', '2024-01-01T00:00:00Z'));
+        GZipEncoder().encodeBytes(logbook('${tmp.path}/b.ddb', '2024-01-01T00:00:00Z')));
     await choose(tester);
     await waitUntil(
         tester, () => find.text(t.restoreAnyway).evaluate().isNotEmpty);

@@ -1,4 +1,3 @@
-import 'dart:io';
 // Basic Pandive smoke test.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pandive/core/models/models.dart';
@@ -25,12 +24,6 @@ void main() {
   test('the latest backups have fixed names', () {
     expect(latestBackupName, 'PanDive-latest.ddb.gz');
     expect(documentsBackupName, 'PanDive-documents-latest.zip');
-  });
-
-  test('maybeGunzip: gzip is unpacked, an old .ddb is left as is', () {
-    final raw = 'SQLite format 3\x00 datos'.codeUnits;
-    expect(maybeGunzip(gzip.encode(raw)), raw);
-    expect(maybeGunzip(raw), raw);
   });
 
   test('idsToPrune keeps the 10 newest', () {

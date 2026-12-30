@@ -76,7 +76,7 @@ class _BackupScreenState extends State<BackupScreen> {
       } else if (!_svc.available) {
         messenger.showSnackBar(SnackBar(content: Text(t.driveNotConfigured)));
       } else {
-        await _svc.signIn(browserDoneText: t.oauthBrowserDone);
+        await _svc.signIn(doneText: t.oauthBrowserDone);
         // On connect, enable automatic backup by default (not on web).
         if (!isWeb) {
           await widget.settings.setAutoBackup(true);

@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/core/services/drive/drive_backup.dart';
+import 'package:pandive/core/services/drive/sync_upload.dart';
 import 'package:pandive/core/settings/settings.dart';
 import 'package:pandive/core/widgets/dialogs/progress_dialog.dart';
 import 'package:pandive/core/storage/logbook_path.dart';
@@ -22,20 +23,24 @@ Future<String?> openFromDrive(BuildContext context, Settings s,
     [DriveBackupService? drive]) async {
   final t = AppLocalizations.of(context);
   final svc = drive ?? DriveBackupService();
-  if (!svc.connected) await svc.signIn(browserDoneText: t.oauthBrowserDone);
+  if (!svc.connected) await svc.signIn(doneText: t.oauthBrowserDone);
   if (!context.mounted) return null;
   return withProgress(context, t.driveDownloading, () async {
     final remote = await svc.remoteSync();
     final backups = await svc.listBackups();
     final backup = backups.isEmpty ? null : backups.first; // latest first
-    final useSync = remote.exists &&
+    final useSync = remote != null &&
         (backup == null ||
             !(backup.modified ?? DateTime(0))
                 .isAfter(remote.modified ?? DateTime(0)));
-    if (!useSync && backup == null) return null;
-    final bytes = useSync
-        ? await svc.downloadSync(remote)
-        : await svc.downloadBackup(backup!.id);
+    final List<int> bytes;
+    if (useSync) {
+      bytes = await svc.downloadSync(remote);
+    } else if (backup != null) {
+      bytes = await svc.downloadBackup(backup.id);
+    } else {
+      return null;
+    }
     final path = await newDbPath();
     await replaceLogbookFile(path, bytes);
     await svc.syncDocumentsDown(); // document images (native only)
@@ -51,11 +56,4 @@ Future<String?> openFromDrive(BuildContext context, Settings s,
     await s.setSyncEnabled(true);
     return path;
   });
-}
-
-/// A logbook not from the sync file: sync off and no base (turning sync on
-/// later asks what to keep instead of overwriting either side).
-Future<void> detachSync(Settings s) async {
-  await s.setSyncEnabled(false);
-  await s.setSyncBase(null, null);
 }

@@ -12,7 +12,7 @@ import 'package:pandive/core/widgets/labeled_field.dart';
 import 'package:pandive/core/widgets/save_action.dart';
 import 'package:pandive/features/tags/screens/tag_picker_screen.dart';
 import 'package:pandive/features/tags/widgets/tags_picker_field.dart';
-import 'package:pandive/features/sites/screens/map_picker_screen.dart';
+import 'package:pandive/core/widgets/map/map_picker_screen.dart';
 import 'package:pandive/l10n/app_localizations.dart';
 
 class SiteEditScreen extends StatefulWidget {

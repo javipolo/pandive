@@ -6,7 +6,6 @@ import 'dart:math';
 
 import 'package:archive/archive.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pandive/core/services/drive/backup_util.dart';
 
 void main() {
   final rnd = Random(7);
@@ -14,7 +13,6 @@ void main() {
 
   test('dart:io gzip (old uploads) -> archive decode', () {
     expect(GZipDecoder().decodeBytes(gzip.encode(raw)), raw);
-    expect(maybeGunzip(gzip.encode(raw)), raw);
   });
 
   test('archive gzip (new uploads) -> dart:io decode (older app versions)', () {

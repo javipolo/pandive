@@ -10,6 +10,9 @@ import 'package:sqlite3/sqlite3.dart';
 /// Nothing to load on native platforms.
 Future<void> initSqlite() async {}
 
+/// Do the files outlive the app?
+bool get dbStorageKept => true;
+
 /// Opens [path] on disk (read-only, read-write or creating it).
 CommonDatabase openSqlite(String path,
     {bool readOnly = false, bool create = false}) {

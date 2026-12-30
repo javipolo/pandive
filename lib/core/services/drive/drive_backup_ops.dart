@@ -56,10 +56,10 @@ extension DriveBackupOps on DriveBackupService {
 
   /// Uploads the DB as latest + timestamped copy and prunes to 10. Stores state.
   /// Also uploads the document images as a zip ("latest" only).
-  Future<void> backupNow(Settings s, {bool interactive = true}) async {
+  Future<void> backupNow(Settings s) async {
     final path = s.dbPath;
     if (path == null) throw StateError('No logbook open');
-    final api = await _api(interactive: interactive);
+    final api = await _api();
     // Hash of the file as it is on disk: what [backupIfChanged] compares.
     final hash = await dbHash(path);
     final bytes = await _snapshotOf(path);
@@ -114,8 +114,8 @@ extension DriveBackupOps on DriveBackupService {
   }
 
   /// Like [backupNow] but only if the DB changed since the last backup. No time
-  /// gate (WorkManager controls the cadence). Silent auth. Returns
-  /// true if it uploaded something.
+  /// gate (WorkManager controls the cadence). Returns true if
+  /// it uploaded something.
   Future<bool> backupIfChanged(Settings s) async {
     if (!await signInSilently()) return false;
     final hash = await dbHash(s.dbPath);
@@ -125,7 +125,7 @@ extension DriveBackupOps on DriveBackupService {
       await s.setBackupState(hash, now); // no changes: only refreshes the date
       return false;
     }
-    await backupNow(s, interactive: false);
+    await backupNow(s);
     return true;
   }
 
@@ -142,7 +142,7 @@ extension DriveBackupOps on DriveBackupService {
 
   /// Backups on Drive, latest first.
   Future<List<BackupEntry>> listBackups() async {
-    final api = await _api(interactive: true);
+    final api = await _api();
     final folder = await _ensureFolder(api);
     final res = await api.files.list(
       q: "'$folder' in parents and trashed=false",
@@ -167,5 +167,5 @@ extension DriveBackupOps on DriveBackupService {
 
   /// Content (uncompressed) of backup [fileId].
   Future<List<int>> downloadBackup(String fileId) async =>
-      maybeGunzip(await _download(await _api(interactive: true), fileId));
+      GZipDecoder().decodeBytes(await _download(await _api(), fileId));
 }

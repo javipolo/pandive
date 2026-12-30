@@ -82,7 +82,7 @@ class SyncSheet extends StatelessWidget {
         const SizedBox(height: 12),
         FilledButton.icon(
             onPressed: () => run(
-                () => c.reconnect(browserDoneText: t.oauthBrowserDone)),
+                () => c.reconnect(doneText: t.oauthBrowserDone)),
             icon: const Icon(Icons.login),
             label: Text(t.webReconnect)),
       ];
@@ -103,14 +103,14 @@ class SyncSheet extends StatelessWidget {
     if (c.status == SyncStatus.pendingRemote) {
       return [
         FilledButton.icon(
-            onPressed: () => run(() => c.sync(force: true)),
+            onPressed: () => run(() => c.sync(SyncTrigger.asked)),
             icon: const Icon(Icons.cloud_download_outlined),
             label: Text(t.syncApplyRemote)),
       ];
     }
     return [
       FilledButton.icon(
-          onPressed: busy ? null : () => run(() => c.sync(force: true)),
+          onPressed: busy ? null : () => run(() => c.sync(SyncTrigger.asked)),
           icon: const Icon(Icons.sync),
           label: Text(t.syncNow)),
     ];

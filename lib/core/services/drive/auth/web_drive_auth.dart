@@ -49,7 +49,7 @@ class WebDriveAuth implements DriveAuth {
   Future<bool> restore() async => connected; // tokens don't outlive the page
 
   @override
-  Future<void> signIn({String doneText = ''}) async {
+  Future<void> signIn({required String doneText}) async {
     final t = await requestWebToken(_clientId, driveScopes,
         loginHint: email, prompt: email == null ? null : '');
     _tokens = t;

@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:pandive/core/models/models.dart';
 import 'package:pandive/l10n/app_localizations.dart';
-import 'package:pandive/features/dives/widgets/editor/tank_edit_sheet.dart';
+import 'package:pandive/features/tank_presets/widgets/tank_edit_sheet.dart';
 
 class TanksEditor extends StatelessWidget {
   final List<Cylinder> tanks;

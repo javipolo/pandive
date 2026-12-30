@@ -6,13 +6,12 @@ part of 'drive_backup.dart';
 const syncFileName = 'sync-logbook.ddb.gz';
 const _presencePrefix = 'presence-';
 
-/// State of the sync file on Drive.
+/// The sync file on Drive, as it was when asked.
 class RemoteSync {
-  final String? id; // null = doesn't exist yet
+  final String id;
   final String? md5;
   final DateTime? modified;
   const RemoteSync(this.id, this.md5, [this.modified]);
-  bool get exists => id != null;
 }
 
 /// Another device with Pandive open recently.
@@ -22,33 +21,33 @@ class DevicePresence {
   const DevicePresence(this.device, this.time);
 }
 
-/// Drive operations for [SyncController] (always silent auth).
+/// Drive operations for [SyncController].
 extension DriveSyncOps on DriveBackupService {
   Future<(drive.DriveApi, String)> _syncApi() async {
     final api = await _api();
     return (api, await _ensureFolder(api));
   }
 
-  /// State of the sync file ([RemoteSync.exists] false if there's none yet).
-  Future<RemoteSync> remoteSync() async {
+  /// The sync file; null if there's none yet.
+  Future<RemoteSync?> remoteSync() async {
     final (api, folder) = await _syncApi();
     final res = await api.files.list(
       q: "'$folder' in parents and name='$syncFileName' and trashed=false",
       $fields: 'files(id,md5Checksum,modifiedTime)',
     );
     final f = res.files;
-    if (f == null || f.isEmpty) return const RemoteSync(null, null);
-    return RemoteSync(f.first.id, f.first.md5Checksum, f.first.modifiedTime);
+    if (f == null || f.isEmpty) return null;
+    return RemoteSync(f.first.id!, f.first.md5Checksum, f.first.modifiedTime);
   }
 
-  /// Uploads [raw] (the uncompressed DB) as the sync file; returns its new
-  /// state.
-  Future<RemoteSync> uploadSync(List<int> raw, RemoteSync remote) async {
+  /// Uploads [raw] (the uncompressed DB) as the sync file, over [remote] if
+  /// there was one; returns its new state.
+  Future<RemoteSync> uploadSync(List<int> raw, RemoteSync? remote) async {
     final (api, folder) = await _syncApi();
     final bytes = GZipEncoder().encodeBytes(raw);
     final media = drive.Media(Stream.value(bytes), bytes.length);
-    final f = remote.exists
-        ? await api.files.update(drive.File(), remote.id!,
+    final f = remote != null
+        ? await api.files.update(drive.File(), remote.id,
             uploadMedia: media, $fields: 'id,md5Checksum')
         : await api.files.create(
             drive.File()
@@ -57,13 +56,13 @@ extension DriveSyncOps on DriveBackupService {
             uploadMedia: media,
             $fields: 'id,md5Checksum');
     return RemoteSync(
-        f.id, f.md5Checksum ?? (throw StateError('upload without md5')));
+        f.id!, f.md5Checksum ?? (throw StateError('upload without md5')));
   }
 
-  /// Content (uncompressed) of the sync file [remote], which must exist.
+  /// Content (uncompressed) of the sync file [remote].
   Future<List<int>> downloadSync(RemoteSync remote) async {
     final (api, _) = await _syncApi();
-    return GZipDecoder().decodeBytes(await _download(api, remote.id!));
+    return GZipDecoder().decodeBytes(await _download(api, remote.id));
   }
 
   /// Saves the version discarded in a divergence as a timestamped
