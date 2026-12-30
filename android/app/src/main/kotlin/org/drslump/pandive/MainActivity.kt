@@ -33,6 +33,8 @@ class MainActivity : FlutterActivity() {
                 when (call.method) {
                     "matchName" -> result.success(
                         DiveComputer.nativeMatchName(call.argument<String>("name") ?: ""))
+                    "scanNeedsLocation" -> result.success(
+                        android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.S)
                     "btEnabled" -> result.success(isBluetoothOn())
                     "enableBt" -> { requestEnableBt(); result.success(null) }
                     "setDebug" -> {

@@ -89,24 +89,17 @@ class DiveComputerService {
   Future<void> requestEnableBluetooth() =>
       _channel.invokeMethod<void>('enableBt');
 
-  /// Requests the needed Bluetooth permissions. Returns true if granted.
-  /// On Android 12+ uses BLUETOOTH_SCAN/CONNECT; on <=11, location.
+  /// Requests what a BLE scan needs. Returns true if granted. Android 12+ has
+  /// permissions of its own for it; up to 11 it needs location, and without it
+  /// the scan just finds nothing.
   /// On Linux there are no app permissions: BlueZ decides via D-Bus/polkit.
   Future<bool> requestBlePermissions() async {
     if (isLinux) return true;
-    final statuses = await [
-      Permission.bluetoothScan,
-      Permission.bluetoothConnect,
-      Permission.locationWhenInUse, // needed on Android <= 11
-    ].request();
-    // On 12+ scan+connect is enough; location may stay denied and that's fine.
-    final scan = statuses[Permission.bluetoothScan];
-    final connect = statuses[Permission.bluetoothConnect];
-    if (scan != null && connect != null) {
-      return scan.isGranted && connect.isGranted;
-    }
-    // Fallback (old platforms): location granted.
-    return statuses[Permission.locationWhenInUse]?.isGranted ?? false;
+    final needed = await _channel.invokeMethod<bool>('scanNeedsLocation') ?? false
+        ? [Permission.locationWhenInUse]
+        : [Permission.bluetoothScan, Permission.bluetoothConnect];
+    final answers = await needed.request();
+    return answers.values.every((s) => s.isGranted);
   }
 
   /// Live BLE scan. Each event is a device found (may

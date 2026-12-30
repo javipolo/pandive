@@ -22,7 +22,8 @@ const _device =
 void main() {
   late DivemateDb db;
   late Map<Object?, Object?> asked;
-  late bool allowed, btOn;
+  late bool allowed, btOn, oldAndroid;
+  late List<Object?> requested;
   late Map<String, Object?> answer;
 
   setUp(() {
@@ -30,6 +31,8 @@ void main() {
     db = tempLogbook()..setFingerprintFor('AA:BB', 'old');
     asked = {};
     allowed = btOn = true;
+    oldAndroid = false;
+    requested = [];
     answer = {
       'dives': [
         {'fingerprint': 'new', 'datetime': '2024-05-01T10:00:00'}
@@ -42,12 +45,14 @@ void main() {
     m.setMockMethodCallHandler(
         const MethodChannel('flutter.baseflow.com/permissions/methods'),
         (c) async => {
-              for (final p in c.arguments as List<Object?>)
+              for (final p in requested = c.arguments as List<Object?>)
                 p: (allowed ? PermissionStatus.granted : PermissionStatus.denied)
                     .index
             });
     m.setMockMethodCallHandler(const MethodChannel('pandive/dc'), (c) async {
       switch (c.method) {
+        case 'scanNeedsLocation':
+          return oldAndroid;
         case 'btEnabled':
           return btOn;
         case 'enableBt':
@@ -110,6 +115,17 @@ void main() {
     final t = await open(tester, ComputerAction.downloadNew);
     expect(find.text(t.btPermsMissing), findsOneWidget);
     expect(asked, isEmpty);
+  });
+
+  testWidgets('asks for location only where the scan needs it',
+      (tester) async {
+    final location = Permission.locationWhenInUse.value;
+    await open(tester, ComputerAction.downloadNew);
+    expect(requested, isNot(contains(location)));
+    oldAndroid = true;
+    await tester.pumpWidget(const SizedBox());
+    await open(tester, ComputerAction.downloadNew);
+    expect(requested, [location]);
   });
 
   testWidgets('with Bluetooth off it offers to turn it on', (tester) async {
