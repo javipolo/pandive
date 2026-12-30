@@ -13,6 +13,7 @@ with `screens/` and, if needed, `widgets/`).
 - `lib/core/build_info.dart` -> appVersion / appCommit baked in by the Makefile (--dart-define) for the About screen
 - `lib/features/home/screens/app_root.dart` -> AppRoot: picks the screen; creates an empty DB on first launch, or the load screen (Change DB / error; on web when there's no stored logbook)
 - `lib/core/text/locale_resolution.dart` -> resolveAppLocale: English runs as en_GB (day/month/year, 24 h, also in the system date/time pickers)
+- `lib/core/pdf_theme.dart` -> pdfTheme(): Roboto for every exported PDF (the built-in fonts lack letters)
 - `lib/core/platform.dart` -> web-safe platform checks (isWeb/isAndroid/isLinux); use instead of dart:io Platform
 - `lib/core/widgets/web_preview_banner.dart` -> small strip on top of the web app: Reconnect to Drive (sync on, token missing/expired) or dismissible "only in this browser" notice (sync off)
 - `lib/core/text/relative_date.dart` -> "human" date: "Today 17:12" / "Yesterday 21:23" / full date (backup list)

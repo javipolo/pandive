@@ -4,10 +4,10 @@ library;
 
 import 'dart:typed_data';
 
-import 'package:flutter/services.dart' show rootBundle;
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
+import 'package:pandive/core/pdf_theme.dart';
 import 'package:pandive/core/text/date_formats.dart';
 import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/core/geo/coords.dart';
@@ -88,10 +88,7 @@ Future<Uint8List> buildDivePdf({
   final pdf = pw.Document(
     title: title,
     creator: 'PanDive',
-    theme: pw.ThemeData.withFont(
-      base: pw.Font.ttf(await rootBundle.load('assets/fonts/Roboto-Regular.ttf')),
-      bold: pw.Font.ttf(await rootBundle.load('assets/fonts/Roboto-Bold.ttf')),
-    ),
+    theme: await pdfTheme(),
   );
   pdf.addPage(pw.MultiPage(
     pageFormat: PdfPageFormat.a4,

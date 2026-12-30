@@ -10,6 +10,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
+import 'package:pandive/core/pdf_theme.dart';
 import 'package:pandive/core/services/share_file.dart';
 import 'package:pandive/core/widgets/dialogs/progress_dialog.dart';
 import 'package:pandive/l10n/app_localizations.dart';
@@ -53,7 +54,7 @@ Future<File?> _buildPdf(List<DiveDoc> docs) async {
   }
   if (items.isEmpty) return null;
 
-  final pdf = pw.Document();
+  final pdf = pw.Document(theme: await pdfTheme());
   pdf.addPage(pw.MultiPage(
     pageFormat: PdfPageFormat.a4,
     margin: const pw.EdgeInsets.all(margin),
