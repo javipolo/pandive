@@ -6,6 +6,7 @@ import 'dart:io';
 import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:pandive/core/widgets/report_errors.dart';
 import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/core/models/models.dart';
 import 'package:pandive/core/services/data_revision.dart';
@@ -17,30 +18,25 @@ import 'package:pandive/features/import/logic/ddb_fill.dart';
 import 'package:pandive/features/import/widgets/fill_dive_checklist.dart';
 import 'package:pandive/l10n/app_localizations.dart';
 Future<void> openFillFromDdb(BuildContext context, DivemateDb db,
-    {String? sourcePath}) async {
-  final messenger = ScaffoldMessenger.of(context);
-  final nav = Navigator.of(context);
-  final t = AppLocalizations.of(context);
-  var path = sourcePath;
-  path ??= (await FilePicker.pickFile())?.path;
-  if (path == null || !context.mounted) return;
-  final ({List<Dive> dives, Map<int, DiveMatch> matches})? r;
-  try {
-    r = await withProgress(context, t.readingDdb, () => _match(db, path!));
-  } catch (e) {
-    messenger.showSnackBar(SnackBar(content: Text(t.errorLoad('$e'))));
-    return;
-  }
-  if (r == null || r.dives.isEmpty) {
-    messenger.showSnackBar(
-        SnackBar(content: Text(r == null ? t.invalidDb : t.noMatches)));
-    return;
-  }
-  final (:dives, :matches) = r;
-  await nav.push(MaterialPageRoute(
-      builder: (_) =>
-          FillFromDdbScreen(db: db, dives: dives, matches: matches)));
-}
+        {String? sourcePath}) =>
+    reportErrors(context, (t, e) => t.errorLoad('$e'), () async {
+      final messenger = ScaffoldMessenger.of(context);
+      final nav = Navigator.of(context);
+      final t = AppLocalizations.of(context);
+      final path = sourcePath ?? (await FilePicker.pickFile())?.path;
+      if (path == null || !context.mounted) return;
+      final r =
+          await withProgress(context, t.readingDdb, () => _match(db, path));
+      if (r == null || r.dives.isEmpty) {
+        messenger.showSnackBar(
+            SnackBar(content: Text(r == null ? t.invalidDb : t.noMatches)));
+        return;
+      }
+      final (:dives, :matches) = r;
+      await nav.push(MaterialPageRoute<void>(
+          builder: (_) =>
+              FillFromDdbScreen(db: db, dives: dives, matches: matches)));
+    });
 
 /// Pairs the dives of [db] with those of the .ddb at [path]; null if that isn't
 /// a logbook.
@@ -98,15 +94,17 @@ class _FillFromDdbScreenState extends State<FillFromDdbScreen> {
     }
     final ids = {for (final i in _selected) widget.dives[i].id};
     if (!mounted) return;
-    final n = await withProgressBar(
-        context,
-        title: t.working,
-        (p) => applyDdbFill(widget.db, widget.matches, ids, _buddy.text,
-            onProgress: p));
-    if (!mounted) return;
-    bumpDataRevision(); // refreshes the tabs (same DB open)
-    Navigator.of(context).pop();
-    messenger.showSnackBar(SnackBar(content: Text(t.fillResult(n))));
+    await reportErrors(context, (t, e) => t.errorSave('$e'), () async {
+      final n = await withProgressBar(
+          context,
+          title: t.working,
+          (p) => applyDdbFill(widget.db, widget.matches, ids, _buddy.text,
+              onProgress: p));
+      if (!mounted) return;
+      bumpDataRevision(); // refreshes the tabs (same DB open)
+      Navigator.of(context).pop();
+      messenger.showSnackBar(SnackBar(content: Text(t.fillResult(n))));
+    });
   }
 
   @override

@@ -10,6 +10,7 @@ import 'package:pandive/l10n/app_localizations.dart';
 class ReviewListScaffold extends StatelessWidget {
   final String title;
   final String? header;
+  final int unreadable; // what the file had and can't be listed: said if any
   final Widget? option; // e.g. a switch that changes what will be done
   final int itemCount;
   final IndexedWidgetBuilder itemBuilder;
@@ -24,6 +25,7 @@ class ReviewListScaffold extends StatelessWidget {
     super.key,
     required this.title,
     this.header,
+    this.unreadable = 0,
     this.option,
     required this.itemCount,
     required this.itemBuilder,
@@ -52,6 +54,12 @@ class ReviewListScaffold extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.all(12),
             child: Text(header!, style: Theme.of(context).textTheme.bodyMedium),
+          ),
+        if (unreadable > 0)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+            child: Text(t.importUnreadable(unreadable),
+                style: TextStyle(color: Theme.of(context).colorScheme.error)),
           ),
         ?option,
         Expanded(

@@ -74,9 +74,12 @@ Future<void> importSsiFile(BuildContext context, DivemateDb db, String path) =>
           AppLocalizations.of(context).readingFile,
           () async => planSsiImport(db, await File(path).readAsString()));
       if (!context.mounted) return;
-      if (plan.entries.isEmpty) return _nothingToImport(context);
+      if (plan.entries.isEmpty) {
+        return _nothingToImport(context, unreadable: plan.skipped);
+      }
       await Navigator.of(context).push(MaterialPageRoute<void>(
-          builder: (_) => ImportSsiScreen(db: db, entries: plan.entries)));
+          builder: (_) => ImportSsiScreen(
+              db: db, entries: plan.entries, unreadable: plan.skipped)));
     });
 
 /// Plans the sites JSON import and opens its preview.
@@ -103,16 +106,19 @@ Future<void> importSubsurfaceFile(
       final t = AppLocalizations.of(context);
       final messenger = ScaffoldMessenger.of(context);
       final nav = Navigator.of(context);
-      final (file, rows) =
+      final (file, (:rows, :unreadable)) =
           await withProgressBar(context, title: t.readingFile, (p) async {
         final file = openDiveXml(await File(path).readAsString());
         return (file, await file.review(db, onProgress: p));
       });
       if (!context.mounted) return;
-      if (rows.isEmpty) return _nothingToImport(context);
+      if (rows.isEmpty) {
+        return _nothingToImport(context, unreadable: unreadable);
+      }
       await nav.push(MaterialPageRoute<void>(
           builder: (_) => ImportDivesScreen(
               rows: rows,
+              unreadable: unreadable,
               onImport: (context, keys) async {
                 final n = await withProgressBar(context,
                     (p) => file.importInto(db, only: keys, onProgress: p));
@@ -122,9 +128,13 @@ Future<void> importSubsurfaceFile(
               })));
     });
 
-void _nothingToImport(BuildContext context) =>
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text(AppLocalizations.of(context).nothingToImport)));
+void _nothingToImport(BuildContext context, {int unreadable = 0}) {
+  final t = AppLocalizations.of(context);
+  ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      content: Text(unreadable > 0
+          ? t.importUnreadable(unreadable)
+          : t.nothingToImport)));
+}
 
 /// A file shared/opened with PanDive: routes it by content. A .ddb goes to
 /// [onDdb] (the preview with its import options).

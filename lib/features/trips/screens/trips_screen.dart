@@ -5,18 +5,15 @@ import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 
 import 'package:pandive/core/text/date_formats.dart';
-import 'package:pandive/core/services/share_file.dart';
 import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/core/models/models.dart';
 import 'package:pandive/core/settings/settings.dart';
 import 'package:pandive/core/widgets/dialogs/confirm_dialog.dart';
 import 'package:pandive/core/widgets/dialogs/name_dialog.dart';
-import 'package:pandive/core/widgets/dialogs/progress_dialog.dart';
 import 'package:pandive/core/widgets/multi_select.dart';
 import 'package:pandive/core/widgets/rename_delete_menu.dart';
 import 'package:pandive/core/widgets/selection_bar.dart';
 import 'package:pandive/features/trips/logic/export_trip.dart';
-import 'package:pandive/features/trips/widgets/export_trips_dialog.dart';
 import 'package:pandive/features/trips/screens/trip_detail_screen.dart';
 import 'package:pandive/l10n/app_localizations.dart';
 import 'package:pandive/core/platform.dart';
@@ -40,11 +37,7 @@ class _TripsScreenState extends State<TripsScreen>
   Future<void> _exportSel() async {
     final trips = [for (final tr in _trips) if (selected.contains(tr.id)) tr];
     if (trips.isEmpty) return;
-    final profiles = await showExportTripsDialog(context, trips);
-    if (profiles == null || !mounted) return;
-    final f = await withProgress(context, AppLocalizations.of(context).working,
-        () => buildTripsDdb(widget.db, trips, withProfiles: profiles));
-    if (f != null) await shareOrSaveFile(f);
+    await exportTrips(context, widget.db, trips);
     clearSelection();
   }
 

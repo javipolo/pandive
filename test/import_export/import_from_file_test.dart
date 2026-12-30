@@ -77,6 +77,21 @@ void main() {
     expect(find.textContaining('Medes'), findsWidgets);
   }, variant: onLinux);
 
+  testWidgets('says how many rows it could not read', (tester) async {
+    const header =
+        'n,site,country,date,activity,specialty,type,time,depth,buddy\n';
+    const bad = '"2","Boreas","España","someday","Buceo","","","","",""\n';
+    await open(
+        tester,
+        '$header"1","Medes","España","15. Apr 2026 19:59","Buceo","Barco",'
+        '"Ocio","56 min","21 m","Ana"\n$bad',
+        find.byType(ImportSsiScreen));
+    expect(find.text(t.importUnreadable(1)), findsOne);
+    await tester.pumpWidget(const SizedBox());
+    await open(tester, '$header$bad', find.text(t.importUnreadable(1)));
+    expect(find.byType(ImportSsiScreen), findsNothing);
+  }, variant: onLinux);
+
   testWidgets('says when there is nothing in it', (tester) async {
     await open(tester, '[]', find.text(t.nothingToImport));
     expect(db.listSites(), isEmpty);

@@ -21,7 +21,8 @@ import 'package:pandive/l10n/app_localizations.dart';
 class ImportSsiScreen extends StatefulWidget {
   final DivemateDb db;
   final List<SsiPlanEntry> entries;
-  const ImportSsiScreen({super.key, required this.db, required this.entries});
+  final int unreadable; // rows of the file left out
+  const ImportSsiScreen({super.key, required this.db, required this.entries, this.unreadable = 0});
 
   @override
   State<ImportSsiScreen> createState() => _ImportSsiScreenState();
@@ -89,6 +90,7 @@ class _ImportSsiScreenState extends State<ImportSsiScreen> {
               title: Text(t.importSsiFillExisting),
               subtitle: Text(t.importSsiFillExistingHint),
             ),
+      unreadable: widget.unreadable,
       itemCount: _entries.length,
       itemBuilder: (context, i) {
         final d = _entries[i].dive;

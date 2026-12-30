@@ -4,6 +4,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import 'package:pandive/core/widgets/report_errors.dart';
 import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/core/services/data_revision.dart';
 import 'package:pandive/core/widgets/dialogs/confirm_dialog.dart';
@@ -55,10 +56,12 @@ class _ImportSitesScreenState extends State<ImportSitesScreen> {
       return;
     }
     if (!mounted) return;
-    final n = await withProgress(
-        context, t.working, () async => applySiteImport(widget.db, chosen));
-    bumpDataRevision();
-    nav.pop(n);
+    await reportErrors(context, (t, e) => t.errorSave('$e'), () async {
+      final n = await withProgress(
+          context, t.working, () async => applySiteImport(widget.db, chosen));
+      bumpDataRevision();
+      nav.pop(n);
+    });
   }
 
   @override

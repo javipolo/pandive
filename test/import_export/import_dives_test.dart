@@ -38,13 +38,14 @@ void main() {
     final db = tempLogbook();
     db.importExternalDive(ExternalDive(when: DateTime(2024, 5, 2, 10)));
     final steps = <(int, int)>[];
-    final rows = await openDiveXml(_ssrf)
+    final (:rows, :unreadable) = await openDiveXml(_ssrf)
         .review(db, onProgress: (d, t) => steps.add((d, t)));
     expect([for (final r in rows) r.when.day], [3, 2, 1]); // most recent first
     expect([for (final r in rows) r.duplicate], [false, true, false]);
     expect(rows.last.place, 'Medes');
     expect(rows.last.minutes, 40);
     expect(rows.last.maxDepth, 18.5);
+    expect(unreadable, 1); // no date
     expect(steps, [(4, 4)]);
     expect(db.listDives(), hasLength(1)); // nothing written
   });
@@ -52,7 +53,7 @@ void main() {
   test('only the ticked dives are imported, whole', () async {
     final db = tempLogbook();
     final file = openDiveXml(_ssrf);
-    final rows = await file.review(db);
+    final rows = (await file.review(db)).rows;
     final first = rows.singleWhere((r) => r.when.day == 1);
     expect(await file.importInto(db, only: {first.key}), 1);
     final d = db.listDives().single;
@@ -62,7 +63,7 @@ void main() {
   });
 
   test('UDDF goes through the same review', () async {
-    final row = (await openDiveXml(_uddf).review(tempLogbook())).single;
+    final row = (await openDiveXml(_uddf).review(tempLogbook())).rows.single;
     expect((row.place, row.minutes, row.maxDepth), ('Medes', 40, 18.5));
   });
 

@@ -7,11 +7,10 @@ import 'dart:io';
 import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
 
+import 'package:pandive/core/widgets/dialogs/export_file.dart';
 import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/core/models/models.dart';
 import 'package:pandive/core/platform.dart';
-import 'package:pandive/core/services/share_file.dart';
-import 'package:pandive/core/widgets/dialogs/progress_dialog.dart';
 import 'package:pandive/features/dives/logic/export/dive_file_name.dart';
 import 'package:pandive/features/dives/logic/export/export_dive_pdf.dart';
 import 'package:pandive/features/dives/logic/export/profile_table.dart';
@@ -45,25 +44,16 @@ Future<void> exportDive(BuildContext context, DivemateDb db, Dive dive) async {
   if (format == _Format.pdfData) {
     return exportDivePdf(context, db, dive, withData: true, sampleStep: step);
   }
-  final messenger = ScaffoldMessenger.of(context);
-  final File file;
-  try {
-    file = await withProgress(context, t.exporting, () async {
-      final csv = ProfileTable.of(profile, db.gasPerSample(dive.id),
-              db.diveTanks(dive.id), t)
-          .every(step)
-          .toCsv(t.localeName);
-      final dir = await getTemporaryDirectory();
-      // With a BOM: without it Excel garbles the accents.
-      return File('${dir.path}/${diveFileName(dive, 'csv')}')
-          .writeAsString('﻿$csv', flush: true);
-    });
-  } catch (e) {
-    debugPrint('dive csv: $e');
-    messenger.showSnackBar(SnackBar(content: Text(t.exportCsvFailed)));
-    return;
-  }
-  await shareOrSaveFile(file);
+  await exportFile(context, () async {
+    final csv = ProfileTable.of(
+            profile, db.gasPerSample(dive.id), db.diveTanks(dive.id), t)
+        .every(step)
+        .toCsv(t.localeName);
+    final dir = await getTemporaryDirectory();
+    // With a BOM: without it Excel garbles the accents.
+    return File('${dir.path}/${diveFileName(dive, 'csv')}')
+        .writeAsString('\uFEFF$csv', flush: true);
+  });
 }
 
 /// Asks how often to take a sample: the original interval or a longer one,

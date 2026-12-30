@@ -9,7 +9,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/core/services/doc_notifications.dart';
 import 'package:pandive/features/documents/logic/document_export.dart';
+import 'package:pandive/core/models/document.dart';
 import 'package:pandive/features/documents/screens/crop_screen.dart';
+import 'package:pandive/features/documents/screens/document_edit_screen.dart';
+import 'package:pandive/features/documents/screens/documents_screen.dart';
 import 'package:pandive/l10n/app_localizations_en.dart';
 
 import '../support/pump_screen.dart';
@@ -102,6 +105,71 @@ void main() {
       // The built-in fonts lack most of that title.
       expect(pdf, contains('Roboto'));
       expect(pdf, isNot(contains('Helvetica')));
+    });
+
+    testWidgets('an export that cannot be shared, or has nothing, says so',
+        (tester) async {
+      useAppDir(dir);
+      listen('dev.fluttercommunity.plus/share',
+          (_) => throw PlatformException(code: 'no', message: 'no app'));
+      File('${dir.path}/documents/a.jpg')
+        ..createSync(recursive: true)
+        ..writeAsBytesSync(wide);
+      db.insertDocument(title: 'Nitrox', expires: false, fileName: 'a.jpg');
+      Future<void> export(List<DiveDoc> docs, Finder said) async {
+        await pumpAndGo(tester, (c) => exportDocumentsPdf(c, docs),
+            settle: false);
+        await waitUntil(tester, () => said.evaluate().isNotEmpty);
+      }
+
+      await export(db.listDocuments(), find.textContaining('no app'));
+      await tester.pumpWidget(const SizedBox());
+      await export(const [], find.text(t.nothingToExport));
+    });
+
+    testWidgets('a picked image becomes a document; a failure is told',
+        (tester) async {
+      useAppDir(dir);
+      final picked = File('${dir.path}/photo.jpg')..writeAsBytesSync(wide);
+      Object? answer = PlatformException(code: 'x', message: 'no camera');
+      final asked = listen('plugins.flutter.io/image_picker', (_) {
+        if (answer case final PlatformException e) throw e;
+        return answer;
+      });
+      await pumpScreen(tester, DocumentsScreen(db: db), settle: false);
+      await waitUntil(tester,
+          () => find.byType(CircularProgressIndicator).evaluate().isEmpty);
+      Future<void> pick(String source, bool Function() done) async {
+        await tapOn(tester, find.byType(FloatingActionButton));
+        await tester.tap(find.text(source));
+        await waitUntil(tester, done, settle: false);
+      }
+
+      await pick(t.docSourceCamera,
+          () => find.textContaining('no camera').evaluate().isNotEmpty);
+      answer = null; // dismissed
+      await pick(t.docSourceGallery, () => asked.length == 2);
+      await tester.pumpAndSettle();
+      expect(find.byType(CropScreen), findsNothing);
+      answer = picked.path;
+      await pick(
+          t.docSourceGallery,
+          () =>
+              find.byType(CropScreen).evaluate().isNotEmpty &&
+              find.byType(CircularProgressIndicator).evaluate().isEmpty);
+      await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 300)));
+      await tester.pumpAndSettle(); // the screen slides in
+      await tester.tap(find.byTooltip(t.confirm));
+      await waitUntil(
+          tester, () => find.byType(DocumentEditScreen).evaluate().isNotEmpty);
+      final kept = Directory('${dir.path}/documents').listSync();
+      expect(kept, hasLength(1));
+      // Leaving without saving leaves no image behind.
+      Navigator.of(tester.element(find.byType(DocumentEditScreen))).pop();
+      await waitUntil(tester,
+          () => Directory('${dir.path}/documents').listSync().isEmpty);
+      expect(db.listDocuments(), isEmpty);
     });
 
     test('reminds 30, 7 and 1 days before, and only if it is still ahead',

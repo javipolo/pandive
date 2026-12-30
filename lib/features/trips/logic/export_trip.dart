@@ -5,15 +5,26 @@ library;
 
 import 'dart:io';
 
+import 'package:material_ui/material_ui.dart';
+
+import 'package:pandive/features/trips/widgets/export_trips_dialog.dart';
+import 'package:pandive/core/widgets/dialogs/export_file.dart';
 import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/core/export/ddb_export.dart';
 import 'package:pandive/core/models/models.dart';
 
-/// Generates the .ddb of one or several trips (temp file) to share
-/// or save with shareOrSaveFile. null if there are no trips.
-Future<File?> buildTripsDdb(DivemateDb source, List<Trip> trips,
-    {bool withProfiles = false}) async {
-  if (trips.isEmpty) return null;
+/// Asks whether to include the profiles and shares [trips] as a .ddb.
+Future<void> exportTrips(
+    BuildContext context, DivemateDb db, List<Trip> trips) async {
+  final profiles = await showExportTripsDialog(context, trips);
+  if (profiles == null || !context.mounted) return;
+  await exportFile(
+      context, () => buildTripsDdb(db, trips, withProfiles: profiles));
+}
+
+/// Generates the .ddb of one or several trips (temp file).
+Future<File> buildTripsDdb(DivemateDb source, List<Trip> trips,
+    {bool withProfiles = false}) {
   return buildTempDdb(tripsFileBase(trips), (out) async {
     for (final trip in trips) {
       await copyTrip(

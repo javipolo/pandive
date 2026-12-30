@@ -20,7 +20,7 @@ with `screens/` and, if needed, `widgets/`).
 - `lib/core/text/date_formats.dart` -> dayFormat / dayTimeFormat: the app's date formats
 - `lib/core/services/app_update.dart` -> update check: GitHub latest release vs appVersion (isNewerVersion, availableUpdate, checkForUpdate once per run); repoUrl/releasesUrl
 - `lib/core/services/apk_update_install.dart` -> downloads the release APK to cache/updates and opens the installer (channel pandive/update, UpdateInstaller.kt)
-- `lib/core/services/home_navigation.dart` -> section requests to HomeScreen (requestDivesList) + showImportedDives: how every import ends (refresh, pop to root, dive list)
+- `lib/core/services/home_navigation.dart` -> HomeSection + section requests to HomeScreen (requestDivesList) + showImportedDives: how every import ends (refresh, pop to root, dive list)
 - `lib/core/services/share_file.dart` -> shareOrSaveFile: share (mobile) or "Save as…" (Linux) a generated file + appMessengerKey (snackbars without context)
 - `lib/features/home/logic/opened_file.dart` -> incoming file (open with / share; .ddb, SSI CSV, sites JSON, .ssrf): consume + stream
 - `lib/core/services/data_revision.dart` -> global signal for soft tab refresh (without reopening the DB)
@@ -147,6 +147,7 @@ with `screens/` and, if needed, `widgets/`).
 - `lib/core/widgets/export_profiles_tile.dart` -> "also export the profiles" checkbox of the export dialogs
 - `lib/core/widgets/scroll_helpers.dart` -> scrollToHighlight: scrolls the list to the newly added item
 - `lib/core/widgets/dialogs/progress_dialog.dart` -> modal progress dialog (withProgress) for long export/import
+- `lib/core/widgets/dialogs/export_file.dart` -> exportFile: how every export ends (progress, share or save, failures told)
 - `lib/core/widgets/site_map.dart` -> reusable map (Esri satellite tiles + attribution)
 - `lib/core/services/map_snapshot.dart` -> siteMapPng: still map image around a point (Esri tiles + pin), null offline; used by the dive PDF
 - `lib/core/widgets/dive_detail_fields.dart` -> label/value cell, 2/3-column rows, section separator
@@ -302,6 +303,7 @@ with `screens/` and, if needed, `widgets/`).
 - `lib/features/trips/widgets/trip_ports_section.dart` -> optional departure/arrival port + "same as departure" checkbox (saves on change)
 - `lib/features/trips/logic/assign_trip_action.dart` -> dialog to assign the selection to a trip (pick/create)
 - `lib/features/trips/logic/export_trip.dart` -> exports/shares trips as .ddb (trip+ports+dives+buddies+cylinders+tags, optional profiles; name Year-Name-PanDive)
+- `lib/features/trips/logic/trip_route.dart` -> tripRoute: the trip's sites in the order they were first visited, for the map
 - `lib/features/trips/widgets/export_trips_dialog.dart` -> confirmation: trip list + "also export profiles" checkbox (off)
 
 ### sites

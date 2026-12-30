@@ -4,13 +4,12 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
-import 'package:pandive/core/services/share_file.dart';
+import 'package:pandive/core/widgets/dialogs/export_file.dart';
 import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/core/models/models.dart';
 import 'package:pandive/core/services/data_revision.dart';
 import 'package:pandive/core/settings/settings.dart';
 import 'package:pandive/core/widgets/dialogs/confirm_dialog.dart';
-import 'package:pandive/core/widgets/dialogs/progress_dialog.dart';
 import 'package:pandive/core/widgets/multi_select.dart';
 import 'package:pandive/core/widgets/selection_bar.dart';
 import 'package:pandive/features/dives/screens/filtered_dives_screen.dart';
@@ -53,11 +52,8 @@ class _SitesTabState extends State<SitesTab>
       _sites.where((s) => selected.contains(s.id)).toList();
 
   Future<void> _exportSel() async {
-    final t = AppLocalizations.of(context);
     final picked = _picked;
-    final f =
-        await withProgress(context, t.exporting, () => writeSitesJson(picked));
-    await shareOrSaveFile(f);
+    await exportFile(context, () => writeSitesJson(picked));
     clearSelection();
   }
 

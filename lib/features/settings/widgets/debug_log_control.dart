@@ -5,6 +5,7 @@ import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
 
+import 'package:pandive/core/widgets/report_errors.dart';
 import 'package:pandive/core/platform.dart';
 import 'package:pandive/core/services/dive_computer.dart';
 import 'package:pandive/core/services/share_file.dart';
@@ -15,7 +16,8 @@ class DebugLogControl extends StatelessWidget {
   final Settings settings;
   const DebugLogControl({super.key, required this.settings});
 
-  Future<void> _send(BuildContext context) async {
+  Future<void> _send(BuildContext context) =>
+      reportErrors(context, (t, e) => t.exportFailed('$e'), () async {
     final t = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
     final path = await DiveComputerService().debugLogPath();
@@ -24,7 +26,7 @@ class DebugLogControl extends StatelessWidget {
       return;
     }
     await shareOrSaveFile(File(path));
-  }
+  });
 
   @override
   Widget build(BuildContext context) {

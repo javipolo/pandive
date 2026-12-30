@@ -4,6 +4,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import 'package:pandive/core/widgets/dialogs/confirm_dialog.dart';
 import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/core/models/models.dart';
 import 'package:pandive/core/services/dive_computer.dart';
@@ -42,7 +43,8 @@ class _ComputerPickScreenState extends State<ComputerPickScreen> {
           device: ScannedDevice(
               name: ref.name, id: ref.address, rssi: 0, likely: true));
 
-  void _delete(DiveComputerRef ref) {
+  Future<void> _delete(DiveComputerRef ref) async {
+    if (!await confirmDelete(context, ref.name)) return;
     widget.db.removeComputer(ref.address);
     _reload();
   }

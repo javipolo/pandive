@@ -13,6 +13,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:path_provider/path_provider.dart';
 
+import 'package:pandive/core/widgets/report_errors.dart';
 import 'package:pandive/core/services/share_file.dart';
 import 'package:pandive/core/models/models.dart';
 import 'package:pandive/features/dives/logic/export/image_clipboard.dart';
@@ -37,27 +38,27 @@ Future<void> shareProfileImage(
   required String title,
   required DiveFacts facts,
   List<GasChange> gasChanges = const [],
-}) async {
-  final t = AppLocalizations.of(context);
-  final messenger = ScaffoldMessenger.of(context);
-  final png = await _renderProfilePng(context,
-      profile: profile, title: title, facts: facts, gasChanges: gasChanges);
-  if (png == null) return;
-  if (canCopyImages) {
-    final ok = await copyPngToClipboard(png);
-    messenger.showSnackBar(SnackBar(
-        content: Text(ok ? t.chartCopied : t.chartCopyFailed)));
-    return;
-  }
-  final dir = await getTemporaryDirectory();
-  final safe = title.replaceAll(RegExp(r'[^\w-]+'), '_');
-  final file = File('${dir.path}/pandive_$safe.png');
-  await file.writeAsBytes(png);
-  await shareOrSaveFile(file, text: title);
-}
+}) =>
+    reportErrors(context, (t, e) => t.exportFailed('$e'), () async {
+      final t = AppLocalizations.of(context);
+      final messenger = ScaffoldMessenger.of(context);
+      final png = await _renderProfilePng(context,
+          profile: profile, title: title, facts: facts, gasChanges: gasChanges);
+      if (canCopyImages) {
+        final ok = await copyPngToClipboard(png);
+        messenger.showSnackBar(SnackBar(
+            content: Text(ok ? t.chartCopied : t.chartCopyFailed)));
+        return;
+      }
+      final dir = await getTemporaryDirectory();
+      final safe = title.replaceAll(RegExp(r'[^\w-]+'), '_');
+      final file = File('${dir.path}/pandive_$safe.png');
+      await file.writeAsBytes(png);
+      await shareOrSaveFile(file, text: title);
+    });
 
 // Paints the card (title + chart) off-screen and captures it as PNG.
-Future<Uint8List?> _renderProfilePng(
+Future<Uint8List> _renderProfilePng(
   BuildContext context, {
   required DiveProfile profile,
   required String title,
@@ -97,11 +98,11 @@ Future<Uint8List?> _renderProfilePng(
       await WidgetsBinding.instance.endOfFrame;
       await Future<void>.delayed(const Duration(milliseconds: 40));
     }
-    final ro = key.currentContext?.findRenderObject();
-    if (ro is! RenderRepaintBoundary) return null;
-    final image = await ro.toImage(pixelRatio: 2);
+    final card =
+        key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+    final image = await card.toImage(pixelRatio: 2);
     final data = await image.toByteData(format: ui.ImageByteFormat.png);
-    return data?.buffer.asUint8List();
+    return data!.buffer.asUint8List();
   } finally {
     entry.remove();
   }

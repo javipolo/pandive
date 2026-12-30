@@ -14,11 +14,15 @@ import 'package:pandive/l10n/app_localizations.dart';
 
 class ImportDivesScreen extends StatefulWidget {
   final List<DiveImportRow> rows;
+  final int unreadable; // dives of the file left out
 
   /// Imports the ticked ones (their keys) and leaves the screen.
   final Future<void> Function(BuildContext context, Set<int> keys) onImport;
   const ImportDivesScreen(
-      {super.key, required this.rows, required this.onImport});
+      {super.key,
+      required this.rows,
+      this.unreadable = 0,
+      required this.onImport});
 
   @override
   State<ImportDivesScreen> createState() => _ImportDivesScreenState();
@@ -53,6 +57,7 @@ class _ImportDivesScreenState extends State<ImportDivesScreen> {
       title: t.importDivesAction,
       header:
           t.importDivesHeader(_new.length, widget.rows.length - _new.length),
+      unreadable: widget.unreadable,
       itemCount: widget.rows.length,
       itemBuilder: (context, i) {
         final r = widget.rows[i];

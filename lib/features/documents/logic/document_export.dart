@@ -10,21 +10,15 @@ import 'package:path_provider/path_provider.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
+import 'package:pandive/core/widgets/dialogs/export_file.dart';
 import 'package:pandive/core/pdf_theme.dart';
-import 'package:pandive/core/services/share_file.dart';
-import 'package:pandive/core/widgets/dialogs/progress_dialog.dart';
-import 'package:pandive/l10n/app_localizations.dart';
 import 'package:pandive/core/models/models.dart';
 import 'package:pandive/core/storage/documents_storage.dart';
 
 /// Generates the PDF of [docs] with an "Exporting…" notice and shares it (or
 /// saves it, on Linux).
-Future<void> exportDocumentsPdf(BuildContext context, List<DiveDoc> docs) async {
-  if (docs.isEmpty) return;
-  final out = await withProgress(
-      context, AppLocalizations.of(context).exporting, () => _buildPdf(docs));
-  if (out != null) await shareOrSaveFile(out);
-}
+Future<void> exportDocumentsPdf(BuildContext context, List<DiveDoc> docs) =>
+    exportFile(context, () => _buildPdf(docs));
 
 // null if no document has an image.
 Future<File?> _buildPdf(List<DiveDoc> docs) async {

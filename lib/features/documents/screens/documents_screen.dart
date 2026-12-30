@@ -4,6 +4,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import 'package:pandive/core/widgets/report_errors.dart';
 import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/core/models/models.dart';
 import 'package:pandive/core/services/doc_notifications.dart';
@@ -41,18 +42,19 @@ class _DocumentsScreenState extends State<DocumentsScreen>
 
   void _reload() => setState(() => _docs = widget.db.listDocuments());
 
-  Future<void> _add() async {
-    final fileName = await importDocumentImage(context);
-    if (fileName == null || !mounted) return;
-    final ok = await Navigator.of(context).push<bool>(MaterialPageRoute(
-        builder: (_) =>
-            DocumentEditScreen(db: widget.db, fileName: fileName)));
-    if (ok == true) {
-      _reload();
-    } else {
-      await deleteDocFile(fileName); // create cancelled: don't leave an orphan
-    }
-  }
+  Future<void> _add() =>
+      reportErrors(context, (t, e) => t.errorLoad('$e'), () async {
+        final fileName = await importDocumentImage(context);
+        if (fileName == null || !mounted) return;
+        final ok = await Navigator.of(context).push<bool>(MaterialPageRoute(
+            builder: (_) =>
+                DocumentEditScreen(db: widget.db, fileName: fileName)));
+        if (ok == true) {
+          _reload();
+        } else {
+          await deleteDocFile(fileName); // cancelled: don't leave an orphan
+        }
+      });
 
   Future<void> _open(DiveDoc d) async {
     final ok = await Navigator.of(context).push<bool>(MaterialPageRoute(

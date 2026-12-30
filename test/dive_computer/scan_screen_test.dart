@@ -126,6 +126,8 @@ void main() {
     await pumpScreen(tester, ComputerPickScreen(db: db, settings: settings));
     await tapOn(tester, find.byIcon(Icons.more_vert));
     await tapText(tester, t.delete);
+    expect(db.listComputers(), hasLength(1)); // it asks first
+    await tapOn(tester, find.widgetWithText(FilledButton, t.delete));
     expect(find.text(t.noComputers), findsOne);
     expect(db.listComputers(), isEmpty);
   }, variant: onLinux);

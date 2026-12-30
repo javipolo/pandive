@@ -91,7 +91,8 @@ class XmlDiveFile {
 
   /// What the file has, to review before importing, most recent first.
   /// Without the profiles: with them a big file wouldn't fit in memory.
-  Future<List<DiveImportRow>> review(DivemateDb db,
+  /// [unreadable]: how many have no usable date, so can't be imported.
+  Future<({List<DiveImportRow> rows, int unreadable})> review(DivemateDb db,
       {void Function(int done, int total)? onProgress}) async {
     final rows = <DiveImportRow>[];
     await _inBatches(List.generate(_ranges.length, (i) => i), onProgress,
@@ -109,7 +110,10 @@ class XmlDiveFile {
             duplicate: db.hasDiveAt(r.when)));
       }
     });
-    return rows..sort((a, b) => b.when.compareTo(a.when));
+    return (
+      rows: rows..sort((a, b) => b.when.compareTo(a.when)),
+      unreadable: _ranges.length - rows.length,
+    );
   }
 
   /// Imports its dives into [db] (only those with a key in [only], if given),
