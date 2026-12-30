@@ -10,20 +10,20 @@ void main() {
         const Buddy(id: 4, name: 'Cal', diveCount: 0), // no dives
       ];
 
-  test('name: alfabético (fold)', () {
+  test('name: alphabetical (fold)', () {
     final l = sample();
     sortBuddiesBy(l, BuddySort.name);
     expect(l.map((b) => b.name), ['Ana', 'bru', 'Cal', 'Zoe']);
   });
 
-  test('dives: desc por buceos, luego nombre (fold)', () {
+  test('dives: most dives first, then name (fold)', () {
     final l = sample();
     sortBuddiesBy(l, BuddySort.dives);
     // Zoe(10), tie at 2 -> Ana, bru, then Cal(0)
     expect(l.map((b) => b.name), ['Zoe', 'Ana', 'bru', 'Cal']);
   });
 
-  test('recent: más reciente primero, sin buceos al final', () {
+  test('recent: latest first, without dives last', () {
     final l = sample();
     sortBuddiesBy(l, BuddySort.recent);
     expect(l.map((b) => b.name), ['Zoe', 'bru', 'Ana', 'Cal']);

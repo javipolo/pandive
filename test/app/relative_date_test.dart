@@ -12,14 +12,14 @@ void main() {
   String f(DateTime d, [DateTime? n]) =>
       relativeDateTime(d, t, 'es', now: n ?? now);
 
-  test('hoy, ayer y otros días', () {
+  test('today, yesterday and other days', () {
     expect(f(DateTime(2026, 11, 24, 17, 12)), 'Hoy 17:12');
     expect(f(DateTime(2026, 11, 24, 0, 5)), 'Hoy 00:05');
     expect(f(DateTime(2026, 11, 23, 21, 23)), 'Ayer 21:23');
     expect(f(DateTime(2026, 11, 22, 23, 59)), startsWith('22 nov'));
   });
 
-  test('ayer a través de cambio de mes y de año', () {
+  test('yesterday across a change of month and of year', () {
     expect(f(DateTime(2026, 12, 31, 22, 0), DateTime(2027, 1, 1, 9)),
         'Ayer 22:00');
     expect(f(DateTime(2026, 2, 28, 10, 0), DateTime(2026, 3, 1, 9)),

@@ -6,7 +6,7 @@ import '../support/new_dive.dart';
 import '../support/temp_logbook.dart';
 
 void main() {
-  test('importHashtagsFromComments crea y asigna tags', () {
+  test('importHashtagsFromComments creates and assigns tags', () {
     final w = tempLogbook();
     final id = newDive(w, DateTime(2030, 1, 1, 10, 0),
       comments: 'Buceo guapo #sidemount en #cueva',
@@ -19,7 +19,7 @@ void main() {
     expect(w.importHashtagsFromComments(), 0);
   });
 
-  test('tipos de buceo: tags heredados por sus buceos (dinámicos)', () {
+  test('dive types: their dives inherit the tags, following later changes', () {
     final w = tempLogbook();
     final tagId = w.findOrCreateTag('cave');
     final own = Tag(id: w.findOrCreateTag('fun'), name: 'fun');
@@ -52,7 +52,7 @@ void main() {
     expect(w.listDiveTypes(), isEmpty);
   });
 
-  test('tipos de buceo: CRUD + plantilla de botellas', () {
+  test('dive types: create, edit, delete, and the cylinder template', () {
     final w = tempLogbook();
     final id = w.addDiveType('Sidemount', const [
       Cylinder(name: 'Izquierda', size: 11.1, material: TankMaterial.aluminium),
@@ -80,7 +80,7 @@ void main() {
     expect(w.diveTypeTanks(id), isEmpty);
   });
 
-  test('updateTankPreset modifica un tipo de botella', () {
+  test('updateTankPreset changes a cylinder type', () {
     final w = tempLogbook();
     final id = w.addTankPreset('S80', 11.1, TankMaterial.aluminium);
     w.updateTankPreset(id, '15L', 15, TankMaterial.steel);
@@ -90,7 +90,7 @@ void main() {
     expect(p.material, TankMaterial.steel);
   });
 
-  test('renombrar sitio se propaga a las inmersiones existentes', () {
+  test('renaming a site reaches its existing dives', () {
     final w = tempLogbook();
     final sid = w.createSite(SiteDraft(name: 'Cala Vella', country: 'España'));
     final did = newDive(w, DateTime(2030, 7, 1, 10, 0),
@@ -103,7 +103,7 @@ void main() {
     expect(d.place, 'Cala Nova');
   });
 
-  test('renombrar buddy se propaga al texto Buddy de las inmersiones', () {
+  test('renaming a buddy reaches the Buddy text of the dives', () {
     final w = tempLogbook();
     final bid = w.findOrCreateBuddy('Marina');
     final did = newDive(w, DateTime(2030, 8, 1, 10, 0),
@@ -114,7 +114,7 @@ void main() {
     expect(d.buddy, 'Marina López');
   });
 
-  test('buddies se ordenan ignorando acentos (Àliga/Álvaro antes que Baliza)', () {
+  test('buddies are sorted ignoring accents (Àliga, Álvaro before Baliza)', () {
     final w = tempLogbook();
     w.findOrCreateBuddy('Baliza');
     w.findOrCreateBuddy('Álvaro');

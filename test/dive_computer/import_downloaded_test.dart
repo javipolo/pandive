@@ -7,7 +7,7 @@ import 'package:sqlite3/sqlite3.dart' show sqlite3;
 import '../support/temp_logbook.dart';
 
 void main() {
-  test('importDownloaded guarda perfil y deduplica', () {
+  test('importDownloaded stores the profile and skips duplicates', () {
     final w = tempLogbook();
     final dl = DownloadedDive(
       fingerprint: 'deadbeef',
@@ -103,7 +103,7 @@ void main() {
     expect(db.computeStats().decoDives, 1);
   });
 
-  test('pendientes: add → list → remove (ciclo "una vez más")', () {
+  test('pending: add → list → remove ("once more" cycle)', () {
     final w = tempLogbook();
     const dev = 'AA:BB';
     const dl = DownloadedDive(
@@ -123,7 +123,7 @@ void main() {
     expect(w.listPending(dev), isEmpty);
   });
 
-  test('importDownloaded calcula y persiste DepthAvg si el aparato no la da', () {
+  test('importDownloaded computes and stores DepthAvg if the device does not give it', () {
     final w = tempLogbook();
     w.importDownloaded(const DownloadedDive(
       fingerprint: 'z',
@@ -135,7 +135,7 @@ void main() {
     expect(d.avgDepth, closeTo(8, 0.01)); // average of 6 and 10
   });
 
-  test('importDownloaded persiste temp mín (Watertemp) y media (PandiveAvgTemp)', () {
+  test('importDownloaded stores the lowest (Watertemp) and mean (PandiveAvgTemp) temperature', () {
     final w = tempLogbook();
     w.importDownloaded(const DownloadedDive(
       fingerprint: 'tt',
@@ -151,7 +151,7 @@ void main() {
     expect(w.diveAvgTemp(d.id), closeTo(20, 0.01)); // media (22+18+20)/3
   });
 
-  test('ordenadores de buceo: add / list / saved / remove', () {
+  test('dive computers: add / list / saved / remove', () {
     final w = tempLogbook();
     expect(w.listComputers(), isEmpty);
     w.addComputer('AA:BB', 'Peregrine',

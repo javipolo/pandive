@@ -26,7 +26,7 @@ void main() {
     tmp.deleteSync(recursive: true);
   });
 
-  testWidgets('desmarcar una e importar el resto', (tester) async {
+  testWidgets('unticking one and importing the rest', (tester) async {
     final entries = [
       for (final (i, site) in ['Uno', 'Dos', 'Tres'].indexed)
         SsiPlanEntry(
@@ -62,7 +62,7 @@ void main() {
     expect(db.listDives().map((d) => d.place).toSet(), {'Uno', 'Tres'});
   });
 
-  testWidgets('completar existentes: la amarilla completa en vez de duplicar',
+  testWidgets('completing existing dives: the amber one is filled in, not duplicated',
       (tester) async {
     final id = newDive(db, DateTime(2026, 4, 10, 10));
     final entries = [

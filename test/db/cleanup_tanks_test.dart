@@ -33,13 +33,13 @@ void main() {
     return id;
   }
 
-  test('borra la botella vacía junto a una con datos', () {
+  test('deletes the empty cylinder next to one with data', () {
     final id = dive(1, [real, blank, const Cylinder()]);
     expect(db.purgeBlankTanks(), 2);
     expect(db.diveTanks(id).map((c) => c.size), [15]);
   });
 
-  test('conserva botellas con solo mezcla y buceos sin otra botella', () {
+  test('keeps cylinders with only a mix, and dives with no other cylinder', () {
     final mixOnly = dive(1, [real, const Cylinder(o2: 50)]);
     final onlyBlank = dive(2, [blank]);
     final onlyMix = dive(3, [const Cylinder(o2: 32)]);
@@ -51,7 +51,7 @@ void main() {
     expect(db.diveTanks(trimix).length, 2);
   });
 
-  test('no desplaza los índices de gas por muestra', () {
+  test('does not shift the per-sample gas indexes', () {
     final id = dive(1, [blank, real, blank]);
     db.close();
     final raw = sqlite3.open(path);

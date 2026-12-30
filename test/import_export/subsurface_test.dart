@@ -7,7 +7,7 @@ import 'package:pandive/core/models/models.dart';
 import '../support/temp_logbook.dart';
 
 void main() {
-  test('importSubsurfaceXml importa UDDF', () async {
+  test('importSubsurfaceXml imports UDDF', () async {
     final w = tempLogbook();
     const xml = '''<?xml version="1.0" encoding="utf-8"?>
 <uddf xmlns="http://www.streit.cc/uddf/3.2/" version="3.2.0">
@@ -71,7 +71,7 @@ void main() {
     expect(await importSubsurfaceXml(w, xml), 0);
   });
 
-  test('importSubsurfaceXml importa sitio, botella, perfil, buddies y tags', () async {
+  test('importSubsurfaceXml imports site, cylinder, profile, buddies and tags', () async {
     final w = tempLogbook();
     const xml = '''
 <divelog program='test' version='3'>
@@ -109,7 +109,7 @@ void main() {
     expect(await importSubsurfaceXml(w, xml), 0);
   });
 
-  test('importSubsurfaceXml lee el formato actual de Subsurface', () async {
+  test('importSubsurfaceXml reads the current Subsurface format', () async {
     final w = tempLogbook();
     // Current Subsurface: site name as a <name> child, country as geo
     // cat 2, uuid padded with a space, depth/temperature at dive level and
@@ -152,7 +152,7 @@ void main() {
     expect(old.maxDepth, 12.0);
   });
 
-  test('buildSubsurfaceXml genera XML con sitio, botella y perfil', () async {
+  test('buildSubsurfaceXml writes XML with site, cylinder and profile', () async {
     final w = tempLogbook();
     final sid = w.createSite(SiteDraft(name: 'Cala', country: 'España'));
     w.importDownloaded(const DownloadedDive(

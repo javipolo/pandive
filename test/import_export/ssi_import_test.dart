@@ -19,8 +19,8 @@ String _row(int n, String site, String date, String min, String depth,
     '"Inmersión de ocio","$min","$depth","$buddy"\n';
 
 void main() {
-  group('parseo', () {
-    test('fila real de MySSI (hora, compañero, tabs en la profundidad)', () {
+  group('parsing', () {
+    test('real MySSI row (time, buddy, tabs in the depth)', () {
       final p = parseSsiCsv('$_header"1","El Fitó / Tres Pics","España",'
           '"15. Apr 2026 19:59","Buceo","Inmersión desde embarcación",'
           '"Inmersión de ocio","56 min","21 m \t\t\t\t(69 ft)","Ana Pérez"');
@@ -37,7 +37,7 @@ void main() {
       expect(d.buddies, ['Ana Pérez']);
     });
 
-    test('el fichero de reference/ (si existe) se lee entero', () {
+    test('the file in reference/ (if there) is read whole', () {
       final f = File('reference/ssi-divelog.csv');
       if (!f.existsSync()) return;
       final p = parseSsiCsv(f.readAsStringSync());
@@ -45,7 +45,7 @@ void main() {
       expect(p.dives, isNotEmpty);
     });
 
-    test('celda de compañeros: nombres pegados + centro + ordenador', () {
+    test('buddies cell: names run together + dive centre + computer', () {
       const tabs8 = '\t\t\t\t\t\t\t\t';
       final a = parseSsiPeople('Ana  PérezLuis Gil Ruiz$tabs8       '
           'MAR AZUL DIVE');
@@ -81,7 +81,7 @@ void main() {
       ]);
     });
 
-    test('fechas en varios formatos e idiomas', () {
+    test('dates in several formats and languages', () {
       DateTime? f(String s) => parseSsiDate(s)?.date;
       expect(f('15. Apr 2026'), DateTime(2026, 4, 15, 12));
       expect(f('3 dic. 2025'), DateTime(2025, 12, 3, 12));
@@ -96,7 +96,7 @@ void main() {
       expect(parseSsiDate('Fecha / Tiempo'), isNull);
     });
 
-    test('duración y profundidad', () {
+    test('duration and depth', () {
       expect(parseSsiMinutes('56 min'), 56);
       expect(parseSsiMinutes('1 h 5 min'), 65);
       expect(parseSsiDepth('21 m \t\t(69 ft)'), 21);
@@ -105,7 +105,7 @@ void main() {
       expect(parseSsiDepth('100 ft')!, closeTo(30.48, 0.01));
     });
 
-    test('separador ; y comillas escapadas', () {
+    test('separator ; and escaped quotes', () {
       final rows = parseCsv('"a";"b ""c""";d\r\n1;2;3\r\n');
       expect(rows, [
         ['a', 'b "c"', 'd'],
@@ -114,7 +114,7 @@ void main() {
     });
   });
 
-  group('importar', () {
+  group('importing', () {
     late Directory tmp;
     late DivemateDb db;
     setUp(() {
@@ -127,7 +127,7 @@ void main() {
       tmp.deleteSync(recursive: true);
     });
 
-    test('dos del mismo día, sitio/compañeros/etiqueta; reimportar = 0', () async {
+    test('two on one day, with site, buddies and tag; importing again adds 0', () async {
       final csv = _header +
           _row(2, 'Tres Pics', '15. Apr 2026', '50 min', '18 m (59 ft)') +
           _row(1, 'El Fitó', '15. Apr 2026', '56 min', '21 m (69 ft)',
@@ -148,7 +148,7 @@ void main() {
       expect(db.listDives(), hasLength(2));
     });
 
-    test('no duplica un buceo descargado del ordenador (con hora real)', () async {
+    test('does not duplicate a dive downloaded from the computer (with its real time)', () async {
       newDive(db, DateTime(2026, 4, 15, 10, 12));
       final id = db.listDives().single.id;
       db.updateDive(id, {'Depth': 21.3, 'Divetime': 57.0});
@@ -161,7 +161,7 @@ void main() {
       expect(r2.added, 1);
     });
 
-    test('con hora: igual perfil pero a horas lejanas no es duplicado', () async {
+    test('with a time: the same profile many hours apart is not a duplicate', () async {
       newDive(db, DateTime(2026, 4, 15, 10, 12));
       db.updateDive(db.listDives().single.id, {'Depth': 21.0, 'Divetime': 56.0});
       String row(String t) =>
@@ -172,7 +172,7 @@ void main() {
       expect(db.listDives().first.date, DateTime(2026, 4, 15, 19, 59));
     });
 
-    test('desfase de ~1 h y diferencias entre ordenadores; elige la más parecida', () async {
+    test('about 1 h off and computers that differ: picks the closest', () async {
       // Two of your dives that day; the CSV has the 10:31 one with a 1 h
       // offset (11:32) and readings from another computer.
       newDive(db, DateTime(2025, 11, 20, 9, 5));
@@ -189,7 +189,7 @@ void main() {
       expect(r2.added, 1);
     });
 
-    test('plan: marca existentes sin escribir; importa solo lo elegido', () async {
+    test('plan: marks existing ones without writing; imports only the chosen ones', () async {
       newDive(db, DateTime(2026, 4, 15, 10, 12));
       db.updateDive(db.listDives().single.id, {'Depth': 21.0, 'Divetime': 56.0});
       final csv = _header +
@@ -208,7 +208,7 @@ void main() {
       expect(db.listDives().map((d) => d.place), isNot(contains('B')));
     });
 
-    test('completar: rellena lo vacío, suma compañeros/tags y mantiene el resto',
+    test('completing: fills what is empty, adds buddies and tags, keeps the rest',
         () async {
       final id = newDive(db, DateTime(2026, 4, 15, 10, 12));
       db.updateDive(id, {'Depth': 22.4, 'Divetime': 55.0, 'Buddy': 'Luis',

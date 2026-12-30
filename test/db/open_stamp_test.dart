@@ -20,7 +20,7 @@ void main() {
   });
   tearDown(() => tmp.deleteSync(recursive: true));
 
-  test('reabrir no cambia el sello (SAC no calculable, perfiles)', () async {
+  test('reopening does not change the stamp (SAC not computable, profiles)', () async {
     var db = DivemateDb.open(path);
     // No duration: there are pressures but the SAC can't be computed.
     newDive(db, DateTime(2024, 1, 1, 10));

@@ -6,14 +6,14 @@ import 'package:pandive/core/services/drive/backup_util.dart';
 import 'package:pandive/features/stats/widgets/stats_buckets.dart';
 
 void main() {
-  test('gasLabel identifica mezclas', () {
+  test('gasLabel recognises the mixes', () {
     expect(const Cylinder(o2: 21).gasLabel('Air'), 'Air');
     expect(const Cylinder(o2: 32).gasLabel('Air'), 'Nitrox EAN32');
     expect(const Cylinder(o2: 18, he: 45).gasLabel('Air'), 'Trimix 18/45');
     expect(const Cylinder().gasLabel('Air'), 'Air');
   });
 
-  test('backupFileName da nombre con timestamp', () {
+  test('backupFileName gives a name with a timestamp', () {
     expect(backupFileName(DateTime(2026, 3, 4, 9, 5, 7)),
         'PanDive-20260304-090507.ddb.gz');
     expect(isTimestampedBackup('PanDive-20260304-090507.ddb.gz'), isTrue);
@@ -36,13 +36,13 @@ void main() {
     expect(isPrunableBackup('sync-logbook.ddb.gz'), isFalse);
   });
 
-  test('maybeGunzip: gzip se descomprime, .ddb antiguo tal cual', () {
+  test('maybeGunzip: gzip is unpacked, an old .ddb is left as is', () {
     final raw = 'SQLite format 3\x00 datos'.codeUnits;
     expect(maybeGunzip(gzip.encode(raw)), raw);
     expect(maybeGunzip(raw), raw);
   });
 
-  test('idsToPrune conserva las 10 más nuevas', () {
+  test('idsToPrune keeps the 10 newest', () {
     final items = [
       for (var i = 0; i < 13; i++) ('id$i', DateTime(2026, 1, 1 + i)),
     ];
@@ -51,7 +51,7 @@ void main() {
     expect(prune.toSet(), {'id0', 'id1', 'id2'});
   });
 
-  test('bucketByPeriod agrupa por año/mes/semana', () {
+  test('bucketByPeriod groups by year, month or week', () {
     final dates = [
       DateTime(2024, 1, 10),
       DateTime(2024, 1, 20),

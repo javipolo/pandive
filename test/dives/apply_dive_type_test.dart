@@ -8,24 +8,24 @@ void main() {
   const typeA = Cylinder(size: 7, name: 'L');
   const typeB = Cylinder(size: 7, name: 'R');
 
-  test('tipo con botellas: descarta vacías, conserva con presiones, añade tipo', () {
+  test('type with cylinders: drops empty ones, keeps those with pressures, adds its own', () {
     final r = applyDiveTypeTanks([empty, used], [typeA, typeB]);
     expect(r.map((c) => c.name ?? c.size.toString()),
         ['15.0', 'L', 'R']); // empty out, used first, then type
     expect(r.length, 3);
   });
 
-  test('solo botella vacía + tipo: queda solo el tipo', () {
+  test("only an empty cylinder + type: only the type's remains", () {
     final r = applyDiveTypeTanks([empty], [typeA]);
     expect(r, [typeA]);
   });
 
-  test('tipo sin botellas: no toca nada', () {
+  test('type without cylinders: changes nothing', () {
     final r = applyDiveTypeTanks([empty, used], const []);
     expect(r, [empty, used]);
   });
 
-  test('botellas ya rellenas del tipo: no se duplican', () {
+  test("the type's cylinders already filled in: not duplicated", () {
     const filled = Cylinder(
         size: 11.1,
         pressureStart: 200,
@@ -36,14 +36,14 @@ void main() {
     expect(r, [filled, filled]);
   });
 
-  test('solo cubre las que faltan (1 rellena + tipo de 2 → 2)', () {
+  test('covers only the missing ones (1 filled + type with 2 → 2)', () {
     const filled = Cylinder(size: 11.1, pressureStart: 200);
     const side = Cylinder(size: 11.1, material: TankMaterial.aluminium);
     final r = applyDiveTypeTanks([filled], [side, side]);
     expect(r, [filled, side]);
   });
 
-  test('distinto material o tamaño: se añade', () {
+  test('another material or size: added', () {
     const steel =
         Cylinder(size: 11.1, pressureStart: 200, material: TankMaterial.steel);
     const alu = Cylinder(size: 11.1, material: TankMaterial.aluminium);
@@ -51,7 +51,7 @@ void main() {
     expect(applyDiveTypeTanks([used], [typeA]), [used, typeA]);
   });
 
-  test('tankHasPressure: solo con entrada o salida > 0', () {
+  test('tankHasPressure: only with a start or end above 0', () {
     expect(tankHasPressure(empty), isFalse);
     expect(tankHasPressure(used), isTrue);
     expect(tankHasPressure(const Cylinder(pressureStart: 200)), isTrue);

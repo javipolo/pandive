@@ -24,23 +24,23 @@ SyncAction d({
 
 void main() {
   group('decideSync', () {
-    test('nada cambió', () => expect(d(), SyncAction.none));
-    test('solo yo', () => expect(d(localStamp: 's2'), SyncAction.upload));
-    test('solo el otro', () => expect(d(remoteMd5: 'm2'), SyncAction.download));
-    test('los dos -> divergencia',
+    test('nothing changed', () => expect(d(), SyncAction.none));
+    test('only this device', () => expect(d(localStamp: 's2'), SyncAction.upload));
+    test('only the other one', () => expect(d(remoteMd5: 'm2'), SyncAction.download));
+    test('both -> divergence',
         () => expect(d(localStamp: 's2', remoteMd5: 'm2'), SyncAction.diverged));
-    test('sin fichero en Drive -> subir',
+    test('no file on Drive -> upload',
         () => expect(d(remoteExists: false, remoteMd5: null), SyncAction.upload));
-    test('dispositivo nuevo vacío -> adopta Drive',
+    test('new empty device -> takes what Drive has',
         () => expect(d(baseMd5: null, baseStamp: null, localEmpty: true),
             SyncAction.download));
-    test('dispositivo nuevo con datos -> preguntar',
+    test('new device with data -> ask',
         () => expect(d(baseMd5: null, baseStamp: null), SyncAction.diverged));
-    test('restaurar un backup viejo cuenta como cambio local',
+    test('restoring an old backup counts as a local change',
         () => expect(d(localStamp: 's0'), SyncAction.upload));
   });
 
-  test('snapshotTo: copia consistente con el mismo sello, sin escribir',
+  test('snapshotTo: consistent copy with the same stamp, writing nothing',
       () {
     final tmp = Directory.systemTemp.createTempSync('pandive_snap');
     addTearDown(() => tmp.deleteSync(recursive: true));

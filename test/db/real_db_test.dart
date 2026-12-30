@@ -21,16 +21,16 @@ void main() {
   setUpAll(() => db = DivemateDb.open('DiveMate.ddb', readOnly: true));
   tearDownAll(() => db.close());
 
-  test('abre y reconoce la DB', () {
+  test('opens and recognises the database', () {
     expect(db.looksValid, isTrue);
     expect(db.ownerId, isNotNull);
   });
 
-  test('owner tiene 730 inmersiones (ref dmcli)', () {
+  test('the owner has 730 dives (as dmcli says)', () {
     expect(db.countDives(), 730);
   });
 
-  test('stats coinciden con dmcli', () {
+  test('the statistics match dmcli', () {
     final s = db.computeStats();
     expect(s.totalDives, 730);
     expect(s.totalHours, closeTo(788.7, 0.5));
@@ -47,7 +47,7 @@ void main() {
     expect(s.maxCeiling, greaterThan(0));
   });
 
-  test('lista sitios con conteo de inmersiones', () {
+  test('lists the sites with their number of dives', () {
     final sites = db.listSites();
     expect(sites, isNotEmpty);
     // Sorted by dive count desc.
@@ -57,7 +57,7 @@ void main() {
     }
   });
 
-  test('updateDive escribe campos y marca Updated (sobre copia temporal)', () {
+  test('updateDive writes the fields and sets Updated (on a temporary copy)', () {
     final tmp = File(
         '${Directory.systemTemp.path}/pandive_test_${DateTime.now().microsecondsSinceEpoch}.ddb');
     dbFile.copySync(tmp.path);
@@ -80,7 +80,7 @@ void main() {
     }
   });
 
-  test('createDive añade inmersión con Number siguiente (copia temporal)', () {
+  test('createDive adds a dive with the next Number (temporary copy)', () {
     final tmp = File(
         '${Directory.systemTemp.path}/pandive_new_${DateTime.now().microsecondsSinceEpoch}.ddb');
     dbFile.copySync(tmp.path);
@@ -121,7 +121,7 @@ void main() {
     }
   });
 
-  test('lee las coordenadas DMS de DiveMate', () {
+  test("reads DiveMate's DMS coordinates", () {
     final located =
         db.listSites().where((s) => s.lat != null && s.lon != null).length;
     // 260 sites; 191 carry DiveMate's "no coordinates" marker (189°60'N).
@@ -129,7 +129,7 @@ void main() {
     expect(db.coordStyle, CoordStyle.dms);
   });
 
-  test('decode de deco (Profile4): techo/NDL/TTS en el buceo 460 (nº 399)', () {
+  test('deco decoding (Profile4): ceiling, NDL and TTS of dive 460 (no. 399)', () {
     final p = db.diveProfile(460);
     if (p == null) return; // DB without that dive
     expect(p.hasDeco, isTrue);
@@ -147,14 +147,14 @@ void main() {
     }
   });
 
-  test('buceo sin deco: ceiling todo 0, NDL poblado', () {
+  test('dive without deco: ceiling all 0, NDL filled', () {
     final p = db.diveProfile(684);
     if (p == null) return;
     // 684 had a short stop at 3 m; we check general consistency.
     expect(p.ndl.any((v) => v != null), isTrue);
   });
 
-  test('perfil de la dive 730 coincide con dmcli (25.7 m, 65.9 min, ~18°C)', () {
+  test('the profile of dive 730 matches dmcli (25.7 m, 65.9 min, ~18°C)', () {
     final dive = db.listDives().firstWhere((d) => d.number == 730);
     expect(dive.maxDepth, closeTo(25.7, 0.1));
 

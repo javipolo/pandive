@@ -7,7 +7,7 @@ import 'package:pandive/core/services/drive/backup_util.dart';
 
 void main() {
 
-  test('cualquier escritura actualiza el sello (UTC)', () async {
+  test('any write updates the stamp (UTC)', () async {
     final tmp = Directory.systemTemp.createTempSync('pandive_lw');
     addTearDown(() => tmp.deleteSync(recursive: true));
     final path = '${tmp.path}/a.ddb';

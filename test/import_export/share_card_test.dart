@@ -36,7 +36,7 @@ Future<void> _loadFonts() async {
 
 void main() {
   for (final deco in [false, true]) {
-    testWidgets('pie de la imagen ${deco ? 'con' : 'sin'} deco', (tester) async {
+    testWidgets('footer of the image ${deco ? 'with' : 'without'} deco', (tester) async {
       final out = Platform.environment['PANDIVE_CARD_PNG'];
       if (out != null) await _loadFonts(); // only for the review capture
       final profile = _profile(deco: deco);

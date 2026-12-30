@@ -45,7 +45,7 @@ void main() {
     return m.isEmpty ? 0 : m.first.diveCount;
   }
 
-  test('backfill enlaza un buddy solo-texto y es idempotente', () {
+  test('backfill links a text-only buddy and is idempotent', () {
     // Sets up the state: a dive with Buddy text but no BuddyIDs
     // (like those imported from DiveMate), self-contained (doesn't depend on the
     // current DB state, which may already be linked).
@@ -59,7 +59,7 @@ void main() {
     expect(db.backfillBuddyIds(), 0); // idempotente
   });
 
-  test('personalRecords: más profundo coherente con computeStats', () {
+  test('personalRecords: the deepest agrees with computeStats', () {
     final r = db.personalRecords();
     final s = db.computeStats();
     if (s.maxDepth != null) {
@@ -73,7 +73,7 @@ void main() {
     }
   });
 
-  test('createSite guarda Lat/Lon y listSites los devuelve', () {
+  test('createSite stores Lat/Lon and listSites returns them', () {
     final id = db.createSite(
         SiteDraft(name: 'ZZZ Map Test', lat: 41.123456, lon: 2.654321));
     final site = db.listSites().firstWhere((s) => s.id == id);
@@ -82,7 +82,7 @@ void main() {
     expect(site.lon, closeTo(2.654321, 1e-5));
   });
 
-  test('viajes: crear, asignar buceos/compañeros, listar y borrar', () {
+  test('trips: create, assign dives and buddies, list and delete', () {
     final dives = db.listDives().take(2).map((d) => d.id).toList();
     expect(dives.length, 2);
     final tripId = db.createTrip('ZZZ Trip Test');
@@ -124,7 +124,7 @@ void main() {
     expect(mod.changed, [SiteField.latitude]);
   });
 
-  test('planSiteImport: sin cambios no se lista', () {
+  test('planSiteImport: a site without changes is not listed', () {
     db.createSite(SiteDraft(
       name: 'ZZZ Plan Same',
       country: 'Egypt',
@@ -137,7 +137,7 @@ void main() {
     expect(plan.any((p) => p.name == 'ZZZ Plan Same'), isFalse);
   });
 
-  test('applySiteImport: add crea, modify pisa solo no-null', () {
+  test('applySiteImport: add creates, modify overwrites only with non-null values', () {
     final ex = db.createSite(SiteDraft(
       name: 'ZZZ Apply Exist',
       country: 'Egypt',
@@ -171,7 +171,7 @@ void main() {
     expect(plan.any((p) => p.name == 'ZZZ Round Trip'), isFalse);
   });
 
-  test('findOrCreateSite rellena coords si faltan y no las pisa', () {
+  test('findOrCreateSite fills missing coordinates and never overwrites them', () {
     final id = db.createSite(SiteDraft(name: 'ZZZ Enrich Site', country: 'X'));
     final again =
         db.findOrCreateSite('ZZZ Enrich Site', country: 'X', lat: 10, lon: 20);
@@ -181,7 +181,7 @@ void main() {
     expect(db.getSite(id)!.lat, closeTo(10, 1e-4)); // not overwritten
   });
 
-  test('purgeUnusedSites borra solo los sitios sin buceos', () {
+  test('purgeUnusedSites deletes only the sites without dives', () {
     final empty = db.createSite(SiteDraft(name: 'ZZZ Purge Empty'));
     final before = db.listSites().length;
     final n = db.purgeUnusedSites();
@@ -191,7 +191,7 @@ void main() {
     expect(db.listSites().every((s) => s.diveCount > 0), isTrue);
   });
 
-  test('tags de sitio: derivados y dinámicos sobre sus buceos', () {
+  test('site tags: inherited by its dives, following later changes', () {
     final site = db.createSite(SiteDraft(name: 'ZZZ Tag Site'));
     final tagId = db.findOrCreateTag('ZZZ sitetag');
     final diveId = db.listDives().first.id;
@@ -216,7 +216,7 @@ void main() {
     expect(db.listDivesByTag(tagId).any((d) => d.id == diveId), isFalse);
   });
 
-  test('diveIdsWithTag incluye buceos por tag de sitio; deleteTag limpia', () {
+  test('diveIdsWithTag includes dives tagged through their site; deleteTag cleans up', () {
     final site = db.createSite(SiteDraft(name: 'ZZZ Cave Site'));
     final tagId = db.findOrCreateTag('ZZZ cavez');
     final diveId = db.listDives().first.id;
@@ -229,7 +229,7 @@ void main() {
     expect(db.diveIdsWithTag('ZZZ cavez'), isEmpty);
   });
 
-  test('export de viaje: nombre de fichero + .ddb con viaje/buceos/compañeros',
+  test('trip export: file name, and a .ddb with the trip, its dives and buddies',
       () async {
     final dives = db.listDives().take(2).map((d) => d.id).toList();
     final tripId = db.createTrip('Egipto 2024');
@@ -255,7 +255,7 @@ void main() {
     r.close();
   });
 
-  test('importDivesFromDb copia buceos de otro ddb y dedupe por fecha/hora', () async {
+  test('importDivesFromDb copies dives from another ddb, skipping the same date and time', () async {
     final src = DivemateDb.createEmpty('${tmp.path}/src.ddb');
     src.importExternalDive(ExternalDive(when: DateTime(2099, 1, 1, 10),
         place: 'ZZZ Src A',
@@ -286,7 +286,7 @@ void main() {
     expect(db.listDives().where((d) => d.date?.year == 2099).length, 3);
   });
 
-  test('export de viaje: perfiles solo con withProfiles', () async {
+  test('trip export: profiles only with withProfiles', () async {
     final d = db.listDives().firstWhere(
         (d) => db.diveProfile(d.id) != null && db.diveTanks(d.id).isNotEmpty);
     final tid = db.createTrip('ZZZ Perfiles');
@@ -313,7 +313,7 @@ void main() {
     full.close();
   });
 
-  test('export de varios viajes: nombre + ddb con todos los viajes', () async {
+  test('export of several trips: name, and a ddb with all of them', () async {
     final dives = db.listDives().map((d) => d.id).toList();
     final t1 = db.createTrip('Viaje Uno');
     final t2 = db.createTrip('Viaje Dos');
@@ -338,7 +338,7 @@ void main() {
     r.close();
   });
 
-  test('mergeBuddies reasigna dives y borra los fusionados', () {
+  test('mergeBuddies reassigns the dives and deletes the merged ones', () {
     db.backfillBuddyIds();
     final withDives =
         db.listBuddies().where((b) => b.diveCount > 0).toList();

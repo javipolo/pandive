@@ -49,7 +49,7 @@ void main() {
     return dst;
   }
 
-  test('exporta los datos completos del buceo, no solo fecha y sitio',
+  test('exports the whole dive, not just date and site',
       () async {
     final dst = await roundTrip(withProfiles: false);
     final d = dst.listDives().single;
@@ -68,7 +68,7 @@ void main() {
     dst.close();
   });
 
-  test('con perfiles, el perfil también viaja', () async {
+  test('with profiles, the profile travels too', () async {
     final dst = await roundTrip(withProfiles: true);
     final d = dst.listDives().single;
     expect(dst.diveProfile(d.id)!.depths.length, greaterThan(5));

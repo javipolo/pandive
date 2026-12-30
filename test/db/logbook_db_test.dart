@@ -9,7 +9,7 @@ import '../support/new_dive.dart';
 import '../support/temp_logbook.dart';
 
 void main() {
-  test('createEmpty crea una DB válida y vacía', () {
+  test('createEmpty creates a valid, empty database', () {
     final w = tempLogbook();
     expect(w.looksValid, isTrue);
     expect(w.countDives(), 0);
@@ -49,7 +49,7 @@ void main() {
     expect(buds.contains('Javi'), isFalse);
   });
 
-  test('clearDiveAssoc limpia botellas (evita herencia por reuso de ID)', () {
+  test('clearDiveAssoc clears the cylinders (a reused ID must not inherit them)', () {
     final w = tempLogbook();
     final id = newDive(w, DateTime(2024, 8, 1, 10));
     w.setDiveTanks(id, [const Cylinder(size: 24, o2: 31, pressureStart: 110)]);
@@ -58,7 +58,7 @@ void main() {
     expect(w.diveTanks(id).length, 0);
   });
 
-  test('purgeDives borra definitivamente y permite re-importar', () {
+  test('purgeDives deletes for good and allows importing again', () {
     final w = tempLogbook();
     final dt = DateTime(2024, 7, 1, 9, 0);
     final id = newDive(w, dt, place: 'X');
@@ -70,7 +70,7 @@ void main() {
     expect(w.getDive(id), isNull);
   });
 
-  test('mergeDives: suma tiempos, une botellas, borra el resto', () {
+  test('mergeDives: adds the times, joins the cylinders, deletes the rest', () {
     final w = tempLogbook();
     w.importDownloaded(DownloadedDive(
       fingerprint: 'a',
@@ -111,7 +111,7 @@ void main() {
     expect(p.depths.length, greaterThan(4)); // with a surface gap
   });
 
-  test('listDives busca también por compañero enlazado (BuddyIDs)', () {
+  test('listDives also searches by linked buddy (BuddyIDs)', () {
     final w = tempLogbook();
     final bid = w.findOrCreateBuddy('Marina');
     newDive(w, DateTime(2030, 6, 1, 10, 0), buddyIds: '$bid');
@@ -120,7 +120,7 @@ void main() {
     expect(w.listDives(search: 'nadie'), isEmpty);
   });
 
-  test('computeStats(ids:) agrega una selección', () {
+  test('computeStats(ids:) adds up a selection', () {
     final w = tempLogbook();
     newDive(w, DateTime(2029, 1, 1, 10, 0),
         maxDepth: 20,
@@ -141,7 +141,7 @@ void main() {
     expect(s.divesPerYear, {2029: 1, 2030: 1});
   });
 
-  test('SAC se persiste en PandiveSac al guardar botellas', () {
+  test('saving cylinders stores the SAC in PandiveSac', () {
     final w = tempLogbook();
     final id = newDive(w, DateTime(2030, 9, 1, 10, 0),
         durationMin: 40,
