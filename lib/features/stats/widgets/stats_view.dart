@@ -5,6 +5,7 @@ library;
 import 'package:material_ui/material_ui.dart';
 
 import 'package:pandive/core/text/date_formats.dart';
+import 'package:pandive/core/wall_clock.dart';
 import 'package:pandive/core/models/models.dart';
 import 'package:pandive/core/widgets/dive_detail_fields.dart';
 import 'package:pandive/features/stats/widgets/records_card.dart';
@@ -36,9 +37,9 @@ class _StatsViewState extends State<StatsView> {
   StatsPeriod _initialPeriod() {
     if (widget.dates.isEmpty) return StatsPeriod.year;
     final sorted = [...widget.dates]..sort();
-    final days = sorted.last.difference(sorted.first).inDays;
-    if (days >= 395) return StatsPeriod.year; // ~13 meses
-    if (days >= 91) return StatsPeriod.month; // ~3 meses
+    final days = calendarDays(sorted.first, sorted.last);
+    if (days >= 395) return StatsPeriod.year; // ~13 months
+    if (days >= 91) return StatsPeriod.month; // ~3 months
     return StatsPeriod.week;
   }
 
@@ -89,9 +90,9 @@ class _StatsViewState extends State<StatsView> {
         if (s.rmvAvg != null) ...[
           sectionLine(),
           threeCol(
-            LabeledValue(t.statsSacMax, _u(s.rmvMax, 'l/min')),
-            LabeledValue(t.statsSacMin, _u(s.rmvMin, 'l/min')),
-            LabeledValue(t.statsSacAvg, _u(s.rmvAvg, 'l/min')),
+            LabeledValue(t.statsRmvMax, _u(s.rmvMax, 'l/min')),
+            LabeledValue(t.statsRmvMin, _u(s.rmvMin, 'l/min')),
+            LabeledValue(t.statsRmvAvg, _u(s.rmvAvg, 'l/min')),
           ),
         ],
         sectionLine(),

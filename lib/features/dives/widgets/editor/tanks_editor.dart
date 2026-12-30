@@ -53,7 +53,7 @@ class TanksEditor extends StatelessWidget {
             Text(t.tanks, style: Theme.of(context).textTheme.titleMedium),
             const Spacer(),
             if (rmv != null)
-              Chip(label: Text('${t.sacLabel}: ${rmv!.toStringAsFixed(1)} l/min')),
+              Chip(label: Text('${t.rmvLabel}: ${rmv!.toStringAsFixed(1)} l/min')),
           ],
         ),
         for (var i = 0; i < tanks.length; i++) _tile(context, i),

@@ -8,7 +8,7 @@ String _p2(int v) => v.toString().padLeft(2, '0');
 /// ISO-8601 week number (and its ISO year) of a date.
 (int isoYear, int week) isoWeek(DateTime date) {
   final d = DateTime.utc(date.year, date.month, date.day);
-  final thursday = d.add(Duration(days: 4 - d.weekday)); // lun=1..dom=7
+  final thursday = d.add(Duration(days: 4 - d.weekday)); // Mon=1..Sun=7
   final firstDay = DateTime.utc(thursday.year, 1, 1);
   final week = 1 + thursday.difference(firstDay).inDays ~/ 7;
   return (thursday.year, week);
