@@ -103,26 +103,6 @@ void main() {
     expect(db.computeStats().decoDives, 1);
   });
 
-  test('pending: add → list → remove ("once more" cycle)', () {
-    final w = tempLogbook();
-    const dev = 'AA:BB';
-    const dl = DownloadedDive(
-      fingerprint: 'cafe',
-      divetimeSec: 600,
-      maxDepth: 12,
-      samples: [DiveSample(0, 3, 20), DiveSample(10000, 12, 19)],
-    );
-    expect(w.listPending(dev), isEmpty);
-    w.addPending(dev, dl);
-    final back = w.listPending(dev);
-    expect(back, hasLength(1));
-    expect(back.first.fingerprint, 'cafe');
-    expect(back.first.samples, hasLength(2));
-    expect(back.first.maxDepth, 12);
-    w.removePending(dev, 'cafe');
-    expect(w.listPending(dev), isEmpty);
-  });
-
   test('importDownloaded computes and stores DepthAvg if the device does not give it', () {
     final w = tempLogbook();
     w.importDownloaded(const DownloadedDive(

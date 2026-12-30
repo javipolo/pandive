@@ -6,7 +6,6 @@
 library;
 
 import 'dart:convert';
-import 'dart:developer' as developer;
 import 'dart:math';
 
 import 'package:sqlite3/common.dart';
@@ -18,6 +17,7 @@ import 'package:pandive/core/models/models.dart';
 import 'package:pandive/core/gas_consumption.dart';
 import 'package:pandive/core/surface_interval.dart';
 import 'package:pandive/core/text/collate.dart';
+import 'package:pandive/core/wall_clock.dart';
 
 part 'dives/db_queries.dart';
 part 'dives/db_profile.dart';
@@ -39,7 +39,6 @@ part 'dives/db_tanks.dart';
 part 'lists/db_tags.dart';
 part 'dives/db_bulk.dart';
 part 'dives/db_merge.dart';
-part 'transfer/db_pending.dart';
 part 'lists/db_dive_types.dart';
 part 'transfer/db_computers.dart';
 part 'schema/db_encode.dart';

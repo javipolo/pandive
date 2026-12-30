@@ -1,5 +1,4 @@
 /// BLE scan: looks for nearby dive computers and lists them.
-/// Phase 2 milestone B. The download (on tapping a device) comes in milestone C.
 library;
 import 'dart:async';
 import 'package:material_ui/material_ui.dart';

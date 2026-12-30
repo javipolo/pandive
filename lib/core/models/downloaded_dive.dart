@@ -51,21 +51,6 @@ class DownloadedDive {
     this.samples = const [],
   });
 
-  Map<String, dynamic> toJson() => {
-        'fingerprint': fingerprint,
-        'datetime': datetime?.toIso8601String(),
-        'divetime': divetimeSec,
-        'maxdepth': maxDepth,
-        'avgdepth': avgDepth,
-        'tempmin': tempMin,
-        'gasmixes': [for (final g in gasmixes) {'o2': g.o2, 'he': g.he}],
-        'samples': [
-          for (final s in samples)
-            [s.timeMs, s.depth, s.temp, s.ndl, s.tts, s.ceiling, s.gasIndex,
-              s.ppo2, s.cns, s.pressure, s.rbt],
-        ],
-      };
-
   factory DownloadedDive.fromJson(Map<String, dynamic> j) => DownloadedDive(
         fingerprint: j['fingerprint'] as String? ?? '',
         datetime: DateTime.tryParse(j['datetime'] as String? ?? ''),
@@ -86,8 +71,8 @@ class DownloadedDive {
   static GasMix _gasMix(Map<String, dynamic> g) =>
       GasMix(_double(g['o2'])!, _double(g['he'])!);
 
-  /// A sample in the order [toJson] writes it. Those kept by older versions of
-  /// the app are shorter.
+  /// A sample in the order the native side writes it; what the computer
+  /// doesn't give may be left out at the end.
   static DiveSample _sample(List<dynamic> s) {
     Object? at(int i) => i < s.length ? s[i] : null;
     return DiveSample(

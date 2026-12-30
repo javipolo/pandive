@@ -5,8 +5,8 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pandive/core/db/divemate_db.dart';
-import 'package:pandive/core/import/subsurface_import.dart';
 import 'package:pandive/core/models/models.dart';
+import '../support/import_text.dart';
 
 void main() {
   late Directory tmp;

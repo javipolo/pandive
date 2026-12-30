@@ -40,22 +40,4 @@ void main() {
     expect(d.samples.single.ceiling, 0);
     expect(parse('{}').samples, isEmpty);
   });
-
-  test('toJson and back (the cache of dives not saved yet)', () {
-    final json = {
-      'fingerprint': 'cafe',
-      'datetime': '2025-06-01T10:30:00.000',
-      'divetime': 60,
-      'maxdepth': 10.0,
-      'avgdepth': 5.0,
-      'tempmin': 18.0,
-      'gasmixes': [
-        {'o2': 0.32, 'he': 0.0},
-      ],
-      'samples': [
-        [0, 5.0, 18.0, 99, null, 0.0, 0, 0.5, 1.0, 200.0, 50],
-      ],
-    };
-    expect(DownloadedDive.fromJson(json).toJson(), json);
-  });
 }

@@ -42,9 +42,6 @@ class SsiDive {
   });
 }
 
-/// Result of an import: added, already existing and unreadable rows.
-typedef SsiImportResult = ({int added, int duplicates, int skipped});
-
 /// Parses the CSV. Returns the readable dives and how many data rows
 /// couldn't be read (no valid date). The header is recognised by
 /// having no date and is ignored.
@@ -177,11 +174,6 @@ class SsiPlanEntry {
   return (entries: entries, skipped: parsed.skipped);
 }
 
-/// Imports [dives]. Returns how many were added.
-Future<int> applySsiImport(DivemateDb db, List<SsiDive> dives,
-        {void Function(int done, int total)? onProgress}) async =>
-    (await applySsiChanges(db, insert: dives, onProgress: onProgress)).added;
-
 /// Inserts [insert] as new dives and fills the existing dives of [fill]
 /// (entries with a [SsiPlanEntry.matchId]) with their CSV data, keeping what
 /// they already have (see `fillDiveFromImport`). Returns how many were added and how many changed.
@@ -223,16 +215,4 @@ bool _insert(DivemateDb db, SsiDive d) {
     when = when.add(const Duration(minutes: 1));
   }
   return db.importExternalDive(_external(d, when));
-}
-
-/// Plan + import the new ones, headless (tests and scripts).
-Future<SsiImportResult> importSsiCsv(DivemateDb db, String text) async {
-  final plan = planSsiImport(db, text);
-  final fresh = [for (final e in plan.entries) if (!e.duplicate) e.dive];
-  final added = await applySsiImport(db, fresh);
-  return (
-    added: added,
-    duplicates: plan.entries.length - added,
-    skipped: plan.skipped,
-  );
 }

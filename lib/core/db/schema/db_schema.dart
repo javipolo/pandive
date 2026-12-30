@@ -16,9 +16,6 @@ const _pandiveTables = <String>[
   // effectiveTagsForDive / diveIdsWithTag / listDivesByTag).
   'PandiveSiteTag (PlaceId INTEGER, TagId INTEGER, '
       'PRIMARY KEY (PlaceId, TagId))',
-  // Downloaded but unsaved dives (they show up "one more time").
-  'PandivePending (DeviceId TEXT, Fingerprint TEXT, Json TEXT, Updated TEXT, '
-      'PRIMARY KEY (DeviceId, Fingerprint))',
   // Dive types + their cylinder template + their tags, inherited by the dives
   // of that type (Logbook.Divetype = type name) like the site tags.
   'PandiveDiveType (Id INTEGER PRIMARY KEY AUTOINCREMENT, Name TEXT)',

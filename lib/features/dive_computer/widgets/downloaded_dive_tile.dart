@@ -1,5 +1,5 @@
 /// Selectable row of a downloaded dive (date, depth, duration,
-/// sample count). Marks the "pending" ones (reappeared from a previous download).
+/// sample count).
 library;
 
 import 'package:material_ui/material_ui.dart';
@@ -11,7 +11,6 @@ import 'package:pandive/l10n/app_localizations.dart';
 class DownloadedDiveTile extends StatelessWidget {
   final DownloadedDive dive;
   final bool selected;
-  final bool pending;
   final ValueChanged<bool> onChanged;
 
   const DownloadedDiveTile({
@@ -19,7 +18,6 @@ class DownloadedDiveTile extends StatelessWidget {
     required this.dive,
     required this.selected,
     required this.onChanged,
-    this.pending = false,
   });
 
   @override
@@ -39,11 +37,6 @@ class DownloadedDiveTile extends StatelessWidget {
       controlAffinity: ListTileControlAffinity.leading,
       title: Text(d.datetime != null ? fmt.format(d.datetime!) : t.dive),
       subtitle: Text(stats),
-      secondary: pending
-          ? Chip(
-              label: Text(t.pendingBadge),
-              visualDensity: VisualDensity.compact)
-          : null,
     );
   }
 }

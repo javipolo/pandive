@@ -68,7 +68,7 @@ class _DownloadScreenState extends State<DownloadScreen> {
   StreamSubscription<double>? _progressSub;
   double _progress = 0;
   bool _saving = false;
-  List<DownloadItem>? _items; // new from the device + pending
+  List<DownloadedDive>? _items; // those not in the logbook
   List<DownloadedDive> _deviceDives = const []; // what the device returned
   int _existing = 0;
 
@@ -154,10 +154,6 @@ class _DownloadScreenState extends State<DownloadScreen> {
     messenger.showSnackBar(SnackBar(content: Text(t.savedNew(added))));
   }
 
-  // By default: new ones ticked, pending ones unticked.
-  Set<String> get _defaultSel =>
-      {for (final it in _items!) if (!it.pending) it.dive.fingerprint};
-
   String _errorText(AppLocalizations t, Object e) => switch (e) {
         _Blocked.noPermission => t.btPermsMissing,
         _Blocked.bluetoothOff => t.btDisabled,
@@ -203,15 +199,13 @@ class _DownloadScreenState extends State<DownloadScreen> {
   Widget _list(List<DownloadedDive> dives) {
     if (_items == null) {
       _deviceDives = dives;
-      final r = buildDownloadItems(widget.db, widget.device.id, dives);
-      _items = r.items;
-      _existing = r.existing;
+      _items = newDownloads(widget.db, dives);
+      _existing = dives.length - _items!.length;
     }
     return DownloadResultList(
       items: _items!,
       existing: _existing,
       saving: _saving,
-      initialSelected: _defaultSel,
       onSave: _save,
     );
   }

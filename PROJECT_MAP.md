@@ -84,7 +84,6 @@ with `screens/` and, if needed, `widgets/`).
 - `lib/core/db/dives/db_tanks.dart` -> cylinders per dive, "my cylinders" presets, purge of blank cylinders (purgeBlankTanks)
 - `lib/core/db/dives/db_bulk.dart` -> batch edits on a selection: setDivesType, addTagToDives/removeTagFromDives (own link), ownTagCounts (caller wraps in inTransaction)
 - `lib/core/db/dives/db_merge.dart` -> merge dives (concatenated profile, union of data)
-- `lib/core/db/transfer/db_pending.dart` -> cache of downloaded-but-unsaved dives (they reappear once)
 - `lib/core/db/lists/db_dive_types.dart` -> dive types + cylinder template + tags (PandiveDiveTypeTag)
 - `lib/core/db/transfer/db_computers.dart` -> saved dive computers (by MAC)
 - `lib/core/db/schema/db_meta.dart` -> UTC last-write stamp (PandiveMeta + per-table triggers); lastWriteUtc / lastWriteUtcOf(path); key/value in PandiveMeta

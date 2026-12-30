@@ -1,24 +1,22 @@
-/// Selectable list of dives to import (new + pending). Manages its
-/// own selection and lets you choose which to save and tick/untick all.
+/// Selectable list of dives to import, all ticked at first. Manages its own
+/// selection and lets you choose which to save and tick/untick all.
 library;
 
 import 'package:material_ui/material_ui.dart';
 
-import 'package:pandive/features/dive_computer/logic/download_items.dart';
+import 'package:pandive/core/models/models.dart';
 import 'package:pandive/features/dive_computer/widgets/downloaded_dive_tile.dart';
 import 'package:pandive/l10n/app_localizations.dart';
 
 class DownloadResultList extends StatefulWidget {
-  final List<DownloadItem> items;
-  final Set<String> initialSelected; // fingerprints ticked by default
+  final List<DownloadedDive> items;
   final int existing; // already in the DB (for the summary)
   final bool saving;
-  final ValueChanged<Set<String>> onSave;
+  final ValueChanged<Set<String>> onSave; // fingerprints
 
   const DownloadResultList({
     super.key,
     required this.items,
-    required this.initialSelected,
     required this.existing,
     required this.saving,
     required this.onSave,
@@ -29,7 +27,7 @@ class DownloadResultList extends StatefulWidget {
 }
 
 class _DownloadResultListState extends State<DownloadResultList> {
-  late final Set<String> _sel = {...widget.initialSelected};
+  late final Set<String> _sel = {for (final d in widget.items) d.fingerprint};
 
   void _toggle(String fp) =>
       setState(() => _sel.contains(fp) ? _sel.remove(fp) : _sel.add(fp));
@@ -37,7 +35,7 @@ class _DownloadResultListState extends State<DownloadResultList> {
   void _toggleAll() => setState(() {
         final all = _sel.length == widget.items.length;
         _sel.clear();
-        if (!all) _sel.addAll(widget.items.map((e) => e.dive.fingerprint));
+        if (!all) _sel.addAll(widget.items.map((d) => d.fingerprint));
       });
 
   @override
@@ -79,10 +77,9 @@ class _DownloadResultListState extends State<DownloadResultList> {
               itemCount: items.length,
               separatorBuilder: (_, _) => const Divider(height: 1),
               itemBuilder: (context, i) => DownloadedDiveTile(
-                dive: items[i].dive,
-                pending: items[i].pending,
-                selected: _sel.contains(items[i].dive.fingerprint),
-                onChanged: (_) => _toggle(items[i].dive.fingerprint),
+                dive: items[i],
+                selected: _sel.contains(items[i].fingerprint),
+                onChanged: (_) => _toggle(items[i].fingerprint),
               ),
             ),
           ),

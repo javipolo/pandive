@@ -9,7 +9,6 @@ import 'dart:math' show max;
 
 import 'package:xml/xml.dart';
 
-import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/core/import/uddf_import.dart';
 import 'package:pandive/core/import/xml_dive_chunks.dart';
 import 'package:pandive/core/models/models.dart';
@@ -21,8 +20,6 @@ double? _num(String? s) {
   final m = RegExp(r'-?\d+(\.\d+)?').firstMatch(s);
   return m == null ? null : double.tryParse(m.group(0)!);
 }
-
-XmlElement? _first(Iterable<XmlElement> e) => e.isEmpty ? null : e.first;
 
 /// "mm:ss" (or "h:mm:ss") -> seconds.
 int _secs(String? s) {
@@ -54,11 +51,12 @@ Map<String, _Site> _readSites(XmlDocument doc) {
     final uuid = s.getAttribute('uuid')?.trim();
     if (uuid == null || uuid.isEmpty) continue;
     final name = s.getAttribute('name') ??
-        _first(s.findElements('name'))?.innerText ??
+        s.findElements('name').firstOrNull?.innerText ??
         '';
-    final country = _first(s
-            .findElements('geo')
-            .where((g) => g.getAttribute('cat')?.trim() == '2'))
+    final country = s
+        .findElements('geo')
+        .where((g) => g.getAttribute('cat')?.trim() == '2')
+        .firstOrNull
         ?.findElements('value')
         .map((v) => v.innerText.trim())
         .firstOrNull;
@@ -78,7 +76,7 @@ Map<String, _Site> _readSites(XmlDocument doc) {
 _Site? _diveSite(XmlElement dive, Map<String, _Site> sites) {
   final byId = sites[dive.getAttribute('divesiteid')?.trim()];
   if (byId != null) return byId;
-  final loc = _first(dive.findElements('location'));
+  final loc = dive.findElements('location').firstOrNull;
   if (loc == null) return null;
   final (lat, lon) = _gps(loc.getAttribute('gps'));
   return (name: loc.innerText.trim(), country: null, lat: lat, lon: lon);
@@ -93,11 +91,6 @@ XmlDiveFile openDiveXml(String xml) {
 
 XmlDiveReader _reader(Map<String, _Site> sites) => (d) => _readDive(d, sites);
 
-/// Imports all the dives of [xml]. Returns how many were added.
-Future<int> importSubsurfaceXml(DivemateDb db, String xml,
-        {void Function(int done, int total)? onProgress}) =>
-    openDiveXml(xml).importInto(db, onProgress: onProgress);
-
 /// The dive as read; null if it has no usable date.
 ExternalDive? _readDive(XmlElement dive, Map<String, _Site> sites) {
   final date = dive.getAttribute('date');
@@ -110,7 +103,7 @@ ExternalDive? _readDive(XmlElement dive, Map<String, _Site> sites) {
   final dur = dive.getAttribute('duration');
   // Older Subsurface versions saved <surfacetime>"mm:ss min"</surfacetime>.
   final surf = dive.getAttribute('surfacetime') ??
-      _first(dive.findElements('surfacetime'))?.innerText;
+      dive.findElements('surfacetime').firstOrNull?.innerText;
   final surfSecs = (surf == null || surf.trim().isEmpty) ? 0 : _secs(surf);
   final tags = (dive.getAttribute('tags') ?? '')
       .split(',')
@@ -136,7 +129,7 @@ ExternalDive? _readDive(XmlElement dive, Map<String, _Site> sites) {
       ),
   ];
 
-  final dc = _first(dive.findElements('divecomputer'));
+  final dc = dive.findElements('divecomputer').firstOrNull;
   // Subsurface only writes a sample's temp when it changes: carry it over.
   double? temp;
   final samples = [
@@ -148,8 +141,8 @@ ExternalDive? _readDive(XmlElement dive, Map<String, _Site> sites) {
   // `<depth>`/`<temperature>` go in the divecomputer; Subsurface also writes
   // them in the dive itself when they differ (edited by hand): those win.
   XmlElement? diveOrDc(String tag) =>
-      _first(dive.findElements(tag)) ??
-      _first(dc?.findElements(tag) ?? const <XmlElement>[]);
+      dive.findElements(tag).firstOrNull ??
+      (dc?.findElements(tag) ?? const <XmlElement>[]).firstOrNull;
   final depth = diveOrDc('depth');
   final temps = diveOrDc('temperature');
   final maxDepth = _num(depth?.getAttribute('max')) ??

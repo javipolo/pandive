@@ -7,6 +7,7 @@ import 'package:pandive/core/import/ssi_csv_import.dart';
 import 'package:pandive/core/models/models.dart';
 
 import '../support/new_dive.dart';
+import '../support/import_text.dart';
 
 const _header = '"inmersión #","Lugar de buceo","País","Fecha / Tiempo",'
     '"Tipo de actividad de buceo","Inmersión de especialidad",'
@@ -200,9 +201,9 @@ void main() {
       expect(plan.entries.map((e) => e.duplicate), [true, false, false]);
       expect(db.listDives(), hasLength(1)); // the plan doesn't write
       final done = <int>[];
-      final added = await applySsiImport(db, [plan.entries[2].dive],
-          onProgress: (d, _) => done.add(d));
-      expect(added, 1);
+      final r = await applySsiChanges(db,
+          insert: [plan.entries[2].dive], onProgress: (d, _) => done.add(d));
+      expect(r.added, 1);
       expect(done, [1]);
       expect(db.listDives().map((d) => d.place), contains('C'));
       expect(db.listDives().map((d) => d.place), isNot(contains('B')));
