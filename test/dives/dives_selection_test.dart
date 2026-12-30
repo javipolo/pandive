@@ -1,4 +1,7 @@
 // Actions over the dives ticked in the list.
+import 'dart:io';
+
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pandive/core/db/divemate_db.dart';
@@ -8,6 +11,7 @@ import 'package:pandive/features/dives/screens/dives_tab.dart';
 import '../support/new_dive.dart';
 import '../support/pump_screen.dart';
 import '../support/temp_logbook.dart';
+import '../support/wait_for.dart';
 
 void main() {
   late DivemateDb db;
@@ -133,5 +137,29 @@ void main() {
     await tapOn(tester, find.byTooltip('Stats'));
     expect(tester.takeException(), isNull);
     expect(find.byTooltip('Back'), findsOneWidget);
+  });
+
+  testWidgets('export: a logbook with only the ticked dives', (tester) async {
+    final dir = Directory.systemTemp.createTempSync('pandive_export');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    useAppDir(dir);
+    const share = MethodChannel('dev.fluttercommunity.plus/share');
+    String? sent;
+    final m = tester.binding.defaultBinaryMessenger;
+    m.setMockMethodCallHandler(share, (c) async {
+      sent = ((c.arguments as Map)['paths'] as List).single as String;
+      return 'ok';
+    });
+    addTearDown(() => m.setMockMethodCallHandler(share, null));
+    await open(tester);
+    await tick(tester, ['Medes', 'Begur']);
+    await more(tester, 'Export selection (.ddb)');
+    await tester.enterText(find.byType(TextField), 'For: Ana');
+    await tester.tap(find.widgetWithText(FilledButton, 'Export'));
+    await waitUntil(tester, () => sent != null);
+    expect(sent, endsWith(' - PanDive.ddb'));
+    final out = DivemateDb.open(sent!);
+    addTearDown(out.close);
+    expect([for (final d in out.listDives()) d.place], ['Begur', 'Medes']);
   });
 }

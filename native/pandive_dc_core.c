@@ -64,7 +64,7 @@ static void sb_fmt(strbuf_t *s, const char *fmt, ...) {
 }
 
 // ---------------------------------------------------------------------------
-// Capacidad
+// Supported models
 // ---------------------------------------------------------------------------
 
 int pdc_supported_count(void) {

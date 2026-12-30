@@ -15,10 +15,10 @@ class GasChange {
 }
 
 const _palette = [
-  Color(0xFF1565C0), // azul (aire)
-  Color(0xFF2E7D32), // verde
-  Color(0xFFEF6C00), // naranja
-  Color(0xFF6A1B9A), // morado
+  Color(0xFF1565C0), // blue (air)
+  Color(0xFF2E7D32), // green
+  Color(0xFFEF6C00), // orange
+  Color(0xFF6A1B9A), // purple
   Color(0xFF00838F), // teal
 ];
 

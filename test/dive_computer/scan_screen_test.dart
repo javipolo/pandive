@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/features/dive_computer/screens/computer_pick_screen.dart';
 import 'package:pandive/features/dive_computer/screens/scan_screen.dart';
+import 'package:pandive/features/dive_computer/widgets/scan_widgets.dart';
 import 'package:pandive/l10n/app_localizations_en.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -117,6 +118,23 @@ void main() {
     await tester.tap(find.text(t.retry));
     await turns(tester);
     expect(listening, 1);
+  }, variant: onLinux);
+
+  testWidgets('rechecking asks how many dives, from 1 up', (tester) async {
+    int? count;
+    await pumpAndGo(tester, (c) async => count = await askRecentDiveCount(c));
+    await tapOn(tester, find.byIcon(Icons.add));
+    await tapOn(tester, find.widgetWithText(FilledButton, t.sync));
+    expect(count, 6);
+    await tapText(tester, 'go');
+    for (var i = 0; i < 6; i++) {
+      await tapOn(tester, find.byIcon(Icons.remove));
+    }
+    await tapOn(tester, find.widgetWithText(FilledButton, t.sync));
+    expect(count, 1);
+    await tapText(tester, 'go');
+    await tapText(tester, t.cancel);
+    expect(count, isNull);
   }, variant: onLinux);
 
   testWidgets('a saved computer can be deleted', (tester) async {

@@ -166,6 +166,6 @@ void main() {
     expect(p.hasTemp, isTrue);
     final temps = p.temps.whereType<double>().toList();
     final minTemp = temps.reduce((a, b) => a < b ? a : b);
-    expect(minTemp, closeTo(18, 2)); // dmcli redondea a 18 °C
+    expect(minTemp, closeTo(18, 2)); // dmcli rounds to 18 °C
   });
 }

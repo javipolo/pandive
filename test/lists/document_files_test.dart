@@ -11,6 +11,7 @@ import 'package:pandive/core/services/doc_notifications.dart';
 import 'package:pandive/features/documents/logic/document_export.dart';
 import 'package:pandive/core/models/document.dart';
 import 'package:pandive/features/documents/screens/crop_screen.dart';
+import 'package:pandive/features/documents/screens/document_detail_screen.dart';
 import 'package:pandive/features/documents/screens/document_edit_screen.dart';
 import 'package:pandive/features/documents/screens/documents_screen.dart';
 import 'package:pandive/l10n/app_localizations_en.dart';
@@ -171,6 +172,43 @@ void main() {
           () => Directory('${dir.path}/documents').listSync().isEmpty);
       expect(db.listDocuments(), isEmpty);
     });
+
+    testWidgets('its page shows it whole and deletes it with its image',
+        (tester) async {
+      useAppDir(dir);
+      final image = File('${dir.path}/documents/a.jpg')
+        ..createSync(recursive: true)
+        ..writeAsBytesSync(wide);
+      db.createDocument(
+          title: 'Insurance',
+          notes: 'Policy 7',
+          expires: true,
+          expiryDate: DateTime(2020),
+          fileName: 'a.jpg');
+      var deleted = false;
+      await pumpAndGo(
+          tester,
+          (c) async => deleted = await Navigator.of(c).push<bool>(
+                  MaterialPageRoute(
+                      builder: (_) => DocumentDetailScreen(
+                          db: db,
+                          doc: db.listDocuments().single,
+                          imagePath: image.path))) ??
+              false);
+      expect(find.text('Policy 7'), findsOne);
+      expect(find.text(t.docExpired), findsOne);
+      await waitUntil(tester,
+          () => tester.getSize(find.byType(Image)).height > 0); // it loads
+      await tapOn(tester, find.byType(Image));
+      expect(find.byType(InteractiveViewer), findsOne);
+      await tapOn(tester, find.byIcon(Icons.close));
+
+      await tapOn(tester, find.byTooltip(t.delete));
+      await tester.tap(find.widgetWithText(FilledButton, t.delete));
+      await waitUntil(tester, () => deleted);
+      expect(db.listDocuments(), isEmpty);
+      expect(image.existsSync(), isFalse);
+    }, variant: onLinux);
 
     test('reminds 30, 7 and 1 days before, and only if it is still ahead',
         () async {

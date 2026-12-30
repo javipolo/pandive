@@ -47,7 +47,7 @@ class _DocumentDetailScreenState extends State<DocumentDetailScreen> {
     }
     widget.db.deleteDocument(_doc.id);
     await deleteDocFile(_doc.fileName);
-    syncDocNotifications(widget.db, t); // reprograma avisos
+    syncDocNotifications(widget.db, t); // reschedules the reminders
     if (mounted) Navigator.of(context).pop(true);
   }
 
