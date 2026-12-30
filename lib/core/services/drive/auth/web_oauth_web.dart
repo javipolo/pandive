@@ -12,8 +12,14 @@ import 'package:pandive/core/services/drive/auth/oauth_tokens.dart';
 
 Future<void>? _sdk;
 
-/// Starts loading the Google script (idempotent).
-Future<void> initWebOAuth() => _sdk ??= loadWebSdk();
+/// Loads the Google script, once. If it can't (offline, blocked) the loader
+/// never answers: after a while it counts as failed, and the next call retries.
+Future<void> initWebOAuth() => _sdk ??= loadWebSdk()
+        .timeout(const Duration(seconds: 15))
+        .onError((Object e, _) {
+      _sdk = null;
+      throw e;
+    });
 
 /// Opens Google's popup (account choice / consent) and returns a token.
 /// Call it from a user action, or the browser blocks the popup. [prompt]

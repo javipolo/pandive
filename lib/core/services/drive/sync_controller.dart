@@ -52,6 +52,7 @@ final syncController = SyncController();
 
 class SyncController extends ChangeNotifier with WidgetsBindingObserver {
   static const _tickEvery = Duration(seconds: 20);
+  static const _calmTicks = 6; // ~2 min
   static const _presenceEvery = Duration(minutes: 1);
   static const _presenceFresh = Duration(minutes: 5);
 
@@ -104,15 +105,14 @@ class SyncController extends ChangeNotifier with WidgetsBindingObserver {
   Listenable get sessionChanges => _svc.needsSignIn;
 
   /// Signs in again (on web call it straight from a tap, so the browser allows
-  /// the popup) and syncs. Closed or failed: stays as it was.
+  /// the popup) and syncs. Closed by the user: stays as it was.
   Future<void> reconnect({String browserDoneText = ''}) async {
     try {
       await _svc.signIn(browserDoneText: browserDoneText);
     } on DriveSignInCancelled {
       return;
     } catch (e) {
-      lastError = '$e';
-      return;
+      return _failed(e);
     }
     await sync();
   }
@@ -150,13 +150,11 @@ class SyncController extends ChangeNotifier with WidgetsBindingObserver {
     _ticks++;
     final stamp = _db?.lastWriteRaw;
     _quietTicks = stamp == _lastSeenStamp ? _quietTicks + 1 : 0;
-    // Upload after 6 ticks (~2 min) without writing: groups an editing session
-    // (with pauses to look things up) into a single upload.
-    if (stamp != _s!.syncBaseStamp && _quietTicks >= 6) {
-      sync(allowDownload: false, auto: true);
-    } else if (stamp == _s!.syncBaseStamp && _ticks % 6 == 0) {
-      // Nothing of ours to upload: look for the other device's changes. (With
-      // changes pending, the upload above will check Drive anyway.)
+    final pending = stamp != _s!.syncBaseStamp;
+    // With something to upload, once nothing is written for a while: groups an
+    // editing session (with pauses to look things up) into a single upload.
+    // With nothing, looks for the other device's changes at the same pace.
+    if (pending ? _quietTicks >= _calmTicks : _ticks % _calmTicks == 0) {
       sync(allowDownload: false, auto: true);
     }
     _lastSeenStamp = stamp;
@@ -191,15 +189,19 @@ class SyncController extends ChangeNotifier with WidgetsBindingObserver {
     try {
       await pass();
     } catch (e) {
-      lastError = '$e';
-      _set(e is DriveNoSession
-          ? SyncStatus.signedOut
-          : isOfflineError(e)
-              ? SyncStatus.offline
-              : SyncStatus.error);
+      _failed(e);
     } finally {
       _running = false;
     }
+  }
+
+  void _failed(Object e) {
+    lastError = '$e';
+    _set(isSessionError(e)
+        ? SyncStatus.signedOut
+        : isOfflineError(e)
+            ? SyncStatus.offline
+            : SyncStatus.error);
   }
 
   Future<void> _syncOnce(bool allowDownload, bool force) async {
@@ -230,10 +232,10 @@ class SyncController extends ChangeNotifier with WidgetsBindingObserver {
         _set(SyncStatus.syncing);
         final db = _db!;
         final remote = await _svc.remoteSync();
+        // Deleted meanwhile: nothing to choose between.
+        if (!remote.exists) return _syncOnce(false, false);
         if (keepLocal) {
-          if (remote.exists) {
-            await _svc.uploadDiscarded(await _svc.downloadSync(remote));
-          }
+          await _svc.uploadDiscarded(await _svc.downloadSync(remote));
           await _upload(db, remote);
           _synced();
         } else {
@@ -258,7 +260,8 @@ class SyncController extends ChangeNotifier with WidgetsBindingObserver {
     if (!mayReplace()) return _set(SyncStatus.pendingRemote);
     await _host!.replace(bytes);
     // The base stamp is that of the reopened DB (in case opening writes something).
-    await _s!.setSyncBase(remote.md5, _db?.lastWriteRaw);
+    await _s!.setSyncBase(remote.md5, _db?.lastWriteRaw,
+        fileId: remote.id);
     await saveBaseCopy(bytes);
     _synced();
   }

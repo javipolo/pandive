@@ -29,7 +29,8 @@ void backupCallbackDispatcher() {
         await DriveBackupService().backupIfChanged(s);
       }
       return true;
-    } catch (_) {
+    } catch (e) {
+      debugPrint('$task: $e');
       return false; // WorkManager will retry per backoff
     }
   });

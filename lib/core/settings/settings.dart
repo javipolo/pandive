@@ -22,6 +22,7 @@ class Settings extends ChangeNotifier {
   static const _kSyncMd5 = 'sync_base_md5';
   static const _kSyncStamp = 'sync_base_stamp';
   static const _kSyncDocs = 'sync_docs_sig';
+  static const _kSyncFile = 'sync_base_file';
   static const _kDeviceId = 'device_id';
   static const _kBackupWifi = 'backup_wifi_only';
   static const _kSyncWifi = 'sync_wifi_only';
@@ -166,7 +167,15 @@ class Settings extends ChangeNotifier {
   /// (raw lastWriteUtc) at that moment. Without notifying (internal state).
   String? get syncBaseMd5 => _prefs.getString(_kSyncMd5);
   String? get syncBaseStamp => _prefs.getString(_kSyncStamp);
-  Future<void> setSyncBase(String? md5, String? stamp) async {
+
+  /// Drive's id of the sync file the base came from (null: a base stored by a
+  /// version that didn't keep it). Another account has another file.
+  String? get syncBaseFileId => _prefs.getString(_kSyncFile);
+
+  Future<void> setSyncBase(String? md5, String? stamp, {String? fileId}) async {
+    await (fileId == null
+        ? _prefs.remove(_kSyncFile)
+        : _prefs.setString(_kSyncFile, fileId));
     await (md5 == null ? _prefs.remove(_kSyncMd5) : _prefs.setString(_kSyncMd5, md5));
     await (stamp == null
         ? _prefs.remove(_kSyncStamp)

@@ -47,7 +47,7 @@ Future<String?> openFromDrive(BuildContext context, Settings s,
     final db = DivemateDb.open(path);
     final stamp = db.lastWriteRaw;
     db.close();
-    await s.setSyncBase(remote.md5, stamp);
+    await s.setSyncBase(remote.md5, stamp, fileId: remote.id);
     await s.setSyncEnabled(true);
     return path;
   });

@@ -47,6 +47,12 @@ class DriveNoSession implements Exception {
   String toString() => 'Not connected to Google Drive';
 }
 
+/// Did [e] happen because there's no session, or because Google refused the one
+/// there was? The user has to connect again.
+bool isSessionError(Object e) =>
+    e is DriveNoSession ||
+    (e is drive.DetailedApiRequestError && e.status == 401);
+
 /// The app has one Google session, so every `DriveBackupService()` is the same
 /// object: signing out or switching account reaches sync and backups alike.
 ///

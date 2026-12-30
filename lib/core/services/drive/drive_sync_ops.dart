@@ -41,21 +41,23 @@ extension DriveSyncOps on DriveBackupService {
     return RemoteSync(f.first.id, f.first.md5Checksum, f.first.modifiedTime);
   }
 
-  /// Uploads [raw] (the uncompressed DB) as the sync file; returns its md5.
-  Future<String> uploadSync(List<int> raw, RemoteSync remote) async {
+  /// Uploads [raw] (the uncompressed DB) as the sync file; returns its new
+  /// state.
+  Future<RemoteSync> uploadSync(List<int> raw, RemoteSync remote) async {
     final (api, folder) = await _syncApi();
     final bytes = GZipEncoder().encodeBytes(raw);
     final media = drive.Media(Stream.value(bytes), bytes.length);
     final f = remote.exists
         ? await api.files.update(drive.File(), remote.id!,
-            uploadMedia: media, $fields: 'md5Checksum')
+            uploadMedia: media, $fields: 'id,md5Checksum')
         : await api.files.create(
             drive.File()
               ..name = syncFileName
               ..parents = [folder],
             uploadMedia: media,
-            $fields: 'md5Checksum');
-    return f.md5Checksum ?? (throw StateError('upload without md5'));
+            $fields: 'id,md5Checksum');
+    return RemoteSync(
+        f.id, f.md5Checksum ?? (throw StateError('upload without md5')));
   }
 
   /// Content (uncompressed) of the sync file [remote], which must exist.

@@ -11,6 +11,7 @@ import 'package:pandive/core/services/drive/backup_util.dart';
 import 'package:pandive/core/services/drive/drive_backup.dart';
 import 'package:pandive/core/services/drive/sync_controller.dart';
 import 'package:pandive/core/settings/settings.dart';
+import 'package:pandive/features/load_db/logic/open_from_drive.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqlite3/sqlite3.dart';
 
@@ -258,6 +259,86 @@ void main() {
       fake.failure = StateError('bug');
       await c.sync();
       expect(c.status, SyncStatus.error);
+    });
+
+    test('Google refusing the session is told from it failing', () async {
+      final c = controller();
+      fake.refusal = 401;
+      await c.sync();
+      expect(c.status, SyncStatus.signedOut);
+      expect(c.needsReconnect, isTrue);
+      for (final status in [403, 500]) {
+        fake.refusal = status;
+        await c.sync();
+        expect(c.status, SyncStatus.error, reason: '$status');
+      }
+      expect(places(), ['Mine']);
+    });
+
+    test('with another account, its logbook does not replace this one',
+        () async {
+      final c = controller();
+      await c.sync();
+      fake.files.clear();
+      fake.put(syncFileName, GZipEncoder().encodeBytes(logbook('Theirs')));
+      await c.sync();
+      expect(c.status, SyncStatus.diverged);
+      expect(places(), ['Mine']);
+    });
+
+    test('opening another logbook during an upload leaves it without a base',
+        () async {
+      final c = controller();
+      fake.onRequest = (r) async {
+        if (r.url.path.startsWith('/upload/') && r.body.contains(syncFileName)) {
+          await detachSync(settings);
+        }
+      };
+      await c.sync();
+      expect(fake.named(syncFileName), isNotNull);
+      expect(settings.syncBaseMd5, isNull); // or it would be uploaded over it
+    });
+
+    test("resolving when Drive's version is gone uploads this one", () async {
+      final c = controller();
+      await c.sync();
+      fake.files.removeWhere((f) => f.name == syncFileName);
+      await c.resolve(keepLocal: false);
+      expect(c.status, SyncStatus.synced);
+      expect(fake.named(syncFileName), isNotNull);
+      expect(places(), ['Mine']);
+    });
+
+    test('turning it on syncs, and off stops it', () async {
+      final c = controller();
+      await c.setEnabled(false);
+      await c.sync();
+      expect(c.status, SyncStatus.off);
+      expect(fake.files, isEmpty);
+      await c.setEnabled(true);
+      expect(c.status, SyncStatus.synced);
+      expect(fake.named(syncFileName), isNotNull);
+    });
+
+    test('on mobile data with "WiFi only" it waits for the user', () async {
+      const network = MethodChannel('dev.fluttercommunity.plus/connectivity');
+      final m = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+      m.setMockMethodCallHandler(network, (_) async => ['mobile']);
+      addTearDown(() => m.setMockMethodCallHandler(network, null));
+      await settings.setSyncWifiOnly(true);
+      final c = controller();
+      await c.sync(auto: true);
+      expect(c.status, SyncStatus.manual);
+      expect(fake.files, isEmpty);
+      await c.sync();
+      expect(c.status, SyncStatus.synced);
+    });
+
+    test('a failed reconnection says so', () async {
+      final c = controller();
+      await c.reconnect(); // no Google sign-in in tests
+      expect(c.status, SyncStatus.error);
+      expect(c.lastError, isNotNull);
     });
 
     test('two triggers at once run a single pass', () async {

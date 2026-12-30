@@ -14,9 +14,14 @@ import 'package:pandive/core/services/drive/snapshot.dart';
 import 'package:pandive/core/services/drive/sync_logic.dart';
 
 /// What this device and Drive look like now, for [decideSync].
+///
+/// A base from another file (the user switched Google accounts) is no base: the
+/// two logbooks have nothing to do with each other.
 SyncObservation observeSync(Settings s, DivemateDb db, RemoteSync remote) =>
     SyncObservation(
-      baseMd5: s.syncBaseMd5,
+      baseMd5: s.syncBaseFileId == null || s.syncBaseFileId == remote.id
+          ? s.syncBaseMd5
+          : null,
       baseStamp: s.syncBaseStamp,
       localStamp: db.lastWriteRaw,
       localEmpty: db.listDives().isEmpty,
@@ -24,12 +29,15 @@ SyncObservation observeSync(Settings s, DivemateDb db, RemoteSync remote) =>
       remoteMd5: remote.md5,
     );
 
-/// Uploads [db] as the sync file and makes it the new base.
+/// Uploads [db] as the sync file and makes it the new base, unless meanwhile
+/// another logbook was opened or sync turned off (the base is no longer ours).
 Future<void> uploadSnapshot(DriveBackupService svc, Settings s, DivemateDb db,
     RemoteSync remote) async {
   final (bytes, stamp) = await snapshotBytes(db);
-  final md5 = await svc.uploadSync(bytes, remote);
-  await s.setSyncBase(md5, stamp);
+  final base = (s.syncBaseMd5, s.syncBaseStamp);
+  final uploaded = await svc.uploadSync(bytes, remote);
+  if (!s.syncEnabled || (s.syncBaseMd5, s.syncBaseStamp) != base) return;
+  await s.setSyncBase(uploaded.md5, stamp, fileId: uploaded.id);
   await saveBaseCopy(bytes);
   await svc.syncDocumentsUp(s);
 }
@@ -49,6 +57,7 @@ Future<void> syncUploadInBackground(Settings s,
   final path = s.dbPath;
   if (!s.syncEnabled || path == null) return;
   final svc = drive ?? DriveBackupService();
+  if (!await svc.signInSilently()) return; // retrying wouldn't help
   final remote = await svc.remoteSync();
   final db = DivemateDb.open(path, readOnly: true);
   try {

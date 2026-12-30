@@ -6,6 +6,7 @@ import 'dart:io';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
 
+import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:flutter/services.dart' show PlatformException;
 import 'package:http/http.dart' as http;
 
@@ -20,7 +21,8 @@ Future<bool> onUnmeteredNetwork() async {
     final r = await Connectivity().checkConnectivity();
     return r.contains(ConnectivityResult.wifi) ||
         r.contains(ConnectivityResult.ethernet);
-  } catch (_) {
+  } catch (e) {
+    debugPrint('Network type unknown: $e');
     return true;
   }
 }

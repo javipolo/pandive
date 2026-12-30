@@ -22,6 +22,9 @@ class FakeDrive {
   /// Thrown (network failure) by any request while set.
   Object? failure;
 
+  /// Status Google refuses every request with, while set.
+  int? refusal;
+
   /// Runs before answering each request.
   Future<void> Function(http.Request)? onRequest;
   int _next = 1;
@@ -40,6 +43,10 @@ class FakeDrive {
   Future<http.Response> _handle(http.Request r) async {
     await onRequest?.call(r);
     if (failure != null) throw failure!;
+    if (refusal case final status?) {
+      return http.Response('{"error":{"code":$status,"message":"no"}}', status,
+          headers: {'content-type': 'application/json'});
+    }
     final path = r.url.path;
     final id = path.endsWith('/files') ? null : r.url.pathSegments.last;
     if (r.method == 'GET' && id == null) return _list(r.url.queryParameters['q']!);
