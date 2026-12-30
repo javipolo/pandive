@@ -3,6 +3,7 @@ library;
 
 import 'dart:async';
 import 'package:material_ui/material_ui.dart';
+import 'package:pandive/core/services/data_revision.dart';
 import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/core/services/app_update.dart';
 import 'package:pandive/core/services/doc_notifications.dart';
@@ -36,23 +37,20 @@ class HomeScreen extends StatefulWidget {
     required this.onReplaceContent,
     required this.onReplaceDb,
   });
+
   @override
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  int _index = 0;
-  int _dataVersion = 0; // incremented to force the tabs to reload
+  HomeSection _section = HomeSection.dives;
   bool _searching = false;
   String _query = '';
   bool _collapseAll = false;
   bool _sortByDives = false;
   final _searchCtrl = TextEditingController();
   StreamSubscription<String>? _openSub;
-  bool get _canSearch => _index <= 3; // all but statistics
-  // sites only if NOT sorted by dives (in that mode there are no country groups)
-  bool get _canCollapse => _index == 0 || (_index == 1 && !_sortByDives);
-  bool get _canSort => _index == 1; // sites (buddies sorts from its tab)
+
   @override
   void initState() {
     super.initState();
@@ -66,6 +64,7 @@ class _HomeScreenState extends State<HomeScreen> {
     // tapping a notification (cold start).
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (!mounted) return;
+      _onTappedDoc(); // tapped before this screen was there to listen
       syncDocNotifications(widget.db, AppLocalizations.of(context));
       final coldId = await consumeNotificationLaunch();
       if (coldId != null && mounted) _openDocById(coldId);
@@ -75,18 +74,21 @@ class _HomeScreenState extends State<HomeScreen> {
     homeSectionRequest.addListener(_onSectionRequest);
     checkForUpdate(); // newer release on GitHub? (once per run, silent)
   }
+
   void _onSectionRequest() {
-    final i = homeSectionRequest.value;
-    if (i == null || !mounted) return;
+    final section = homeSectionRequest.value;
+    if (section == null || !mounted) return;
     homeSectionRequest.value = null;
-    _go(i);
+    _go(section);
   }
+
   void _onTappedDoc() {
     final id = tappedDocId.value;
     if (id == null || !mounted) return;
     tappedDocId.value = null;
     _openDocById(id);
   }
+
   // Opens the Documents section and, if the document exists, its detail on top.
   Future<void> _openDocById(int id) async {
     final nav = Navigator.of(context);
@@ -99,6 +101,7 @@ class _HomeScreenState extends State<HomeScreen> {
         builder: (_) => DocumentDetailScreen(
             db: widget.db, doc: doc, imagePath: '${dir.path}/${doc.fileName}')));
   }
+
   // File shared/opened with PanDive: a .ddb opens its preview; SSI CSV, sites
   // JSON and .ssrf go to their import.
   void _onOpened(String path) => openIncomingFile(
@@ -111,6 +114,7 @@ class _HomeScreenState extends State<HomeScreen> {
               settings: widget.settings,
               db: widget.db,
               onReplace: widget.onReplaceDb))));
+
   @override
   void dispose() {
     tappedDocId.removeListener(_onTappedDoc);
@@ -119,6 +123,7 @@ class _HomeScreenState extends State<HomeScreen> {
     _searchCtrl.dispose();
     super.dispose();
   }
+
   void _exitSearch() {
     _searchCtrl.clear();
     setState(() {
@@ -126,39 +131,43 @@ class _HomeScreenState extends State<HomeScreen> {
       _query = '';
     });
   }
+
   // Switches section (bottom bar or side menu) and reloads data.
-  void _go(int i) {
+  void _go(HomeSection section) {
+    bumpDataRevision();
     _searchCtrl.clear();
     setState(() {
-      _index = i;
-      _dataVersion++;
+      _section = section;
       _searching = false;
       _query = '';
     });
   }
+
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
-    final titles = [
-      t.navDives, t.navSites, t.buddies, t.tags, t.equipment, t.navStats];
+    final title = switch (_section) {
+      HomeSection.dives => t.navDives,
+      HomeSection.sites => t.navSites,
+      HomeSection.buddies => t.buddies,
+      HomeSection.tags => t.tags,
+      HomeSection.equipment => t.equipment,
+      HomeSection.stats => t.navStats,
+    };
     return Scaffold(
       drawer: HomeDrawer(
-          selectedIndex: _index, onSelected: _go, db: widget.db,
+          selected: _section, onSelected: _go, db: widget.db,
           settings: widget.settings, onReplaceContent: widget.onReplaceContent,
           onChangeDb: widget.onChangeDb),
       appBar: HomeAppBar(
         db: widget.db,
-        index: _index,
-        title: titles[_index],
+        section: _section,
+        title: title,
         searching: _searching,
         query: _query,
         searchCtrl: _searchCtrl,
         collapseAll: _collapseAll,
         sortByDives: _sortByDives,
-        canSearch: _canSearch,
-        canCollapse: _canCollapse,
-        canSort: _canSort,
-        canMap: _index == 1,
         onQueryChanged: (q) => setState(() => _query = q),
         onStartSearch: () => setState(() => _searching = true),
         onExitSearch: _exitSearch,
@@ -174,14 +183,13 @@ class _HomeScreenState extends State<HomeScreen> {
       body: HomeTabs(
         db: widget.db,
         settings: widget.settings,
-        index: _index,
-        version: _dataVersion,
+        section: _section,
         searching: _searching,
         query: _query,
         collapseAll: _collapseAll,
         sortByDives: _sortByDives,
       ),
-      bottomNavigationBar: HomeNavBar(selectedIndex: _index, onSelected: _go),
+      bottomNavigationBar: HomeNavBar(selected: _section, onSelected: _go),
     );
   }
 }

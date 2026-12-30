@@ -4,6 +4,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import 'package:pandive/core/services/data_revision.dart';
 import 'package:pandive/core/text/date_formats.dart';
 import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/core/models/models.dart';
@@ -31,6 +32,7 @@ class _DebugDownloadsScreenState extends State<DebugDownloadsScreen> {
         : t.debugSyncConfirmNoFingerprint(n);
     if (!await confirmDialog(context, msg, confirmLabel: t.confirm)) return;
     widget.db.rewindDownloadsTo(d.id, _device!);
+    bumpDataRevision(); // it deletes dives
     if (!mounted) return;
     setState(() => _dives = widget.db.listDives());
     ScaffoldMessenger.of(context)

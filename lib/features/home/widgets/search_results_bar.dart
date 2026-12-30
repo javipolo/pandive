@@ -3,6 +3,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import 'package:pandive/core/services/home_navigation.dart';
 import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/core/text/collate.dart';
 import 'package:pandive/features/dives/logic/dive_search.dart';
@@ -11,10 +12,10 @@ import 'package:pandive/l10n/app_localizations.dart';
 
 class SearchResultsBar extends StatelessWidget implements PreferredSizeWidget {
   final DivemateDb db;
-  final int index;
+  final HomeSection section;
   final String query;
   const SearchResultsBar(
-      {super.key, required this.db, required this.index, required this.query});
+      {super.key, required this.db, required this.section, required this.query});
 
   @override
   Size get preferredSize => const Size.fromHeight(22);
@@ -22,18 +23,15 @@ class SearchResultsBar extends StatelessWidget implements PreferredSizeWidget {
   int _count() {
     final q = query.trim();
     if (q.isEmpty) return 0;
-    switch (index) {
-      case 0:
-        return filterDives(db.listDives(), q).length;
-      case 1:
-        return filterSites(db.listSites(), q).length;
-      case 2:
-        return db.listBuddies().where((b) => foldContains(b.name, q)).length;
-      case 3:
-        return db.listTags().where((e) => foldContains(e.name, q)).length;
-      default:
-        return 0;
-    }
+    return switch (section) {
+      HomeSection.dives => filterDives(db.listDives(), q).length,
+      HomeSection.sites => filterSites(db.listSites(), q).length,
+      HomeSection.buddies =>
+        db.listBuddies().where((b) => foldContains(b.name, q)).length,
+      HomeSection.tags =>
+        db.listTags().where((e) => foldContains(e.name, q)).length,
+      HomeSection.equipment || HomeSection.stats => 0, // no search there
+    };
   }
 
   @override

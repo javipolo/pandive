@@ -4,6 +4,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import 'package:pandive/core/services/home_navigation.dart';
 import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/core/models/models.dart';
 import 'package:pandive/core/platform.dart';
@@ -18,15 +19,15 @@ import 'package:pandive/features/trips/screens/trips_screen.dart';
 import 'package:pandive/l10n/app_localizations.dart';
 
 class HomeDrawer extends StatelessWidget {
-  final int selectedIndex;
-  final ValueChanged<int> onSelected;
+  final HomeSection selected;
+  final ValueChanged<HomeSection> onSelected;
   final DivemateDb db;
   final Settings settings;
   final Future<void> Function(List<int> bytes) onReplaceContent;
   final VoidCallback onChangeDb;
   const HomeDrawer({
     super.key,
-    required this.selectedIndex,
+    required this.selected,
     required this.onSelected,
     required this.db,
     required this.settings,
@@ -60,9 +61,9 @@ class HomeDrawer extends StatelessWidget {
                 ),
               ),
             ),
-            _item(context, 3, Icons.label_outline, t.tags),
-            _item(context, 4, Icons.tune_outlined, t.equipment),
-            _item(context, 5, Icons.bar_chart_outlined, t.navStats),
+            _item(context, HomeSection.tags, Icons.label_outline, t.tags),
+            _item(context, HomeSection.equipment, Icons.tune_outlined, t.equipment),
+            _item(context, HomeSection.stats, Icons.bar_chart_outlined, t.navStats),
             const Divider(),
             _push(context, Icons.luggage_outlined, t.trips,
                 (_) => TripsScreen(db: db, settings: settings)),
@@ -113,14 +114,15 @@ class HomeDrawer extends StatelessWidget {
     );
   }
 
-  Widget _item(BuildContext context, int i, IconData icon, String label) {
+  Widget _item(
+      BuildContext context, HomeSection section, IconData icon, String label) {
     return ListTile(
       leading: Icon(icon),
       title: Text(label),
-      selected: selectedIndex == i,
+      selected: selected == section,
       onTap: () {
         Navigator.pop(context);
-        onSelected(i);
+        onSelected(section);
       },
     );
   }

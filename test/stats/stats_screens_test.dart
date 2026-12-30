@@ -38,6 +38,13 @@ void main() {
     await tapText(tester, t.recordDeepest);
     expect(find.byType(DiveDetailScreen), findsOne);
     expect(find.text('Medes'), findsWidgets);
+    // Deleted meanwhile: the figures are those left.
+    db.deleteDives([
+      for (final d in db.listDives())
+        if (d.place == 'Medes') d.id,
+    ]);
+    await tapOn(tester, find.byType(BackButton));
+    expect(find.text('1h 15m'), findsOne);
   }, variant: onLinux);
 
   testWidgets('an empty logbook has no records or bars', (tester) async {

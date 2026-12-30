@@ -6,11 +6,24 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:pandive/core/services/data_revision.dart';
 
-/// Requested section (bottom bar index); consumed by HomeScreen.
-final ValueNotifier<int?> homeSectionRequest = ValueNotifier<int?>(null);
+/// The sections of the main screen, in the order of its tabs. The first ones
+/// are in the bottom bar and the rest in the side menu.
+enum HomeSection {
+  dives,
+  sites,
+  buddies,
+  tags,
+  equipment,
+  stats;
 
-/// Asks to show the dives list (section 0).
-void requestDivesList() => homeSectionRequest.value = 0;
+  bool get inBottomBar => index <= buddies.index;
+}
+
+/// Requested section; consumed by HomeScreen.
+final ValueNotifier<HomeSection?> homeSectionRequest = ValueNotifier(null);
+
+/// Asks to show the dives list.
+void requestDivesList() => homeSectionRequest.value = HomeSection.dives;
 
 /// The end of every import: back to the main screen, on the dives list with the
 /// new dives in it.

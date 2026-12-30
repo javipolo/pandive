@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/features/buddies/screens/buddies_tab.dart';
+import 'package:pandive/l10n/app_localizations_en.dart';
 
 import '../support/new_dive.dart';
 import '../support/pump_screen.dart';
@@ -34,6 +35,19 @@ void main() {
     await open(tester, query: 'bru');
     expect(find.text('Bruno'), findsOneWidget);
     expect(find.text('Ana'), findsNothing);
+  });
+
+  testWidgets('a dive deleted from the list of a buddy no longer counts',
+      (tester) async {
+    final id = newDive(db, DateTime.now().subtract(const Duration(days: 30)),
+        buddy: 'Ana');
+    db.backfillBuddyIds();
+    await open(tester);
+    expect(find.text(AppLocalizationsEn().diveCountLabel(1)), findsOneWidget);
+    await tapText(tester, 'Ana');
+    db.deleteDives([id]);
+    await tapOn(tester, find.byType(BackButton));
+    expect(find.text(AppLocalizationsEn().diveCountLabel(0)), findsOneWidget);
   });
 
   testWidgets('add and rename', (tester) async {

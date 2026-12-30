@@ -4,19 +4,15 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
-import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/core/models/models.dart';
-import 'package:pandive/core/settings/settings.dart';
 import 'package:pandive/core/widgets/rename_delete_menu.dart';
-import 'package:pandive/features/dives/screens/filtered_dives_screen.dart';
 import 'package:pandive/l10n/app_localizations.dart';
 
 class BuddyTile extends StatelessWidget {
   final Buddy buddy;
   final bool selected;
   final bool selectMode;
-  final DivemateDb db;
-  final Settings settings;
+  final VoidCallback onOpen;
   final VoidCallback onToggle;
   final VoidCallback onLongPress;
   final VoidCallback onRename;
@@ -26,23 +22,12 @@ class BuddyTile extends StatelessWidget {
     required this.buddy,
     required this.selected,
     required this.selectMode,
-    required this.db,
-    required this.settings,
+    required this.onOpen,
     required this.onToggle,
     required this.onLongPress,
     required this.onRename,
     required this.onDelete,
   });
-
-  void _openDives(BuildContext context, AppLocalizations t) =>
-      Navigator.of(context).push(MaterialPageRoute(
-        builder: (_) => FilteredDivesScreen(
-          db: db,
-          settings: settings,
-          title: t.divesWith(buddy.name),
-          loader: () => db.listDivesByBuddy(buddy.id),
-        ),
-      ));
 
   @override
   Widget build(BuildContext context) {
@@ -57,7 +42,7 @@ class BuddyTile extends StatelessWidget {
       title: Text(buddy.name),
       subtitle: Text(t.diveCountLabel(buddy.diveCount)),
       onLongPress: onLongPress,
-      onTap: selectMode ? onToggle : () => _openDives(context, t),
+      onTap: selectMode ? onToggle : onOpen,
       trailing: selectMode
           ? null
           : RenameDeleteMenu(onRename: onRename, onDelete: onDelete),

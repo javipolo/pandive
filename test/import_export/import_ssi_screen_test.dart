@@ -58,7 +58,7 @@ void main() {
     await waitUntil(
         tester, () => find.text('open').evaluate().isNotEmpty);
     expect(find.text('open'), findsOneWidget); // back at the root
-    expect(homeSectionRequest.value, 0);
+    expect(homeSectionRequest.value, HomeSection.dives);
     expect(db.listDives().map((d) => d.place).toSet(), {'Uno', 'Tres'});
   });
 

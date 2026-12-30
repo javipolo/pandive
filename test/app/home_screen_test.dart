@@ -96,7 +96,7 @@ void main() {
     bumpDataRevision();
     await tester.pumpAndSettle();
     expect(find.text('Begur'), findsOneWidget);
-    homeSectionRequest.value = 5;
+    homeSectionRequest.value = HomeSection.stats;
     await tester.pumpAndSettle();
     expect(inAppBar('Stats'), findsOneWidget);
     expect(homeSectionRequest.value, isNull);

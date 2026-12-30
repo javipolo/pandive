@@ -24,6 +24,10 @@ class _StatsTabState extends State<StatsTab> {
   @override
   void initState() {
     super.initState();
+    _load();
+  }
+
+  void _load() {
     _stats = widget.db.computeStats();
     _records = widget.db.personalRecords();
     _dates = [
@@ -32,14 +36,15 @@ class _StatsTabState extends State<StatsTab> {
     ];
   }
 
-  void _openDive(int id) {
+  Future<void> _openDive(int id) async {
     final dives = widget.db.listDives();
     final i = dives.indexWhere((d) => d.id == id);
     if (i < 0) return;
-    Navigator.of(context).push(MaterialPageRoute(
+    await Navigator.of(context).push(MaterialPageRoute<void>(
       builder: (_) =>
           DiveDetailScreen(db: widget.db, dives: dives, initialIndex: i),
     ));
+    if (mounted) setState(_load); // it can be edited or deleted there
   }
 
   @override

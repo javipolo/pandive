@@ -6,6 +6,7 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
+import 'package:pandive/features/dives/screens/filtered_dives_screen.dart';
 import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/core/text/collate.dart';
 import 'package:pandive/core/models/models.dart';
@@ -97,6 +98,18 @@ class _BuddiesTabState extends State<BuddiesTab>
       widget.db.renameBuddy(b.id, name);
       _reload();
     }
+  }
+
+  Future<void> _openDives(Buddy b) async {
+    await Navigator.of(context).push(MaterialPageRoute<void>(
+      builder: (_) => FilteredDivesScreen(
+        db: widget.db,
+        settings: widget.settings,
+        title: AppLocalizations.of(context).divesWith(b.name),
+        loader: () => widget.db.listDivesByBuddy(b.id),
+      ),
+    ));
+    if (mounted) _reload(); // dives may have been edited or deleted there
   }
 
   Future<void> _delete(Buddy b) async {
@@ -213,8 +226,7 @@ class _BuddiesTabState extends State<BuddiesTab>
       buddy: b,
       selected: selected.contains(b.id),
       selectMode: selecting,
-      db: widget.db,
-      settings: widget.settings,
+      onOpen: () => _openDives(b),
       onToggle: () => toggleSelected(b.id),
       onLongPress: () => startSelecting(b.id),
       onRename: () => _rename(b),
