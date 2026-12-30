@@ -146,6 +146,10 @@ apk-path: ## Print the absolute path of the release APK
 test: ## Run the tests (unit + against the real DB if present)
 	$(FLUTTER) test
 
+.PHONY: test-web
+test-web: ## Run the browser storage tests (needs Chrome)
+	$(FLUTTER) test --platform chrome test/web
+
 .PHONY: analyze
 analyze: ## Static analysis
 	$(FLUTTER) analyze

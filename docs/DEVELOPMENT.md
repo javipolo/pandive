@@ -211,6 +211,7 @@ They are read from untracked files and injected as `--dart-define`.
 
 ```bash
 make test       # unit tests + tests against a real logbook
+make test-web   # the browser's storage, in Chrome (CHROME_EXECUTABLE if not found)
 make analyze
 ```
 
@@ -219,8 +220,13 @@ so they run anywhere. The exception is `test/db/real_db_test.dart`, which compar
 against a `DiveMate.ddb` at the repo root and is skipped if there is none.
 Write tests always work on a temp copy, never on the original.
 
+`test/native/` compiles the shared download core (`native/pandive_dc_core.c`)
+with gcc against a made-up dive computer and checks the dives the app gets. It
+needs `make ldc-linux` and is skipped without it. Bluetooth itself (Kotlin and
+BlueZ) has no automated tests: try it with a dive computer.
+
 `make analyze` and `make test` also run before publishing the web version (on
-every push to `main`) and at the start of `make release`.
+every push to `main`, with `make test-web`) and at the start of `make release`.
 
 SQLite comes with the `sqlite3` package: its build hook downloads a prebuilt
 library the first time (checked against a hash), for the tests too, so nothing has

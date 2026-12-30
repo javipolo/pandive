@@ -37,6 +37,7 @@ jobs:
       # Nothing gets published from a red commit.
       - run: make analyze
       - run: make test
+      - run: make test-web
 
       # Base href = repository name (project page: /<repo>/).
       - run: make web WEB_BASE_HREF=/${{ github.event.repository.name }}/
