@@ -178,7 +178,7 @@ void main() {
         expect(c.status, SyncStatus.synced);
         expect(places(), [keepLocal ? 'Mine' : 'Theirs']);
         final discarded =
-            fake.files.singleWhere((f) => isPrunableBackup(f.name));
+            fake.files.singleWhere((f) => isTimestampedBackup(f.name));
         db.close();
         await replaceLogbookFile(path, maybeGunzip(discarded.bytes));
         db = DivemateDb.open(path);

@@ -51,7 +51,7 @@ with `screens/` and, if needed, `widgets/`).
 - `lib/core/services/drive/snapshot.dart` -> snapshotBytes: consistent copy of an open logbook + its last-write stamp
 - `lib/core/services/drive/drive_error_text.dart` -> driveErrorText: user text for an exception of a Drive operation (signed out / offline / not a logbook / other)
 - `lib/core/services/drive/backup_worker.dart` -> WorkManager: periodic background backup (~12h, WiFi) if the DB changed + fallback sync upload on exit (enqueueSyncUpload)
-- `lib/core/services/drive/backup_util.dart` -> pure helpers: names (PanDive-….ddb.gz; old latest/pandive-/.ddb names still listed and pruned), maybeGunzip, prune to 10, restoreWouldLoseData
+- `lib/core/services/drive/backup_util.dart` -> pure helpers: names (PanDive-….ddb.gz), maybeGunzip, prune to 10, restoreWouldLoseData
 - `lib/core/storage/logbook_path.dart` -> newDbPath: where another logbook goes (new file; on web always the same one)
 - `lib/core/storage/documents_storage.dart` -> documents/ folder on disk (save/delete/path); used by UI and backup
 - `lib/core/services/doc_notifications.dart` -> local expiry notifications (30/7/1/0 days); permission only if there are docs with expiry; payload=docId, tapping opens the document (tappedDocId / consumeNotificationLaunch)
