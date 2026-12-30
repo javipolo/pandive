@@ -60,12 +60,12 @@ extension DivemateDbWrites on DivemateDb {
 
   /// Deletes dives PERMANENTLY (row + associated data). Irreversible;
   /// allows importing them again from the computer/.ddb.
-  void purgeDives(List<int> ids) {
-    for (final id in ids) {
-      clearDiveAssoc(id);
-      _db.execute('DELETE FROM Logbook WHERE ID=?', [id]);
-    }
-  }
+  void purgeDives(List<int> ids) => inTransaction(() {
+        for (final id in ids) {
+          clearDiveAssoc(id);
+          _db.execute('DELETE FROM Logbook WHERE ID=?', [id]);
+        }
+      });
 
   /// Inserts a dive with its identity (number, by default the next one; owner,
   /// UUID, stamps) and the given data [columns]. Returns its ID. The one insert

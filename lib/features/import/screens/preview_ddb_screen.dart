@@ -46,7 +46,7 @@ class _PreviewDdbScreenState extends State<PreviewDdbScreen> {
       db = DivemateDb.open(widget.path, readOnly: true);
       if (db.looksValid) {
         _dives = db.listDives();
-        _cave = db.diveIdsWithTag('cave');
+        _cave = db.caveDiveIds();
         _preview = db;
       }
     } on SqliteException {

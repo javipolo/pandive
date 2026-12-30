@@ -5,10 +5,16 @@ part of '../divemate_db.dart';
 extension DivemateDbTags on DivemateDb {
   List<Tag> listTags() {
     if (!_hasTable('PandiveTag')) return const [];
-    final rows = _db.select('SELECT Id, Name FROM PandiveTag');
-    return rows.map(_tagFromRow).toList()
-      ..sort((a, b) => compareFold(a.name, b.name));
+    return _selectTags('');
   }
+
+  /// Tags `T` picked by [joinWhere], by name.
+  List<Tag> _selectTags(String joinWhere, [List<Object?> params = const []]) =>
+      _db
+          .select('SELECT T.Id, T.Name FROM PandiveTag T $joinWhere', params)
+          .map(_tagFromRow)
+          .toList()
+        ..sort((a, b) => compareFold(a.name, b.name));
 
   int findOrCreateTag(String name) {
     final n = name.trim();
@@ -32,6 +38,12 @@ extension DivemateDbTags on DivemateDb {
     return {for (final r in rows) r['ID'] as int};
   }
 
+  /// IDs of cave dives: those with a tag that says so (see [isCaveTag]).
+  Set<int> caveDiveIds() => {
+        for (final t in listTags())
+          if (isCaveTag(t.name)) ...diveIdsWithTag(t.name),
+      };
+
   /// SQL matching Logbook `L` rows with a tag whose id satisfies [tagCond]
   /// (e.g. `= ?1`): their own, or inherited from their site or dive type (the
   /// latter only if this .ddb has those tables).
@@ -54,13 +66,8 @@ extension DivemateDbTags on DivemateDb {
   /// edits and saves; it doesn't include those inherited from the site.
   List<Tag> diveTags(int diveId) {
     if (!_hasTable('PandiveDiveTag')) return const [];
-    final rows = _db.select(
-      'SELECT T.Id, T.Name FROM PandiveTag T '
-      'JOIN PandiveDiveTag D ON D.TagId = T.Id WHERE D.DiveId = ? '
-      'ORDER BY T.Name COLLATE NOCASE',
-      [diveId],
-    );
-    return rows.map(_tagFromRow).toList();
+    return _selectTags(
+        'JOIN PandiveDiveTag D ON D.TagId = T.Id WHERE D.DiveId = ?', [diveId]);
   }
 
   /// Effective tags of the dive: own + those of its site (Place) + those of
@@ -94,15 +101,13 @@ extension DivemateDbTags on DivemateDb {
     }
     final type = diveType?.trim();
     if (type != null && type.isNotEmpty && _hasTable('PandiveDiveTypeTag')) {
-      final rows = _db.select(
-        'SELECT T.Id, T.Name FROM PandiveTag T '
+      final tags = _selectTags(
         'JOIN PandiveDiveTypeTag X ON X.TagId = T.Id '
         'JOIN PandiveDiveType DT ON DT.Id = X.TypeId '
-        'WHERE DT.Name = ? COLLATE NOCASE ORDER BY T.Name COLLATE NOCASE',
+        'WHERE DT.Name = ? COLLATE NOCASE',
         [type],
       );
-      for (final r in rows) {
-        final t = _tagFromRow(r);
+      for (final t in tags) {
         if (seen.add(t.id)) out.add(InheritedTag(t, TagSource.diveType));
       }
     }
@@ -110,25 +115,18 @@ extension DivemateDbTags on DivemateDb {
   }
 
   /// Tags assigned to a site (Place).
-  List<Tag> tagsForSite(int placeId) {
-    final rows = _db.select(
-      'SELECT T.Id, T.Name FROM PandiveTag T '
-      'JOIN PandiveSiteTag S ON S.TagId = T.Id WHERE S.PlaceId = ? '
-      'ORDER BY T.Name COLLATE NOCASE',
-      [placeId],
-    );
-    return rows.map(_tagFromRow).toList();
-  }
+  List<Tag> tagsForSite(int placeId) => _selectTags(
+      'JOIN PandiveSiteTag S ON S.TagId = T.Id WHERE S.PlaceId = ?', [placeId]);
 
-  void setSiteTags(int placeId, List<Tag> tags) {
-    _db.execute('DELETE FROM PandiveSiteTag WHERE PlaceId = ?', [placeId]);
-    for (final t in tags) {
-      _db.execute(
-        'INSERT OR IGNORE INTO PandiveSiteTag (PlaceId, TagId) VALUES (?,?)',
-        [placeId, t.id],
-      );
-    }
-  }
+  void setSiteTags(int placeId, List<Tag> tags) => inTransaction(() {
+        _db.execute('DELETE FROM PandiveSiteTag WHERE PlaceId = ?', [placeId]);
+        for (final t in tags) {
+          _db.execute(
+            'INSERT OR IGNORE INTO PandiveSiteTag (PlaceId, TagId) VALUES (?,?)',
+            [placeId, t.id],
+          );
+        }
+      });
 
   /// Walks the comments of all dives, extracts #hashtags and
   /// assigns them as tags (creating them if needed). Doesn't delete existing tags.
@@ -154,14 +152,27 @@ extension DivemateDbTags on DivemateDb {
         added++;
       }
       if (removeFromComments && re.hasMatch(c)) {
-        final stripped =
-            c.replaceAll(re, '').replaceAll(RegExp(r'\s{2,}'), ' ').trim();
+        final stripped = _withoutHashtags(c, re);
         _db.execute('UPDATE Logbook SET Comments=?, Updated=? WHERE ID=?',
             [stripped.isEmpty ? null : stripped, now, d.id]);
       }
     }
     return added;
   }
+
+  /// [comment] without its hashtags [re]. Only the lines that had one are
+  /// touched; those left empty go away.
+  String _withoutHashtags(String comment, RegExp re) => comment
+      .splitMapJoin(RegExp(r'.+(\r?\n|\r|$)'), onMatch: (m) {
+        final line = m[0]!;
+        if (!re.hasMatch(line)) return line;
+        final rest = line
+            .replaceAll(re, '')
+            .replaceAll(RegExp(r'[ \t]{2,}'), ' ')
+            .trim();
+        return rest.isEmpty ? '' : '$rest${m[1]}';
+      })
+      .trim();
 
   /// Adds each dive's tags as #hashtags to the comment (if not
   /// already there). If [removeTags], unlinks the tags after converting them.
@@ -193,29 +204,50 @@ extension DivemateDbTags on DivemateDb {
     return added;
   }
 
-  void renameTag(int id, String name) => _db.execute(
-      'UPDATE PandiveTag SET Name=? WHERE Id=?', [name.trim(), id]);
+  /// Renames a tag. If another one already has that name, they become one:
+  /// tags are told apart by name alone.
+  void renameTag(int id, String name) => inTransaction(() {
+        final n = name.trim();
+        final others = _db.select(
+            'SELECT Id FROM PandiveTag WHERE Name = ? COLLATE NOCASE AND Id <> ?',
+            [n, id]);
+        for (final o in others) {
+          for (final (table, owner) in _tagLinks) {
+            _db.execute(
+                'INSERT OR IGNORE INTO $table ($owner, TagId) '
+                'SELECT $owner, ? FROM $table WHERE TagId = ?',
+                [id, o['Id']]);
+          }
+          deleteTag(o['Id'] as int);
+        }
+        _db.execute('UPDATE PandiveTag SET Name=? WHERE Id=?', [n, id]);
+      });
 
-  void deleteTag(int id) {
-    _db.execute('DELETE FROM PandiveDiveTag WHERE TagId=?', [id]);
-    _db.execute('DELETE FROM PandiveSiteTag WHERE TagId=?', [id]);
-    if (_hasTable('PandiveDiveTypeTag')) {
-      _db.execute('DELETE FROM PandiveDiveTypeTag WHERE TagId=?', [id]);
-    }
-    _db.execute('DELETE FROM PandiveTag WHERE Id=?', [id]);
-  }
+  void deleteTag(int id) => inTransaction(() {
+        for (final (table, _) in _tagLinks) {
+          _db.execute('DELETE FROM $table WHERE TagId=?', [id]);
+        }
+        _db.execute('DELETE FROM PandiveTag WHERE Id=?', [id]);
+      });
+
+  /// The tables that give a tag to something, and their column for it.
+  static const _tagLinks = [
+    ('PandiveDiveTag', 'DiveId'),
+    ('PandiveSiteTag', 'PlaceId'),
+    ('PandiveDiveTypeTag', 'TypeId'),
+  ];
 
   /// Dives with a tag (the dive's own or inherited from its site or type).
   List<Dive> listDivesByTag(int tagId) =>
       _divesWhere(_hasTagClause('= ?1'), [tagId]);
 
-  void setDiveTags(int diveId, List<Tag> tags) {
-    _db.execute('DELETE FROM PandiveDiveTag WHERE DiveId = ?', [diveId]);
-    for (final t in tags) {
-      _db.execute(
-        'INSERT OR IGNORE INTO PandiveDiveTag (DiveId, TagId) VALUES (?,?)',
-        [diveId, t.id],
-      );
-    }
-  }
+  void setDiveTags(int diveId, List<Tag> tags) => inTransaction(() {
+        _db.execute('DELETE FROM PandiveDiveTag WHERE DiveId = ?', [diveId]);
+        for (final t in tags) {
+          _db.execute(
+            'INSERT OR IGNORE INTO PandiveDiveTag (DiveId, TagId) VALUES (?,?)',
+            [diveId, t.id],
+          );
+        }
+      });
 }

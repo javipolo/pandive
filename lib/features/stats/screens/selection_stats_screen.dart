@@ -24,10 +24,8 @@ class SelectionStatsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
     final stats = db.computeStats(ids: [for (final d in dives) d.id]);
-    final isCave = dives.any((d) => db
-        .effectiveTagsForDive(d.id)
-        .any((tag) => tag.name.toLowerCase().contains('cave') ||
-            tag.name.toLowerCase().contains('cueva')));
+    final cave = db.caveDiveIds();
+    final isCave = dives.any((d) => cave.contains(d.id));
     final rule = isCave ? ReserveRule.thirds : ReserveRule.bar35;
     return Scaffold(
       appBar: AppBar(

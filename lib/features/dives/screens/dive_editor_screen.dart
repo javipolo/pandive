@@ -4,6 +4,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import 'package:pandive/core/surface_interval.dart';
 import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/core/models/models.dart';
 import 'package:pandive/core/gas_consumption.dart';
@@ -79,7 +80,10 @@ class _DiveEditorScreenState extends State<DiveEditorScreen> {
         waterTemp: _c.waterTemp.number,
         airTemp: _c.airTemp.number,
         weight: _c.weight.number,
-        surfaceInterval: _c.surfaceInterval.textOrNull,
+        surfaceInterval: switch (parseSurfint(_c.surfaceInterval.text)) {
+          final minutes? => formatSurfint(minutes),
+          null => null,
+        },
         comments: _c.comments.textOrNull,
         rating: _rating,
         diveType: _typeName,

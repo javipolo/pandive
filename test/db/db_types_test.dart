@@ -15,7 +15,7 @@ void main() {
     expect(added, 2);
     final names = w.diveTags(id).map((t) => t.name).toSet();
     expect(names, {'sidemount', 'cueva'});
-    // idempotente
+    // Again: nothing new.
     expect(w.importHashtagsFromComments(), 0);
   });
 
@@ -50,6 +50,60 @@ void main() {
     expect(w.diveTypeTags(typeId), isEmpty);
     w.deleteDiveType(typeId);
     expect(w.listDiveTypes(), isEmpty);
+  });
+
+  test('removing the hashtags keeps the lines and spacing of the comment', () {
+    final w = tempLogbook();
+    final id = newDive(w, DateTime(2024, 3, 1, 10),
+        comments: 'Nice #wreck dive\r\n\r\nTwo  spaces\r\n#deep #night\r\nBye');
+    w.importHashtagsFromComments(removeFromComments: true);
+    expect(w.getDive(id)!.comments, 'Nice dive\r\n\r\nTwo  spaces\r\nBye');
+    expect(w.diveTags(id).map((t) => t.name), ['deep', 'night', 'wreck']);
+  });
+
+  test('renaming a dive type renames it in its dives', () {
+    final w = tempLogbook();
+    final tag = Tag(id: w.findOrCreateTag('boat'), name: 'boat');
+    final type = w.addDiveType('Boat', const [], tags: [tag]);
+    final id = newDive(w, DateTime(2024, 3, 1, 10));
+    final other = newDive(w, DateTime(2024, 3, 2, 10));
+    w.setDivesType('boat', [id]);
+    w.setDivesType('Shore', [other]);
+    w.updateDiveType(type, 'From a boat', const [], tags: [tag]);
+    expect(w.getDive(id)!.diveType, 'From a boat');
+    expect(w.effectiveTagsForDive(id).single.name, 'boat');
+    expect(w.getDive(other)!.diveType, 'Shore');
+  });
+
+  test('renaming a tag as another one joins them', () {
+    final w = tempLogbook();
+    final wreck = Tag(id: w.findOrCreateTag('wreck'), name: 'wreck');
+    final pecio = Tag(id: w.findOrCreateTag('pecio'), name: 'pecio');
+    final a = newDive(w, DateTime(2024, 3, 1, 10));
+    final both = newDive(w, DateTime(2024, 3, 2, 10));
+    final site = w.createSite(const SiteDraft(name: 'Boreas'));
+    w.setDiveTags(a, [wreck]);
+    w.setDiveTags(both, [wreck, pecio]);
+    w.setSiteTags(site, [wreck]);
+    w.renameTag(pecio.id, 'Wreck');
+    expect(w.listTags().map((t) => t.name), ['Wreck']);
+    expect(w.diveTags(a).single.id, pecio.id);
+    expect(w.diveTags(both), hasLength(1));
+    expect(w.tagsForSite(site).single.id, pecio.id);
+  });
+
+  test('cave dives are those whose tag has the word, in any language', () {
+    final w = tempLogbook();
+    int dive(int day, String tag) {
+      final id = newDive(w, DateTime(2024, 3, day, 10));
+      w.setDiveTags(id, [Tag(id: w.findOrCreateTag(tag), name: tag)]);
+      return id;
+    }
+
+    final caves = {dive(1, 'Full Cave'), dive(2, 'cueva'), dive(3, 'grotte')};
+    dive(4, 'cavern');
+    dive(5, 'excavation');
+    expect(w.caveDiveIds(), caves);
   });
 
   test('dive types: create, edit, delete, and the cylinder template', () {

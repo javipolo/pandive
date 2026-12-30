@@ -4,6 +4,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/core/models/document.dart';
+import 'package:pandive/core/surface_interval.dart';
 import 'package:pandive/features/dives/logic/adjust_time.dart';
 import 'package:pandive/l10n/app_localizations_en.dart';
 
@@ -26,6 +27,15 @@ void main() {
   test('"soon" starts 30 days before, not 31', () {
     expect(status(DateTime(2026, 4, 1), DateTime(2026, 3, 1)), DocStatus.valid);
     expect(status(DateTime(2026, 4, 1), DateTime(2026, 3, 2)), DocStatus.soon);
+  });
+
+  test('surface intervals follow the clock, also when merging', () {
+    final db = tempLogbook();
+    final night = newDive(db, DateTime(2026, 3, 29, 1, 30), durationMin: 30);
+    final next = newDive(db, DateTime(2026, 3, 29, 3, 10));
+    expect(gapMinutes(db.getDive(night)!, db.getDive(next)!), 70);
+    expect(() => db.mergeDives([night, next], maxGapMin: 60),
+        throwsA(isA<MergeTooFarException>()));
   });
 
   testWidgets('moving dives three days keeps the time of all of them',

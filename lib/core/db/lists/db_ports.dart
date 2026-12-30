@@ -72,25 +72,20 @@ extension DivemateDbPorts on DivemateDb {
   }
 
   /// Deletes the port and unlinks it from trips and dives.
-  void deletePort(int id) {
+  void deletePort(int id) => inTransaction(() {
     final now = _nowStamp();
-    _db.execute(
-      'UPDATE Logbook SET PandivePortId = NULL, Updated = ? '
-      'WHERE PandivePortId = ?',
-      [now, id],
-    );
-    _db.execute(
-      'UPDATE PandiveTrip SET DeparturePortId = NULL, Updated = ? '
-      'WHERE DeparturePortId = ?',
-      [now, id],
-    );
-    _db.execute(
-      'UPDATE PandiveTrip SET ArrivalPortId = NULL, Updated = ? '
-      'WHERE ArrivalPortId = ?',
-      [now, id],
-    );
+    for (final (table, column) in const [
+      ('Logbook', 'PandivePortId'),
+      ('PandiveTrip', 'DeparturePortId'),
+      ('PandiveTrip', 'ArrivalPortId'),
+    ]) {
+      _db.execute(
+        'UPDATE $table SET $column = NULL, Updated = ? WHERE $column = ?',
+        [now, id],
+      );
+    }
     _db.execute('DELETE FROM PandivePort WHERE Id = ?', [id]);
-  }
+  });
 
   /// Departure and arrival ports of a trip (each may be null).
   ({Port? departure, Port? arrival}) tripPorts(int tripId) {

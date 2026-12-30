@@ -17,9 +17,9 @@ extension DivemateDbDiveDraft on DivemateDb {
   /// only as text, seconds, decimals, DiveMate's own cylinder columns).
   void updateDiveFromDraft(int id, DiveDraft before, DiveDraft after) =>
       inTransaction(() {
-        final old = _draftColumns(before);
+        final old = _draftColumns(before), now = _draftColumns(after);
         final changed = {
-          for (final e in _draftColumns(after).entries)
+          for (final e in now.entries)
             if (e.value != old[e.key]) e.key: e.value,
         };
         // Always together: a place without its ID, or half a date, is wrong.
@@ -29,7 +29,6 @@ extension DivemateDbDiveDraft on DivemateDb {
           ['Buddy', 'BuddyIDs'],
         ]) {
           if (!group.any(changed.containsKey)) continue;
-          final now = _draftColumns(after);
           for (final c in group) {
             changed[c] = now[c];
           }

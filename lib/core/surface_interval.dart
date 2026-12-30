@@ -3,6 +3,7 @@
 /// 24); when missing it is the gap since the end of the previous dive.
 library;
 
+import 'package:pandive/core/wall_clock.dart';
 import 'package:pandive/core/models/models.dart';
 
 /// Minutes from a "H:MM" string, or null if it doesn't parse.
@@ -17,9 +18,9 @@ int? parseSurfint(String? s) {
 int? gapMinutes(Dive prev, Dive dive) {
   final start = dive.date, prevStart = prev.date;
   if (start == null || prevStart == null) return null;
-  final prevEnd = prevStart
-      .add(Duration(seconds: ((prev.durationMin ?? 0) * 60).round()));
-  final gap = start.difference(prevEnd).inMinutes;
+  final gap = (clockDifference(prevStart, start) -
+          Duration(seconds: ((prev.durationMin ?? 0) * 60).round()))
+      .inMinutes;
   return gap < 0 ? null : gap;
 }
 

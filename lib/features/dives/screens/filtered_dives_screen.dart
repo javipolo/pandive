@@ -42,7 +42,7 @@ class FilteredDivesScreen extends StatefulWidget {
 
 class _FilteredDivesScreenState extends State<FilteredDivesScreen> {
   late List<Dive> _base = widget.loader();
-  late Set<int> _cave = widget.db.diveIdsWithTag('cave');
+  late Set<int> _cave = widget.db.caveDiveIds();
   bool _searching = false;
   bool _selecting = false;
   String _query = '';
@@ -56,7 +56,7 @@ class _FilteredDivesScreenState extends State<FilteredDivesScreen> {
 
   void _reload() => setState(() {
         _base = widget.loader();
-        _cave = widget.db.diveIdsWithTag('cave');
+        _cave = widget.db.caveDiveIds();
       });
 
   List<Dive> get _shown => filterDives(_base, _query);

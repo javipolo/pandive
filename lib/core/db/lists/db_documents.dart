@@ -39,12 +39,6 @@ extension DivemateDbDocuments on DivemateDb {
     return rows.isEmpty ? null : _docFromRow(rows.first);
   }
 
-  String? _dateOnly(DateTime? d) => d == null
-      ? null
-      : '${d.year.toString().padLeft(4, '0')}-'
-          '${d.month.toString().padLeft(2, '0')}-'
-          '${d.day.toString().padLeft(2, '0')}';
-
   int insertDocument({
     required String title,
     String? notes,
@@ -60,7 +54,7 @@ extension DivemateDbDocuments on DivemateDb {
         title.trim(),
         notes?.trim(),
         expires ? 1 : 0,
-        _dateOnly(expiryDate),
+        expiryDate == null ? null : _sqlDate(expiryDate),
         fileName,
         _nowStamp(),
         _nowStamp(),
@@ -84,7 +78,7 @@ extension DivemateDbDocuments on DivemateDb {
         title.trim(),
         notes?.trim(),
         expires ? 1 : 0,
-        _dateOnly(expiryDate),
+        expiryDate == null ? null : _sqlDate(expiryDate),
         _nowStamp(),
         id,
       ],

@@ -35,37 +35,44 @@ extension DivemateDbDiveTypes on DivemateDb {
   /// Tags of a type (inherited by the dives of that type).
   List<Tag> diveTypeTags(int typeId) {
     if (!_hasTable('PandiveDiveTypeTag')) return const [];
-    final rows = _db.select(
-      'SELECT T.Id, T.Name FROM PandiveTag T '
-      'JOIN PandiveDiveTypeTag D ON D.TagId = T.Id WHERE D.TypeId = ? '
-      'ORDER BY T.Name COLLATE NOCASE',
-      [typeId],
-    );
-    return rows.map(_tagFromRow).toList();
+    return _selectTags(
+        'JOIN PandiveDiveTypeTag D ON D.TagId = T.Id WHERE D.TypeId = ?',
+        [typeId]);
   }
 
   int addDiveType(String name, List<Cylinder> tanks,
-      {List<Tag> tags = const []}) {
-    _db.execute('INSERT INTO PandiveDiveType (Name) VALUES (?)', [name.trim()]);
-    final id = _db.lastInsertRowId;
-    _setDiveTypeTanks(id, tanks);
-    _setDiveTypeTags(id, tags);
-    return id;
-  }
+          {List<Tag> tags = const []}) =>
+      inTransaction(() {
+        _db.execute(
+            'INSERT INTO PandiveDiveType (Name) VALUES (?)', [name.trim()]);
+        final id = _db.lastInsertRowId;
+        _setDiveTypeTanks(id, tanks);
+        _setDiveTypeTags(id, tags);
+        return id;
+      });
 
-  /// Replaces the type's name, cylinders and tags.
+  /// Replaces the type's name, cylinders and tags. Its dives hold the name, so
+  /// renaming it renames it in them too.
   void updateDiveType(int id, String name, List<Cylinder> tanks,
-      {required List<Tag> tags}) {
-    _db.execute('UPDATE PandiveDiveType SET Name=? WHERE Id=?', [name.trim(), id]);
-    _setDiveTypeTanks(id, tanks);
-    _setDiveTypeTags(id, tags);
-  }
+          {required List<Tag> tags}) =>
+      inTransaction(() {
+        _db.execute(
+          'UPDATE Logbook SET Divetype = ?1, Updated = ?2 '
+          'WHERE Divetype IS NOT ?1 AND Divetype COLLATE NOCASE = '
+          '(SELECT Name FROM PandiveDiveType WHERE Id = ?3)',
+          [name.trim(), _nowStamp(), id],
+        );
+        _db.execute('UPDATE PandiveDiveType SET Name=? WHERE Id=?',
+            [name.trim(), id]);
+        _setDiveTypeTanks(id, tanks);
+        _setDiveTypeTags(id, tags);
+      });
 
-  void deleteDiveType(int id) {
-    _db.execute('DELETE FROM PandiveDiveTypeTag WHERE TypeId=?', [id]);
-    _db.execute('DELETE FROM PandiveDiveTypeTank WHERE TypeId=?', [id]);
-    _db.execute('DELETE FROM PandiveDiveType WHERE Id=?', [id]);
-  }
+  void deleteDiveType(int id) => inTransaction(() {
+        _db.execute('DELETE FROM PandiveDiveTypeTag WHERE TypeId=?', [id]);
+        _db.execute('DELETE FROM PandiveDiveTypeTank WHERE TypeId=?', [id]);
+        _db.execute('DELETE FROM PandiveDiveType WHERE Id=?', [id]);
+      });
 
   void _setDiveTypeTanks(int typeId, List<Cylinder> tanks) {
     _db.execute('DELETE FROM PandiveDiveTypeTank WHERE TypeId=?', [typeId]);

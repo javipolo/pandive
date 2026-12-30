@@ -32,7 +32,7 @@ class DivesTab extends StatefulWidget {
 
 class _DivesTabState extends State<DivesTab> {
   late List<Dive> _dives = filterDives(widget.db.listDives(), widget.query);
-  late Set<int> _cave = widget.db.diveIdsWithTag('cave');
+  late Set<int> _cave = widget.db.caveDiveIds();
   bool _selecting = false;
   int? _highlightId; // newly added dive, to highlight/scroll to
   Timer? _hlTimer;
@@ -51,7 +51,7 @@ class _DivesTabState extends State<DivesTab> {
 
   void _reload() => setState(() {
         _dives = filterDives(widget.db.listDives(), widget.query);
-        _cave = widget.db.diveIdsWithTag('cave');
+        _cave = widget.db.caveDiveIds();
       });
 
   Future<void> _add() async {

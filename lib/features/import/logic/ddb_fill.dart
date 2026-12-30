@@ -4,6 +4,7 @@ library;
 
 import 'package:pandive/core/db/chunked_writes.dart';
 import 'package:pandive/core/db/divemate_db.dart';
+import 'package:pandive/core/wall_clock.dart';
 import 'package:pandive/core/models/models.dart';
 
 /// Copyable data of a source .ddb dive that pairs with one of ours.
@@ -48,7 +49,7 @@ Dive? _closest(List<Dive>? candidates, DateTime when, Duration tol) {
   Dive? best;
   var bestDiff = tol;
   for (final c in candidates ?? const <Dive>[]) {
-    final diff = c.date!.difference(when).abs();
+    final diff = clockDifference(when, c.date!).abs();
     if (best == null ? diff <= bestDiff : diff < bestDiff) {
       (best, bestDiff) = (c, diff);
     }

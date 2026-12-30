@@ -48,12 +48,12 @@ extension DivemateDbTrips on DivemateDb {
       'UPDATE PandiveTrip SET Name = ?, Updated = ? WHERE Id = ?',
       [name.trim(), _nowStamp(), id]);
 
-  void deleteTrip(int id) {
-    _db.execute('UPDATE Logbook SET PandiveTripId = NULL, Updated = ? '
-        'WHERE PandiveTripId = ?', [_nowStamp(), id]);
-    _db.execute('DELETE FROM PandiveTripBuddy WHERE TripId = ?', [id]);
-    _db.execute('DELETE FROM PandiveTrip WHERE Id = ?', [id]);
-  }
+  void deleteTrip(int id) => inTransaction(() {
+        _db.execute('UPDATE Logbook SET PandiveTripId = NULL, Updated = ? '
+            'WHERE PandiveTripId = ?', [_nowStamp(), id]);
+        _db.execute('DELETE FROM PandiveTripBuddy WHERE TripId = ?', [id]);
+        _db.execute('DELETE FROM PandiveTrip WHERE Id = ?', [id]);
+      });
 
   void assignDivesToTrip(int? tripId, Iterable<int> diveIds) {
     final ids = diveIds.toList();
@@ -79,12 +79,12 @@ extension DivemateDbTrips on DivemateDb {
     ];
   }
 
-  void setTripBuddies(int tripId, Iterable<int> buddyIds) {
-    _db.execute('DELETE FROM PandiveTripBuddy WHERE TripId = ?', [tripId]);
-    for (final b in buddyIds.toSet()) {
-      _db.execute(
-          'INSERT INTO PandiveTripBuddy (TripId, BuddyId) VALUES (?, ?)',
-          [tripId, b]);
-    }
-  }
+  void setTripBuddies(int tripId, Iterable<int> buddyIds) => inTransaction(() {
+        _db.execute('DELETE FROM PandiveTripBuddy WHERE TripId = ?', [tripId]);
+        for (final b in buddyIds.toSet()) {
+          _db.execute(
+              'INSERT INTO PandiveTripBuddy (TripId, BuddyId) VALUES (?, ?)',
+              [tripId, b]);
+        }
+      });
 }

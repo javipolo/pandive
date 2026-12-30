@@ -7,6 +7,16 @@ class Tag {
   const Tag({required this.id, required this.name});
 }
 
+/// Does a tag called [name] mark cave dives? It has the word, alone or with
+/// others ("full cave"), in one of the app's languages; "cavern" isn't a cave.
+bool isCaveTag(String name) => name
+    .toLowerCase()
+    .split(RegExp(r'[^\p{L}]+', unicode: true))
+    .any(const {
+      'cave', 'caves', 'cueva', 'cuevas', 'cova', 'coves', //
+      'grotte', 'grottes', 'leize', 'leizea',
+    }.contains);
+
 /// Where an inherited (automatic) tag of a dive comes from.
 enum TagSource { site, diveType }
 

@@ -22,8 +22,9 @@ extension DivemateDbMerge on DivemateDb {
     _checkMergeGaps(dives, maxGapMin);
     return inTransaction(() {
       final id = dives.first.id;
+      final allHaveProfile = dives.every((d) => diveProfile(d.id) != null);
       _mergeProfiles(id, dives); // reads the cylinders of each: goes first
-      _mergeTotals(id, dives);
+      _mergeTotals(id, dives, allHaveProfile: allHaveProfile);
       _mergeBuddyNames(id, dives);
       setDiveTags(id, {
         for (final d in dives)
@@ -38,22 +39,16 @@ extension DivemateDbMerge on DivemateDb {
   void _checkMergeGaps(List<Dive> dives, int maxGapMin) {
     for (var i = 1; i < dives.length; i++) {
       final prev = dives[i - 1], cur = dives[i];
-      if (prev.date == null || cur.date == null || prev.durationMin == null) {
-        continue;
-      }
-      final prevEnd =
-          prev.date!.add(Duration(minutes: prev.durationMin!.round()));
-      final gap = cur.date!.difference(prevEnd).inMinutes;
-      if (gap > maxGapMin) throw MergeTooFarException(gap);
+      if (prev.durationMin == null) continue;
+      final gap = gapMinutes(prev, cur);
+      if (gap != null && gap > maxGapMin) throw MergeTooFarException(gap);
     }
   }
 
   /// Time, depths and water temperature of the whole. The averages come from
   /// the profile if every part has one; otherwise from what each dive says.
-  void _mergeTotals(int id, List<Dive> dives) {
+  void _mergeTotals(int id, List<Dive> dives, {required bool allHaveProfile}) {
     final merged = diveProfile(id);
-    final complete =
-        merged != null && dives.every((d) => diveProfile(d.id) != null);
     var weight = 0.0, sum = 0.0;
     for (final d in dives) {
       if (d.avgDepth == null) continue;
@@ -69,7 +64,7 @@ extension DivemateDbMerge on DivemateDb {
         dives.fold<double>(0, (s, d) => s + (d.durationMin ?? 0)),
         dives.map((d) => d.maxDepth).whereType<double>().fold<double?>(
             null, (m, v) => m == null || v > m ? v : m),
-        complete
+        merged != null && allHaveProfile
             ? _avg(merged.depths.where((d) => d > 0))
             : (weight > 0 ? sum / weight : null),
         _min([...dives.map((d) => d.waterTemp).whereType<double>(), ...temps]),
@@ -137,7 +132,7 @@ extension DivemateDbMerge on DivemateDb {
       final p = profiles[d.id];
       if (p != null) {
         if (start != null && d.date != null) {
-          final from = d.date!.difference(start).inSeconds / interval;
+          final from = clockDifference(start, d.date!).inSeconds / interval;
           while (out.length < from.round()) {
             out.add(DiveSample(nextMs(), 0, null));
           }

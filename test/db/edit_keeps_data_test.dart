@@ -198,6 +198,21 @@ void main() {
       expect(db.getDive(id)!.date, isNull);
     });
 
+    testWidgets('a surface interval that is not one is not stored',
+        (tester) async {
+      final id = newDive(db, DateTime(2024, 6, 1, 10));
+      for (final (typed, stored) in [('01:05', '1:05'), ('an hour', null)]) {
+        await show(tester, DiveEditorScreen(db: db, dive: db.getDive(id)!));
+        final label = AppLocalizations.of(
+                tester.element(find.byType(DiveEditorScreen))).fieldSurfaceInt;
+        final field = find.widgetWithText(TextField, label);
+        await tester.ensureVisible(field);
+        await tester.enterText(field, typed);
+        await save(tester);
+        expect(db.getDive(id)!.surfaceInterval, stored);
+      }
+    });
+
     testWidgets('a changed field is saved and the rest stays', (tester) async {
       final id = newDive(db, DateTime(2024, 6, 1, 10), maxDepth: 20, durationMin: 56.78);
       await show(tester, DiveEditorScreen(db: db, dive: db.getDive(id)!));

@@ -106,6 +106,18 @@ void main() {
     expect(db.diveBuddies(id).map((b) => b.name), ['Bob']);
   });
 
+  test('a first dive without a profile counts in the average', () {
+    final a = newDive(db, DateTime(2024, 5, 1, 9, 30), durationMin: 25, avgDepth: 20);
+    final b = download(0, 60, [
+      for (var i = 0; i < 26; i++) (ms) => DiveSample(ms, 10, 20),
+    ]);
+    final durationB = db.getDive(b)!.durationMin!;
+    final avgB = db.getDive(b)!.avgDepth!;
+    db.mergeDives([a, b], maxGapMin: 15);
+    expect(db.getDive(a)!.avgDepth,
+        closeTo((25 * 20 + durationB * avgB) / (25 + durationB), 0.01));
+  });
+
   test('fails with nothing to merge, instead of returning a fake id', () {
     expect(() => db.mergeDives([999], maxGapMin: 15), throwsArgumentError);
   });
