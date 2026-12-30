@@ -69,7 +69,7 @@ class DriveBackupService {
   String? _folderId;
 
   String? get email => _auth.email;
-  bool get connected => _auth.connected;
+  bool get connected => _fixedApi != null || _auth.connected;
 
   /// See [DriveAuth.needsSignIn].
   ValueListenable<bool> get needsSignIn => _auth.needsSignIn;

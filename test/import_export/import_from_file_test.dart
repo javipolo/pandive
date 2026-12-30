@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/features/import/logic/import_from_file.dart';
+import 'package:pandive/features/import/logic/review_ddb_import.dart';
 import 'package:pandive/features/import/screens/fill_from_ddb_screen.dart';
 import 'package:pandive/features/import/screens/import_dives_screen.dart';
 import 'package:pandive/features/import/screens/import_ssi_screen.dart';
@@ -164,5 +165,24 @@ void main() {
             path: file('hello'), settings: settings, db: db, onReplace: (_) {}));
     expect(find.text(t.invalidDb), findsOne);
     expect(find.text(t.useDdb), findsNothing);
+  }, variant: onLinux);
+
+  testWidgets('dives of another logbook: only the ticked ones, then a summary',
+      (tester) async {
+    final from = tempLogbook();
+    newDive(from, DateTime(2024, 5, 1, 10), place: 'Medes');
+    newDive(from, DateTime(2024, 5, 2, 10), place: 'Tossa');
+    newDive(db, DateTime(2024, 5, 1, 10), place: 'Medes');
+    await pumpAndGo(tester, (c) => reviewDdbImport(c, from: from, to: db),
+        settle: false);
+    await waitUntil(tester, () => shown(find.byType(ImportDivesScreen)));
+    await tapOn(tester, find.byType(FilledButton));
+    await tester.tap(find.text(t.importDivesAction).last);
+    await waitUntil(tester, () => shown(find.text(t.importSummaryTitle)));
+    expect(find.text(t.importSummaryImported(1)), findsOne);
+    expect(find.text(t.importSummaryNewSites(1)), findsOne);
+    await tapText(tester, 'OK');
+    expect(find.byType(ImportDivesScreen), findsNothing);
+    expect([for (final d in db.listDives()) d.place], ['Tossa', 'Medes']);
   }, variant: onLinux);
 }

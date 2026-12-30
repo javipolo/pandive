@@ -18,9 +18,10 @@ import 'package:pandive/l10n/app_localizations.dart';
 /// sync file it becomes the sync base (sync on), so edits go back to Drive.
 /// Returns its path, or null if Drive has neither. Throws
 /// [DriveSignInCancelled] if the user closed the Google sign-in.
-Future<String?> openFromDrive(BuildContext context, Settings s) async {
+Future<String?> openFromDrive(BuildContext context, Settings s,
+    [DriveBackupService? drive]) async {
   final t = AppLocalizations.of(context);
-  final svc = DriveBackupService();
+  final svc = drive ?? DriveBackupService();
   if (!svc.connected) await svc.signIn(browserDoneText: t.oauthBrowserDone);
   if (!context.mounted) return null;
   return withProgress(context, t.driveDownloading, () async {
