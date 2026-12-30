@@ -82,7 +82,7 @@ extension DivemateDbTanks on DivemateDb {
   }
 
   /// Fills `PandiveSac` where missing and there are cylinders with pressures (on open).
-  int fillMissingRmv() {
+  void fillMissingRmv() {
     final rows = _db.select(
       'SELECT L.ID FROM Logbook L WHERE ${_live('L')} '
       'AND L.PandiveSac IS NULL AND EXISTS (SELECT 1 FROM Tank T '
@@ -92,7 +92,6 @@ extension DivemateDbTanks on DivemateDb {
     for (final r in rows) {
       recomputeRmv(r['ID'] as int);
     }
-    return rows.length;
   }
 
   // --- "my cylinders" presets ---
@@ -117,7 +116,7 @@ extension DivemateDbTanks on DivemateDb {
       });
   }
 
-  int addTankPreset(String name, double litres, TankMaterial material) {
+  int createTankPreset(String name, double litres, TankMaterial material) {
     _db.execute(
       'INSERT INTO PandiveTankPreset (Name, Litres, Material) VALUES (?,?,?)',
       [name.trim(), litres, _materialToInt(material)],

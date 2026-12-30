@@ -36,7 +36,7 @@ void main() {
 
   testWidgets('a dive type brings its cylinders, and a stage is emptied',
       (tester) async {
-    db.addDiveType('Sidemount',
+    db.createDiveType('Sidemount',
         const [Cylinder(size: 12), Cylinder(size: 12)]);
     await pumpScreen(
         tester, PlanDiveScreen(db: db, rmv: 20, avgDepth: 10, avgTime: 30));

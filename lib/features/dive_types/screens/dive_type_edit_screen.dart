@@ -52,10 +52,11 @@ class _DiveTypeEditScreenState extends State<DiveTypeEditScreen> {
           content: Text(AppLocalizations.of(context).nameRequired)));
       return;
     }
+    final tagIds = [for (final t in _tags) t.id];
     if (widget.type == null) {
-      widget.db.addDiveType(name, _tanks, tags: _tags);
+      widget.db.createDiveType(name, _tanks, tagIds: tagIds);
     } else {
-      widget.db.updateDiveType(widget.type!.id, name, _tanks, tags: _tags);
+      widget.db.updateDiveType(widget.type!.id, name, _tanks, tagIds: tagIds);
     }
     Navigator.of(context).pop(true);
   }

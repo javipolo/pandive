@@ -118,12 +118,12 @@ extension DivemateDbTags on DivemateDb {
   List<Tag> tagsForSite(int placeId) => _selectTags(
       'JOIN PandiveSiteTag S ON S.TagId = T.Id WHERE S.PlaceId = ?', [placeId]);
 
-  void setSiteTags(int placeId, List<Tag> tags) => inTransaction(() {
+  void setSiteTags(int placeId, Iterable<int> tagIds) => inTransaction(() {
         _db.execute('DELETE FROM PandiveSiteTag WHERE PlaceId = ?', [placeId]);
-        for (final t in tags) {
+        for (final tagId in tagIds) {
           _db.execute(
             'INSERT OR IGNORE INTO PandiveSiteTag (PlaceId, TagId) VALUES (?,?)',
-            [placeId, t.id],
+            [placeId, tagId],
           );
         }
       });
@@ -241,12 +241,12 @@ extension DivemateDbTags on DivemateDb {
   List<Dive> listDivesByTag(int tagId) =>
       _divesWhere(_hasTagClause('= ?1'), [tagId]);
 
-  void setDiveTags(int diveId, List<Tag> tags) => inTransaction(() {
+  void setDiveTags(int diveId, Iterable<int> tagIds) => inTransaction(() {
         _db.execute('DELETE FROM PandiveDiveTag WHERE DiveId = ?', [diveId]);
-        for (final t in tags) {
+        for (final tagId in tagIds) {
           _db.execute(
             'INSERT OR IGNORE INTO PandiveDiveTag (DiveId, TagId) VALUES (?,?)',
-            [diveId, t.id],
+            [diveId, tagId],
           );
         }
       });

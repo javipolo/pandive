@@ -13,4 +13,10 @@ class DiveComputerRef {
     this.vendor,
     this.product,
   });
+
+  /// Vendor and product when it was saved, for a name no longer recognised.
+  (String, String)? get model => switch ((vendor, product)) {
+        (final v?, final p?) => (v, p),
+        _ => null,
+      };
 }

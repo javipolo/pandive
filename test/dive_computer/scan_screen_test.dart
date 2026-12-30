@@ -55,8 +55,7 @@ void main() {
           listening++;
           found = sink;
         }, onCancel: (_) => listening--));
-    final settings = (await tester.runAsync(testSettings))!;
-    await pumpScreen(tester, ScanScreen(db: db, settings: settings),
+    await pumpScreen(tester, ScanScreen(db: db),
         settle: settle);
     await turns(tester);
   }
@@ -122,8 +121,7 @@ void main() {
 
   testWidgets('a saved computer can be deleted', (tester) async {
     db.addComputer('AA', 'Perdix 1', vendor: 'Shearwater', product: 'Perdix');
-    final settings = (await tester.runAsync(testSettings))!;
-    await pumpScreen(tester, ComputerPickScreen(db: db, settings: settings));
+    await pumpScreen(tester, ComputerPickScreen(db: db));
     await tapOn(tester, find.byIcon(Icons.more_vert));
     await tapText(tester, t.delete);
     expect(db.listComputers(), hasLength(1)); // it asks first

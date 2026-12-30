@@ -1,6 +1,6 @@
 /// Interactive gas planner: preloads the averages (RMV, depth, time) of
 /// a selection and recomputes when any value or the cylinder list changes.
-/// Logic in `core/gas_plan.dart`.
+/// Logic in `logic/gas_plan.dart`.
 library;
 
 import 'package:material_ui/material_ui.dart';

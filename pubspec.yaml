@@ -36,7 +36,9 @@ dependencies:
     sdk: flutter
 
   # Direct SQLite access (opens the DiveMate .ddb at any path)
-  sqlite3: ^3.9.4 # brings its own SQLite (build hook)
+  # Brings its own SQLite (build hook). Exact: web/sqlite3.wasm must be the file
+  # of this same release (docs/DEVELOPMENT.md).
+  sqlite3: 3.9.4
   # Pick/open a .ddb file
   file_picker: ^13.6.3
   path_provider: ^2.1.4

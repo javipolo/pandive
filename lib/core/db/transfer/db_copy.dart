@@ -51,8 +51,7 @@ extension DivemateDbCopy on DivemateDb {
       _copyTanks(source, id, newId);
       setDivePort(newId, copyPort(source.divePort(id)));
       setDiveTags(newId, [
-        for (final t in source.diveTags(id))
-          Tag(id: findOrCreateTag(t.name), name: t.name),
+        for (final t in source.diveTags(id)) findOrCreateTag(t.name),
       ]);
       if (withProfile) {
         for (final table in const ['PandiveGas', 'PandiveSampleExtra']) {

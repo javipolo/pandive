@@ -39,7 +39,7 @@ void main() {
   test('adds a tag only where missing and removes only the own link', () {
     final ids = dives(3);
     final tag = db.findOrCreateTag('Night');
-    db.setDiveTags(ids[0], [db.listTags().first]);
+    db.setDiveTags(ids[0], [db.listTags().first.id]);
     expect(db.addTagToDives(tag, ids), 2);
     expect(db.ownTagCounts(ids).single.$2, 3);
     expect(db.removeTagFromDives(tag, ids.sublist(0, 2)), 2);

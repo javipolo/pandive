@@ -14,19 +14,41 @@ class DiveProfile {
   final List<double?> pressure; // cylinder pressure (bar)
   final List<int?> rbt; // min
 
-  const DiveProfile({
+  /// The series may be left out if the dive has none; those given have a value
+  /// per sample, like [depths].
+  DiveProfile({
     required this.intervalSeconds,
     required this.timesMinutes,
     required this.depths,
-    required this.temps,
-    this.ceiling = const [],
-    this.ndl = const [],
-    this.tts = const [],
-    this.ppo2 = const [],
-    this.cns = const [],
-    this.pressure = const [],
-    this.rbt = const [],
-  });
+    List<double?>? temps,
+    List<double>? ceiling,
+    List<int?>? ndl,
+    List<int?>? tts,
+    List<double?>? ppo2,
+    List<double?>? cns,
+    List<double?>? pressure,
+    List<int?>? rbt,
+  })  : temps = temps ?? _none(depths),
+        ceiling = ceiling ?? List.filled(depths.length, 0),
+        ndl = ndl ?? _none(depths),
+        tts = tts ?? _none(depths),
+        ppo2 = ppo2 ?? _none(depths),
+        cns = cns ?? _none(depths),
+        pressure = pressure ?? _none(depths),
+        rbt = rbt ?? _none(depths) {
+    for (final series in [
+      timesMinutes, this.temps, this.ceiling, this.ndl, this.tts, //
+      this.ppo2, this.cns, this.pressure, this.rbt,
+    ]) {
+      if (series.length != depths.length) {
+        throw ArgumentError(
+            '${series.length} values for ${depths.length} samples');
+      }
+    }
+  }
+
+  static List<T?> _none<T>(List<double> depths) =>
+      List.filled(depths.length, null);
 
   bool get hasTemp => temps.any((t) => t != null);
   bool get hasDeco => ceiling.any((c) => c > 0);

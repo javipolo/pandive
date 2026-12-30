@@ -80,7 +80,7 @@ class _SiteEditScreenState extends State<SiteEditScreen> {
       widget.db.updateSite(widget.site!.id, draft);
       id = widget.site!.id;
     }
-    widget.db.setSiteTags(id, _tags);
+    widget.db.setSiteTags(id, [for (final t in _tags) t.id]);
     Navigator.of(context).pop(true);
   }
 

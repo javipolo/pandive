@@ -24,11 +24,11 @@ void main() {
     final tagId = w.findOrCreateTag('cave');
     final own = Tag(id: w.findOrCreateTag('fun'), name: 'fun');
     final tag = Tag(id: tagId, name: 'cave');
-    final typeId = w.addDiveType('Sidemount', const [], tags: [tag]);
+    final typeId = w.createDiveType('Sidemount', const [], tagIds: [tag.id]);
     expect(w.listDiveTypes().single.tags.map((t) => t.id), [tagId]);
     final diveId = newDive(w, DateTime(2024, 1, 1, 10));
     w.updateDive(diveId, {'Divetype': 'sidemount'}); // case-insensitive
-    w.setDiveTags(diveId, [own]);
+    w.setDiveTags(diveId, [own.id]);
 
     expect(w.effectiveTagsForDive(diveId).map((t) => t.name),
         ['cave', 'fun']);
@@ -40,12 +40,12 @@ void main() {
     expect(inh.single.source, TagSource.diveType);
 
     // Removing it from the type drops it from the dive.
-    w.updateDiveType(typeId, 'Sidemount', const [], tags: const []);
+    w.updateDiveType(typeId, 'Sidemount', const [], tagIds: const []);
     expect(w.effectiveTagsForDive(diveId).map((t) => t.name), ['fun']);
     expect(w.listDivesByTag(tagId), isEmpty);
 
     // deleteTag / deleteDiveType clean the link.
-    w.updateDiveType(typeId, 'Sidemount', const [], tags: [tag]);
+    w.updateDiveType(typeId, 'Sidemount', const [], tagIds: [tag.id]);
     w.deleteTag(tagId);
     expect(w.diveTypeTags(typeId), isEmpty);
     w.deleteDiveType(typeId);
@@ -64,12 +64,12 @@ void main() {
   test('renaming a dive type renames it in its dives', () {
     final w = tempLogbook();
     final tag = Tag(id: w.findOrCreateTag('boat'), name: 'boat');
-    final type = w.addDiveType('Boat', const [], tags: [tag]);
+    final type = w.createDiveType('Boat', const [], tagIds: [tag.id]);
     final id = newDive(w, DateTime(2024, 3, 1, 10));
     final other = newDive(w, DateTime(2024, 3, 2, 10));
     w.setDivesType('boat', [id]);
     w.setDivesType('Shore', [other]);
-    w.updateDiveType(type, 'From a boat', const [], tags: [tag]);
+    w.updateDiveType(type, 'From a boat', const [], tagIds: [tag.id]);
     expect(w.getDive(id)!.diveType, 'From a boat');
     expect(w.effectiveTagsForDive(id).single.name, 'boat');
     expect(w.getDive(other)!.diveType, 'Shore');
@@ -82,9 +82,9 @@ void main() {
     final a = newDive(w, DateTime(2024, 3, 1, 10));
     final both = newDive(w, DateTime(2024, 3, 2, 10));
     final site = w.createSite(const SiteDraft(name: 'Boreas'));
-    w.setDiveTags(a, [wreck]);
-    w.setDiveTags(both, [wreck, pecio]);
-    w.setSiteTags(site, [wreck]);
+    w.setDiveTags(a, [wreck.id]);
+    w.setDiveTags(both, [wreck.id, pecio.id]);
+    w.setSiteTags(site, [wreck.id]);
     w.renameTag(pecio.id, 'Wreck');
     expect(w.listTags().map((t) => t.name), ['Wreck']);
     expect(w.diveTags(a).single.id, pecio.id);
@@ -96,7 +96,7 @@ void main() {
     final w = tempLogbook();
     int dive(int day, String tag) {
       final id = newDive(w, DateTime(2024, 3, day, 10));
-      w.setDiveTags(id, [Tag(id: w.findOrCreateTag(tag), name: tag)]);
+      w.setDiveTags(id, [w.findOrCreateTag(tag)]);
       return id;
     }
 
@@ -108,7 +108,7 @@ void main() {
 
   test('dive types: create, edit, delete, and the cylinder template', () {
     final w = tempLogbook();
-    final id = w.addDiveType('Sidemount', const [
+    final id = w.createDiveType('Sidemount', const [
       Cylinder(name: 'Izquierda', size: 11.1, material: TankMaterial.aluminium),
       Cylinder(name: 'Derecha', size: 11.1, material: TankMaterial.aluminium),
     ]);
@@ -123,7 +123,7 @@ void main() {
     expect(types.first.tanks.first.pressureStart, isNull);
 
     w.updateDiveType(id, 'Monobotella 15L',
-        const [Cylinder(size: 15, material: TankMaterial.steel)], tags: const []);
+        const [Cylinder(size: 15, material: TankMaterial.steel)], tagIds: const []);
     types = w.listDiveTypes();
     expect(types.first.name, 'Monobotella 15L');
     expect(types.first.tanks, hasLength(1));
@@ -136,7 +136,7 @@ void main() {
 
   test('updateTankPreset changes a cylinder type', () {
     final w = tempLogbook();
-    final id = w.addTankPreset('S80', 11.1, TankMaterial.aluminium);
+    final id = w.createTankPreset('S80', 11.1, TankMaterial.aluminium);
     w.updateTankPreset(id, '15L', 15, TankMaterial.steel);
     final p = w.listTankPresets().firstWhere((e) => e.id == id);
     expect(p.name, '15L');

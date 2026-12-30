@@ -40,6 +40,11 @@ class Settings extends ChangeNotifier {
 
   static Future<Settings> load() async {
     final prefs = await SharedPreferences.getInstance();
+    if (!prefs.containsKey(_kDeviceId)) {
+      final r = Random.secure();
+      await prefs.setString(_kDeviceId,
+          [for (var i = 0; i < 12; i++) r.nextInt(16).toRadixString(16)].join());
+    }
     return Settings._(prefs);
   }
 
@@ -187,15 +192,7 @@ class Settings extends ChangeNotifier {
   Future<void> setSyncDocsSig(String sig) => _prefs.setString(_kSyncDocs, sig);
 
   /// Stable id of this device (presence on Drive).
-  String get deviceId {
-    var id = _prefs.getString(_kDeviceId);
-    if (id == null) {
-      final r = Random.secure();
-      id = List.generate(12, (_) => r.nextInt(16).toRadixString(16)).join();
-      _prefs.setString(_kDeviceId, id);
-    }
-    return id;
-  }
+  String get deviceId => _prefs.getString(_kDeviceId)!; // set by [load]
 
   Future<void> setLocale(String? code) async {
     if (code == null) {

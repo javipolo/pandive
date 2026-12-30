@@ -26,7 +26,7 @@ class _TankPresetsScreenState extends State<TankPresetsScreen> {
     final r = await showTankPresetSheet(context, initial: preset);
     if (r == null) return;
     if (preset == null) {
-      widget.db.addTankPreset(r.name, r.litres, r.material);
+      widget.db.createTankPreset(r.name, r.litres, r.material);
     } else {
       widget.db.updateTankPreset(preset.id, r.name, r.litres, r.material);
     }

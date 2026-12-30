@@ -13,7 +13,7 @@ void main() {
   test('a new site does not inherit the dives and tags of a deleted one', () {
     final old = db.findOrCreateSite('Medes', country: 'Spain');
     db.findOrCreateTag('cave');
-    db.setSiteTags(old, db.listTags());
+    db.setSiteTags(old, db.listTags().map((t) => t.id));
     final dive = newDive(db, DateTime(2024),
         place: 'Medes', country: 'Spain', placeId: old);
     db.deleteSite(old);

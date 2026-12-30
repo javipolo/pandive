@@ -10,6 +10,7 @@ import 'package:intl/intl.dart';
 
 import 'package:pandive/core/models/models.dart';
 import 'package:pandive/core/settings/settings.dart';
+import 'package:pandive/features/dives/logic/dive_groups.dart';
 import 'package:pandive/features/dives/widgets/list/dive_group_header.dart';
 import 'package:pandive/features/dives/widgets/list/dive_row.dart';
 
@@ -43,7 +44,7 @@ class MonthGroupedDives extends StatefulWidget {
 }
 
 class _MonthGroupedDivesState extends State<MonthGroupedDives> {
-  final Set<String> _collapsed = {};
+  final Set<GroupKey> _collapsed = {};
   final _hlKey = GlobalKey();
 
   @override
@@ -56,34 +57,26 @@ class _MonthGroupedDivesState extends State<MonthGroupedDives> {
     }
   }
 
-  String _yKey(Dive d) => d.date == null ? 'Y:—' : 'Y:${d.date!.year}';
-  String _mKey(Dive d) => d.date == null
-      ? 'M:—'
-      : 'M:${d.date!.year}-${d.date!.month.toString().padLeft(2, '0')}';
-
   void _onCollapseChange(MonthGroupedDives old) {
-    if (old.collapseAll != widget.collapseAll) {
-      _collapsed.clear();
-      if (widget.collapseAll) {
-        // Collapse all = years and months.
-        _collapsed
-          ..addAll(widget.dives.map(_yKey))
-          ..addAll(widget.dives.map(_mKey));
-      }
+    if (old.collapseAll == widget.collapseAll) return;
+    _collapsed.clear();
+    if (!widget.collapseAll) return;
+    for (final y in groupByYearMonth(widget.dives)) {
+      _collapsed
+        ..add(y.key)
+        ..addAll(y.months.map((m) => m.key));
     }
   }
 
-  void _toggle(String k) =>
+  void _toggle(GroupKey k) =>
       setState(() => _collapsed.contains(k) ? _collapsed.remove(k) : _collapsed.add(k));
 
   // Collapsing a year also collapses its months; expanding it only shows the year.
-  void _toggleYear(String yk, List<String> months) => setState(() {
-        if (_collapsed.contains(yk)) {
-          _collapsed.remove(yk);
-        } else {
+  void _toggleYear(YearGroup y) => setState(() {
+        if (!_collapsed.remove(y.key)) {
           _collapsed
-            ..add(yk)
-            ..addAll(months);
+            ..add(y.key)
+            ..addAll(y.months.map((m) => m.key));
         }
       });
 
@@ -91,43 +84,21 @@ class _MonthGroupedDivesState extends State<MonthGroupedDives> {
 
   @override
   Widget build(BuildContext context) {
-    final yearKeys = <String>[];
-    final yearMonths = <String, List<String>>{};
-    final monthIdx = <String, List<int>>{};
-    final yearIdx = <String, List<int>>{};
-    for (var i = 0; i < widget.dives.length; i++) {
-      final d = widget.dives[i];
-      final yk = _yKey(d), mk = _mKey(d);
-      if (!yearMonths.containsKey(yk)) {
-        yearKeys.add(yk);
-        yearMonths[yk] = [];
-        yearIdx[yk] = [];
-      }
-      yearIdx[yk]!.add(i);
-      if (!monthIdx.containsKey(mk)) {
-        yearMonths[yk]!.add(mk);
-        monthIdx[mk] = [];
-      }
-      monthIdx[mk]!.add(i);
-    }
-
     final monthFmt =
         DateFormat('MMMM', Localizations.localeOf(context).languageCode);
     final rows = <Widget>[];
-    for (final yk in yearKeys) {
-      final yIdxs = yearIdx[yk]!;
-      final yCollapsed = _collapsed.contains(yk);
-      rows.add(_header(yk == 'Y:—' ? '—' : yk.substring(2), yIdxs, yCollapsed,
-          true, () => _toggleYear(yk, yearMonths[yk]!)));
+    for (final y in groupByYearMonth(widget.dives)) {
+      final yCollapsed = _collapsed.contains(y.key);
+      rows.add(_header('${y.key.year ?? '—'}', y.indices, yCollapsed, true,
+          () => _toggleYear(y)));
       if (yCollapsed) continue;
-      for (final mk in yearMonths[yk]!) {
-        final mIdxs = monthIdx[mk]!;
-        final mCollapsed = _collapsed.contains(mk);
-        final label =
-            mk == 'M:—' ? '—' : monthFmt.format(widget.dives[mIdxs.first].date!);
-        rows.add(_header(label, mIdxs, mCollapsed, false, () => _toggle(mk)));
+      for (final m in y.months) {
+        final mCollapsed = _collapsed.contains(m.key);
+        final date = widget.dives[m.indices.first].date;
+        rows.add(_header(date == null ? '—' : monthFmt.format(date), m.indices,
+            mCollapsed, false, () => _toggle(m.key)));
         if (mCollapsed) continue;
-        for (final i in mIdxs) {
+        for (final i in m.indices) {
           final row = DiveRow(
             dive: widget.dives[i],
             settings: widget.settings,

@@ -11,7 +11,6 @@ import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/core/models/models.dart';
 import 'package:pandive/core/services/dive_computer.dart';
 import 'package:pandive/core/services/home_navigation.dart';
-import 'package:pandive/core/settings/settings.dart';
 import 'package:pandive/core/widgets/dialogs/import_progress.dart';
 import 'package:pandive/features/dive_computer/logic/computer_action.dart';
 import 'package:pandive/features/dive_computer/logic/download_items.dart';
@@ -25,17 +24,15 @@ import 'package:pandive/l10n/app_localizations.dart';
 /// to recheck the recent ones.
 Future<void> runComputerAction(BuildContext context, ComputerAction action,
     {required DivemateDb db,
-    required Settings settings,
-    required ScannedDevice device}) async {
+    required DiveComputerRef computer}) async {
   final count = action == ComputerAction.recheckRecent
       ? await askRecentDiveCount(context)
       : 0;
   if (count == null || !context.mounted) return;
   await Navigator.of(context).push(MaterialPageRoute<void>(
       builder: (_) => DownloadScreen(
-          device: device,
+          computer: computer,
           db: db,
-          settings: settings,
           action: action,
           recentCount: count)));
 }
@@ -44,16 +41,14 @@ Future<void> runComputerAction(BuildContext context, ComputerAction action,
 enum _Blocked implements Exception { noPermission, bluetoothOff, unsupported }
 
 class DownloadScreen extends StatefulWidget {
-  final ScannedDevice device;
+  final DiveComputerRef computer;
   final DivemateDb db;
-  final Settings settings;
   final ComputerAction action;
   final int recentCount; // how many dives [ComputerAction.recheckRecent] reads
   const DownloadScreen({
     super.key,
-    required this.device,
+    required this.computer,
     required this.db,
-    required this.settings,
     this.action = ComputerAction.downloadNew,
     this.recentCount = 0,
   });
@@ -93,9 +88,10 @@ class _DownloadScreenState extends State<DownloadScreen> {
     // the logbook, so this phone may never have scanned.
     if (!await _svc.requestBlePermissions()) throw _Blocked.noPermission;
     if (!await _svc.isBluetoothOn()) throw _Blocked.bluetoothOff;
-    final m = _model ??= await _svc.matchModel(widget.device.name);
+    final m = _model ??= await _svc.matchModel(widget.computer.name) ??
+        widget.computer.model;
     if (m == null) throw _Blocked.unsupported;
-    final id = widget.device.id;
+    final id = widget.computer.address;
     final dives = await _svc.download(
       vendor: m.$1,
       product: m.$2,
@@ -140,7 +136,7 @@ class _DownloadScreenState extends State<DownloadScreen> {
         context,
         title: t.saving,
         (p) => applyDownloadSelection(
-          db: widget.db, deviceId: widget.device.id, items: _items!,
+          db: widget.db, deviceId: widget.computer.address, items: _items!,
           selected: selected, deviceDives: _deviceDives, computer: computer,
           onProgress: p,
         ),
@@ -165,7 +161,7 @@ class _DownloadScreenState extends State<DownloadScreen> {
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
     final m = _model;
-    final name = m != null ? '${m.$1} ${m.$2}' : widget.device.name;
+    final name = m != null ? '${m.$1} ${m.$2}' : widget.computer.name;
     final prefix = switch (widget.action) {
       ComputerAction.recheckRecent => t.sync,
       ComputerAction.markImported => t.markPrefix,

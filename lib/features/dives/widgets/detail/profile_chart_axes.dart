@@ -80,16 +80,8 @@ AxisTitles timeAxis(BuildContext c, double maxTime) {
   );
 }
 
-LineTouchTooltipData profileTooltip(
-  List<double> times,
-  List<double> depths,
-  List<double> prefix,
-  List<double?> temps, {
-  List<double> ceiling = const [],
-  List<int?> ndl = const [],
-  List<int?> tts = const [],
-  DiveProfile? extra,
-}) {
+/// [depthSums]: sum of the depths up to each sample, for the average so far.
+LineTouchTooltipData profileTooltip(DiveProfile p, List<double> depthSums) {
   return LineTouchTooltipData(
     fitInsideVertically: true,
     fitInsideHorizontally: true,
@@ -97,9 +89,7 @@ LineTouchTooltipData profileTooltip(
     getTooltipItems: (spots) => [
       for (final s in spots)
         if (s.barIndex == 0)
-          LineTooltipItem(
-              _tip(s.spotIndex, times, depths, prefix, temps, ceiling, ndl, tts,
-                  extra),
+          LineTooltipItem(_tip(s.spotIndex, p, depthSums),
               const TextStyle(color: Colors.white, fontSize: 12))
         else
           null,
@@ -107,29 +97,22 @@ LineTouchTooltipData profileTooltip(
   );
 }
 
-String _tip(int i, List<double> times, List<double> depths, List<double> prefix,
-    List<double?> temps, List<double> ceiling, List<int?> ndl, List<int?> tts,
-    DiveProfile? ex) {
-  if (i < 0 || i >= depths.length) return '';
-  final avg = prefix[i] / (i + 1);
-  final temp = temps.length > i ? temps[i] : null;
-  final b = StringBuffer('${times[i].round()} min\n${depths[i].toStringAsFixed(1)} m');
-  if (temp != null) b.write('\n${temp.toStringAsFixed(1)} °C');
-  b.write('\n∅ ${avg.toStringAsFixed(1)} m');
-  if (ceiling.length > i && ceiling[i] > 0) {
-    b.write('\nTTS ${tts.length > i ? tts[i] : '?'} min\n⬆ ${ceiling[i].round()} m');
-  } else if (ndl.length > i && ndl[i] != null) {
-    b.write('\nNDL ${ndl[i]! >= 99 ? '99+' : ndl[i]} min');
-  }
-  if (ex != null) {
-    final p = i < ex.ppo2.length ? ex.ppo2[i] : null;
-    final c = i < ex.cns.length ? ex.cns[i] : null;
-    final pr = i < ex.pressure.length ? ex.pressure[i] : null;
-    final rbt = i < ex.rbt.length ? ex.rbt[i] : null;
-    if (p != null) b.write('\nppO₂ ${p.toStringAsFixed(2)}');
-    if (c != null) b.write('\nCNS ${c.toStringAsFixed(0)} %');
-    if (pr != null) b.write('\n${pr.toStringAsFixed(0)} bar');
-    if (rbt != null) b.write('\nRBT $rbt min');
-  }
-  return b.toString();
+String _tip(int i, DiveProfile p, List<double> depthSums) {
+  final avg = depthSums[i] / (i + 1);
+  final ndl = p.ndl[i];
+  return [
+    '${p.timesMinutes[i].round()} min',
+    '${p.depths[i].toStringAsFixed(1)} m',
+    if (p.temps[i] case final v?) '${v.toStringAsFixed(1)} °C',
+    '∅ ${avg.toStringAsFixed(1)} m',
+    if (p.ceiling[i] > 0) ...[
+      'TTS ${p.tts[i] ?? '?'} min',
+      '⬆ ${p.ceiling[i].round()} m',
+    ] else if (ndl != null)
+      'NDL ${ndl >= 99 ? '99+' : ndl} min',
+    if (p.ppo2[i] case final v?) 'ppO₂ ${v.toStringAsFixed(2)}',
+    if (p.cns[i] case final v?) 'CNS ${v.toStringAsFixed(0)} %',
+    if (p.pressure[i] case final v?) '${v.toStringAsFixed(0)} bar',
+    if (p.rbt[i] case final v?) 'RBT $v min',
+  ].join('\n');
 }

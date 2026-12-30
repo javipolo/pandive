@@ -50,7 +50,7 @@ void main() {
 
     db.updateDiveType(db.listDiveTypes().single.id, 'Cave',
         const [Cylinder(size: 12), Cylinder(size: 7)],
-        tags: [db.listTags().firstOrNull ?? Tag(id: db.findOrCreateTag('dark'), name: 'dark')]);
+        tagIds: [db.findOrCreateTag('dark')]);
     await pumpScreen(tester, const SizedBox());
     await pumpScreen(tester, DiveTypesScreen(db: db));
     expect(find.textContaining('12.0 L + 7.0 L'), findsOneWidget);

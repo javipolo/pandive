@@ -227,12 +227,12 @@ void main() {
     testWidgets('if saving fails nothing is half written', (tester) async {
       final id = newDive(db, DateTime(2024, 6, 1, 10), maxDepth: 20);
       final tag = db.findOrCreateTag('wreck');
-      db.setDiveTags(id, [Tag(id: tag, name: 'wreck')]);
+      db.setDiveTags(id, [tag]);
       sqlite3.open('${tmp.path}/a.ddb')
         ..execute('CREATE TRIGGER boom BEFORE INSERT ON Tank '
             "BEGIN SELECT RAISE(ABORT, 'boom'); END")
         ..close();
-      db.addDiveType('Boat', const [Cylinder(size: 12)]);
+      db.createDiveType('Boat', const [Cylinder(size: 12)]);
       await show(tester, DiveEditorScreen(db: db, dive: db.getDive(id)!));
       final t = AppLocalizations.of(tester.element(find.byType(DiveEditorScreen)));
       await tester.enterText(

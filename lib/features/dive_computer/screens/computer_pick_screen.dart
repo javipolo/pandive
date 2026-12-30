@@ -7,8 +7,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:pandive/core/widgets/dialogs/confirm_dialog.dart';
 import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/core/models/models.dart';
-import 'package:pandive/core/services/dive_computer.dart';
-import 'package:pandive/core/settings/settings.dart';
 import 'package:pandive/features/dive_computer/logic/computer_action.dart';
 import 'package:pandive/features/dive_computer/screens/download_screen.dart';
 import 'package:pandive/features/dive_computer/screens/scan_screen.dart';
@@ -16,9 +14,7 @@ import 'package:pandive/l10n/app_localizations.dart';
 
 class ComputerPickScreen extends StatefulWidget {
   final DivemateDb db;
-  final Settings settings;
-  const ComputerPickScreen(
-      {super.key, required this.db, required this.settings});
+  const ComputerPickScreen({super.key, required this.db});
 
   @override
   State<ComputerPickScreen> createState() => _ComputerPickScreenState();
@@ -31,17 +27,12 @@ class _ComputerPickScreenState extends State<ComputerPickScreen> {
 
   Future<void> _search() async {
     await Navigator.of(context).push(MaterialPageRoute(
-        builder: (_) =>
-            ScanScreen(db: widget.db, settings: widget.settings)));
+        builder: (_) => ScanScreen(db: widget.db)));
     if (mounted) _reload();
   }
 
   Future<void> _run(DiveComputerRef ref, ComputerAction action) =>
-      runComputerAction(context, action,
-          db: widget.db,
-          settings: widget.settings,
-          device: ScannedDevice(
-              name: ref.name, id: ref.address, rssi: 0, likely: true));
+      runComputerAction(context, action, db: widget.db, computer: ref);
 
   Future<void> _delete(DiveComputerRef ref) async {
     if (!await confirmDelete(context, ref.name)) return;

@@ -38,10 +38,8 @@ extension DivemateDbImportExt on DivemateDb {
       'Surfint': d.surfaceInterval,
     });
     if (d.cylinders.isNotEmpty) setDiveTanks(id, d.cylinders);
-    final tags = [
-      for (final n in _nonBlank(d.tags)) Tag(id: findOrCreateTag(n), name: n),
-    ];
-    if (tags.isNotEmpty) setDiveTags(id, tags);
+    final tagIds = [for (final n in _nonBlank(d.tags)) findOrCreateTag(n)];
+    if (tagIds.isNotEmpty) setDiveTags(id, tagIds);
     return true;
   }
 

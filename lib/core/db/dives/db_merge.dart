@@ -28,8 +28,8 @@ extension DivemateDbMerge on DivemateDb {
       _mergeBuddyNames(id, dives);
       setDiveTags(id, {
         for (final d in dives)
-          for (final t in diveTags(d.id)) t.id: t,
-      }.values.toList());
+          for (final t in diveTags(d.id)) t.id,
+      });
       setDiveTanks(id, [for (final d in dives) ...diveTanks(d.id)]);
       deleteDives([for (final d in dives.skip(1)) d.id]);
       return id;

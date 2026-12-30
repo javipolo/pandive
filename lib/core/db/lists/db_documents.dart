@@ -39,7 +39,7 @@ extension DivemateDbDocuments on DivemateDb {
     return rows.isEmpty ? null : _docFromRow(rows.first);
   }
 
-  int insertDocument({
+  int createDocument({
     required String title,
     String? notes,
     bool expires = false,

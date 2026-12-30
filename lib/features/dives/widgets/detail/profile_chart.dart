@@ -66,9 +66,7 @@ class _ProfileChartState extends State<ProfileChart> {
       clipData: const FlClipData.all(),
       lineTouchData: LineTouchData(
         handleBuiltInTouches: true,
-        touchTooltipData: profileTooltip(times, depths, prefix, profile.temps,
-            ceiling: profile.ceiling, ndl: profile.ndl, tts: profile.tts,
-            extra: profile),
+        touchTooltipData: profileTooltip(profile, prefix),
         touchCallback: (event, resp) {
           final spots = resp?.lineBarSpots;
           if (!event.isInterestedForInteractions || spots == null || spots.isEmpty) {

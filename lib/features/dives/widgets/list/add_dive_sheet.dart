@@ -43,6 +43,6 @@ Future<int?> showAddDiveSheet(
         .push<int>(MaterialPageRoute(builder: (_) => DiveEditorScreen(db: db)));
   }
   await Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => ComputerPickScreen(db: db, settings: settings)));
+      MaterialPageRoute(builder: (_) => ComputerPickScreen(db: db)));
   return null;
 }

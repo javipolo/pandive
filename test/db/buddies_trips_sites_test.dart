@@ -201,7 +201,7 @@ void main() {
     expect(db.effectiveTagsForDive(diveId).any((t) => t.id == tagId), isFalse);
 
     // Assign a tag to the site -> shows up on the dive (effective), not in its own.
-    db.setSiteTags(site, [Tag(id: tagId, name: 'ZZZ sitetag')]);
+    db.setSiteTags(site, [tagId]);
     expect(db.tagsForSite(site).map((t) => t.id), [tagId]);
     // listSites exposes the tags (to search the site list).
     expect(db.listSites().firstWhere((s) => s.id == site).tags,
@@ -221,7 +221,7 @@ void main() {
     final tagId = db.findOrCreateTag('ZZZ cavez');
     final diveId = db.listDives().first.id;
     db.updateDive(diveId, {'PlaceID': site});
-    db.setSiteTags(site, [Tag(id: tagId, name: 'ZZZ cavez')]);
+    db.setSiteTags(site, [tagId]);
     expect(db.diveIdsWithTag('ZZZ cavez').contains(diveId), isTrue);
 
     db.deleteTag(tagId);

@@ -150,14 +150,13 @@ extension DivemateDbProfile on DivemateDb {
       });
 
   /// Fills average temp (`PandiveAvgTemp`) and minimum (`Watertemp`, if missing or
-  /// sentinel) from the temperature profile. Returns how many were updated.
-  int fillMissingTemps() {
+  /// sentinel) from the temperature profile.
+  void fillMissingTemps() {
     final rows = _db.select(
       'SELECT ID FROM Logbook WHERE ${_live()} '
       "AND ProfileInt > 0 AND Profile2 IS NOT NULL AND Profile2 <> '' "
       'AND PandiveAvgTemp IS NULL',
     );
-    var n = 0;
     final now = _nowStamp();
     for (final r in rows) {
       final id = r['ID'] as int;
@@ -172,21 +171,18 @@ extension DivemateDbProfile on DivemateDb {
         'Updated=? WHERE ID=?',
         [avgT, minT, now, id],
       );
-      n++;
     }
-    return n;
   }
 
   /// Fills `DepthAvg` (avg depth) from the profile on dives that
   /// lack it, so it gets persisted (and exportable to DiveMate: its SAC is
-  /// derived from DepthAvg + pressures + time). Returns how many were updated.
-  int fillMissingAvgDepth() {
+  /// derived from DepthAvg + pressures + time).
+  void fillMissingAvgDepth() {
     final rows = _db.select(
       'SELECT ID FROM Logbook WHERE ${_live()} '
       "AND (DepthAvg IS NULL OR DepthAvg = 0) AND ProfileInt > 0 "
       "AND Profile IS NOT NULL AND Profile <> ''",
     );
-    var n = 0;
     final now = _nowStamp();
     for (final r in rows) {
       final id = r['ID'] as int;
@@ -196,8 +192,6 @@ extension DivemateDbProfile on DivemateDb {
       if (avg == null) continue;
       _db.execute('UPDATE Logbook SET DepthAvg = ?, Updated = ? WHERE ID = ?',
           [avg, now, id]);
-      n++;
     }
-    return n;
   }
 }

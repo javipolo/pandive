@@ -40,21 +40,21 @@ extension DivemateDbDiveTypes on DivemateDb {
         [typeId]);
   }
 
-  int addDiveType(String name, List<Cylinder> tanks,
-          {List<Tag> tags = const []}) =>
+  int createDiveType(String name, List<Cylinder> tanks,
+          {Iterable<int> tagIds = const []}) =>
       inTransaction(() {
         _db.execute(
             'INSERT INTO PandiveDiveType (Name) VALUES (?)', [name.trim()]);
         final id = _db.lastInsertRowId;
         _setDiveTypeTanks(id, tanks);
-        _setDiveTypeTags(id, tags);
+        _setDiveTypeTags(id, tagIds);
         return id;
       });
 
   /// Replaces the type's name, cylinders and tags. Its dives hold the name, so
   /// renaming it renames it in them too.
   void updateDiveType(int id, String name, List<Cylinder> tanks,
-          {required List<Tag> tags}) =>
+          {required Iterable<int> tagIds}) =>
       inTransaction(() {
         _db.execute(
           'UPDATE Logbook SET Divetype = ?1, Updated = ?2 '
@@ -65,7 +65,7 @@ extension DivemateDbDiveTypes on DivemateDb {
         _db.execute('UPDATE PandiveDiveType SET Name=? WHERE Id=?',
             [name.trim(), id]);
         _setDiveTypeTanks(id, tanks);
-        _setDiveTypeTags(id, tags);
+        _setDiveTypeTags(id, tagIds);
       });
 
   void deleteDiveType(int id) => inTransaction(() {
@@ -86,12 +86,12 @@ extension DivemateDbDiveTypes on DivemateDb {
     }
   }
 
-  void _setDiveTypeTags(int typeId, List<Tag> tags) {
+  void _setDiveTypeTags(int typeId, Iterable<int> tagIds) {
     _db.execute('DELETE FROM PandiveDiveTypeTag WHERE TypeId=?', [typeId]);
-    for (final t in tags) {
+    for (final tagId in tagIds) {
       _db.execute(
         'INSERT OR IGNORE INTO PandiveDiveTypeTag (TypeId, TagId) VALUES (?,?)',
-        [typeId, t.id],
+        [typeId, tagId],
       );
     }
   }

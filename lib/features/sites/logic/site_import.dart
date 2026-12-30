@@ -13,16 +13,17 @@ enum SiteImportAction { add, modify }
 
 class SiteImport {
   final String name;
-  final SiteImportAction action;
   final int? existingId; // site to modify (null if add)
   final SiteDraft site; // the site as it will be left
   final List<SiteField> changed; // what the file adds or changes, for display
   const SiteImport(
       {required this.name,
-      required this.action,
       this.existingId,
       required this.site,
       required this.changed});
+
+  SiteImportAction get action =>
+      existingId == null ? SiteImportAction.add : SiteImportAction.modify;
 }
 
 enum SiteField { country, region, latitude, longitude }
@@ -76,7 +77,6 @@ List<SiteImport> planSiteImport(DivemateDb db, String jsonStr) {
     if (target != null && changed.isEmpty) continue;
     out.add(SiteImport(
         name: name,
-        action: target == null ? SiteImportAction.add : SiteImportAction.modify,
         existingId: target?.id,
         site: (target == null ? SiteDraft(name: name) : SiteDraft.of(target))
             .copyWith(
@@ -94,10 +94,10 @@ int applySiteImport(DivemateDb db, Iterable<SiteImport> selected) =>
     db.inTransaction(() {
       var n = 0;
       for (final si in selected) {
-        if (si.action == SiteImportAction.add) {
+        if (si.existingId case final id?) {
+          db.updateSite(id, si.site);
+        } else {
           db.createSite(si.site);
-        } else if (si.existingId != null) {
-          db.updateSite(si.existingId!, si.site);
         }
         n++;
       }

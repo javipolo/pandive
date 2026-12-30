@@ -27,7 +27,7 @@ void main() {
     File('${dir.path}/documents/$title.jpg')
       ..createSync(recursive: true)
       ..writeAsBytesSync(const [0]);
-    return db.insertDocument(
+    return db.createDocument(
         title: title,
         expires: expires != null,
         expiryDate: expires,

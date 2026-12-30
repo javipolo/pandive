@@ -3,15 +3,14 @@ library;
 import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:pandive/core/db/divemate_db.dart';
+import 'package:pandive/core/models/models.dart';
 import 'package:pandive/core/services/dive_computer.dart';
-import 'package:pandive/core/settings/settings.dart';
 import 'package:pandive/features/dive_computer/screens/download_screen.dart';
 import 'package:pandive/features/dive_computer/widgets/scan_widgets.dart';
 import 'package:pandive/l10n/app_localizations.dart';
 class ScanScreen extends StatefulWidget {
   final DivemateDb db;
-  final Settings settings;
-  const ScanScreen({super.key, required this.db, required this.settings});
+  const ScanScreen({super.key, required this.db});
   @override
   State<ScanScreen> createState() => _ScanScreenState();
 }
@@ -109,7 +108,9 @@ class _ScanScreenState extends State<ScanScreen> {
     final action = await showDiveComputerActionSheet(context);
     if (action == null || !mounted) return;
     await runComputerAction(context, action,
-        db: widget.db, settings: widget.settings, device: d);
+        db: widget.db,
+        computer: DiveComputerRef(
+            address: d.id, name: d.name, vendor: m.$1, product: m.$2));
   }
   @override
   Widget build(BuildContext context) {

@@ -101,7 +101,7 @@ void main() {
   testWidgets('a dive type brings its cylinders after a warning',
       (tester) async {
     await open(tester);
-    db.addDiveType('Sidemount',
+    db.createDiveType('Sidemount',
         const [Cylinder(size: 11.1), Cylinder(size: 11.1)]);
     await tick(tester, ['Medes', 'Begur']);
     await more(tester, 'Set dive type');

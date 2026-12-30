@@ -7,7 +7,7 @@ extension DivemateDbDiveDraft on DivemateDb {
   int createDive(DiveDraft d, {int? number}) => inTransaction(() {
         final id = _insertDive(d.when, _draftColumns(d), number: number);
         setDivePort(id, d.port?.id);
-        setDiveTags(id, d.tags);
+        setDiveTags(id, [for (final t in d.tags) t.id]);
         setDiveTanks(id, d.tanks);
         return id;
       });
@@ -35,7 +35,7 @@ extension DivemateDbDiveDraft on DivemateDb {
         }
         updateDive(id, changed); // nothing if empty
         if (after.port?.id != before.port?.id) setDivePort(id, after.port?.id);
-        if (!identical(after.tags, before.tags)) setDiveTags(id, after.tags);
+        if (!identical(after.tags, before.tags)) setDiveTags(id, [for (final t in after.tags) t.id]);
         if (!identical(after.tanks, before.tanks)) {
           setDiveTanks(id, after.tanks);
         } else {

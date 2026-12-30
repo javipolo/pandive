@@ -56,7 +56,7 @@ class _DocumentEditScreenState extends State<DocumentEditScreen> {
     }
     final expiry = _expires ? _expiry : null;
     if (widget.doc == null) {
-      widget.db.insertDocument(
+      widget.db.createDocument(
           title: _title.text,
           notes: _notes.text,
           expires: _expires,

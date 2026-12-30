@@ -7,7 +7,7 @@ import 'package:pandive/features/dives/logic/export/sample_period.dart';
 import 'package:pandive/l10n/app_localizations.dart';
 
 void main() {
-  const profile = DiveProfile(
+  final profile = DiveProfile(
     intervalSeconds: 10,
     timesMinutes: [0, 1 / 6, 2 / 6],
     depths: [0, 10.5, 12],
@@ -44,9 +44,9 @@ void main() {
 
   test('thinned: one row of every step, the last kept, sparse carried', () {
     final t = lookupAppLocalizations(const Locale('en'));
-    const p = DiveProfile(
+    final p = DiveProfile(
       intervalSeconds: 10,
-      timesMinutes: [],
+      timesMinutes: [for (var i = 0; i < 7; i++) i / 6],
       depths: [0, 5, 10, 12, 10, 5, 0],
       temps: [20, null, null, 18, null, 17, null],
       ndl: [99, 50, null, null, 40, 60, 99],

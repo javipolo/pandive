@@ -250,6 +250,7 @@ with `screens/` and, if needed, `widgets/`).
 - `lib/features/dives/widgets/detail/dive_detail_body.dart` -> detail body by sections (number/date, site, buddy + dive type + tags, profile + surface interval + metrics, gases, deco, cylinders)
 - `lib/features/dives/widgets/detail/profile_section.dart` -> profile section: compact chart + share / full-screen buttons
 - `lib/features/dives/logic/export/share_profile.dart` -> PNG image of the profile (ProfileShareCard: title, chart and footer with duration/min temp/depths/deco; same on all platforms): share (mobile) or copy to clipboard (Linux)
+- `lib/features/dives/logic/dive_groups.dart` -> groupByYearMonth: years and months of a dive list, for the collapsible headers
 - `lib/features/dives/logic/dive_facts.dart` -> DiveFacts: duration, max/avg depth, min temp, deco (TTS/max ceiling, time with ceiling) from the record + profile; used by the detail and the exported image
 - `lib/features/dives/logic/dive_metrics.dart` -> DiveMetrics: DiveFacts + avg temp, SAC/RMV, max ppO2/ppHe; used by the detail and the PDF
 - `lib/features/dives/logic/export/export_dive.dart` -> exportDive: "Export dive" button of the detail, picks PDF / PDF with data table / CSV, then the sample period; writes the CSV

@@ -6,8 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pandive/core/db/divemate_db.dart';
-import 'package:pandive/core/services/dive_computer.dart';
-import 'package:pandive/core/settings/settings.dart';
+import 'package:pandive/core/models/models.dart';
 import 'package:pandive/features/dive_computer/logic/computer_action.dart';
 import 'package:pandive/features/dive_computer/screens/download_screen.dart';
 import 'package:pandive/l10n/app_localizations.dart';
@@ -16,8 +15,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../support/temp_logbook.dart';
 
-const _device =
-    ScannedDevice(name: 'Perdix', id: 'AA:BB', rssi: 0, likely: true);
+const _computer = DiveComputerRef(name: 'Perdix', address: 'AA:BB');
 
 void main() {
   late DivemateDb db;
@@ -68,15 +66,13 @@ void main() {
   });
 
   Future<AppLocalizations> open(WidgetTester tester, ComputerAction action,
-      {int recentCount = 0}) async {
-    final settings = (await tester.runAsync(Settings.load))!;
+      {int recentCount = 0, DiveComputerRef computer = _computer}) async {
     await tester.pumpWidget(MaterialApp(
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       home: DownloadScreen(
-          device: _device,
+          computer: computer,
           db: db,
-          settings: settings,
           action: action,
           recentCount: recentCount),
     ));
@@ -85,6 +81,14 @@ void main() {
     await tester.pumpAndSettle();
     return AppLocalizations.of(tester.element(find.byType(DownloadScreen)));
   }
+
+  testWidgets('a name no longer recognised uses the model it was saved with',
+      (tester) async {
+    await open(tester, ComputerAction.downloadNew,
+        computer: const DiveComputerRef(
+            name: 'zzz', address: 'AA:BB', vendor: 'Heinrichs', product: 'X'));
+    expect((asked['vendor'], asked['product']), ('Heinrichs', 'X'));
+  });
 
   testWidgets('new dives stop at the last download', (tester) async {
     await open(tester, ComputerAction.downloadNew);
