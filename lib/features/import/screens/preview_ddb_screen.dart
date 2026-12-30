@@ -10,6 +10,7 @@ import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/core/models/models.dart';
 import 'package:pandive/core/settings/settings.dart';
 import 'package:pandive/core/widgets/dialogs/confirm_dialog.dart';
+import 'package:pandive/core/widgets/report_errors.dart';
 import 'package:pandive/features/dives/widgets/list/month_grouped_dives.dart';
 import 'package:pandive/features/import/logic/review_ddb_import.dart';
 import 'package:pandive/features/import/screens/fill_from_ddb_screen.dart';
@@ -19,7 +20,7 @@ class PreviewDdbScreen extends StatefulWidget {
   final String path;
   final Settings settings;
   final DivemateDb db; // active database (for filling in)
-  final void Function(String path) onReplace;
+  final Future<void> Function(String path) onReplace;
   const PreviewDdbScreen({
     super.key,
     required this.path,
@@ -66,8 +67,11 @@ class _PreviewDdbScreenState extends State<PreviewDdbScreen> {
         confirmLabel: t.replaceDb)) {
       return;
     }
-    widget.onReplace(widget.path);
-    if (mounted) Navigator.of(context).pop();
+    if (!mounted) return;
+    await reportErrors(context, (t, e) => t.errorLoad('$e'), () async {
+      await widget.onReplace(widget.path);
+      if (mounted) Navigator.of(context).pop();
+    });
   }
 
   Future<void> _importDives() async {

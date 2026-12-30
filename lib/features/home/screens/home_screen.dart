@@ -27,7 +27,7 @@ class HomeScreen extends StatefulWidget {
   final Settings settings;
   final VoidCallback onChangeDb;
   final Future<void> Function(List<int> bytes) onReplaceContent;
-  final void Function(String path) onReplaceDb;
+  final Future<void> Function(String path) onReplaceDb;
   const HomeScreen({
     super.key,
     required this.db,

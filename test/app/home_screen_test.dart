@@ -27,7 +27,7 @@ void main() {
           settings: await testSettings(),
           onChangeDb: () => changeDb++,
           onReplaceContent: (_) async {},
-          onReplaceDb: (_) {},
+          onReplaceDb: (_) async {},
         ));
   }
 

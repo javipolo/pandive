@@ -23,7 +23,8 @@ Future<void> initSqlite() async {
     _fs = _idb = await IndexedDbFileSystem.open(dbName: 'pandive');
     // Ask the browser not to evict our data under storage pressure.
     web.window.navigator.storage.persist().toDart.ignore();
-  } catch (_) {
+  } catch (e) {
+    web.console.warn('No IndexedDB, the logbook will not be kept: $e'.toJS);
     _fs = InMemoryFileSystem();
   }
   s.registerVirtualFileSystem(_fs, makeDefault: true);

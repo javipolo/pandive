@@ -145,7 +145,7 @@ void main() {
                   path: other,
                   settings: settings,
                   db: db,
-                  onReplace: (p) => replaced = p))));
+                  onReplace: (p) async => replaced = p))));
       await tapText(tester, t.useDdb);
       await tapText(tester, t.useDdbReplace);
       expect(find.text(t.replaceDbConfirm), findsOne);
@@ -156,13 +156,32 @@ void main() {
     }, variant: onLinux);
   });
 
+  testWidgets('a logbook that cannot be copied is told, and stays on screen',
+      (tester) async {
+    final path = '${tmp.path}/other.ddb';
+    DivemateDb.createEmpty(path).close();
+    final settings = (await tester.runAsync(testSettings))!;
+    await pumpScreen(
+        tester,
+        PreviewDdbScreen(
+            path: path,
+            settings: settings,
+            db: db,
+            onReplace: (_) async => throw const FileSystemException('full')));
+    await tapText(tester, t.useDdb);
+    await tapText(tester, t.useDdbReplace);
+    await tapText(tester, t.replaceDb);
+    expect(find.textContaining('full'), findsOne);
+    expect(find.byType(PreviewDdbScreen), findsOne);
+  }, variant: onLinux);
+
   testWidgets('previewing something else says it is not a logbook',
       (tester) async {
     final settings = (await tester.runAsync(testSettings))!;
     await pumpScreen(
         tester,
         PreviewDdbScreen(
-            path: file('hello'), settings: settings, db: db, onReplace: (_) {}));
+            path: file('hello'), settings: settings, db: db, onReplace: (_) async {}));
     expect(find.text(t.invalidDb), findsOne);
     expect(find.text(t.useDdb), findsNothing);
   }, variant: onLinux);
