@@ -15,7 +15,7 @@ import 'package:pandive/features/dives/logic/export/dive_file_name.dart';
 import 'package:pandive/features/dives/logic/export/export_dive_pdf.dart';
 import 'package:pandive/features/dives/logic/export/profile_table.dart';
 import 'package:pandive/features/dives/logic/export/sample_period.dart';
-import 'package:pandive/features/dives/widgets/list/choice_sheet.dart';
+import 'package:pandive/core/widgets/dialogs/choice_sheet.dart';
 import 'package:pandive/l10n/app_localizations.dart';
 
 enum _Format { pdf, pdfData, csv }
@@ -30,7 +30,7 @@ Future<void> exportDive(BuildContext context, DivemateDb db, Dive dive) async {
   if (profile == null || profile.isEmpty) {
     return exportDivePdf(context, db, dive);
   }
-  final format = await showChoiceSheet(context, t.exportDive, [
+  final format = await showChoiceSheet(context, title: t.exportDive, [
     Choice(Icons.picture_as_pdf_outlined, 'PDF', _Format.pdf),
     Choice(Icons.table_chart_outlined, t.exportPdfData, _Format.pdfData,
         subtitle: t.exportPdfDataHint),
@@ -67,7 +67,7 @@ Future<int?> _pickStep(BuildContext context, DiveProfile profile) {
       if (thinnedCount(n, s) < n) s,
   ];
   if (steps.isEmpty) return Future.value(1);
-  return showChoiceSheet(context, t.samplePeriod, [
+  return showChoiceSheet(context, title: t.samplePeriod, [
     Choice(Icons.timeline, t.samplePeriodOriginal(interval), 1,
         subtitle: t.samplesCount(n)),
     for (final s in steps)

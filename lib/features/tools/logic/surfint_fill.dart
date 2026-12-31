@@ -7,7 +7,7 @@ library;
 import 'package:pandive/core/db/chunked_writes.dart';
 import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/core/models/models.dart';
-import 'package:pandive/features/dives/logic/surface_interval.dart';
+import 'package:pandive/core/surface_interval.dart';
 
 class SurfintFillEntry {
   final Dive dive;

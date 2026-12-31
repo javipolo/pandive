@@ -68,6 +68,7 @@ extension DivemateDbTrips on DivemateDb {
       _divesWhere('L.PandiveTripId = ?', [tripId]);
 
   List<Buddy> tripBuddies(int tripId) {
+    if (!_hasTable('PandiveTripBuddy')) return const [];
     final rows = _db.select(
       'SELECT B.ID, B.FirstName, B.LastName FROM Buddy B '
       'JOIN PandiveTripBuddy P ON P.BuddyId = B.ID WHERE P.TripId = ?',

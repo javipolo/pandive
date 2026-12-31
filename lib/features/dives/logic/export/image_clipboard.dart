@@ -11,14 +11,7 @@ const _channel = MethodChannel('pandive/clipboard');
 /// Can images be copied on this platform?
 bool get canCopyImages => isLinux;
 
-/// Copies [png] to the clipboard. Returns false if it couldn't.
-Future<bool> copyPngToClipboard(Uint8List png) async {
-  if (!canCopyImages) return false;
-  try {
-    return await _channel.invokeMethod<bool>('copyImage', png) ?? false;
-  } on PlatformException {
-    return false;
-  } on MissingPluginException {
-    return false;
-  }
-}
+/// Copies [png] to the clipboard (only if [canCopyImages]). Returns false if
+/// the system didn't take it.
+Future<bool> copyPngToClipboard(Uint8List png) async =>
+    await _channel.invokeMethod<bool>('copyImage', png) ?? false;

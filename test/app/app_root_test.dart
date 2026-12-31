@@ -73,4 +73,57 @@ void main() {
     expect(File(old).existsSync(), isTrue);
     expect(File(settings.dbPath!).existsSync(), isTrue);
   }, variant: onLinux);
+
+  group('with a logbook open', () {
+    late Settings settings;
+    HomeScreen home(WidgetTester tester) =>
+        tester.widget<HomeScreen>(find.byType(HomeScreen));
+
+    /// A logbook file with one dive at [place].
+    File logbook(String place) {
+      final path = '${dir.path}/$place.ddb';
+      final db = DivemateDb.createEmpty(path);
+      newDive(db, DateTime(2024), place: place);
+      db.close();
+      return File(path);
+    }
+
+    Future<void> open(WidgetTester tester) async {
+      settings = await start(tester, path: logbook('Mine').path);
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('a version from Drive takes its place in the same file',
+        (tester) async {
+      await open(tester);
+      final bytes = logbook('Theirs').readAsBytesSync();
+      home(tester).onReplaceContent(bytes).ignore();
+      await waitUntil(
+          tester, () => find.text('Theirs').evaluate().isNotEmpty);
+      expect(settings.dbPath, '${dir.path}/Mine.ddb');
+      expect(find.text('Mine'), findsNothing);
+    }, variant: onLinux);
+
+    testWidgets('something that is no logbook leaves it as it was',
+        (tester) async {
+      await open(tester);
+      Object? error;
+      home(tester)
+          .onReplaceContent([1, 2, 3]).catchError((Object e) => error = e);
+      await waitUntil(tester, () => error != null);
+      expect(find.text('Mine'), findsOne);
+    }, variant: onLinux);
+
+    testWidgets('another file is copied, and is not taken for the synced one',
+        (tester) async {
+      await open(tester);
+      await settings.setSyncBase('md5', 'stamp', fileId: 'id');
+      final other = logbook('Other');
+      home(tester).onReplaceDb(other.path).ignore();
+      await waitUntil(tester, () => find.text('Other').evaluate().isNotEmpty);
+      expect(settings.dbPath, isNot(other.path));
+      expect(settings.syncBaseMd5, isNull);
+      expect(File('${dir.path}/Mine.ddb').existsSync(), isTrue);
+    }, variant: onLinux);
+  });
 }

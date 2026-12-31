@@ -12,6 +12,7 @@ import 'package:pandive/core/services/doc_notifications.dart';
 import 'package:pandive/core/widgets/dialogs/confirm_dialog.dart';
 import 'package:pandive/features/documents/logic/document_export.dart';
 import 'package:pandive/core/storage/documents_storage.dart';
+import 'package:pandive/core/widgets/report_errors.dart';
 import 'package:pandive/features/documents/screens/document_edit_screen.dart';
 import 'package:pandive/features/documents/widgets/document_status.dart';
 import 'package:pandive/l10n/app_localizations.dart';
@@ -42,13 +43,16 @@ class _DocumentDetailScreenState extends State<DocumentDetailScreen> {
   Future<void> _delete() async {
     final t = AppLocalizations.of(context);
     if (!await confirmDialog(context, t.docDeleteConfirm,
-        confirmLabel: t.delete)) {
+            confirmLabel: t.delete) ||
+        !mounted) {
       return;
     }
-    widget.db.deleteDocument(_doc.id);
-    await deleteDocFile(_doc.fileName);
-    syncDocNotifications(widget.db, t); // reschedules the reminders
-    if (mounted) Navigator.of(context).pop(true);
+    await reportSaveErrors(context, () async {
+      widget.db.deleteDocument(_doc.id);
+      await deleteDocFile(_doc.fileName);
+      syncDocNotifications(widget.db, t); // reschedules the reminders
+      if (mounted) Navigator.of(context).pop(true);
+    });
   }
 
   void _openZoom() => Navigator.of(context).push(MaterialPageRoute(

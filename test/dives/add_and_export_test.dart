@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/core/models/models.dart';
 import 'package:pandive/features/dive_computer/screens/computer_pick_screen.dart';
-import 'package:pandive/features/dives/logic/renumber_after_save.dart';
+import 'package:pandive/features/dives/logic/offer_renumber.dart';
 import 'package:pandive/features/dives/screens/dive_editor_screen.dart';
 import 'package:pandive/features/dives/widgets/detail/cylinder_tile.dart';
 import 'package:pandive/features/dives/widgets/list/add_dive_sheet.dart';
@@ -46,7 +46,7 @@ void main() {
 
     testWidgets('asks before renumbering', (tester) async {
       db.setAutoNumber(false);
-      await pumpAndGo(tester, (c) => renumberAfterSave(c, db, early));
+      await pumpAndGo(tester, (c) => offerRenumber(c, db, early));
       await tapText(tester, t.notNow);
       expect(numbers(), [2, 1]);
       await tapText(tester, 'go');
@@ -56,7 +56,7 @@ void main() {
 
     testWidgets('just does it with automatic numbering', (tester) async {
       db.setAutoNumber(true);
-      await pumpAndGo(tester, (c) => renumberAfterSave(c, db, early));
+      await pumpAndGo(tester, (c) => offerRenumber(c, db, early));
       expect(find.byType(AlertDialog), findsNothing);
       expect(numbers(), [1, 2]);
     });

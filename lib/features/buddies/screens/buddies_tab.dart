@@ -15,6 +15,7 @@ import 'package:pandive/core/widgets/dialogs/confirm_dialog.dart';
 import 'package:pandive/core/widgets/dialogs/name_dialog.dart';
 import 'package:pandive/core/widgets/scroll_helpers.dart';
 import 'package:pandive/core/widgets/multi_select.dart';
+import 'package:pandive/core/widgets/report_errors.dart';
 import 'package:pandive/core/widgets/selection_bar.dart';
 import 'package:pandive/features/buddies/logic/buddy_sort.dart';
 import 'package:pandive/features/buddies/logic/merge_buddies_action.dart';
@@ -67,11 +68,12 @@ class _BuddiesTabState extends State<BuddiesTab>
   }
   Future<void> _deleteSel() async {
     if (!await confirmDeleteSelected(context, selected.length)) return;
-    for (final id in selected) {
-      widget.db.deleteBuddy(id);
-    }
-    clearSelection();
-    _reload();
+    if (!mounted) return;
+    await reportSaveErrors(context, () {
+      widget.db.inTransaction(() => selected.forEach(widget.db.deleteBuddy));
+      clearSelection();
+      _reload();
+    });
   }
 
   Future<void> _mergeSel() async {
@@ -84,20 +86,22 @@ class _BuddiesTabState extends State<BuddiesTab>
 
   Future<void> _add() async {
     final name = await nameDialog(context, AppLocalizations.of(context).newBuddy);
-    if (name != null && name.isNotEmpty) {
+    if (name == null || name.isEmpty || !mounted) return;
+    await reportSaveErrors(context, () {
       final id = widget.db.findOrCreateBuddy(name);
       _reload();
       _flash(id);
-    }
+    });
   }
 
   Future<void> _rename(Buddy b) async {
     final name = await nameDialog(context, AppLocalizations.of(context).rename,
         initial: b.name);
-    if (name != null && name.isNotEmpty) {
+    if (name == null || name.isEmpty || !mounted) return;
+    await reportSaveErrors(context, () {
       widget.db.renameBuddy(b.id, name);
       _reload();
-    }
+    });
   }
 
   Future<void> _openDives(Buddy b) async {
@@ -113,9 +117,11 @@ class _BuddiesTabState extends State<BuddiesTab>
   }
 
   Future<void> _delete(Buddy b) async {
-    if (!await confirmDelete(context, b.name)) return;
-    widget.db.deleteBuddy(b.id);
-    _reload();
+    if (!await confirmDelete(context, b.name) || !mounted) return;
+    await reportSaveErrors(context, () {
+      widget.db.deleteBuddy(b.id);
+      _reload();
+    });
   }
 
   @override

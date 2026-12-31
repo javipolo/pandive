@@ -6,6 +6,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/core/models/models.dart';
 import 'package:pandive/core/services/data_revision.dart';
+import 'package:pandive/core/widgets/dialogs/dialog_actions.dart';
+import 'package:pandive/core/widgets/report_errors.dart';
 import 'package:pandive/l10n/app_localizations.dart';
 
 /// Returns true if it merged. [selected] must be 2+ buddies.
@@ -15,11 +17,13 @@ Future<bool> runMergeBuddies(
   final t = AppLocalizations.of(context);
   final messenger = ScaffoldMessenger.of(context);
   final keep = await _chooseKeeper(context, selected, t);
-  if (keep == null) return false;
-  db.mergeBuddies(keep.id, selected.map((b) => b.id));
-  bumpDataRevision();
-  messenger.showSnackBar(SnackBar(content: Text(t.mergeBuddiesDone(keep.name))));
-  return true;
+  if (keep == null || !context.mounted) return false;
+  return reportSaveErrors(context, () {
+    db.mergeBuddies(keep.id, selected.map((b) => b.id));
+    bumpDataRevision();
+    messenger.showSnackBar(
+        SnackBar(content: Text(t.mergeBuddiesDone(keep.name))));
+  });
 }
 
 Future<Buddy?> _chooseKeeper(
@@ -46,13 +50,7 @@ Future<Buddy?> _chooseKeeper(
           ),
         ),
       ),
-      actions: [
-        TextButton(
-            onPressed: () => Navigator.pop(ctx), child: Text(t.cancel)),
-        TextButton(
-            onPressed: () => Navigator.pop(ctx, keep),
-            child: Text(t.mergeBuddies)),
-      ],
+      actions: dialogActions(ctx, t.mergeBuddies, () => keep),
     ),
   );
 }

@@ -29,7 +29,8 @@ extension DivemateDbTanks on DivemateDb {
   int purgeBlankTanks() {
     final byDive = <int, List<Row>>{};
     for (final r in _db.select('SELECT ID, LogID, Tanksize, PresS, PresE, O2, He '
-        'FROM Tank WHERE LogID IS NOT NULL ORDER BY LogID, SortOrd, TankID')) {
+        'FROM Tank WHERE LogID IN (SELECT ID FROM Logbook WHERE ${_ofOwner()}) '
+        'ORDER BY LogID, SortOrd, TankID')) {
       byDive.putIfAbsent(r['LogID'] as int, () => []).add(r);
     }
     final doomed = <int>[];
@@ -82,7 +83,7 @@ extension DivemateDbTanks on DivemateDb {
   }
 
   /// Fills `PandiveSac` where missing and there are cylinders with pressures (on open).
-  void fillMissingRmv() {
+  void _fillMissingRmv() {
     final rows = _db.select(
       'SELECT L.ID FROM Logbook L WHERE ${_live('L')} '
       'AND L.PandiveSac IS NULL AND EXISTS (SELECT 1 FROM Tank T '

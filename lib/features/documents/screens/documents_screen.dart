@@ -60,7 +60,7 @@ class _DocumentsScreenState extends State<DocumentsScreen>
   Future<void> _open(DiveDoc d) async {
     final ok = await Navigator.of(context).push<bool>(MaterialPageRoute(
         builder: (_) => DocumentDetailScreen(
-            db: widget.db, doc: d, imagePath: '$_dir/${d.fileName}')));
+            db: widget.db, doc: d, imagePath: docPath(_dir!, d.fileName))));
     if (ok == true) _reload();
   }
 
@@ -81,12 +81,20 @@ class _DocumentsScreenState extends State<DocumentsScreen>
 
   Future<void> _deleteSel() async {
     if (!await confirmDeleteSelected(context, selected.length)) return;
-    for (final d in _docs.where((d) => selected.contains(d.id))) {
-      widget.db.deleteDocument(d.id);
-      await deleteDocFile(d.fileName);
-    }
-    clearSelection();
-    _reload();
+    if (!mounted) return;
+    final gone = [for (final d in _docs) if (selected.contains(d.id)) d];
+    await reportSaveErrors(context, () async {
+      widget.db.inTransaction(() {
+        for (final d in gone) {
+          widget.db.deleteDocument(d.id);
+        }
+      });
+      clearSelection();
+      _reload();
+      for (final d in gone) {
+        await deleteDocFile(d.fileName);
+      }
+    });
     if (mounted) syncDocNotifications(widget.db, AppLocalizations.of(context));
   }
 
@@ -94,7 +102,7 @@ class _DocumentsScreenState extends State<DocumentsScreen>
     return DocumentTile(
       key: ValueKey(d.id),
       doc: d,
-      imagePath: '$_dir/${d.fileName}',
+      imagePath: docPath(_dir!, d.fileName),
       selected: selected.contains(d.id),
       selectionMode: selecting,
       onTap: () => selecting ? toggleSelected(d.id) : _open(d),

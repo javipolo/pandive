@@ -31,7 +31,7 @@ class _TrashScreenState extends State<TrashScreen> {
       });
 
   Future<void> _restore() =>
-      reportErrors(context, (t, e) => t.errorSave('$e'), () async {
+      reportSaveErrors(context, () async {
         widget.db.inTransaction(() {
           widget.db.restoreDives(_selected.toList());
           widget.db.autoRenumber();
@@ -47,7 +47,7 @@ class _TrashScreenState extends State<TrashScreen> {
         !mounted) {
       return;
     }
-    await reportErrors(context, (t, e) => t.errorSave('$e'), () async {
+    await reportSaveErrors(context, () async {
       widget.db.purgeDives(_selected.toList());
       _refresh();
     });

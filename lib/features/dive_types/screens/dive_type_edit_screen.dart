@@ -54,7 +54,7 @@ class _DiveTypeEditScreenState extends State<DiveTypeEditScreen> {
       return;
     }
     final tagIds = [for (final t in _tags) t.id];
-    await reportErrors(context, (t, e) => t.errorSave('$e'), () async {
+    await reportSaveErrors(context, () async {
       if (widget.type case final type?) {
         widget.db.updateDiveType(type.id, name, _tanks, tagIds: tagIds);
       } else {

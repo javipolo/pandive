@@ -12,6 +12,7 @@ import 'package:pandive/core/widgets/dialogs/confirm_dialog.dart';
 import 'package:pandive/core/widgets/dialogs/name_dialog.dart';
 import 'package:pandive/core/widgets/multi_select.dart';
 import 'package:pandive/core/widgets/rename_delete_menu.dart';
+import 'package:pandive/core/widgets/report_errors.dart';
 import 'package:pandive/core/widgets/selection_bar.dart';
 import 'package:pandive/features/dives/screens/filtered_dives_screen.dart';
 import 'package:pandive/l10n/app_localizations.dart';
@@ -35,30 +36,35 @@ class _TagsTabState extends State<TagsTab>
 
   Future<void> _deleteSel() async {
     if (!await confirmDeleteSelected(context, selected.length)) return;
-    for (final id in selected) {
-      widget.db.deleteTag(id);
-    }
-    clearSelection();
-    _reload();
+    if (!mounted) return;
+    await reportSaveErrors(context, () {
+      widget.db.inTransaction(() => selected.forEach(widget.db.deleteTag));
+      clearSelection();
+      _reload();
+    });
   }
 
   Future<void> _edit({Tag? tag}) async {
     final t = AppLocalizations.of(context);
     final name = await nameDialog(context, tag == null ? t.newTag : t.rename,
         initial: tag?.name ?? '', confirmLabel: tag == null ? t.create : t.save);
-    if (name == null || name.isEmpty) return;
-    if (tag == null) {
-      widget.db.findOrCreateTag(name);
-    } else {
-      widget.db.renameTag(tag.id, name);
-    }
-    _reload();
+    if (name == null || name.isEmpty || !mounted) return;
+    await reportSaveErrors(context, () {
+      if (tag == null) {
+        widget.db.findOrCreateTag(name);
+      } else {
+        widget.db.renameTag(tag.id, name);
+      }
+      _reload();
+    });
   }
 
   Future<void> _delete(Tag tag) async {
-    if (!await confirmDelete(context, tag.name)) return;
-    widget.db.deleteTag(tag.id);
-    _reload();
+    if (!await confirmDelete(context, tag.name) || !mounted) return;
+    await reportSaveErrors(context, () {
+      widget.db.deleteTag(tag.id);
+      _reload();
+    });
   }
 
   void _openDives(Tag tag) {

@@ -60,7 +60,7 @@ extension DivemateDbPorts on DivemateDb {
   /// .ddb files. Fills in the coordinates if the existing one lacks them.
   int findOrCreatePort(String name, {double? lat, double? lon}) {
     final f = _db.select(
-      'SELECT Id, Lat FROM PandivePort WHERE Name = ? COLLATE NOCASE',
+      'SELECT Id, Lat FROM PandivePort WHERE Name = ? COLLATE SAMENAME',
       [name.trim()],
     );
     if (f.isEmpty) return createPort(name, lat: lat, lon: lon);

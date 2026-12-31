@@ -6,20 +6,16 @@ extension DivemateDbWrites on DivemateDb {
   /// [ArgumentError] for one outside the allowlist. Screens go through [updateDiveFromDraft] or a
   /// setter instead.
   void updateDive(int id, Map<String, Object?> fields) {
-    if (fields.isEmpty) return;
-    final cols = fields.keys.toList();
-    for (final c in cols) {
+    for (final c in fields.keys) {
       if (!_editableColumns.contains(c)) {
         throw ArgumentError.value(c, 'fields', 'not an editable column');
       }
     }
-    final sets = [for (final c in cols) '$c = ?', 'Updated = ?'];
-    final params = <Object?>[for (final c in cols) fields[c], _nowStamp(), id];
-    _db.execute('UPDATE Logbook SET ${sets.join(', ')} WHERE ID = ?', params);
+    _updateColumns('Logbook', 'ID', id, fields);
   }
 
   /// Marks dives as deleted (Status=2, DiveMate convention).
-  void deleteDives(List<int> ids) => inTransaction(() {
+  void deleteDives(Iterable<int> ids) => inTransaction(() {
         final now = _nowStamp();
         for (final id in ids) {
           _db.execute('UPDATE Logbook SET Status=2, Updated=? WHERE ID=?', [now, id]);
@@ -27,7 +23,7 @@ extension DivemateDbWrites on DivemateDb {
       });
 
   /// Restores deleted dives (Status=2 -> 1). Inverse of deleteDives.
-  void restoreDives(List<int> ids) => inTransaction(() {
+  void restoreDives(Iterable<int> ids) => inTransaction(() {
         final now = _nowStamp();
         for (final id in ids) {
           _db.execute('UPDATE Logbook SET Status=1, Updated=? WHERE ID=?', [now, id]);
@@ -65,7 +61,7 @@ extension DivemateDbWrites on DivemateDb {
 
   /// Deletes dives PERMANENTLY (row + associated data). Irreversible;
   /// allows importing them again from the computer/.ddb.
-  void purgeDives(List<int> ids) => inTransaction(() {
+  void purgeDives(Iterable<int> ids) => inTransaction(() {
         for (final id in ids) {
           _clearDiveAssoc(id);
           _db.execute('DELETE FROM Logbook WHERE ID=?', [id]);
@@ -86,11 +82,7 @@ extension DivemateDbWrites on DivemateDb {
       'Status': 1,
       ...columns,
     };
-    _db.execute(
-        'INSERT INTO Logbook (${all.keys.join(', ')}) '
-        'VALUES (${List.filled(all.length, '?').join(', ')})',
-        [...all.values]);
-    final id = _db.lastInsertRowId;
+    final id = _insertRow('Logbook', all);
     _clearDiveAssoc(id); // SQLite may reuse an ID that left orphan rows
     return id;
   }

@@ -99,7 +99,7 @@ class _HomeScreenState extends State<HomeScreen> {
     if (!mounted) return;
     nav.push(MaterialPageRoute(
         builder: (_) => DocumentDetailScreen(
-            db: widget.db, doc: doc, imagePath: '${dir.path}/${doc.fileName}')));
+            db: widget.db, doc: doc, imagePath: docPath(dir.path, doc.fileName))));
   }
 
   // File shared/opened with PanDive: a .ddb opens its preview; SSI CSV, sites

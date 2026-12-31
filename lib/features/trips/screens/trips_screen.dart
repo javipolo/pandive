@@ -17,6 +17,7 @@ import 'package:pandive/features/trips/logic/export_trip.dart';
 import 'package:pandive/features/trips/screens/trip_detail_screen.dart';
 import 'package:pandive/l10n/app_localizations.dart';
 import 'package:pandive/core/platform.dart';
+import 'package:pandive/core/widgets/report_errors.dart';
 
 class TripsScreen extends StatefulWidget {
   final DivemateDb db;
@@ -46,29 +47,34 @@ class _TripsScreenState extends State<TripsScreen>
 
   Future<void> _add() async {
     final name = await nameDialog(context, AppLocalizations.of(context).newTrip);
-    if (name != null && name.isNotEmpty) {
+    if (name == null || name.isEmpty || !mounted) return;
+    await reportSaveErrors(context, () {
       widget.db.createTrip(name);
       _reload();
-    }
+    });
   }
 
   Future<void> _rename(Trip tr) async {
     final name = await nameDialog(context, AppLocalizations.of(context).rename,
         initial: tr.name);
-    if (name != null && name.isNotEmpty) {
+    if (name == null || name.isEmpty || !mounted) return;
+    await reportSaveErrors(context, () {
       widget.db.renameTrip(tr.id, name);
       _reload();
-    }
+    });
   }
 
   Future<void> _delete(Trip tr) async {
     final t = AppLocalizations.of(context);
     if (!await confirmDialog(context, t.deleteTripConfirm(tr.name),
-        confirmLabel: t.delete)) {
+            confirmLabel: t.delete) ||
+        !mounted) {
       return;
     }
-    widget.db.deleteTrip(tr.id);
-    _reload();
+    await reportSaveErrors(context, () {
+      widget.db.deleteTrip(tr.id);
+      _reload();
+    });
   }
 
   @override

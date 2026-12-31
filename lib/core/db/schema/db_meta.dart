@@ -27,12 +27,7 @@ void _ensureLastWriteTriggers(CommonDatabase db) {
 
 extension DivemateDbMeta on DivemateDb {
   /// Stamp exactly as stored (for equality comparison in sync).
-  String? get lastWriteRaw {
-    if (!_hasTable('PandiveMeta')) return null;
-    final r = _db.select(
-        'SELECT Value FROM PandiveMeta WHERE Key = ?', [_kLastWrite]);
-    return r.isEmpty ? null : r.first['Value'] as String?;
-  }
+  String? get lastWriteRaw => _metaGet(_kLastWrite);
 
   /// Consistent copy of the open DB at [path] (VACUUM INTO, atomic).
   void snapshotTo(String path) => _db.execute('VACUUM INTO ?', [path]);

@@ -91,9 +91,12 @@ Future<void> importSitesFile(
       final plan = await withProgress(context, t.readingFile,
           () async => planSiteImport(db, await File(path).readAsString()));
       if (!context.mounted) return;
-      if (plan.isEmpty) return _nothingToImport(context);
+      if (plan.sites.isEmpty) {
+        return _nothingToImport(context, unreadable: plan.unreadable);
+      }
       final n = await Navigator.of(context).push<int>(MaterialPageRoute(
-          builder: (_) => ImportSitesScreen(db: db, entries: plan)));
+          builder: (_) => ImportSitesScreen(
+              db: db, entries: plan.sites, unreadable: plan.unreadable)));
       if (n != null && n > 0) {
         messenger.showSnackBar(SnackBar(content: Text(t.importResult(n))));
       }
@@ -107,7 +110,7 @@ Future<void> importSubsurfaceFile(
       final messenger = ScaffoldMessenger.of(context);
       final nav = Navigator.of(context);
       final (file, (:rows, :unreadable)) =
-          await withProgressBar(context, title: t.readingFile, (p) async {
+          await withProgressBar(context, t.readingFile, (p) async {
         final file = openDiveXml(await File(path).readAsString());
         return (file, await file.review(db, onProgress: p));
       });
@@ -121,6 +124,7 @@ Future<void> importSubsurfaceFile(
               unreadable: unreadable,
               onImport: (context, keys) async {
                 final n = await withProgressBar(context,
+                    AppLocalizations.of(context).importing,
                     (p) => file.importInto(db, only: keys, onProgress: p));
                 showImportedDives(nav);
                 messenger.showSnackBar(SnackBar(

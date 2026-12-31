@@ -7,30 +7,19 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/core/models/models.dart';
-import 'package:pandive/core/services/data_revision.dart';
 import 'package:pandive/core/widgets/dialogs/confirm_dialog.dart';
 import 'package:pandive/core/widgets/dialogs/name_dialog.dart';
-import 'package:pandive/core/widgets/dialogs/progress_dialog.dart';
-import 'package:pandive/core/widgets/report_errors.dart';
 import 'package:pandive/features/dives/logic/apply_dive_type.dart';
-import 'package:pandive/features/dives/widgets/list/choice_sheet.dart';
+import 'package:pandive/core/widgets/dialogs/choice_sheet.dart';
+import 'package:pandive/core/widgets/run_logbook_tool.dart';
+import 'package:pandive/features/dive_types/widgets/dive_type_picker_field.dart';
 import 'package:pandive/l10n/app_localizations.dart';
 
-/// Runs [write], which returns how many rows it changed, in one transaction and
-/// tells it with [result], or the error. Returns true if anything changed.
 Future<bool> _write(BuildContext context, DivemateDb db, int Function() write,
-    String Function(AppLocalizations t, int n) result) async {
-  var changed = 0;
-  await reportErrors(context, (t, e) => t.errorSave('$e'), () async {
-    final t = AppLocalizations.of(context);
-    final messenger = ScaffoldMessenger.of(context);
-    changed = await withProgress(
-        context, t.saving, () async => db.inTransaction(write));
-    bumpDataRevision();
-    messenger.showSnackBar(SnackBar(content: Text(result(t, changed))));
-  });
-  return changed > 0;
-}
+        String Function(AppLocalizations t, int n) result) async =>
+    await runLogbookTool(context, () => db.inTransaction(write), result,
+        label: AppLocalizations.of(context).saving) >
+    0;
 
 /// Sets a dive type on all [diveIds] (adding its cylinders as the editor
 /// does: empty cylinders are replaced, filled ones of the same kind kept) or
@@ -41,16 +30,12 @@ Future<bool> runBulkDiveType(
   final t = AppLocalizations.of(context);
   final types = db.listDiveTypes();
   final pick = await showChoiceSheet<({DiveType? type})>(
-      context, t.bulkDiveType, [
-    Choice(Icons.block, t.bulkNoDiveType, (type: null)),
-    for (final d in types)
-      Choice(Icons.scuba_diving, d.name, (type: d),
-          subtitle: d.tanks.isEmpty
-              ? null
-              : d.tanks
-                  .map((c) => '${c.size?.toStringAsFixed(1) ?? '—'} L')
-                  .join(' + ')),
-  ]);
+      context,
+      [
+        Choice(Icons.block, t.bulkNoDiveType, (type: null)),
+        for (final d in types) diveTypeChoice(d, (type: d)),
+      ],
+      title: t.bulkDiveType);
   if (pick == null || !context.mounted) return false;
   final type = pick.type;
   if (type != null &&
@@ -92,10 +77,14 @@ Future<bool> runBulkAddTag(
   if (diveIds.isEmpty) return false;
   final t = AppLocalizations.of(context);
   final tags = db.listTags();
-  final pick = await showChoiceSheet<({Tag? tag})>(context, t.bulkAddTag, [
-    Choice(Icons.add, t.newTag, (tag: null)),
-    for (final tag in tags) Choice(Icons.label_outline, tag.name, (tag: tag)),
-  ]);
+  final pick = await showChoiceSheet<({Tag? tag})>(
+      context,
+      [
+        Choice(Icons.add, t.newTag, (tag: null)),
+        for (final tag in tags)
+          Choice(Icons.label_outline, tag.name, (tag: tag)),
+      ],
+      title: t.bulkAddTag);
   if (pick == null || !context.mounted) return false;
   final name = pick.tag?.name ?? (await nameDialog(context, t.newTag))?.trim();
   if (name == null || name.isEmpty || !context.mounted) return false;
@@ -117,12 +106,12 @@ Future<bool> runBulkRemoveTag(
   final counts = db.ownTagCounts(diveIds);
   final pick = await showChoiceSheet<int>(
     context,
-    t.bulkRemoveTag,
     [
       for (final (tag, count) in counts)
         Choice(Icons.label_off_outlined, tag.name, tag.id,
             subtitle: t.bulkTagOnDives(count)),
     ],
+    title: t.bulkRemoveTag,
     emptyText: t.bulkNoOwnTags,
   );
   if (pick == null || !context.mounted) return false;

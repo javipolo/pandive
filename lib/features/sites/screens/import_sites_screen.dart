@@ -16,8 +16,9 @@ import 'package:pandive/l10n/app_localizations.dart';
 class ImportSitesScreen extends StatefulWidget {
   final DivemateDb db;
   final List<SiteImport> entries;
+  final int unreadable; // entries of the file left out
   const ImportSitesScreen(
-      {super.key, required this.db, required this.entries});
+      {super.key, required this.db, required this.entries, this.unreadable = 0});
 
   @override
   State<ImportSitesScreen> createState() => _ImportSitesScreenState();
@@ -56,7 +57,7 @@ class _ImportSitesScreenState extends State<ImportSitesScreen> {
       return;
     }
     if (!mounted) return;
-    await reportErrors(context, (t, e) => t.errorSave('$e'), () async {
+    await reportSaveErrors(context, () async {
       final n = await withProgress(
           context, t.working, () async => applySiteImport(widget.db, chosen));
       bumpDataRevision();
@@ -81,6 +82,7 @@ class _ImportSitesScreenState extends State<ImportSitesScreen> {
           onSelectionChanged: (s) => setState(() => _newToo = s.first),
         ),
       ),
+      unreadable: widget.unreadable,
       itemCount: visible.length,
       itemBuilder: (context, k) {
         final i = visible[k];

@@ -1,5 +1,5 @@
-/// After creating or editing a dive: with automatic numbering it renumbers; without
-/// it, if the dive breaks the chronological order, offers to renumber.
+/// After creating or editing a dive without automatic numbering: if it breaks the
+/// chronological order, offers to renumber.
 library;
 
 import 'package:material_ui/material_ui.dart';
@@ -7,13 +7,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/l10n/app_localizations.dart';
 
-Future<void> renumberAfterSave(
+Future<void> offerRenumber(
     BuildContext context, DivemateDb db, int diveId) async {
-  if (db.autoNumber) {
-    db.autoRenumber();
-    return;
-  }
-  if (!db.isOutOfOrder(diveId)) return;
+  if (db.autoNumber || !db.isOutOfOrder(diveId)) return;
   final n = db.renumberPlan().length;
   if (n == 0) return;
   final t = AppLocalizations.of(context);

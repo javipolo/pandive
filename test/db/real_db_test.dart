@@ -129,8 +129,7 @@ void main() {
   });
 
   test('deco decoding (Profile4): ceiling, NDL and TTS of dive 460 (no. 399)', () {
-    final p = db.diveProfile(460);
-    if (p == null) return; // DB without that dive
+    final p = db.diveProfile(460)!;
     expect(p.hasDeco, isTrue);
     // The max ceiling of dive 399 (ID 460) was 15 m.
     final maxCeil = p.ceiling.reduce((a, b) => a > b ? a : b);
@@ -147,8 +146,7 @@ void main() {
   });
 
   test('dive without deco: ceiling all 0, NDL filled', () {
-    final p = db.diveProfile(684);
-    if (p == null) return;
+    final p = db.diveProfile(684)!;
     // 684 had a short stop at 3 m; we check general consistency.
     expect(p.ndl.any((v) => v != null), isTrue);
   });

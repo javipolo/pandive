@@ -25,6 +25,7 @@ Future<void> reviewDdbImport(BuildContext context,
           onImport: (context, keys) async {
             final r = await withProgressBar(
                 context,
+                AppLocalizations.of(context).importing,
                 (p) => importDivesFromDb(
                     from: from, to: to, only: keys, onProgress: p));
             if (context.mounted) await _showSummary(context, r);

@@ -5,36 +5,22 @@ library;
 import 'package:material_ui/material_ui.dart';
 
 import 'package:pandive/core/models/models.dart';
+import 'package:pandive/core/widgets/dialogs/choice_sheet.dart';
 import 'package:pandive/l10n/app_localizations.dart';
 
+/// [d] as an option of a sheet, with its template cylinders underneath.
+Choice<T> diveTypeChoice<T>(DiveType d, T value) =>
+    Choice(Icons.scuba_diving, d.name, value,
+        subtitle: d.tanks.isEmpty
+            ? null
+            : d.tanks
+                .map((c) => '${c.size?.toStringAsFixed(1) ?? '—'} L')
+                .join(' + '));
+
 Future<DiveType?> showDiveTypePicker(
-    BuildContext context, List<DiveType> types) {
-  final t = AppLocalizations.of(context);
-  return showModalBottomSheet<DiveType>(
-    context: context,
-    showDragHandle: true,
-    builder: (_) => SafeArea(
-      child: types.isEmpty
-          ? Padding(padding: const EdgeInsets.all(24), child: Text(t.noDiveTypes))
-          : ListView(
-              shrinkWrap: true,
-              children: [
-                for (final d in types)
-                  ListTile(
-                    leading: const Icon(Icons.scuba_diving),
-                    title: Text(d.name),
-                    subtitle: d.tanks.isEmpty
-                        ? null
-                        : Text(d.tanks
-                            .map((c) => '${c.size?.toStringAsFixed(1) ?? '—'} L')
-                            .join(' + ')),
-                    onTap: () => Navigator.pop(context, d),
-                  ),
-              ],
-            ),
-    ),
-  );
-}
+        BuildContext context, List<DiveType> types) =>
+    showChoiceSheet(context, [for (final d in types) diveTypeChoice(d, d)],
+        emptyText: AppLocalizations.of(context).noDiveTypes);
 
 class DiveTypePickerField extends StatelessWidget {
   final String? typeName;

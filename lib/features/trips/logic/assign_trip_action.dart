@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/core/services/data_revision.dart';
 import 'package:pandive/core/widgets/dialogs/name_dialog.dart';
+import 'package:pandive/core/widgets/report_errors.dart';
 import 'package:pandive/l10n/app_localizations.dart';
 
 Future<bool> runAssignToTrip(
@@ -37,17 +38,17 @@ Future<bool> runAssignToTrip(
       ],
     ),
   );
-  if (pick == null) return false;
+  if (pick == null || !context.mounted) return false;
 
-  var tripId = pick.tripId;
-  if (tripId == null) {
-    if (!context.mounted) return false;
-    final name = await nameDialog(context, t.newTrip);
-    if (name == null || name.isEmpty) return false;
-    tripId = db.createTrip(name);
+  var name = '';
+  if (pick.tripId == null) {
+    name = await nameDialog(context, t.newTrip) ?? '';
+    if (name.isEmpty || !context.mounted) return false;
   }
-  db.assignDivesToTrip(tripId, diveIds);
-  bumpDataRevision();
-  messenger.showSnackBar(SnackBar(content: Text(t.tripAssigned)));
-  return true;
+  return reportSaveErrors(context, () {
+    db.inTransaction(() =>
+        db.assignDivesToTrip(pick.tripId ?? db.createTrip(name), diveIds));
+    bumpDataRevision();
+    messenger.showSnackBar(SnackBar(content: Text(t.tripAssigned)));
+  });
 }

@@ -114,7 +114,7 @@ class _LoadDbScreenState extends State<LoadDbScreen> {
         try {
           if (!mounted) return;
           await withProgressBar(
-              context, (p) => file.importInto(db, onProgress: p));
+              context, AppLocalizations.of(context).importing, (p) => file.importInto(db, onProgress: p));
         } finally {
           db.close();
         }

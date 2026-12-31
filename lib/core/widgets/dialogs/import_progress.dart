@@ -6,14 +6,12 @@ library;
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:pandive/l10n/app_localizations.dart';
-
 /// Runs [task] with the dialog open; [task] reports (done, total).
-/// [title] defaults to "Importing…"; [format] turns (done, total) into the
+/// [label] is its title; [format] turns (done, total) into the
 /// text under the bar (default "done / total").
-Future<T> withProgressBar<T>(BuildContext context,
+Future<T> withProgressBar<T>(BuildContext context, String label,
     Future<T> Function(void Function(int done, int total) onProgress) task,
-    {String? title, String Function(int done, int total)? format}) async {
+    {String Function(int done, int total)? format}) async {
   final nav = Navigator.of(context, rootNavigator: true);
   final progress = ValueNotifier<(int, int)>((0, 0));
   showDialog<void>(
@@ -21,7 +19,7 @@ Future<T> withProgressBar<T>(BuildContext context,
     barrierDismissible: false,
     builder: (_) =>
         PopScope(
-            canPop: false, child: _ProgressDialog(progress, title, format)),
+            canPop: false, child: _ProgressDialog(progress, label, format)),
   );
   try {
     await WidgetsBinding.instance.endOfFrame; // so it shows before starting
@@ -34,14 +32,14 @@ Future<T> withProgressBar<T>(BuildContext context,
 
 class _ProgressDialog extends StatelessWidget {
   final ValueListenable<(int, int)> progress;
-  final String? title;
+  final String label;
   final String Function(int done, int total)? format;
-  const _ProgressDialog(this.progress, this.title, this.format);
+  const _ProgressDialog(this.progress, this.label, this.format);
 
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: Text(title ?? AppLocalizations.of(context).importing),
+      title: Text(label),
       content: ValueListenableBuilder<(int, int)>(
         valueListenable: progress,
         builder: (context, v, _) {

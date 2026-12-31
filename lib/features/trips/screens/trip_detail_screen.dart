@@ -16,6 +16,7 @@ import 'package:pandive/features/trips/logic/export_trip.dart';
 import 'package:pandive/features/trips/widgets/trip_ports_section.dart';
 import 'package:pandive/l10n/app_localizations.dart';
 import 'package:pandive/core/platform.dart';
+import 'package:pandive/core/widgets/report_errors.dart';
 
 class TripDetailScreen extends StatefulWidget {
   final DivemateDb db;
@@ -57,9 +58,7 @@ class _TripDetailScreenState extends State<TripDetailScreen> {
             db: widget.db, selectedIds: [for (final b in _buddies) b.id]),
       ),
     );
-    if (picked == null) return;
-    widget.db.setTripBuddies(widget.trip.id, [for (final b in picked) b.id]);
-    setState(() => _buddies = widget.db.tripBuddies(widget.trip.id));
+    if (picked != null && mounted) await _setBuddies(picked.map((b) => b.id));
   }
 
   void _openMap() {
@@ -104,9 +103,13 @@ class _TripDetailScreenState extends State<TripDetailScreen> {
         ids.add(b.id);
       }
     }
-    widget.db.setTripBuddies(widget.trip.id, ids);
-    setState(() => _buddies = widget.db.tripBuddies(widget.trip.id));
+    _setBuddies(ids);
   }
+
+  Future<void> _setBuddies(Iterable<int> ids) => reportSaveErrors(context, () {
+        widget.db.setTripBuddies(widget.trip.id, ids);
+        setState(() => _buddies = widget.db.tripBuddies(widget.trip.id));
+      });
 
   @override
   Widget build(BuildContext context) {

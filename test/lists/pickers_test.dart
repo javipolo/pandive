@@ -78,7 +78,7 @@ void main() {
     final rows = planSiteImport(db, '''
       [{"name": "Medes", "country": "Spain"},
        {"name": "Ullastres", "country": "Spain"},
-       {"name": "Boreas", "country": "Spain"}]''');
+       {"name": "Boreas", "country": "Spain"}]''').sites;
     await open(tester, ImportSitesScreen(db: db, entries: rows));
     await tapText(tester, 'Boreas');
     await tapOn(tester, find.byType(FilledButton));

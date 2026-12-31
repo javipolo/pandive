@@ -25,6 +25,28 @@ extension _DiveFilters on DivemateDb {
       '($alias.Status IS NULL OR $alias.Status != 2) AND ${_ofOwner(alias)}';
 }
 
+extension _Rows on DivemateDb {
+  /// Inserts a row and returns its ID.
+  int _insertRow(String table, Map<String, Object?> columns) {
+    _db.execute(
+        'INSERT INTO $table (${columns.keys.join(', ')}) '
+        'VALUES (${List.filled(columns.length, '?').join(', ')})',
+        [...columns.values]);
+    return _db.lastInsertRowId;
+  }
+
+  /// Writes [columns] and the `Updated` stamp in the rows whose [key] is [id];
+  /// nothing if there are none.
+  void _updateColumns(
+      String table, String key, int id, Map<String, Object?> columns) {
+    if (columns.isEmpty) return;
+    _db.execute(
+        'UPDATE $table SET ${[for (final c in columns.keys) '$c = ?, '].join()}'
+        'Updated = ? WHERE $key = ?',
+        [...columns.values, _nowStamp(), id]);
+  }
+}
+
 /// Shown for a buddy without a name.
 const _noName = '—';
 

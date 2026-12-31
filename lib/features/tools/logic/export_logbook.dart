@@ -36,7 +36,7 @@ Future<void> exportAllSites(BuildContext context, DivemateDb db) =>
 Future<void> exportSubsurface(BuildContext context, DivemateDb db) =>
     reportErrors(context, (t, e) => t.exportFailed('$e'), () async {
       final file = await withProgressBar(context,
-          title: AppLocalizations.of(context).exporting, (p) async {
+          AppLocalizations.of(context).exporting, (p) async {
         final xml = await buildSubsurfaceXml(db, onProgress: p);
         final dir = await getTemporaryDirectory();
         return File('${dir.path}/pandive.ssrf').writeAsString(xml);

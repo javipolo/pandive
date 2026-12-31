@@ -132,7 +132,7 @@ void main() {
       {"name":"ZZZ Plan New","region":"R","country":"Spain","coordinates":{"latitude":5.5,"longitude":6.6}},
       {"name":"ZZZ Plan Exist","region":null,"country":"Egypt","coordinates":{"latitude":9.9,"longitude":2.0}}
     ]''';
-    final plan = planSiteImport(db, json);
+    final plan = planSiteImport(db, json).sites;
     final add = plan.firstWhere((p) => p.name == 'ZZZ Plan New');
     expect(add.action, SiteImportAction.add);
     final mod = plan.firstWhere((p) => p.name == 'ZZZ Plan Exist');
@@ -151,7 +151,7 @@ void main() {
     ));
     const json =
         '[{"name":"ZZZ Plan Same","region":null,"country":"Egypt","coordinates":{"latitude":3.0,"longitude":4.0}}]';
-    final plan = planSiteImport(db, json);
+    final plan = planSiteImport(db, json).sites;
     expect(plan.any((p) => p.name == 'ZZZ Plan Same'), isFalse);
   });
 
@@ -166,7 +166,7 @@ void main() {
       {"name":"ZZZ Apply New","region":null,"country":"Spain","coordinates":{"latitude":7.7,"longitude":8.8}},
       {"name":"ZZZ Apply Exist","region":null,"country":"Egypt","coordinates":{"latitude":5.5,"longitude":6.6}}
     ]''';
-    final n = applySiteImport(db, planSiteImport(db, json));
+    final n = applySiteImport(db, planSiteImport(db, json).sites);
     expect(n, 2);
     final created = db.listSites().firstWhere((s) => s.name == 'ZZZ Apply New');
     expect(created.lat, closeTo(7.7, 1e-4));
@@ -174,6 +174,14 @@ void main() {
     final after = db.getSite(ex)!;
     expect(after.lat, closeTo(5.5, 1e-4)); // pisado
     expect(after.region, 'KeepMe'); // null didn't overwrite
+  });
+
+  test('a sites file that is wrong in part says how much was left out', () {
+    final plan = planSiteImport(
+        db, '[{"name": 7}, "x", {"name": "ZZZ Odd", "country": 3}]');
+    expect(plan.unreadable, 2);
+    expect(plan.sites.single.name, 'ZZZ Odd');
+    expect(() => planSiteImport(db, '{"name": "x"}'), throwsFormatException);
   });
 
   test('sitesToJson: roundtrip no genera cambios', () {
@@ -185,7 +193,7 @@ void main() {
       lon: 14.0,
     ));
     final site = db.listSites().firstWhere((s) => s.id == id);
-    final plan = planSiteImport(db, sitesToJson([site]));
+    final plan = planSiteImport(db, sitesToJson([site])).sites;
     expect(plan.any((p) => p.name == 'ZZZ Round Trip'), isFalse);
   });
 

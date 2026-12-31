@@ -84,7 +84,7 @@ class _DivesActionListState extends State<DivesActionList>
         !mounted) {
       return;
     }
-    await reportErrors(context, (t, e) => t.errorSave('$e'), () async {
+    await reportSaveErrors(context, () async {
       widget.db.inTransaction(() {
         widget.db.deleteDives(ids);
         widget.db.autoRenumber();

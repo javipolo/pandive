@@ -19,6 +19,7 @@ import 'package:pandive/features/sites/screens/site_info_screen.dart';
 import 'package:pandive/features/sites/widgets/sites_grouped_list.dart';
 import 'package:pandive/l10n/app_localizations.dart';
 import 'package:pandive/core/platform.dart';
+import 'package:pandive/core/widgets/report_errors.dart';
 
 class SitesTab extends StatefulWidget {
   final DivemateDb db;
@@ -59,12 +60,13 @@ class _SitesTabState extends State<SitesTab>
 
   Future<void> _deleteSel() async {
     if (!await confirmDeleteSelected(context, selected.length)) return;
-    for (final id in selected) {
-      widget.db.deleteSite(id);
-    }
-    bumpDataRevision();
-    clearSelection();
-    _reload();
+    if (!mounted) return;
+    await reportSaveErrors(context, () {
+      widget.db.inTransaction(() => selected.forEach(widget.db.deleteSite));
+      bumpDataRevision();
+      clearSelection();
+      _reload();
+    });
   }
 
   Future<void> _new() async {

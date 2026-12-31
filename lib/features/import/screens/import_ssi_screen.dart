@@ -56,9 +56,10 @@ class _ImportSsiScreenState extends State<ImportSsiScreen> {
       for (var i = 0; i < _entries.length; i++)
         if (_sel.contains(i)) _entries[i]
     ];
-    await reportErrors(context, (t, e) => t.errorSave('$e'), () async {
+    await reportSaveErrors(context, () async {
       final r = await withProgressBar(
           context,
+          AppLocalizations.of(context).importing,
           (p) => applySsiChanges(widget.db,
               insert: [
                 for (final e in picked) if (!_fill || !e.duplicate) e.dive

@@ -97,11 +97,14 @@ class _FillFromDdbScreenState extends State<FillFromDdbScreen> {
     }
     final ids = {for (final i in _selected) widget.dives[i].id};
     if (!mounted) return;
-    await reportErrors(context, (t, e) => t.errorSave('$e'), () async {
+    await reportSaveErrors(context, () async {
       final n = await withProgressBar(
           context,
-          title: t.working,
-          (p) => applyDdbFill(widget.db, widget.matches, ids, _buddy.text,
+          t.working,
+          (p) => applyDdbFill(widget.db,
+              matches: widget.matches,
+              selected: ids,
+              buddy: _buddy.text,
               onProgress: p));
       if (!mounted) return;
       bumpDataRevision(); // refreshes the tabs (same DB open)

@@ -52,7 +52,16 @@ XmlDocument? xmlSection(String xml, String tag) {
 typedef XmlDiveReader = ExternalDive? Function(XmlElement dive);
 
 List<ExternalDive?> _read(List<String> texts, XmlDiveReader read) =>
-    [for (final x in texts) read(XmlDocument.parse(x).rootElement)];
+    [for (final x in texts) _readOne(x, read)];
+
+// One broken dive counts as unreadable; the rest are still imported.
+ExternalDive? _readOne(String text, XmlDiveReader read) {
+  try {
+    return read(XmlDocument.parse(text).rootElement);
+  } on XmlException {
+    return null;
+  }
+}
 
 // Top level for the same reason: the DB can't be sent to an isolate.
 Future<List<ExternalDive?>> _readOffThread(
@@ -91,7 +100,8 @@ class XmlDiveFile {
   static const _batch = 20;
 
   /// What the file has, to review before importing, most recent first.
-  /// [unreadable]: how many have no usable date, so can't be imported.
+  /// [unreadable]: how many are broken or have no usable date, so can't be
+  /// imported.
   Future<({List<DiveImportRow> rows, int unreadable})> review(DivemateDb db,
       {void Function(int done, int total)? onProgress}) async {
     final rows = <DiveImportRow>[];

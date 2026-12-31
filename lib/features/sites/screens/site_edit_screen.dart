@@ -75,7 +75,7 @@ class _SiteEditScreenState extends State<SiteEditScreen> {
       lat: lat,
       lon: lon,
     );
-    await reportErrors(context, (t, e) => t.errorSave('$e'), () async {
+    await reportSaveErrors(context, () async {
       widget.db.inTransaction(() {
         final int id;
         if (widget.site case final site?) {

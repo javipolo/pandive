@@ -195,11 +195,11 @@ class Settings extends ChangeNotifier {
   /// Stable id of this device (presence on Drive).
   String get deviceId => _prefs.getString(_kDeviceId)!; // set by [load]
 
-  Future<void> setLocale(String? code) async {
-    if (code == null) {
+  Future<void> setLocale(Locale? locale) async {
+    if (locale == null) {
       await _prefs.remove(_kLocale);
     } else {
-      await _prefs.setString(_kLocale, code);
+      await _prefs.setString(_kLocale, locale.languageCode);
     }
     notifyListeners();
   }

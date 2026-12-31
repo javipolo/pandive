@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/core/services/data_revision.dart';
 import 'package:pandive/core/widgets/dialogs/name_dialog.dart';
+import 'package:pandive/core/widgets/report_errors.dart';
 import 'package:pandive/l10n/app_localizations.dart';
 
 class NumberingControl extends StatefulWidget {
@@ -20,23 +21,24 @@ class NumberingControl extends StatefulWidget {
 class _NumberingControlState extends State<NumberingControl> {
   DivemateDb get db => widget.db;
 
-  void _done(int n) {
+  Future<void> _change(int Function() write) => reportSaveErrors(context, () {
+    final n = write();
     bumpDataRevision();
     setState(() {});
     if (n > 0) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
           content: Text(AppLocalizations.of(context).renumberResult(n))));
     }
-  }
+  });
 
-  void _setAuto(bool v) => _done(db.setAutoNumber(v));
+  void _setAuto(bool v) => _change(() => db.setAutoNumber(v));
 
   Future<void> _editFirst() async {
     final t = AppLocalizations.of(context);
     final v = await numberDialog(context, t.firstDiveNumber,
         initial: db.firstNumber, helperText: t.firstDiveNumberHint);
     if (v == null || v == db.firstNumber || !mounted) return;
-    _done(db.setFirstNumber(v));
+    await _change(() => db.setFirstNumber(v));
   }
 
   @override

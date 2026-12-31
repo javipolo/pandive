@@ -11,6 +11,7 @@ import 'package:pandive/core/models/models.dart';
 import 'package:pandive/core/widgets/labeled_field.dart';
 import 'package:pandive/core/widgets/save_action.dart';
 import 'package:pandive/core/widgets/map/map_picker_screen.dart';
+import 'package:pandive/core/widgets/report_errors.dart';
 import 'package:pandive/l10n/app_localizations.dart';
 
 class PortEditScreen extends StatefulWidget {
@@ -56,12 +57,11 @@ class _PortEditScreenState extends State<PortEditScreen> {
       return;
     }
     final p = widget.port;
-    if (p == null) {
-      Navigator.of(context).pop(widget.db.createPort(name, lat: lat, lon: lon));
-    } else {
-      widget.db.updatePort(p.id, name, lat: lat, lon: lon);
-      Navigator.of(context).pop(p.id);
-    }
+    reportSaveErrors(context, () {
+      final id = p?.id ?? widget.db.createPort(name, lat: lat, lon: lon);
+      if (p != null) widget.db.updatePort(id, name, lat: lat, lon: lon);
+      Navigator.of(context).pop(id);
+    });
   }
 
   Future<void> _pickLocation() async {

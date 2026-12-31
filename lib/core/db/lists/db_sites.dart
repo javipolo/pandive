@@ -59,11 +59,7 @@ extension DivemateDbSites on DivemateDb {
       'UUID': _uuid(),
       'Updated': _nowStamp(),
     };
-    _db.execute(
-        'INSERT INTO Place (${cols.keys.join(', ')}) '
-        'VALUES (${List.filled(cols.length, '?').join(', ')})',
-        [...cols.values]);
-    final id = _db.lastInsertRowId;
+    final id = _insertRow('Place', cols);
     _unlinkSite(id); // SQLite may reuse an ID that dives still refer to
     return id;
   }
@@ -84,15 +80,6 @@ extension DivemateDbSites on DivemateDb {
             if (changed.containsKey(c)) c: changed[c],
         });
       });
-
-  void _updateColumns(
-      String table, String key, int id, Map<String, Object?> columns) {
-    if (columns.isEmpty) return;
-    _db.execute(
-        'UPDATE $table SET ${[for (final c in columns.keys) '$c = ?, '].join()}'
-        'Updated = ? WHERE $key = ?',
-        [...columns.values, _nowStamp(), id]);
-  }
 
   Map<String, Object?> _siteColumns(SiteDraft s, [CoordStyle? style]) {
     style ??= coordStyle;
@@ -144,7 +131,7 @@ extension DivemateDbSites on DivemateDb {
   int findOrCreateSite(String name,
       {String? country, double? lat, double? lon, CoordStyle? coordStyle}) {
     final rows = _db.select(
-      'SELECT ID, Lat, Lon FROM Place WHERE Place = ? COLLATE NOCASE '
+      'SELECT ID, Lat, Lon FROM Place WHERE Place = ? COLLATE SAMENAME '
       "AND IFNULL(Country,'') = IFNULL(?, '')",
       [name.trim(), country],
     );

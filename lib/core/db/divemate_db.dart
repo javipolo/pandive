@@ -53,36 +53,52 @@ class DivemateDb {
   final CommonDatabase _db;
   int? _ownerId;
 
-  DivemateDb._(this._db);
+  DivemateDb._(this._db) {
+    _db.createCollation(name: 'SAMENAME', function: _compareNames);
+  }
+
+  /// Equality of names in SQL ("= ? COLLATE SAMENAME"), ignoring case as Dart's
+  /// toLowerCase does: SQLite's NOCASE only knows A-Z, so Òscar and òscar were
+  /// two. Only for queries: other programs couldn't open a schema that uses it.
+  static int _compareNames(String? a, String? b) =>
+      (a ?? '').toLowerCase().compareTo((b ?? '').toLowerCase());
 
   /// Opens the logbook at [path]. Throws [InvalidLogbook], without touching the
   /// file, if it isn't one. Unless [readOnly], adds Pandive's tables, columns
   /// and triggers and fills in missing derived figures, which can move
-  /// [DivemateDbMeta.lastWriteUtc].
+  /// [DivemateDbMeta.lastWriteUtc]. A [readOnly] one from DiveMate lacks Pandive's
+  /// tables: dives, sites, buddies, trips, ports, tags and dive types read as
+  /// empty where they need them; the rest (presets, documents, computers,
+  /// fingerprints) is only for the app's own logbook.
   factory DivemateDb.open(String path, {bool readOnly = false}) {
     final db = openSqlite(path, readOnly: readOnly);
     try {
       if (!_isLogbook(db)) throw const InvalidLogbook();
+      final inst = DivemateDb._(db);
+      if (!readOnly) {
+        _ensurePandiveSchema(db);
+        _ensureLastWriteTriggers(db); // UTC last-write stamp
+        inst.fillMissingFigures();
+      }
+      return inst;
     } catch (_) {
       db.close();
       rethrow;
     }
-    if (!readOnly) {
-      _ensurePandiveSchema(db);
-      _ensureLastWriteTriggers(db); // UTC last-write stamp
-    }
-    final inst = DivemateDb._(db);
-    if (!readOnly) inst.fillMissingFigures();
-    return inst;
   }
 
   /// Creates a new empty DiveMate database at [path] (with one diver).
   factory DivemateDb.createEmpty(String path) {
     final db = openSqlite(path, create: true);
-    _createSchema(db);
-    _ensurePandiveSchema(db);
-    _ensureLastWriteTriggers(db);
-    return DivemateDb._(db);
+    try {
+      _createSchema(db);
+      _ensurePandiveSchema(db);
+      _ensureLastWriteTriggers(db);
+      return DivemateDb._(db);
+    } catch (_) {
+      db.close();
+      rethrow;
+    }
   }
 
   void close() => _db.close();

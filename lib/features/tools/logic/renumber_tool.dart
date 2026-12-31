@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:pandive/core/widgets/dialogs/dialog_actions.dart';
 import 'package:pandive/core/db/divemate_db.dart';
-import 'package:pandive/features/tools/logic/run_logbook_tool.dart';
+import 'package:pandive/core/widgets/run_logbook_tool.dart';
 import 'package:pandive/l10n/app_localizations.dart';
 
 Future<void> runRenumberTool(BuildContext context, DivemateDb db) async {

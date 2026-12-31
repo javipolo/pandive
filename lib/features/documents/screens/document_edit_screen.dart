@@ -9,6 +9,7 @@ import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/core/models/models.dart';
 import 'package:pandive/core/services/doc_notifications.dart';
 import 'package:pandive/core/widgets/labeled_field.dart';
+import 'package:pandive/core/widgets/report_errors.dart';
 import 'package:pandive/core/widgets/save_action.dart';
 import 'package:pandive/l10n/app_localizations.dart';
 
@@ -62,16 +63,19 @@ class _DocumentEditScreenState extends State<DocumentEditScreen> {
     if (_title.text.trim().isEmpty) return say(t.docTitleRequired);
     if (_expires && _expiry == null) return say(t.docPickExpiry);
     final expiry = _expires ? _expiry : null;
-    if (widget.doc case final doc?) {
-      db.updateDocument(doc.id,
-          title: _title.text, notes: _notes.text, expiryDate: expiry);
-    } else {
-      db.createDocument(
-          title: _title.text,
-          notes: _notes.text,
-          expiryDate: expiry,
-          fileName: widget.fileName);
-    }
+    final saved = await reportSaveErrors(context, () {
+      if (widget.doc case final doc?) {
+        db.updateDocument(doc.id,
+            title: _title.text, notes: _notes.text, expiryDate: expiry);
+      } else {
+        db.createDocument(
+            title: _title.text,
+            notes: _notes.text,
+            expiryDate: expiry,
+            fileName: widget.fileName);
+      }
+    });
+    if (!saved || !mounted) return;
     Navigator.of(context).pop(true);
     final reminders = await syncDocNotifications(db, t);
     if (expiry != null && !reminders) say(t.docNotifOff);

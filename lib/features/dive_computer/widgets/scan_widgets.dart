@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:pandive/core/widgets/centered_message.dart';
 import 'package:pandive/core/widgets/dialogs/dialog_actions.dart';
 import 'package:pandive/core/services/dive_computer.dart';
+import 'package:pandive/core/widgets/dialogs/choice_sheet.dart';
 import 'package:pandive/features/dive_computer/logic/computer_action.dart';
 import 'package:pandive/l10n/app_localizations.dart';
 
@@ -58,32 +59,15 @@ Future<void> showComputerNotSupported(BuildContext context, String name) {
 /// Action sheet when tapping a computer (null if cancelled).
 Future<ComputerAction?> showDiveComputerActionSheet(BuildContext context) {
   final t = AppLocalizations.of(context);
-  return showModalBottomSheet<ComputerAction>(
-    context: context,
-    showDragHandle: true,
-    builder: (_) => SafeArea(
-      child: Column(mainAxisSize: MainAxisSize.min, children: [
-        ListTile(
-          leading: const Icon(Icons.download),
-          title: Text(t.actionDownload),
-          subtitle: Text(t.actionDownloadSub),
-          onTap: () => Navigator.pop(context, ComputerAction.downloadNew),
-        ),
-        ListTile(
-          leading: const Icon(Icons.history),
-          title: Text(t.sync),
-          subtitle: Text(t.syncSub),
-          onTap: () => Navigator.pop(context, ComputerAction.recheckRecent),
-        ),
-        ListTile(
-          leading: const Icon(Icons.flag_outlined),
-          title: Text(t.actionMarkImported),
-          subtitle: Text(t.actionMarkImportedSub),
-          onTap: () => Navigator.pop(context, ComputerAction.markImported),
-        ),
-      ]),
-    ),
-  );
+  return showChoiceSheet(context, [
+    Choice(Icons.download, t.actionDownload, ComputerAction.downloadNew,
+        subtitle: t.actionDownloadSub),
+    Choice(Icons.history, t.sync, ComputerAction.recheckRecent,
+        subtitle: t.syncSub),
+    Choice(Icons.flag_outlined, t.actionMarkImported,
+        ComputerAction.markImported,
+        subtitle: t.actionMarkImportedSub),
+  ]);
 }
 
 /// Asks how many of the most recent dives to download.

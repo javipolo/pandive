@@ -144,14 +144,14 @@ extension DivemateDbProfile on DivemateDb {
   /// Works out and stores the figures that dives lack but can be derived from
   /// their own data. In order: the RMV needs the average depth.
   void fillMissingFigures() => inTransaction(() {
-        fillMissingAvgDepth();
-        fillMissingTemps();
-        fillMissingRmv();
+        _fillMissingAvgDepth();
+        _fillMissingTemps();
+        _fillMissingRmv();
       });
 
   /// Fills average temp (`PandiveAvgTemp`) and minimum (`Watertemp`, if missing or
   /// sentinel) from the temperature profile.
-  void fillMissingTemps() {
+  void _fillMissingTemps() {
     final rows = _db.select(
       'SELECT ID FROM Logbook WHERE ${_live()} '
       "AND ProfileInt > 0 AND Profile2 IS NOT NULL AND Profile2 <> '' "
@@ -177,7 +177,7 @@ extension DivemateDbProfile on DivemateDb {
   /// Fills `DepthAvg` (avg depth) from the profile on dives that
   /// lack it, so it gets persisted (and exportable to DiveMate: its SAC is
   /// derived from DepthAvg + pressures + time).
-  void fillMissingAvgDepth() {
+  void _fillMissingAvgDepth() {
     final rows = _db.select(
       'SELECT ID FROM Logbook WHERE ${_live()} '
       "AND (DepthAvg IS NULL OR DepthAvg = 0) AND ProfileInt > 0 "

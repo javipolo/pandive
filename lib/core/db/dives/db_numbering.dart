@@ -35,20 +35,20 @@ extension DivemateDbNumbering on DivemateDb {
 
   /// Turns automatic numbering on or off; turning it on renumbers.
   /// Returns how many dives changed number.
-  int setAutoNumber(bool v) {
-    _pinFirstNumber();
-    _metaSet(_kAutoNumber, v ? '1' : '0');
-    _touchLastWrite(); // so it travels with sync even if no number changes
-    return v ? renumberDives() : 0;
-  }
+  int setAutoNumber(bool v) => inTransaction(() {
+        _pinFirstNumber();
+        _metaSet(_kAutoNumber, v ? '1' : '0');
+        _touchLastWrite(); // so it travels with sync even if no number changes
+        return v ? renumberDives() : 0;
+      });
 
   /// Changes the first number; with automatic numbering, renumbers.
   /// Returns how many dives changed number.
-  int setFirstNumber(int n) {
-    _metaSet(_kFirstNumber, '${n < 0 ? 0 : n}');
-    _touchLastWrite();
-    return autoNumber ? renumberDives() : 0;
-  }
+  int setFirstNumber(int n) => inTransaction(() {
+        _metaSet(_kFirstNumber, '${n < 0 ? 0 : n}');
+        _touchLastWrite();
+        return autoNumber ? renumberDives() : 0;
+      });
 
   /// Which dives would change number (order: date, time, current number, ID).
   List<RenumberChange> renumberPlan() {

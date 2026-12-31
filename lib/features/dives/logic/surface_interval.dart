@@ -6,8 +6,6 @@ import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/core/models/models.dart';
 import 'package:pandive/core/surface_interval.dart';
 
-export 'package:pandive/core/surface_interval.dart';
-
 /// Surface interval of [dive] in minutes (stored, else computed), or null
 /// when there is no previous dive or the dates are missing.
 int? surfaceIntervalMinutes(DivemateDb db, Dive dive) {

@@ -1,6 +1,5 @@
-/// Generic bottom sheet with a titled list of options; returns the value of
-/// the tapped one (null if dismissed). Used by the batch actions (dive type,
-/// add/remove tag).
+/// Generic bottom sheet with a list of options, titled or not; returns the
+/// value of the tapped one (null if dismissed).
 library;
 
 import 'package:material_ui/material_ui.dart';
@@ -15,8 +14,8 @@ class Choice<T> {
 }
 
 Future<T?> showChoiceSheet<T>(
-    BuildContext context, String title, List<Choice<T>> choices,
-    {String? emptyText}) {
+    BuildContext context, List<Choice<T>> choices,
+    {String? title, String? emptyText}) {
   return showModalBottomSheet<T>(
     context: context,
     showDragHandle: true,
@@ -26,10 +25,11 @@ Future<T?> showChoiceSheet<T>(
         constraints:
             BoxConstraints(maxHeight: MediaQuery.of(ctx).size.height * 0.7),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
-            child: Text(title, style: Theme.of(ctx).textTheme.titleMedium),
-          ),
+          if (title != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
+              child: Text(title, style: Theme.of(ctx).textTheme.titleMedium),
+            ),
           if (choices.isEmpty && emptyText != null)
             Padding(
                 padding: const EdgeInsets.all(24), child: Text(emptyText)),

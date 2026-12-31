@@ -102,7 +102,9 @@ with `screens/` and, if needed, `widgets/`).
 - `lib/core/import/ssi_csv_fields.dart` -> SSI CSV cell parsing: CSV, multi-language dates, duration, depth, glued buddies + center + computer
 - `lib/core/widgets/dialogs/import_progress.dart` -> withProgressBar: progress-bar dialog for long tasks (optional text format)
 - `lib/core/widgets/review_list_scaffold.dart` -> ReviewListScaffold: header + rows to tick + select all + action (n); the import and fill review screens
-- `lib/core/widgets/report_errors.dart` -> reportErrors: runs a task and shows a snackbar if it fails
+- `lib/core/widgets/report_errors.dart` -> reportErrors / reportSaveErrors: run a task, show a snackbar if it fails and return whether it went well
+- `lib/core/widgets/run_logbook_tool.dart` -> runLogbookTool: ending of tools and batch actions ("working" notice, refresh, rows changed or the error)
+- `lib/core/widgets/dialogs/choice_sheet.dart` -> showChoiceSheet: generic bottom-sheet list of options
 - `lib/core/db/transfer/db_import_ext.dart` -> inserts an external dive (profile, cylinders, site, buddies, tags); fillDiveFromImport (fills only what an existing dive lacks)
 - `lib/core/text/decimal.dart` -> parseDecimal: number typed by the user (comma or point)
 - `lib/core/text/collate.dart` -> accent-insensitive alphabetical comparison
@@ -212,7 +214,6 @@ with `screens/` and, if needed, `widgets/`).
 - `lib/features/tools/screens/tools_screen.dart` -> tools: renumber dives, fill surface intervals, import hashtags, export DDB/Subsurface, import SSI CSV, Cleanup section, trash, debug sync (from drawer; on web only the logbook-only tools, no import/export, fill from .ddb or debug)
 - `lib/features/tools/logic/surfint_fill.dart` -> "Fill surface intervals" tool: plan dives without Surfint (gap from the previous dive; approx when a time looks like a placeholder: 00:00 or SSI 12:0x) + apply in chunks as "H:MM"
 - `lib/features/tools/logic/cleanup_tools.dart` -> "Cleanup" tools (unused buddies/sites, orphan and blank cylinders): confirm, purge, report count
-- `lib/features/tools/logic/run_logbook_tool.dart` -> what those tools share: "working" notice, refresh, rows changed or the error
 - `lib/features/tools/logic/renumber_tool.dart` -> "Renumber dives" tool: preview of changes + confirmation
 - `lib/features/tools/logic/coords_tool.dart` -> "Coordinate format" tool: counts per style, convert all sites to decimal or DiveMate DMS
 - `lib/features/tools/logic/link_buddies_tool.dart` -> tool: fills BuddyIDs of old dives (Buddy text without IDs) so they count
@@ -241,7 +242,6 @@ with `screens/` and, if needed, `widgets/`).
 - `lib/features/dives/widgets/list/dive_row.dart` -> DiveMate-style dive row (big number + 2 lines)
 - `lib/features/dives/widgets/list/add_dive_sheet.dart` -> "add" sheet: manual entry or transfer
 - `lib/features/dives/widgets/list/dives_selection_bar.dart` -> selection bar: icons (select all/stats) + overflow menu (dive type/add tag/remove tag/adjust time/trip/merge/export/delete)
-- `lib/features/dives/widgets/list/choice_sheet.dart` -> showChoiceSheet: generic titled bottom-sheet list of options (batch pickers)
 - `lib/features/dives/logic/bulk_edit.dart` -> batch actions on the selection: set/clear dive type (+ type cylinders like the editor), add tag (existing/new), remove own tag (reports those still inheriting it)
 - `lib/features/dives/logic/adjust_time.dart` -> batch time adjustment: new time of the first dive, same offset to all
 - `lib/features/dives/widgets/detail/gas_segments.dart` -> gas switches (color/label) for the enlarged chart
@@ -262,9 +262,9 @@ with `screens/` and, if needed, `widgets/`).
 - `lib/features/dives/logic/export/dive_pdf.dart` -> buildDivePdf: PDF document of a dive (data, profile, cylinders, location with map, notes, optional samples table)
 - `lib/features/dives/logic/export/dive_pdf_chart.dart` -> pdfProfileChart: profile chart drawn as PDF vectors (same scales as ProfileChart)
 - `lib/features/dives/logic/export/dive_pdf_parts.dart` -> PDF pieces: headings, label/value grid, key figures, cylinder table, profile samples table
-- `lib/features/dives/logic/surface_interval.dart` -> surface interval for the UI: stored Surfint or computed from the previous dive (re-exports core/surface_interval.dart); readable format
+- `lib/features/dives/logic/surface_interval.dart` -> surface interval for the UI: stored Surfint or computed from the previous dive; readable format
 - `lib/features/dives/logic/apply_dive_type.dart` -> apply type: drops empty cylinders (no pressures) and adds the type's not already filled (same size+material)
-- `lib/features/dives/logic/renumber_after_save.dart` -> after create/edit: renumbers (automatic) or offers to renumber if the dive is out of order
+- `lib/features/dives/logic/offer_renumber.dart` -> after create/edit without automatic numbering: offers to renumber if the dive is out of order
 - `lib/features/dives/logic/dive_search.dart` -> accent-insensitive dive search filter (foldContains)
 - `lib/features/dives/widgets/editor/dive_form.dart` -> editable scalar fields (+ controllers)
 - `lib/features/dives/widgets/editor/site_picker_field.dart` -> chosen site field

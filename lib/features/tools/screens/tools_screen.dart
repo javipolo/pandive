@@ -18,7 +18,7 @@ import 'package:pandive/features/tools/logic/coords_tool.dart';
 import 'package:pandive/features/import/logic/import_from_file.dart';
 import 'package:pandive/features/tools/logic/link_buddies_tool.dart';
 import 'package:pandive/features/tools/logic/renumber_tool.dart';
-import 'package:pandive/features/tools/logic/run_logbook_tool.dart';
+import 'package:pandive/core/widgets/run_logbook_tool.dart';
 import 'package:pandive/features/plan/screens/plan_dive_screen.dart';
 import 'package:pandive/features/tools/screens/trash_screen.dart';
 import 'package:pandive/features/tools/logic/export_logbook.dart';

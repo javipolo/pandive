@@ -46,8 +46,7 @@ class _ImportDivesScreenState extends State<ImportDivesScreen> {
       return;
     }
     if (!mounted) return;
-    await reportErrors(context, (t, e) => t.errorSave('$e'),
-        () => widget.onImport(context, _sel));
+    await reportSaveErrors(context, () => widget.onImport(context, _sel));
   }
 
   @override

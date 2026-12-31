@@ -64,4 +64,14 @@ void main() {
       expect([for (final b in db.tripBuddies(trip)) b.id], [keep]);
     }
   });
+
+  test('names that differ only in the case of an accented letter are one', () {
+    final db = tempLogbook();
+    expect(db.findOrCreateBuddy('ÒSCAR'), db.findOrCreateBuddy('Òscar'));
+    expect(db.findOrCreateTag('CUEVA ÑU'), db.findOrCreateTag('cueva ñu'));
+    expect(db.findOrCreateSite('ILLA ÀGUILA'), db.findOrCreateSite('Illa Àguila'));
+    final dive = newDive(db, DateTime(2024));
+    db.addTagToDives(db.findOrCreateTag('Ñu'), [dive]);
+    expect(db.diveIdsWithTag('ñu'), {dive});
+  });
 }

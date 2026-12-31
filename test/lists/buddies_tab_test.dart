@@ -95,4 +95,14 @@ void main() {
     expect((left.name, left.diveCount), ('Anna P.', 2));
     expect(find.text('Buddies merged into Anna P.'), findsOneWidget);
   });
+
+  testWidgets('says so when the logbook cannot be written', (tester) async {
+    await open(tester);
+    await tapText(tester, 'Add buddy');
+    await tester.enterText(find.byType(TextField), 'Ana');
+    db.close();
+    await tapText(tester, 'Save');
+    expect(find.textContaining('Save error'), findsOne);
+    expect(tester.takeException(), isNull);
+  });
 }

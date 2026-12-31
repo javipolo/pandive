@@ -64,7 +64,7 @@ extension DivemateDbBuddies on DivemateDb {
     final n = name.trim();
     final found = _db.select(
       'SELECT ID FROM Buddy WHERE '
-      "TRIM(IFNULL(FirstName,'') || ' ' || IFNULL(LastName,'')) = ? COLLATE NOCASE",
+      "TRIM(IFNULL(FirstName,'') || ' ' || IFNULL(LastName,'')) = ? COLLATE SAMENAME",
       [n],
     );
     if (found.isNotEmpty) return found.first['ID'] as int;

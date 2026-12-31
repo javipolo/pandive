@@ -57,8 +57,8 @@ class _FillSurfintScreenState extends State<FillSurfintScreen> {
     final nav = Navigator.of(context);
     final messenger = ScaffoldMessenger.of(context);
     final picked = [for (final e in _entries) if (_sel.contains(e.dive.id)) e];
-    await reportErrors(context, (t, e) => t.errorSave('$e'), () async {
-      final n = await withProgressBar(context, title: t.working,
+    await reportSaveErrors(context, () async {
+      final n = await withProgressBar(context, t.working,
           (p) => applySurfintFill(widget.db, picked, onProgress: p));
       bumpDataRevision();
       nav.pop();

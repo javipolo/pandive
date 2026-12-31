@@ -14,24 +14,24 @@ class LanguageThemeSelectors extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
-    final current = settings.locale?.languageCode;
+    final current = settings.locale;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         SectionHeader(t.language),
-        RadioGroup<String?>(
+        RadioGroup<Locale?>(
           groupValue: current,
-          onChanged: (v) => settings.setLocale(v),
+          onChanged: settings.setLocale,
           child: Column(children: [
-            for (final o in <(String?, String)>[
+            for (final o in <(Locale?, String)>[
               (null, t.languageSystem),
-              ('es', t.languageSpanish),
-              ('en', t.languageEnglish),
-              ('fr', t.languageFrench),
-              ('ca', t.languageCatalan),
-              ('eu', t.languageBasque),
+              (const Locale('es'), t.languageSpanish),
+              (const Locale('en'), t.languageEnglish),
+              (const Locale('fr'), t.languageFrench),
+              (const Locale('ca'), t.languageCatalan),
+              (const Locale('eu'), t.languageBasque),
             ])
-              RadioListTile<String?>(value: o.$1, title: Text(o.$2)),
+              RadioListTile<Locale?>(value: o.$1, title: Text(o.$2)),
           ]),
         ),
         const Divider(),

@@ -27,13 +27,13 @@ extension DivemateDbFingerprints on DivemateDb {
   /// Goes back to when [diveId] was the last dive downloaded: the next download
   /// starts after it (from the first dive if it has no fingerprint) and all
   /// later owner dives are deleted. For testing downloads.
-  void rewindDownloadsTo(int diveId, String deviceId) {
-    final date = getDive(diveId)?.date;
-    if (date == null) return;
-    deleteDives([
-      for (final e in listDives())
-        if (e.date?.isAfter(date) ?? false) e.id,
-    ]);
-    setFingerprintFor(deviceId, diveFingerprint(diveId) ?? '');
-  }
+  void rewindDownloadsTo(int diveId, String deviceId) => inTransaction(() {
+        final date = getDive(diveId)?.date;
+        if (date == null) return;
+        deleteDives([
+          for (final e in listDives())
+            if (e.date?.isAfter(date) ?? false) e.id,
+        ]);
+        setFingerprintFor(deviceId, diveFingerprint(diveId) ?? '');
+      });
 }

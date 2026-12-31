@@ -134,7 +134,7 @@ class _DownloadScreenState extends State<DownloadScreen> {
     try {
       added = await withProgressBar(
         context,
-        title: t.saving,
+        t.saving,
         (p) => applyDownloadSelection(
           widget.db,
           [for (final d in _items!) if (selected.contains(d.fingerprint)) d],

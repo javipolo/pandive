@@ -58,7 +58,7 @@ extension DivemateDbDiveTypes on DivemateDb {
       inTransaction(() {
         _db.execute(
           'UPDATE Logbook SET Divetype = ?1, Updated = ?2 '
-          'WHERE Divetype IS NOT ?1 AND Divetype COLLATE NOCASE = '
+          'WHERE Divetype IS NOT ?1 AND Divetype COLLATE SAMENAME = '
           '(SELECT Name FROM PandiveDiveType WHERE Id = ?3)',
           [name.trim(), _nowStamp(), id],
         );

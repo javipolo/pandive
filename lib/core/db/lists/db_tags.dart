@@ -19,7 +19,7 @@ extension DivemateDbTags on DivemateDb {
   int findOrCreateTag(String name) {
     final n = name.trim();
     final f = _db.select(
-        'SELECT Id FROM PandiveTag WHERE Name = ? COLLATE NOCASE', [n]);
+        'SELECT Id FROM PandiveTag WHERE Name = ? COLLATE SAMENAME', [n]);
     if (f.isNotEmpty) return f.first['Id'] as int;
     _db.execute('INSERT INTO PandiveTag (Name) VALUES (?)', [n]);
     return _db.lastInsertRowId;
@@ -29,7 +29,7 @@ extension DivemateDbTags on DivemateDb {
   /// or inherited from its site's (Place) or its dive type's tags.
   Set<int> diveIdsWithTag(String name) {
     if (!_hasTable('PandiveTag')) return const {};
-    const byName = 'SELECT Id FROM PandiveTag WHERE Name = ?1 COLLATE NOCASE';
+    const byName = 'SELECT Id FROM PandiveTag WHERE Name = ?1 COLLATE SAMENAME';
     final rows = _db.select(
       'SELECT L.ID FROM Logbook L WHERE ${_live('L')} '
       'AND (${_hasTagClause('IN ($byName)')})',
@@ -55,7 +55,7 @@ extension DivemateDbTags on DivemateDb {
           'WHERE TagId $tagCond) ');
     }
     if (_hasTable('PandiveDiveTypeTag')) {
-      b.write('OR L.Divetype COLLATE NOCASE IN (SELECT DT.Name FROM PandiveDiveType DT '
+      b.write('OR L.Divetype COLLATE SAMENAME IN (SELECT DT.Name FROM PandiveDiveType DT '
           'JOIN PandiveDiveTypeTag X ON X.TypeId = DT.Id '
           'WHERE X.TagId $tagCond) ');
     }
@@ -94,7 +94,7 @@ extension DivemateDbTags on DivemateDb {
   List<InheritedTag> inheritedTags({int? placeId, String? diveType}) {
     final out = <InheritedTag>[];
     final seen = <int>{};
-    if (placeId != null && _hasTable('PandiveSiteTag')) {
+    if (placeId != null) {
       for (final t in siteTags(placeId)) {
         if (seen.add(t.id)) out.add(InheritedTag(t, TagSource.site));
       }
@@ -104,7 +104,7 @@ extension DivemateDbTags on DivemateDb {
       final tags = _selectTags(
         'JOIN PandiveDiveTypeTag X ON X.TagId = T.Id '
         'JOIN PandiveDiveType DT ON DT.Id = X.TypeId '
-        'WHERE DT.Name = ? COLLATE NOCASE',
+        'WHERE DT.Name = ? COLLATE SAMENAME',
         [type],
       );
       for (final t in tags) {
@@ -115,8 +115,11 @@ extension DivemateDbTags on DivemateDb {
   }
 
   /// Tags assigned to a site (Place).
-  List<Tag> siteTags(int placeId) => _selectTags(
-      'JOIN PandiveSiteTag S ON S.TagId = T.Id WHERE S.PlaceId = ?', [placeId]);
+  List<Tag> siteTags(int placeId) => !_hasTable('PandiveSiteTag')
+      ? const []
+      : _selectTags(
+          'JOIN PandiveSiteTag S ON S.TagId = T.Id WHERE S.PlaceId = ?',
+          [placeId]);
 
   void setSiteTags(int placeId, Iterable<int> tagIds) => inTransaction(() {
         _db.execute('DELETE FROM PandiveSiteTag WHERE PlaceId = ?', [placeId]);
@@ -144,10 +147,7 @@ extension DivemateDbTags on DivemateDb {
             final name = m.group(1)!;
             if (have.contains(name.toLowerCase())) continue;
             final tagId = findOrCreateTag(name);
-            _db.execute(
-              'INSERT OR IGNORE INTO PandiveDiveTag (DiveId, TagId) VALUES (?,?)',
-              [d.id, tagId],
-            );
+            addTagToDives(tagId, [d.id]);
             have.add(name.toLowerCase());
             added++;
           }
@@ -209,7 +209,7 @@ extension DivemateDbTags on DivemateDb {
   void renameTag(int id, String name) => inTransaction(() {
         final n = name.trim();
         final others = _db.select(
-            'SELECT Id FROM PandiveTag WHERE Name = ? COLLATE NOCASE AND Id <> ?',
+            'SELECT Id FROM PandiveTag WHERE Name = ? COLLATE SAMENAME AND Id <> ?',
             [n, id]);
         for (final o in others) {
           for (final (table, owner) in _tagLinks) {

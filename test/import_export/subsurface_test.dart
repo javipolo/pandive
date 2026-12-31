@@ -176,4 +176,36 @@ void main() {
     expect(xml, contains('<sample '));
     expect(xml, contains("sac='"));
   });
+
+  test('what is exported is imported the same', () async {
+    final from = tempLogbook(), to = tempLogbook();
+    final site = from.createSite(
+        const SiteDraft(name: "L'Illa & Co", lat: 41.5, lon: 2.25));
+    final id = from.createDive(DiveDraft(
+        when: DateTime(2024, 5, 1, 10, 30),
+        durationMin: 42,
+        maxDepth: 30.5,
+        avgDepth: 15.25,
+        waterTemp: 18,
+        comments: 'a < b',
+        tanks: const [
+          Cylinder(size: 12, o2: 32, pressureStart: 200, pressureEnd: 50)
+        ],
+        tags: [Tag(id: from.findOrCreateTag('deco'), name: 'deco')]));
+    from
+      ..updateDive(id, {'PlaceID': site, 'Place': "L'Illa & Co"})
+      ..addDiveBuddies(id, ['Ana', 'Luis']);
+    expect(
+        await importSubsurfaceXml(to, await buildSubsurfaceXml(from)), 1);
+    final a = from.getDive(id)!, b = to.listDives().single;
+    expect((b.date, b.place, b.durationMin, b.maxDepth, b.avgDepth),
+        (a.date, a.place, a.durationMin, a.maxDepth, a.avgDepth));
+    expect((b.waterTemp, b.comments), (a.waterTemp, a.comments));
+    expect(to.getSite(b.placeId!)!.lat, closeTo(41.5, 1e-4));
+    expect(to.diveBuddies(b.id).map((x) => x.name), ['Ana', 'Luis']);
+    expect(to.diveTags(b.id).map((x) => x.name), ['deco']);
+    final tank = to.diveTanks(b.id).single;
+    expect((tank.size, tank.o2, tank.pressureStart, tank.pressureEnd),
+        (12, 32, 200, 50));
+  });
 }

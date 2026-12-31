@@ -32,22 +32,31 @@ String _norm(String? s) => foldAccents((s ?? '').trim().toLowerCase());
 bool _sameNum(double? a, double? b) =>
     a != null && b != null && (a - b).abs() < 1e-6;
 
-/// Computes the plan without touching the DB. Skips sites that don't change.
-List<SiteImport> planSiteImport(DivemateDb db, String jsonStr) {
+String? _text(Object? v) => v is String ? v.trim() : null;
+double? _coord(Object? v) => v is num ? v.toDouble() : null;
+
+/// Computes the plan without touching the DB. Skips sites that don't change;
+/// [unreadable]: how many entries are no site (without a name). Throws
+/// [FormatException] if the file is no list of sites.
+({List<SiteImport> sites, int unreadable}) planSiteImport(
+    DivemateDb db, String jsonStr) {
   final data = jsonDecode(jsonStr);
-  if (data is! List) return const [];
+  if (data is! List) throw const FormatException('not a list of sites');
   final sites = db.listSites();
   final out = <SiteImport>[];
+  var unreadable = 0;
 
   for (final e in data) {
-    if (e is! Map) continue;
-    final name = (e['name'] as String?)?.trim();
-    if (name == null || name.isEmpty) continue;
-    final region = (e['region'] as String?)?.trim();
-    final country = (e['country'] as String?)?.trim();
+    final name = e is Map ? _text(e['name']) : null;
+    if (e is! Map || name == null || name.isEmpty) {
+      unreadable++;
+      continue;
+    }
+    final region = _text(e['region']);
+    final country = _text(e['country']);
     final coords = e['coordinates'];
-    final lat = coords is Map ? (coords['latitude'] as num?)?.toDouble() : null;
-    final lon = coords is Map ? (coords['longitude'] as num?)?.toDouble() : null;
+    final lat = coords is Map ? _coord(coords['latitude']) : null;
+    final lon = coords is Map ? _coord(coords['longitude']) : null;
 
     final matches = sites.where((s) => _norm(s.name) == _norm(name)).toList();
     DiveSite? target;
@@ -86,7 +95,7 @@ List<SiteImport> planSiteImport(DivemateDb db, String jsonStr) {
                 lon: newLon),
         changed: changed));
   }
-  return out;
+  return (sites: out, unreadable: unreadable);
 }
 
 /// Applies the [selected] ones to the DB. Returns how many were added/modified.

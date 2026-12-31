@@ -65,4 +65,17 @@ void main() {
     expect(db.diveTanks(id).length, 2);
     expect(db.diveTanks(id)[1].size, 15);
   });
+
+  test("leaves other divers' cylinders alone", () {
+    dive(1, [real, blank]);
+    dive(2, [real]);
+    final theirs = dive(3, [real, blank]);
+    db.close();
+    sqlite3.open(path)
+      ..execute('UPDATE Logbook SET DiverID = 99 WHERE ID = $theirs')
+      ..close();
+    db = DivemateDb.open(path);
+    expect(db.purgeBlankTanks(), 1);
+    expect(db.diveTanks(theirs), hasLength(2));
+  });
 }

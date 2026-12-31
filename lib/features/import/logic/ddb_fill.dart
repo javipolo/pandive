@@ -17,12 +17,11 @@ class DiveMatch {
 }
 
 /// Pairs the dives of [target] with those of [source] on the same day, closest
-/// in time within [tol] (yields to the event loop so the UI stays alive).
+/// in time and at most an hour apart (yields to the event loop so the UI stays alive).
 /// Returns the target's dives with a match and the data of that match.
 Future<({List<Dive> dives, Map<int, DiveMatch> matches})> matchDives(
     {required DivemateDb target,
-    required DivemateDb source,
-    Duration tol = const Duration(hours: 1)}) async {
+    required DivemateDb source}) async {
   // Indexes the source by day once (avoids re-querying for each dive).
   final byDay = <DateTime, List<Dive>>{};
   for (final d in source.listDives()) {
@@ -33,7 +32,7 @@ Future<({List<Dive> dives, Map<int, DiveMatch> matches})> matchDives(
   final dives = <Dive>[];
   for (final (i, d) in target.listDives().indexed) {
     final dt = d.date;
-    final best = dt == null ? null : _closest(byDay[_day(dt)], dt, tol);
+    final best = dt == null ? null : _closest(byDay[_day(dt)], dt);
     if (best != null) {
       matches[d.id] = _matchFrom(source, best);
       dives.add(d);
@@ -45,9 +44,9 @@ Future<({List<Dive> dives, Map<int, DiveMatch> matches})> matchDives(
 
 DateTime _day(DateTime d) => DateTime(d.year, d.month, d.day);
 
-Dive? _closest(List<Dive>? candidates, DateTime when, Duration tol) {
+Dive? _closest(List<Dive>? candidates, DateTime when) {
   Dive? best;
-  var bestDiff = tol;
+  var bestDiff = const Duration(hours: 1);
   for (final c in candidates ?? const <Dive>[]) {
     final diff = clockDifference(when, c.date!).abs();
     if (best == null ? diff <= bestDiff : diff < bestDiff) {
@@ -71,9 +70,11 @@ DiveMatch _matchFrom(DivemateDb source, Dive best) {
 /// Applies the [matches] to the [selected] dives of logbook [db]: copies ONLY the
 /// dive site and adds the chosen [buddy]. Doesn't touch cylinders, notes or anything
 /// else of the dive. Returns the number of dives updated.
-Future<int> applyDdbFill(DivemateDb db, Map<int, DiveMatch> matches,
-        Set<int> selected, String buddy,
-        {void Function(int done, int total)? onProgress}) =>
+Future<int> applyDdbFill(DivemateDb db,
+        {required Map<int, DiveMatch> matches,
+        required Set<int> selected,
+        required String buddy,
+        void Function(int done, int total)? onProgress}) =>
     writeInChunks(db, selected.toList(), onProgress: onProgress, (id) {
       final m = matches[id];
       if (m == null) return false;

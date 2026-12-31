@@ -12,6 +12,7 @@ import 'package:pdfx/pdfx.dart';
 
 import 'package:pandive/core/platform.dart';
 import 'package:pandive/core/storage/documents_storage.dart';
+import 'package:pandive/core/widgets/dialogs/choice_sheet.dart';
 import 'package:pandive/features/documents/screens/crop_screen.dart';
 import 'package:pandive/l10n/app_localizations.dart';
 
@@ -42,26 +43,11 @@ Future<_Src?> _pickSource(BuildContext context) async {
   // On Linux image_picker has no camera and pdfx can't open PDFs.
   if (isLinux) return _Src.gallery;
   final t = AppLocalizations.of(context);
-  return showModalBottomSheet<_Src>(
-    context: context,
-    showDragHandle: true,
-    builder: (_) => SafeArea(
-      child: Column(mainAxisSize: MainAxisSize.min, children: [
-        ListTile(
-            leading: const Icon(Icons.photo_camera_outlined),
-            title: Text(t.docSourceCamera),
-            onTap: () => Navigator.pop(context, _Src.camera)),
-        ListTile(
-            leading: const Icon(Icons.photo_library_outlined),
-            title: Text(t.docSourceGallery),
-            onTap: () => Navigator.pop(context, _Src.gallery)),
-        ListTile(
-            leading: const Icon(Icons.picture_as_pdf_outlined),
-            title: Text(t.docSourcePdf),
-            onTap: () => Navigator.pop(context, _Src.pdf)),
-      ]),
-    ),
-  );
+  return showChoiceSheet(context, [
+    Choice(Icons.photo_camera_outlined, t.docSourceCamera, _Src.camera),
+    Choice(Icons.photo_library_outlined, t.docSourceGallery, _Src.gallery),
+    Choice(Icons.picture_as_pdf_outlined, t.docSourcePdf, _Src.pdf),
+  ]);
 }
 
 Future<Uint8List?> _fromPicker(ImageSource source) async {

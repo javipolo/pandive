@@ -8,10 +8,11 @@ import 'package:pandive/core/surface_interval.dart';
 import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/core/models/models.dart';
 import 'package:pandive/core/gas_consumption.dart';
+import 'package:pandive/core/widgets/report_errors.dart';
 import 'package:pandive/core/widgets/save_action.dart';
 import 'package:pandive/features/buddies/screens/buddy_picker_screen.dart';
 import 'package:pandive/features/dives/logic/apply_dive_type.dart';
-import 'package:pandive/features/dives/logic/renumber_after_save.dart';
+import 'package:pandive/features/dives/logic/offer_renumber.dart';
 import 'package:pandive/features/tags/screens/tag_picker_screen.dart';
 import 'package:pandive/features/dives/widgets/editor/buddies_picker_field.dart';
 import 'package:pandive/features/dives/widgets/editor/dive_form.dart';
@@ -134,26 +135,25 @@ class _DiveEditorScreenState extends State<DiveEditorScreen> {
       _db.autoNumber ? _db.numberForNewDive(_when) : _db.nextDiveNumber();
 
   Future<void> _save() async {
-    final t = AppLocalizations.of(context);
-    final messenger = ScaffoldMessenger.of(context);
     setState(() => _saving = true);
     final dive = widget.dive;
-    try {
-      final int id;
-      if (dive == null) {
-        id = _db.createDive(_draft(), number: _newNumber);
-      } else {
-        id = dive.id;
-        _db.updateDiveFromDraft(id, _initial, _draft());
-      }
-      await renumberAfterSave(context, _db, id);
-      if (mounted) Navigator.of(context).pop(id);
-    } catch (e) {
-      messenger.showSnackBar(SnackBar(
-          content: Text(
-              dive == null ? t.errorCreate('$e') : t.errorSave('$e'))));
-      if (mounted) setState(() => _saving = false);
-    }
+    late final int id;
+    final saved = await reportErrors(
+        context,
+        (t, e) => dive == null ? t.errorCreate('$e') : t.errorSave('$e'),
+        () => id = _db.inTransaction(() {
+              if (dive != null) {
+                _db.updateDiveFromDraft(dive.id, _initial, _draft());
+              }
+              final id =
+                  dive?.id ?? _db.createDive(_draft(), number: _newNumber);
+              _db.autoRenumber();
+              return id;
+            }));
+    if (!mounted) return;
+    if (!saved) return setState(() => _saving = false);
+    await reportSaveErrors(context, () => offerRenumber(context, _db, id));
+    if (mounted) Navigator.of(context).pop(id);
   }
 
   @override
