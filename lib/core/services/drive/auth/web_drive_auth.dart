@@ -21,7 +21,15 @@ const _clientId = String.fromEnvironment('GDRIVE_WEB_CLIENT_ID');
 
 const _kEmail = 'web_drive_email';
 
+/// Asks Google for a token in its popup ([requestWebToken]).
+typedef WebTokenRequest = Future<OAuthTokens> Function(String clientId,
+    {String? loginHint, String? prompt});
+
 class WebDriveAuth implements DriveAuth {
+  /// [request]: only tests give another one.
+  WebDriveAuth([this._request = requestWebToken]);
+
+  final WebTokenRequest _request;
   OAuthTokens? _tokens;
   Timer? _expiry;
 
@@ -50,7 +58,7 @@ class WebDriveAuth implements DriveAuth {
 
   @override
   Future<void> signIn({required String doneText}) async {
-    final t = await requestWebToken(_clientId,
+    final t = await _request(_clientId,
         loginHint: email, prompt: email == null ? null : '');
     t.checkDriveGranted();
     _tokens = t;

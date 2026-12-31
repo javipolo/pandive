@@ -1,5 +1,6 @@
-/// App preferences: text scale (accessibility, presbyopia) and path
-/// of the active database. Persisted with shared_preferences.
+/// What the app remembers on this device, outside the logbook: preferences
+/// (text size, theme, language, merge gap, night hours), which logbook is open
+/// and the state of the Drive backup and sync. Kept with shared_preferences.
 library;
 
 import 'dart:math';

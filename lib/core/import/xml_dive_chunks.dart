@@ -59,19 +59,20 @@ Future<List<ExternalDive?>> _readOffThread(
         List<String> texts, XmlDiveReader read) =>
     compute((_) => _read(texts, read), null);
 
-Future<List<DiveImportRow?>> _summariseOffThread(
+/// The same without what the review doesn't show: with the profiles, a big
+/// file wouldn't fit in memory.
+Future<List<ExternalDive?>> _summariseOffThread(
         List<String> texts, XmlDiveReader read) =>
     compute(
         (_) => [
               for (final d in _read(texts, read))
                 d == null
                     ? null
-                    : DiveImportRow(
-                        key: 0,
+                    : ExternalDive(
                         when: d.when,
                         place: d.place,
                         country: d.country,
-                        minutes: d.durationMin,
+                        durationMin: d.durationMin,
                         maxDepth: d.maxDepth),
             ],
         null);
@@ -90,7 +91,6 @@ class XmlDiveFile {
   static const _batch = 20;
 
   /// What the file has, to review before importing, most recent first.
-  /// Without the profiles: with them a big file wouldn't fit in memory.
   /// [unreadable]: how many have no usable date, so can't be imported.
   Future<({List<DiveImportRow> rows, int unreadable})> review(DivemateDb db,
       {void Function(int done, int total)? onProgress}) async {
@@ -98,16 +98,16 @@ class XmlDiveFile {
     await _inBatches(List.generate(_ranges.length, (i) => i), onProgress,
         (keys, texts) async {
       final read = await _summariseOffThread(texts, _reader);
-      for (final (i, r) in read.indexed) {
-        if (r == null) continue;
+      for (final (i, d) in read.indexed) {
+        if (d == null) continue;
         rows.add(DiveImportRow(
             key: keys[i],
-            when: r.when,
-            place: r.place,
-            country: r.country,
-            minutes: r.minutes,
-            maxDepth: r.maxDepth,
-            duplicate: db.hasDiveAt(r.when)));
+            when: d.when,
+            place: d.place,
+            country: d.country,
+            minutes: d.durationMin,
+            maxDepth: d.maxDepth,
+            duplicate: db.hasDiveAt(d.when)));
       }
     });
     return (

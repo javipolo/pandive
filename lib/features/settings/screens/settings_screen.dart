@@ -1,4 +1,5 @@
-/// App settings: language and font size.
+/// App settings: language and theme, font size, merge gap, night hours and
+/// the download log.
 library;
 
 import 'package:material_ui/material_ui.dart';

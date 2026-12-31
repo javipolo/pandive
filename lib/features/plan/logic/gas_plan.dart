@@ -40,19 +40,6 @@ class GasPlan {
   double get marginBar => endReserveBar - reserveThresholdBar;
 }
 
-double _fixedBar(ReserveRule rule, double? custom) {
-  switch (rule) {
-    case ReserveRule.bar35:
-      return 35;
-    case ReserveRule.bar50:
-      return 50;
-    case ReserveRule.custom:
-      return custom ?? 0;
-    default:
-      return 0;
-  }
-}
-
 GasPlan? computeGasPlan({
   required double? rmv,
   required double? avgDepthM,
@@ -81,15 +68,13 @@ GasPlan? computeGasPlan({
   final gasNeeded = rmv * timeMin * ata;
   final totalGas = totalLitres * startBar;
 
-  final double reserveGas;
-  switch (rule) {
-    case ReserveRule.thirds:
-      reserveGas = totalGas / 3.0;
-    case ReserveRule.quarters:
-      reserveGas = totalGas / 2.0;
-    default:
-      reserveGas = _fixedBar(rule, customBar) * reserveLitres;
-  }
+  final reserveGas = switch (rule) {
+    ReserveRule.thirds => totalGas / 3,
+    ReserveRule.quarters => totalGas / 2,
+    ReserveRule.bar35 => 35 * reserveLitres,
+    ReserveRule.bar50 => 50 * reserveLitres,
+    ReserveRule.custom => (customBar ?? 0) * reserveLitres,
+  };
 
   final thresholdBar = reserveGas / reserveLitres;
   // The stage is emptied first; the remaining gas stays in the reserve ones.

@@ -1,8 +1,8 @@
-/// Imports dives from Subsurface XML (.ssrf) into the logbook. Inverse of
-/// `subsurface_export.dart`. Returns how many new dives were added. A UDDF
-/// document (root `<uddf>`) is handed to `uddf_import.dart`, so every XML
-/// import path (Tools, open with, share) takes both. Parsed dive by dive
-/// (`xml_dive_chunks.dart`) so big logbooks don't need one huge DOM.
+/// Reads dives from Subsurface XML (.ssrf), to review and import them. Inverse
+/// of `subsurface_export.dart`. A UDDF document (root `<uddf>`) is handed to
+/// `uddf_import.dart`, so every XML import path (Tools, open with, share) takes
+/// both. Parsed dive by dive (`xml_dive_chunks.dart`) so big logbooks don't need
+/// one huge DOM.
 library;
 
 import 'dart:math' show max;

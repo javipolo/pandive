@@ -64,7 +64,7 @@ class _DownloadScreenState extends State<DownloadScreen> {
   double _progress = 0;
   bool _saving = false;
   List<DownloadedDive>? _items; // those not in the logbook
-  List<DownloadedDive> _deviceDives = const []; // what the device returned
+  String? _lastFingerprint; // of the device's most recent dive
   int _existing = 0;
 
   @override
@@ -136,8 +136,11 @@ class _DownloadScreenState extends State<DownloadScreen> {
         context,
         title: t.saving,
         (p) => applyDownloadSelection(
-          db: widget.db, deviceId: widget.computer.address, items: _items!,
-          selected: selected, deviceDives: _deviceDives, computer: computer,
+          widget.db,
+          [for (final d in _items!) if (selected.contains(d.fingerprint)) d],
+          deviceId: widget.computer.address,
+          lastFingerprint: _lastFingerprint,
+          computer: computer,
           onProgress: p,
         ),
       );
@@ -194,7 +197,7 @@ class _DownloadScreenState extends State<DownloadScreen> {
 
   Widget _list(List<DownloadedDive> dives) {
     if (_items == null) {
-      _deviceDives = dives;
+      _lastFingerprint = dives.firstOrNull?.fingerprint;
       _items = newDownloads(widget.db, dives);
       _existing = dives.length - _items!.length;
     }

@@ -9,11 +9,13 @@ import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/core/models/models.dart';
 import 'package:pandive/features/dive_computer/logic/computer_action.dart';
 import 'package:pandive/features/dive_computer/screens/download_screen.dart';
+import 'package:pandive/features/dive_computer/widgets/download_progress.dart';
 import 'package:pandive/l10n/app_localizations.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../support/temp_logbook.dart';
+import '../support/wait_for.dart';
 
 const _computer = DiveComputerRef(name: 'Perdix', address: 'AA:BB');
 
@@ -76,9 +78,8 @@ void main() {
           action: action,
           recentCount: recentCount),
     ));
-    await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 50)));
-    await tester.pumpAndSettle();
+    await waitUntil(
+        tester, () => find.byType(DownloadProgress).evaluate().isEmpty);
     return AppLocalizations.of(tester.element(find.byType(DownloadScreen)));
   }
 
@@ -138,9 +139,7 @@ void main() {
     expect(find.text(t.btDisabled), findsOneWidget);
     expect(asked, isEmpty);
     await tester.tap(find.text(t.enableBluetooth));
-    await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 50)));
-    await tester.pumpAndSettle();
+    await waitUntil(tester, () => asked.isNotEmpty);
     expect(asked['address'], 'AA:BB');
   });
 }

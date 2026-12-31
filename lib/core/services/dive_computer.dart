@@ -103,12 +103,15 @@ class DiveComputerService {
   }
 
   /// Live BLE scan. Each event is a device found (may
-  /// repeat; dedupe by [ScannedDevice.id] in the consumer).
-  Stream<ScannedDevice> scan() {
-    return _scanChannel
-        .receiveBroadcastStream()
-        .map((e) => ScannedDevice.fromMap(e as Map));
-  }
+  /// repeat; dedupe by [ScannedDevice.id] in the consumer). If scanning isn't
+  /// possible the error is a [DiveDownloadException].
+  Stream<ScannedDevice> scan() => _scanChannel
+      .receiveBroadcastStream()
+      .handleError((Object e) =>
+          throw DiveDownloadException(e is PlatformException
+              ? e.message ?? e.code
+              : '$e'))
+      .map((e) => ScannedDevice.fromMap(e as Map));
 
   /// Connects over BLE to [address] and downloads the dives of model
   /// [vendor]/[product]. Blocking on the native side; may take a while.

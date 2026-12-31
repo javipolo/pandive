@@ -36,17 +36,16 @@ void main() {
 
   test('saves the ticked ones in chunks, reporting progress', () async {
     final dives = [for (var i = 0; i < 45; i++) dive(i)];
-    final selected = {for (final d in dives.skip(5)) d.fingerprint};
     final progress = <(int, int)>[];
 
     final added = await applyDownloadSelection(
-      db: db, deviceId: 'dev', items: dives, selected: selected,
-      deviceDives: dives, onProgress: (d, t) => progress.add((d, t)),
+      db, dives.skip(5).toList(), deviceId: 'dev',
+      lastFingerprint: 'fp0', onProgress: (d, t) => progress.add((d, t)),
     );
 
     expect(added, 40);
     expect(db.listDives().length, 40);
-    expect(progress.last, (45, 45));
+    expect(progress.last, (40, 40));
     expect(progress.length, greaterThan(1)); // more than one chunk
     expect(db.fingerprintFor('dev'), 'fp0');
   });
@@ -54,9 +53,7 @@ void main() {
   test('a second download from the same device saves (no PandiveMeta clash)',
       () async {
     Future<int> save(List<DownloadedDive> ds) => applyDownloadSelection(
-          db: db, deviceId: 'dev',
-          items: ds,
-          selected: {for (final d in ds) d.fingerprint}, deviceDives: ds,
+          db, ds, deviceId: 'dev', lastFingerprint: ds.first.fingerprint,
         );
     expect(await save([dive(1)]), 1);
     expect(await save([dive(2)]), 1); // fingerprint row already exists
