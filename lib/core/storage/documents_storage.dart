@@ -22,8 +22,14 @@ Future<String> saveDocImage(List<int> bytes) async {
   return name;
 }
 
+/// Where the image [fileName] is in the documents folder [dir]. Only its last
+/// part counts: the name may come from someone else's logbook or backup, and
+/// must not lead out of the folder ("../").
+String docPath(String dir, String fileName) =>
+    '$dir/${fileName.split(RegExp(r'[/\\]')).last}';
+
 Future<File> docFile(String fileName) async =>
-    File('${(await documentsDir()).path}/$fileName');
+    File(docPath((await documentsDir()).path, fileName));
 
 Future<void> deleteDocFile(String fileName) async {
   final f = await docFile(fileName);

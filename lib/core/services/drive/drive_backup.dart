@@ -59,30 +59,30 @@ bool isSessionError(Object e) =>
 /// Operations return their result or throw: [DriveNoSession] without a session,
 /// the network/API exception otherwise. Never null/false for a failure.
 class DriveBackupService {
-  static final DriveBackupService _shared = DriveBackupService._(null);
+  static final DriveBackupService _shared = DriveBackupService._(platformDriveAuth());
   factory DriveBackupService() => _shared;
-  DriveBackupService._(this._fixedApi);
+  DriveBackupService._(this._auth) : _http = http.Client();
 
-  /// Talks to [api] with no sign-in (tests: a fake Drive over HTTP).
+  /// With another session and another internet.
   @visibleForTesting
-  DriveBackupService.withApi(drive.DriveApi api) : this._(api);
+  DriveBackupService.withAuth(this._auth, this._http);
 
-  final drive.DriveApi? _fixedApi;
+  final DriveAuth _auth;
+  final http.Client _http;
 
   static const _folderName = 'Pandive Backups';
 
-  final _auth = platformDriveAuth();
   String? _folderId;
 
   String? get email => _auth.email;
-  bool get connected => _fixedApi != null || _auth.connected;
+  bool get connected => _auth.connected;
 
   /// See [DriveAuth.needsSignIn].
   ValueListenable<bool> get needsSignIn => _auth.needsSignIn;
 
   /// Can this service reach a Drive at all? Not if the app was built without
   /// this platform's client ID.
-  bool get available => _fixedApi != null || _auth.configured;
+  bool get available => _auth.configured;
 
   /// See [DriveAuth.prepare]: once, at startup.
   Future<void> prepare() => _auth.prepare();
@@ -100,15 +100,14 @@ class DriveBackupService {
 
   /// Silent reconnection (no UI), also in the background isolate: true if there
   /// is a session.
-  Future<bool> signInSilently() async => _fixedApi != null || await _auth.restore();
+  Future<bool> signInSilently() => _auth.restore();
 
   /// Authenticated Drive client, or [DriveNoSession]: only [signIn] asks the
   /// user for one.
   Future<drive.DriveApi> _api() async {
-    if (_fixedApi != null) return _fixedApi;
     final token = await _auth.accessToken();
     if (token == null) throw const DriveNoSession();
-    return drive.DriveApi(_BearerClient(token));
+    return drive.DriveApi(_BearerClient(_http, token, _auth.tokenRefused));
   }
 
   Future<String> _ensureFolder(drive.DriveApi api) async {
@@ -134,14 +133,18 @@ class DriveBackupService {
   }
 }
 
-/// http.Client that adds the bearer token to each request (for googleapis).
+/// http.Client that adds the bearer token to each request (for googleapis)
+/// and tells when Google refuses it.
 class _BearerClient extends http.BaseClient {
-  final http.Client _inner = http.Client();
+  final http.Client _inner;
   final String _token;
-  _BearerClient(this._token);
+  final void Function() _onRefused;
+  _BearerClient(this._inner, this._token, this._onRefused);
   @override
-  Future<http.StreamedResponse> send(http.BaseRequest request) {
+  Future<http.StreamedResponse> send(http.BaseRequest request) async {
     request.headers['Authorization'] = 'Bearer $_token';
-    return _inner.send(request);
+    final res = await _inner.send(request);
+    if (res.statusCode == 401) _onRefused();
+    return res;
   }
 }

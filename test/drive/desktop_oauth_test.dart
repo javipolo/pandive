@@ -102,6 +102,7 @@ void main() {
         () => MockClient((_) async => r));
     await expectLater(refresh(http.Response('{"error":"invalid_grant"}', 400)),
         throwsA(isA<GrantRefused>()));
-    await expectLater(refresh(http.Response('down', 503)), throwsStateError);
+    await expectLater(refresh(http.Response('down', 503)),
+        throwsA(isA<HttpException>()));
   });
 }

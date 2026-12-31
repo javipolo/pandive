@@ -6,7 +6,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/core/services/drive/backup_util.dart';
-import 'package:pandive/core/services/drive/drive_backup.dart';
 import 'package:pandive/features/backup/widgets/restore_list.dart';
 import 'package:pandive/l10n/app_localizations_en.dart';
 import 'package:sqlite3/sqlite3.dart';
@@ -50,7 +49,7 @@ void main() {
         tester,
         Scaffold(
             body: RestoreList(
-                svc: DriveBackupService.withApi(fake.api),
+                svc: fake.service,
                 settings: settings,
                 onReplaceContent: (b) async => restored = b)),
         settle: false);

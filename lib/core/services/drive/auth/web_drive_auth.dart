@@ -88,6 +88,13 @@ class WebDriveAuth implements DriveAuth {
   Future<String?> accessToken() async =>
       connected ? _tokens!.accessToken : null;
 
+  @override
+  void tokenRefused() {
+    _tokens = null;
+    _expiry?.cancel();
+    needsSignIn.value = true;
+  }
+
   /// The account, only to show it and as a hint: null if it can't be read.
   static Future<String?> _fetchEmail(String token) async {
     try {

@@ -23,7 +23,7 @@ void main() {
     tmp = Directory.systemTemp.createTempSync('pandive_open_drive');
     addTearDown(() => tmp.deleteSync(recursive: true));
     fake = FakeDrive();
-    svc = DriveBackupService.withApi(fake.api);
+    svc = fake.service;
   });
 
   /// A logbook at `name.ddb` with a dive at [name], as Drive keeps it.

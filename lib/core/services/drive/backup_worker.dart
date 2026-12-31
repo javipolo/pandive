@@ -3,7 +3,6 @@
 /// Auth is silent; if there is no account or no WiFi, it's a no-op.
 library;
 
-
 import 'package:material_ui/material_ui.dart';
 import 'package:workmanager/workmanager.dart';
 
@@ -21,19 +20,25 @@ const _syncTask = 'pandive.syncUpload';
 void backupCallbackDispatcher() {
   Workmanager().executeTask((task, _) async {
     WidgetsFlutterBinding.ensureInitialized();
-    try {
-      final s = await Settings.load();
-      if (task == _syncTask) {
-        await syncUploadInBackground(s);
-      } else if (s.autoBackup) {
-        await DriveBackupService().backupIfChanged(s);
-      }
-      return true;
-    } catch (e) {
-      debugPrint('$task: $e');
-      return false; // WorkManager will retry per backoff
-    }
+    return runBackgroundTask(task, DriveBackupService());
   });
+}
+
+/// Does [task]; false if it failed, and WorkManager will retry per backoff.
+@visibleForTesting
+Future<bool> runBackgroundTask(String task, DriveBackupService drive) async {
+  try {
+    final s = await Settings.load();
+    if (task == _syncTask) {
+      await syncUploadInBackground(s, drive);
+    } else if (s.autoBackup) {
+      await drive.backupIfChanged(s);
+    }
+    return true;
+  } catch (e, stack) {
+    debugPrint('$task: $e\n$stack');
+    return false;
+  }
 }
 
 /// WorkManager only exists on Android; on desktop all this is a no-op (the

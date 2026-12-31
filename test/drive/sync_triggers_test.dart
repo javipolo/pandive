@@ -33,7 +33,7 @@ void main() {
     replacedBy = null;
     final settings =
         (await tester.runAsync(() => testSettings({'sync_enabled': true})))!;
-    sync = SyncController(DriveBackupService.withApi(fake.api));
+    sync = SyncController(fake.service);
     sync.attach(SyncHost(
       settings: settings,
       db: () => db,

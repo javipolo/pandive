@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/core/models/models.dart';
 import 'package:pandive/core/services/drive/backup_util.dart';
+import 'package:pandive/core/services/drive/backup_worker.dart';
 import 'package:pandive/core/services/drive/drive_backup.dart';
 import 'package:pandive/core/services/drive/sync_controller.dart';
 import 'package:pandive/core/settings/settings.dart';
@@ -43,7 +44,7 @@ void main() {
     await settings.setDbPath(path);
     await settings.setSyncEnabled(true);
     fake = FakeDrive();
-    svc = DriveBackupService.withApi(fake.api);
+    svc = fake.service;
   });
   tearDown(() {
     db.close();
@@ -289,6 +290,27 @@ void main() {
       expect(File('${tmp.path}/documents/a.jpg').existsSync(), isTrue);
     });
 
+    test('the backup of the documents cannot write outside their folder',
+        () async {
+      fake.put(documentsBackupName, ZipEncoder().encodeBytes(Archive()
+        ..addFile(ArchiveFile.bytes('../../out.jpg', [1]))
+        ..addFile(ArchiveFile.bytes('in.jpg', [2]))));
+      await svc.syncDocumentsDown();
+      expect(File('${tmp.path}/documents/in.jpg').existsSync(), isTrue);
+      expect(File('${tmp.path}/../out.jpg').existsSync(), isFalse);
+      expect(File('${tmp.path}/documents/out.jpg').existsSync(), isTrue);
+    });
+
+    test('the background task says whether it has to be repeated', () async {
+      await settings.setAutoBackup(true);
+      expect(await runBackgroundTask('pandive.autoBackup', svc), isTrue);
+      expect(fake.named(latestBackupName), isNotNull);
+      expect(await runBackgroundTask('pandive.syncUpload', svc), isTrue);
+      expect(fake.named(syncFileName), isNotNull);
+      fake.failure = const SocketException('down');
+      expect(await runBackgroundTask('pandive.syncUpload', svc), isFalse);
+    });
+
     test('the images of the documents go up, only when they change', () async {
       var uploads = 0;
       fake.onRequest = (r) async {
@@ -367,7 +389,7 @@ void main() {
       expect(c.needsReconnect, isTrue);
       for (final status in [403, 500]) {
         fake.refusal = status;
-        await c.sync(SyncTrigger.reconnected);
+        await c.reconnect(doneText: '');
         expect(c.status, SyncStatus.error, reason: '$status');
       }
       expect(places(), ['Mine']);
@@ -434,7 +456,8 @@ void main() {
 
     test('a failed reconnection says so', () async {
       final c = controller();
-      await c.reconnect(doneText: ''); // no Google sign-in in tests
+      fake.auth.signInFailure = StateError('no browser');
+      await c.reconnect(doneText: '');
       expect(c.status, SyncStatus.error);
       expect(c.lastError, isNotNull);
     });

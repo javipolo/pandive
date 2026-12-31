@@ -10,6 +10,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 
+import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:crypto/crypto.dart';
 import 'package:http/http.dart' as http;
 import 'package:url_launcher/url_launcher.dart';
@@ -56,7 +57,7 @@ class DesktopOAuth implements OAuthGrants {
         'prompt': 'consent',
       });
       if (!await launchUrl(url, mode: LaunchMode.externalApplication)) {
-        throw StateError('Could not open the browser');
+        throw const HttpException('Could not open the browser');
       }
       final code = await _awaitCode(server, state, doneText).timeout(
           const Duration(minutes: 5),
@@ -98,10 +99,10 @@ class DesktopOAuth implements OAuthGrants {
           '<p>${error == null ? htmlEscape.convert(doneText) : ''}</p></body>');
       await req.response.close();
       if (error == 'access_denied') throw const DriveSignInCancelled();
-      if (error != null) throw StateError('OAuth: $error');
+      if (error != null) throw HttpException('OAuth: $error');
       return code!;
     }
-    throw StateError('OAuth: server closed');
+    throw const HttpException('OAuth: server closed');
   }
 
   Future<OAuthTokens> _token(Map<String, String> params) async {
@@ -112,7 +113,8 @@ class DesktopOAuth implements OAuthGrants {
     });
     if (res.statusCode != 200) {
       if (res.body.contains('invalid_grant')) throw const GrantRefused();
-      throw StateError('OAuth token ${res.statusCode}: ${res.body}');
+      debugPrint('OAuth token: ${res.body}');
+      throw HttpException('OAuth token ${res.statusCode}');
     }
     return OAuthTokens.fromJson(jsonDecode(res.body) as Map<String, dynamic>);
   }

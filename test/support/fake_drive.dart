@@ -5,9 +5,12 @@ library;
 import 'dart:convert';
 
 import 'package:crypto/crypto.dart';
-import 'package:googleapis/drive/v3.dart' as drive;
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+
+import 'package:pandive/core/services/drive/drive_backup.dart';
+import 'package:pandive/core/services/drive/auth/drive_auth.dart';
 
 class FakeFile {
   final String id;
@@ -30,7 +33,11 @@ class FakeDrive {
   Future<void> Function(http.Request)? onRequest;
   int _next = 1;
 
-  late final api = drive.DriveApi(MockClient(_handle));
+  final auth = FakeDriveAuth();
+
+  /// The app's service talking to this Drive, already signed in.
+  late final service =
+      DriveBackupService.withAuth(auth, MockClient(_handle));
 
   FakeFile put(String name, List<int> bytes) {
     final f = FakeFile('id${_next++}', name, bytes);
@@ -97,4 +104,34 @@ class FakeDrive {
 
   http.Response _json(Object o) => http.Response(jsonEncode(o), 200,
       headers: {'content-type': 'application/json; charset=utf-8'});
+}
+
+/// A Google session that is always there, until its token is refused.
+class FakeDriveAuth implements DriveAuth {
+  /// Thrown by [signIn] while set.
+  Object? signInFailure;
+
+  @override
+  final ValueNotifier<bool> needsSignIn = ValueNotifier(false);
+  @override
+  bool get configured => true;
+  @override
+  bool get connected => !needsSignIn.value;
+  @override
+  String? get email => null;
+  @override
+  Future<void> prepare() async {}
+  @override
+  Future<bool> restore() async => connected;
+  @override
+  Future<void> signIn({required String doneText}) async {
+    if (signInFailure case final e?) throw e;
+    needsSignIn.value = false;
+  }
+  @override
+  Future<void> signOut() async => needsSignIn.value = true;
+  @override
+  Future<String?> accessToken() async => connected ? 'token' : null;
+  @override
+  void tokenRefused() => needsSignIn.value = true;
 }

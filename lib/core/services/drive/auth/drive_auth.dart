@@ -59,4 +59,8 @@ abstract interface class DriveAuth {
   /// Access token valid for a couple of minutes at least, renewed if possible
   /// without the user; null if there's no session.
   Future<String?> accessToken();
+
+  /// Google refused the last [accessToken] before its time: it isn't given
+  /// again.
+  void tokenRefused();
 }

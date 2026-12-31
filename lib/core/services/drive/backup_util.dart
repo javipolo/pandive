@@ -26,10 +26,12 @@ final _timestamped = RegExp(r'^PanDive-\d{8}-\d{6}\.ddb\.gz$');
 /// [idsToPrune] limit.
 bool isTimestampedBackup(String name) => _timestamped.hasMatch(name);
 
+/// Timestamped copies kept on Drive.
+const _kept = 10;
+
 /// Given a list of timestamped copies (id + date), returns the ids to
-/// delete to keep only the [keep] most recent.
-List<String> idsToPrune(List<(String id, DateTime when)> items,
-    {int keep = 10}) {
+/// delete to keep only the most recent.
+List<String> idsToPrune(List<(String id, DateTime when)> items) {
   final sorted = [...items]..sort((a, b) => b.$2.compareTo(a.$2));
-  return [for (var i = keep; i < sorted.length; i++) sorted[i].$1];
+  return [for (var i = _kept; i < sorted.length; i++) sorted[i].$1];
 }

@@ -79,4 +79,12 @@ void main() {
     await tester.pump(const Duration(minutes: 2));
     expect(auth.needsSignIn.value, isTrue);
   });
+
+  test('a token Google refuses is not used again', () async {
+    final auth = session();
+    await signIn(auth);
+    auth.tokenRefused();
+    expect(auth.needsSignIn.value, isTrue);
+    expect(await auth.accessToken(), isNull);
+  });
 }

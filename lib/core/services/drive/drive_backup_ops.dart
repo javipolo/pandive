@@ -108,7 +108,7 @@ extension DriveBackupOps on DriveBackupService {
     final dir = await documentsDir();
     for (final file in ZipDecoder().decodeBytes(bytes)) {
       if (!file.isFile) continue;
-      await File('${dir.path}/${file.name}')
+      await File(docPath(dir.path, file.name))
           .writeAsBytes(file.content as List<int>, flush: true);
     }
   }

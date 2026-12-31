@@ -64,11 +64,10 @@ Future<void> saveBaseCopy(List<int> bytes) async {
 /// Upload from WorkManager (app frozen or closed): opens the DB read-only
 /// and uploads only if the only change is local. Never downloads or resolves
 /// divergences (that needs the UI). Throws on failure (WorkManager retries).
-Future<void> syncUploadInBackground(Settings s,
-    [DriveBackupService? drive]) async {
+Future<void> syncUploadInBackground(
+    Settings s, DriveBackupService svc) async {
   final path = s.dbPath;
   if (!s.syncEnabled || path == null) return;
-  final svc = drive ?? DriveBackupService();
   if (!await svc.signInSilently()) return; // retrying wouldn't help
   final remote = await svc.remoteSync();
   final db = DivemateDb.open(path, readOnly: true);

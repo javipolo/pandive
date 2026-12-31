@@ -67,6 +67,9 @@ class StoredDriveAuth implements DriveAuth {
     await _storage.delete(key: _kEmail);
   }
 
+  @override
+  void tokenRefused() => _tokens = null; // the next one is renewed
+
   Future<void> _forgetSession() async {
     _refreshToken = null;
     _tokens = null;
