@@ -36,7 +36,7 @@ void main() {
     newDive(src, dt.add(const Duration(minutes: 50)), place: 'Further');
     final id = newDive(mine, dt.add(const Duration(minutes: 5)));
     newDive(mine, dt.add(const Duration(hours: 3))); // outside the window
-    final r = await matchDives(target: mine, source: src);
+    final r = await matchDives(to: mine, from: src);
     expect(r.dives.map((d) => d.id), [id]);
     expect(r.matches[id]!.place, 'Cova Negra');
     expect(await applyDdbFill(mine,

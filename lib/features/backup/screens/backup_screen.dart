@@ -41,7 +41,8 @@ class _BackupScreenState extends State<BackupScreen> {
   Future<void> _reconnect() async {
     try {
       await _svc.signInSilently();
-    } catch (e) {
+    } catch (e, stack) {
+      debugPrint('Drive backup screen: $e\n$stack');
       // The stored session can't be read (e.g. no keyring on Linux).
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
@@ -57,7 +58,8 @@ class _BackupScreenState extends State<BackupScreen> {
     var msg = t.backupDone;
     try {
       await _svc.backupNow(widget.settings);
-    } catch (e) {
+    } catch (e, stack) {
+      debugPrint('Drive backup screen: $e\n$stack');
       msg = '${t.backupFailed}. ${driveErrorText(t, e)}';
     }
     messenger.showSnackBar(SnackBar(content: Text(msg)));
@@ -86,7 +88,8 @@ class _BackupScreenState extends State<BackupScreen> {
       }
     } on DriveSignInCancelled {
       // Their choice: it stays disconnected.
-    } catch (e) {
+    } catch (e, stack) {
+      debugPrint('Drive backup screen: $e\n$stack');
       messenger.showSnackBar(SnackBar(content: Text(driveErrorText(t, e))));
     }
     if (mounted) setState(() => _busy = false);

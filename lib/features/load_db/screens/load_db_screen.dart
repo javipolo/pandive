@@ -52,7 +52,8 @@ class _LoadDbScreenState extends State<LoadDbScreen> {
     });
     try {
       await action();
-    } catch (e) {
+    } catch (e, stack) {
+      debugPrint('Opening a logbook: $e\n$stack');
       if (mounted) setState(() => (_busy = false, _localError = err(e)));
     }
   }

@@ -293,11 +293,11 @@ void main() {
     test('the backup of the documents cannot write outside their folder',
         () async {
       fake.put(documentsBackupName, ZipEncoder().encodeBytes(Archive()
-        ..addFile(ArchiveFile.bytes('../../out.jpg', [1]))
+        ..addFile(ArchiveFile.bytes('../out.jpg', [1]))
         ..addFile(ArchiveFile.bytes('in.jpg', [2]))));
       await svc.syncDocumentsDown();
       expect(File('${tmp.path}/documents/in.jpg').existsSync(), isTrue);
-      expect(File('${tmp.path}/../out.jpg').existsSync(), isFalse);
+      expect(File('${tmp.path}/out.jpg').existsSync(), isFalse);
       expect(File('${tmp.path}/documents/out.jpg').existsSync(), isTrue);
     });
 

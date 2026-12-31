@@ -16,25 +16,25 @@ class DiveMatch {
   const DiveMatch({this.place, this.country, this.lat, this.lon});
 }
 
-/// Pairs the dives of [target] with those of [source] on the same day, closest
+/// Pairs the dives of [to] with those of [from] on the same day, closest
 /// in time and at most an hour apart (yields to the event loop so the UI stays alive).
-/// Returns the target's dives with a match and the data of that match.
+/// Returns the dives of [to] with a match and the data of that match.
 Future<({List<Dive> dives, Map<int, DiveMatch> matches})> matchDives(
-    {required DivemateDb target,
-    required DivemateDb source}) async {
+    {required DivemateDb to,
+    required DivemateDb from}) async {
   // Indexes the source by day once (avoids re-querying for each dive).
   final byDay = <DateTime, List<Dive>>{};
-  for (final d in source.listDives()) {
+  for (final d in from.listDives()) {
     final dt = d.date;
     if (dt != null) (byDay[_day(dt)] ??= []).add(d);
   }
   final matches = <int, DiveMatch>{};
   final dives = <Dive>[];
-  for (final (i, d) in target.listDives().indexed) {
+  for (final (i, d) in to.listDives().indexed) {
     final dt = d.date;
     final best = dt == null ? null : _closest(byDay[_day(dt)], dt);
     if (best != null) {
-      matches[d.id] = _matchFrom(source, best);
+      matches[d.id] = _matchFrom(from, best);
       dives.add(d);
     }
     if (i % 20 == 19) await Future<void>.delayed(Duration.zero);

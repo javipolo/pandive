@@ -69,7 +69,8 @@ class _AppRootState extends State<AppRoot> {
       _startSync();
     } on InvalidLogbook {
       _error = DbLoadError.invalid;
-    } catch (e) {
+    } catch (e, stack) {
+      debugPrint('Opening the logbook: $e\n$stack');
       _error = DbLoadError.openFailed;
       _errorDetail = '$e';
     }
@@ -84,7 +85,8 @@ class _AppRootState extends State<AppRoot> {
       DivemateDb.createEmpty(dest).close();
       await widget.settings.setDbPath(dest);
       if (mounted) _tryOpen(dest);
-    } catch (e) {
+    } catch (e, stack) {
+      debugPrint('Creating the logbook: $e\n$stack');
       _error = DbLoadError.openFailed;
       _errorDetail = '$e';
       _forceLoad = true; // fall back to the manual load screen

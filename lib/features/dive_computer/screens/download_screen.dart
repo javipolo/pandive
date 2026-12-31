@@ -12,6 +12,7 @@ import 'package:pandive/core/models/models.dart';
 import 'package:pandive/core/services/dive_computer.dart';
 import 'package:pandive/core/services/home_navigation.dart';
 import 'package:pandive/core/widgets/dialogs/import_progress.dart';
+import 'package:pandive/core/widgets/report_errors.dart';
 import 'package:pandive/features/dive_computer/logic/computer_action.dart';
 import 'package:pandive/features/dive_computer/logic/download_items.dart';
 import 'package:pandive/features/dive_computer/widgets/baseline_done.dart';
@@ -130,9 +131,8 @@ class _DownloadScreenState extends State<DownloadScreen> {
     final messenger = ScaffoldMessenger.of(context);
     final m = _model;
     final computer = m != null ? '${m.$1} ${m.$2}' : null;
-    final int added;
-    try {
-      added = await withProgressBar(
+    final saved = await reportSaveErrors(context, () async {
+      final added = await withProgressBar(
         context,
         t.saving,
         (p) => applyDownloadSelection(
@@ -144,13 +144,10 @@ class _DownloadScreenState extends State<DownloadScreen> {
           onProgress: p,
         ),
       );
-    } catch (e) {
-      if (mounted) setState(() => _saving = false);
-      messenger.showSnackBar(SnackBar(content: Text(t.errorSave('$e'))));
-      return;
-    }
-    showImportedDives(nav);
-    messenger.showSnackBar(SnackBar(content: Text(t.savedNew(added))));
+      showImportedDives(nav);
+      messenger.showSnackBar(SnackBar(content: Text(t.savedNew(added))));
+    });
+    if (!saved && mounted) setState(() => _saving = false);
   }
 
   String _errorText(AppLocalizations t, Object e) => switch (e) {

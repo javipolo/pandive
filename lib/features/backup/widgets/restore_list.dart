@@ -14,6 +14,7 @@ import 'package:pandive/core/settings/settings.dart';
 import 'package:pandive/core/widgets/dialogs/confirm_dialog.dart';
 import 'package:pandive/core/widgets/dialogs/progress_dialog.dart';
 import 'package:pandive/core/text/relative_date.dart';
+import 'package:pandive/core/widgets/report_errors.dart';
 import 'package:pandive/l10n/app_localizations.dart';
 
 class RestoreList extends StatefulWidget {
@@ -43,7 +44,7 @@ class _RestoreListState extends State<RestoreList> {
       return;
     }
     if (!mounted) return;
-    try {
+    await reportErrors(context, driveErrorText, () async {
       final bytes = await withProgress(
           context, t.working, () => widget.svc.downloadBackup(e.id));
       if (!mounted || !await _confirmIfOlder(bytes) || !mounted) return;
@@ -52,9 +53,7 @@ class _RestoreListState extends State<RestoreList> {
       await withProgress(context, t.working, widget.svc.syncDocumentsDown);
       await widget.onReplaceContent(bytes); // goes back to the main screen
       messenger.showSnackBar(SnackBar(content: Text(t.restoreDone)));
-    } catch (err) {
-      messenger.showSnackBar(SnackBar(content: Text(driveErrorText(t, err))));
-    }
+    });
   }
 
   /// Failsafe: if the current DB has writes newer than the backup,

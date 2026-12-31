@@ -47,7 +47,7 @@ Future<({List<Dive> dives, Map<int, DiveMatch> matches})> _match(
   try {
     final source = DivemateDb.open(tmp.path, readOnly: true);
     try {
-      return await matchDives(target: db, source: source);
+      return await matchDives(to: db, from: source);
     } finally {
       source.close();
     }
