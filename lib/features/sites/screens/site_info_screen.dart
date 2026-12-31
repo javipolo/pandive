@@ -53,10 +53,7 @@ class _SiteInfoScreenState extends State<SiteInfoScreen> {
   Future<void> _delete() async {
     final s = _sites[_index];
     final t = AppLocalizations.of(context);
-    if (!await confirmDialog(context, '${t.delete}: ${s.name ?? t.site}?',
-        confirmLabel: t.delete)) {
-      return;
-    }
+    if (!await confirmDelete(context, s.name ?? t.site)) return;
     widget.db.deleteSite(s.id);
     if (_sites.length <= 1) {
       if (mounted) Navigator.of(context).pop();

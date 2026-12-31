@@ -46,4 +46,30 @@ void main() {
     await tapOn(tester, find.widgetWithText(FilledButton, 'Delete'));
     expect(rows, findsOne);
   }, variant: onLinux);
+
+  testWidgets('a search that changes under the ticks acts on what is ticked',
+      (tester) async {
+    db = tempLogbook();
+    final site = db.findOrCreateSite('Medes');
+    final ana = newDive(db, DateTime(2024, 5, 1, 10),
+        placeId: site, place: 'Medes', buddy: 'Ana');
+    final luis = newDive(db, DateTime(2024, 5, 2, 10),
+        placeId: site, place: 'Medes', buddy: 'Luis');
+    final settings = (await tester.runAsync(testSettings))!;
+    await pumpAndGo(tester,
+        (c) => openSiteDives(c, db, settings, db.getSite(site)!));
+    await tapOn(tester, find.byIcon(Icons.search));
+    await tester.enterText(find.byType(TextField), 'ana');
+    await tester.pumpAndSettle();
+    await tester.longPress(find.descendant(
+        of: find.byType(ListView), matching: find.text('Medes')));
+    await tester.pumpAndSettle();
+    await tapOn(tester, find.byIcon(Icons.arrow_back)); // now Luis's is first
+    expect(find.text('1 selected'), findsOne);
+    await tapOn(tester, find.byIcon(Icons.more_vert));
+    await tapText(tester, 'Delete');
+    await tapOn(tester, find.widgetWithText(FilledButton, 'Delete'));
+    expect(db.listDives().single.id, luis);
+    expect(db.listDeletedDives().single.id, ana);
+  }, variant: onLinux);
 }

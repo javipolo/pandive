@@ -6,8 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/core/geo/coords.dart';
-import 'package:pandive/core/services/data_revision.dart';
-import 'package:pandive/core/widgets/dialogs/progress_dialog.dart';
+import 'package:pandive/features/tools/logic/run_logbook_tool.dart';
 import 'package:pandive/l10n/app_localizations.dart';
 
 Future<void> runCoordsTool(BuildContext context, DivemateDb db) async {
@@ -39,8 +38,7 @@ Future<void> runCoordsTool(BuildContext context, DivemateDb db) async {
     ),
   );
   if (to == null || !context.mounted) return;
-  final n = await withProgress(
-      context, t.coordsConverting, () async => db.convertCoordinates(to));
-  bumpDataRevision();
-  messenger.showSnackBar(SnackBar(content: Text(t.coordsResult(n))));
+  await runLogbookTool(
+      context, () => db.convertCoordinates(to), (t, n) => t.coordsResult(n),
+      label: t.coordsConverting);
 }

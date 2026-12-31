@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/core/models/models.dart';
 import 'package:pandive/core/widgets/labeled_field.dart';
+import 'package:pandive/core/widgets/report_errors.dart';
 import 'package:pandive/core/widgets/save_action.dart';
 import 'package:pandive/features/tags/screens/tag_picker_screen.dart';
 import 'package:pandive/features/tags/widgets/tags_picker_field.dart';
@@ -45,7 +46,7 @@ class _DiveTypeEditScreenState extends State<DiveTypeEditScreen> {
     if (r != null && mounted) setState(() => _tags = r);
   }
 
-  void _save() {
+  Future<void> _save() async {
     final name = _name.text.trim();
     if (name.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
@@ -53,12 +54,14 @@ class _DiveTypeEditScreenState extends State<DiveTypeEditScreen> {
       return;
     }
     final tagIds = [for (final t in _tags) t.id];
-    if (widget.type == null) {
-      widget.db.createDiveType(name, _tanks, tagIds: tagIds);
-    } else {
-      widget.db.updateDiveType(widget.type!.id, name, _tanks, tagIds: tagIds);
-    }
-    Navigator.of(context).pop(true);
+    await reportErrors(context, (t, e) => t.errorSave('$e'), () async {
+      if (widget.type case final type?) {
+        widget.db.updateDiveType(type.id, name, _tanks, tagIds: tagIds);
+      } else {
+        widget.db.createDiveType(name, _tanks, tagIds: tagIds);
+      }
+      Navigator.of(context).pop(true);
+    });
   }
 
   @override

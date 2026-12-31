@@ -212,6 +212,7 @@ with `screens/` and, if needed, `widgets/`).
 - `lib/features/tools/screens/tools_screen.dart` -> tools: renumber dives, fill surface intervals, import hashtags, export DDB/Subsurface, import SSI CSV, Cleanup section, trash, debug sync (from drawer; on web only the logbook-only tools, no import/export, fill from .ddb or debug)
 - `lib/features/tools/logic/surfint_fill.dart` -> "Fill surface intervals" tool: plan dives without Surfint (gap from the previous dive; approx when a time looks like a placeholder: 00:00 or SSI 12:0x) + apply in chunks as "H:MM"
 - `lib/features/tools/logic/cleanup_tools.dart` -> "Cleanup" tools (unused buddies/sites, orphan and blank cylinders): confirm, purge, report count
+- `lib/features/tools/logic/run_logbook_tool.dart` -> what those tools share: "working" notice, refresh, rows changed or the error
 - `lib/features/tools/logic/renumber_tool.dart` -> "Renumber dives" tool: preview of changes + confirmation
 - `lib/features/tools/logic/coords_tool.dart` -> "Coordinate format" tool: counts per style, convert all sites to decimal or DiveMate DMS
 - `lib/features/tools/logic/link_buddies_tool.dart` -> tool: fills BuddyIDs of old dives (Buddy text without IDs) so they count

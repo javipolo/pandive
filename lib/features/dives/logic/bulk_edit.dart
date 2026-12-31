@@ -11,9 +11,26 @@ import 'package:pandive/core/services/data_revision.dart';
 import 'package:pandive/core/widgets/dialogs/confirm_dialog.dart';
 import 'package:pandive/core/widgets/dialogs/name_dialog.dart';
 import 'package:pandive/core/widgets/dialogs/progress_dialog.dart';
+import 'package:pandive/core/widgets/report_errors.dart';
 import 'package:pandive/features/dives/logic/apply_dive_type.dart';
 import 'package:pandive/features/dives/widgets/list/choice_sheet.dart';
 import 'package:pandive/l10n/app_localizations.dart';
+
+/// Runs [write], which returns how many rows it changed, in one transaction and
+/// tells it with [result], or the error. Returns true if anything changed.
+Future<bool> _write(BuildContext context, DivemateDb db, int Function() write,
+    String Function(AppLocalizations t, int n) result) async {
+  var changed = 0;
+  await reportErrors(context, (t, e) => t.errorSave('$e'), () async {
+    final t = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    changed = await withProgress(
+        context, t.saving, () async => db.inTransaction(write));
+    bumpDataRevision();
+    messenger.showSnackBar(SnackBar(content: Text(result(t, changed))));
+  });
+  return changed > 0;
+}
 
 /// Sets a dive type on all [diveIds] (adding its cylinders as the editor
 /// does: empty cylinders are replaced, filled ones of the same kind kept) or
@@ -22,7 +39,6 @@ Future<bool> runBulkDiveType(
     BuildContext context, DivemateDb db, List<int> diveIds) async {
   if (diveIds.isEmpty) return false;
   final t = AppLocalizations.of(context);
-  final messenger = ScaffoldMessenger.of(context);
   final types = db.listDiveTypes();
   final pick = await showChoiceSheet<({DiveType? type})>(
       context, t.bulkDiveType, [
@@ -45,23 +61,18 @@ Future<bool> runBulkDiveType(
     return false;
   }
   if (!context.mounted) return false;
-  final changed = await withProgress(context, t.saving, () async {
-    return db.inTransaction(() {
-      var n = db.setDivesType(type?.name, diveIds);
-      if (type != null && type.tanks.isNotEmpty) {
-        for (final id in diveIds) {
-          if (_applyTanks(db, id, type.tanks)) n++;
-        }
+  return _write(context, db, () {
+    var n = db.setDivesType(type?.name, diveIds);
+    if (type != null && type.tanks.isNotEmpty) {
+      for (final id in diveIds) {
+        if (_applyTanks(db, id, type.tanks)) n++;
       }
-      return n;
-    });
-  });
-  bumpDataRevision();
-  messenger.showSnackBar(SnackBar(
-      content: Text(type == null
+    }
+    return n;
+  },
+      (t, _) => type == null
           ? t.bulkDiveTypeCleared(diveIds.length)
-          : t.bulkDiveTypeSet(type.name, diveIds.length))));
-  return changed > 0;
+          : t.bulkDiveTypeSet(type.name, diveIds.length));
 }
 
 /// Applies the type's cylinder template to one dive; true if it changed.
@@ -80,7 +91,6 @@ Future<bool> runBulkAddTag(
     BuildContext context, DivemateDb db, List<int> diveIds) async {
   if (diveIds.isEmpty) return false;
   final t = AppLocalizations.of(context);
-  final messenger = ScaffoldMessenger.of(context);
   final tags = db.listTags();
   final pick = await showChoiceSheet<({Tag? tag})>(context, t.bulkAddTag, [
     Choice(Icons.add, t.newTag, (tag: null)),
@@ -88,12 +98,13 @@ Future<bool> runBulkAddTag(
   ]);
   if (pick == null || !context.mounted) return false;
   final name = pick.tag?.name ?? (await nameDialog(context, t.newTag))?.trim();
-  if (name == null || name.isEmpty) return false;
-  final tagId = pick.tag?.id ?? db.findOrCreateTag(name);
-  final n = db.inTransaction(() => db.addTagToDives(tagId, diveIds));
-  bumpDataRevision();
-  messenger.showSnackBar(SnackBar(content: Text(t.bulkTagAdded(name, n))));
-  return n > 0;
+  if (name == null || name.isEmpty || !context.mounted) return false;
+  return _write(
+      context,
+      db,
+      () => db.addTagToDives(
+          pick.tag?.id ?? db.findOrCreateTag(name), diveIds),
+      (t, n) => t.bulkTagAdded(name, n));
 }
 
 /// Removes one of the selection's own tags from all [diveIds]. Tags
@@ -103,7 +114,6 @@ Future<bool> runBulkRemoveTag(
     BuildContext context, DivemateDb db, List<int> diveIds) async {
   if (diveIds.isEmpty) return false;
   final t = AppLocalizations.of(context);
-  final messenger = ScaffoldMessenger.of(context);
   final counts = db.ownTagCounts(diveIds);
   final pick = await showChoiceSheet<int>(
     context,
@@ -115,13 +125,12 @@ Future<bool> runBulkRemoveTag(
     ],
     emptyText: t.bulkNoOwnTags,
   );
-  if (pick == null) return false;
+  if (pick == null || !context.mounted) return false;
   final name = counts.firstWhere((c) => c.$1.id == pick).$1.name;
-  final n = db.inTransaction(() => db.removeTagFromDives(pick, diveIds));
-  final still = db.diveIdsWithTag(name).intersection(diveIds.toSet()).length;
-  bumpDataRevision();
-  final msg = t.bulkTagRemoved(name, n);
-  messenger.showSnackBar(SnackBar(
-      content: Text(still == 0 ? msg : '$msg. ${t.bulkTagStillInherited(still)}')));
-  return n > 0;
+  return _write(context, db, () => db.removeTagFromDives(pick, diveIds),
+      (t, n) {
+    final still = db.diveIdsWithTag(name).intersection(diveIds.toSet()).length;
+    final msg = t.bulkTagRemoved(name, n);
+    return still == 0 ? msg : '$msg. ${t.bulkTagStillInherited(still)}';
+  });
 }

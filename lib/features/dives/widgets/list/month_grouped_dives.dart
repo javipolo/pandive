@@ -18,10 +18,10 @@ class MonthGroupedDives extends StatefulWidget {
   final List<Dive> dives;
   final Settings settings;
   final Set<int> caveIds;
-  final void Function(int index) onOpen;
-  final void Function(int index)? onLongPress;
-  final void Function(List<int> indices)? onToggleGroup;
-  final Set<int> selected;
+  final ValueChanged<Dive> onOpen;
+  final ValueChanged<Dive>? onLongPress;
+  final void Function(List<int> ids)? onToggleGroup;
+  final Set<int> selected; // dive ids
   final bool selectionMode;
   final bool collapseAll;
   final int? highlightDiveId; // newly added dive (highlight + scroll to)
@@ -99,16 +99,18 @@ class _MonthGroupedDivesState extends State<MonthGroupedDives> {
             mCollapsed, false, () => _toggle(m.key)));
         if (mCollapsed) continue;
         for (final i in m.indices) {
+          final dive = widget.dives[i];
           final row = DiveRow(
-            dive: widget.dives[i],
+            dive: dive,
             settings: widget.settings,
-            isCave: widget.caveIds.contains(widget.dives[i].id),
-            selected: widget.selected.contains(i),
-            onTap: () => widget.onOpen(i),
-            onLongPress:
-                widget.onLongPress == null ? null : () => widget.onLongPress!(i),
+            isCave: widget.caveIds.contains(dive.id),
+            selected: widget.selected.contains(dive.id),
+            onTap: () => widget.onOpen(dive),
+            onLongPress: widget.onLongPress == null
+                ? null
+                : () => widget.onLongPress!(dive),
           );
-          rows.add(widget.dives[i].id == widget.highlightDiveId
+          rows.add(dive.id == widget.highlightDiveId
               ? Material(
                   key: _hlKey,
                   color: Theme.of(context)
@@ -123,18 +125,19 @@ class _MonthGroupedDivesState extends State<MonthGroupedDives> {
     return ListView(children: rows);
   }
 
-  Widget _header(String label, List<int> idxs, bool collapsed, bool isYear,
+  Widget _header(String label, List<int> indices, bool collapsed, bool isYear,
       VoidCallback onCollapse) {
-    final allSel = idxs.every(widget.selected.contains);
+    final ids = [for (final i in indices) widget.dives[i].id];
+    final allSel = ids.every(widget.selected.contains);
     return DiveGroupHeader(
       label: label,
-      count: idxs.length,
+      count: ids.length,
       collapsed: collapsed,
       isYear: isYear,
       selectedGroup: _groupSel && allSel,
-      onTap: _groupSel ? () => widget.onToggleGroup!(idxs) : onCollapse,
+      onTap: _groupSel ? () => widget.onToggleGroup!(ids) : onCollapse,
       onLongPress:
-          widget.onToggleGroup == null ? null : () => widget.onToggleGroup!(idxs),
+          widget.onToggleGroup == null ? null : () => widget.onToggleGroup!(ids),
     );
   }
 }

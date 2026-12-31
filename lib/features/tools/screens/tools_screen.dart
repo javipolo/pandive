@@ -8,7 +8,6 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/core/platform.dart';
-import 'package:pandive/core/services/data_revision.dart';
 import 'package:pandive/core/settings/settings.dart';
 import 'package:pandive/features/tools/widgets/option_dialog.dart';
 import 'package:pandive/features/tools/screens/debug_downloads_screen.dart';
@@ -19,6 +18,7 @@ import 'package:pandive/features/tools/logic/coords_tool.dart';
 import 'package:pandive/features/import/logic/import_from_file.dart';
 import 'package:pandive/features/tools/logic/link_buddies_tool.dart';
 import 'package:pandive/features/tools/logic/renumber_tool.dart';
+import 'package:pandive/features/tools/logic/run_logbook_tool.dart';
 import 'package:pandive/features/plan/screens/plan_dive_screen.dart';
 import 'package:pandive/features/tools/screens/trash_screen.dart';
 import 'package:pandive/features/tools/logic/export_logbook.dart';
@@ -31,25 +31,24 @@ class ToolsScreen extends StatelessWidget {
   const ToolsScreen({super.key, required this.settings, required this.db});
   Future<void> _importHashtags(BuildContext context) async {
     final t = AppLocalizations.of(context);
-    final messenger = ScaffoldMessenger.of(context);
     final remove = await showOptionDialog(context,
         title: t.importHashtags, checkboxLabel: t.removeHashtags);
-    if (remove == null) return;
-    final n = db.importHashtagsFromComments(removeFromComments: remove);
-    bumpDataRevision();
-    messenger.showSnackBar(
-        SnackBar(content: Text(t.importHashtagsResult(n))));
+    if (remove == null || !context.mounted) return;
+    await runLogbookTool(
+        context,
+        () => db.importHashtagsFromComments(removeFromComments: remove),
+        (t, n) => t.importHashtagsResult(n));
   }
+
   Future<void> _tagsToHashtags(BuildContext context) async {
     final t = AppLocalizations.of(context);
-    final messenger = ScaffoldMessenger.of(context);
     final remove = await showOptionDialog(context,
         title: t.tagsToHashtags, checkboxLabel: t.removeTags);
-    if (remove == null) return;
-    final n = db.exportTagsToComments(removeTags: remove);
-    bumpDataRevision();
-    messenger.showSnackBar(
-        SnackBar(content: Text(t.tagsToHashtagsResult(n))));
+    if (remove == null || !context.mounted) return;
+    await runLogbookTool(
+        context,
+        () => db.exportTagsToComments(removeTags: remove),
+        (t, n) => t.tagsToHashtagsResult(n));
   }
 
   @override

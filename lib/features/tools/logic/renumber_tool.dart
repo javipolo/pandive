@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:pandive/core/widgets/dialogs/dialog_actions.dart';
 import 'package:pandive/core/db/divemate_db.dart';
-import 'package:pandive/core/services/data_revision.dart';
+import 'package:pandive/features/tools/logic/run_logbook_tool.dart';
 import 'package:pandive/l10n/app_localizations.dart';
 
 Future<void> runRenumberTool(BuildContext context, DivemateDb db) async {
@@ -39,8 +39,7 @@ Future<void> runRenumberTool(BuildContext context, DivemateDb db) async {
       actions: dialogActions(ctx, t.renumberDives, () => true),
     ),
   );
-  if (ok != true) return;
-  final n = db.renumberDives();
-  bumpDataRevision();
-  messenger.showSnackBar(SnackBar(content: Text(t.renumberResult(n))));
+  if (ok != true || !context.mounted) return;
+  await runLogbookTool(
+      context, db.renumberDives, (t, n) => t.renumberResult(n));
 }

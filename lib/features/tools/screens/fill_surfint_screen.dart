@@ -10,6 +10,7 @@ import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/core/services/data_revision.dart';
 import 'package:pandive/core/widgets/dialogs/import_progress.dart';
 import 'package:pandive/core/widgets/dialogs/progress_dialog.dart';
+import 'package:pandive/core/widgets/report_errors.dart';
 import 'package:pandive/core/widgets/review_list_scaffold.dart';
 import 'package:pandive/features/dives/logic/surface_interval.dart';
 import 'package:pandive/features/tools/logic/surfint_fill.dart';
@@ -56,11 +57,13 @@ class _FillSurfintScreenState extends State<FillSurfintScreen> {
     final nav = Navigator.of(context);
     final messenger = ScaffoldMessenger.of(context);
     final picked = [for (final e in _entries) if (_sel.contains(e.dive.id)) e];
-    final n = await withProgressBar(context, title: t.working,
-        (p) => applySurfintFill(widget.db, picked, onProgress: p));
-    bumpDataRevision();
-    nav.pop();
-    messenger.showSnackBar(SnackBar(content: Text(t.fillSurfintResult(n))));
+    await reportErrors(context, (t, e) => t.errorSave('$e'), () async {
+      final n = await withProgressBar(context, title: t.working,
+          (p) => applySurfintFill(widget.db, picked, onProgress: p));
+      bumpDataRevision();
+      nav.pop();
+      messenger.showSnackBar(SnackBar(content: Text(t.fillSurfintResult(n))));
+    });
   }
 
   @override

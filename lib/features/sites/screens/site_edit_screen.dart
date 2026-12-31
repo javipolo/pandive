@@ -1,4 +1,5 @@
-/// Create or edit a dive site. Fields: name, country, body of water, region.
+/// Create or edit a dive site: its names (site, country, body of water,
+/// region), position (typed or picked on the map) and tags.
 library;
 
 import 'package:material_ui/material_ui.dart';
@@ -9,6 +10,7 @@ import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/core/geo/coords.dart';
 import 'package:pandive/core/models/models.dart';
 import 'package:pandive/core/widgets/labeled_field.dart';
+import 'package:pandive/core/widgets/report_errors.dart';
 import 'package:pandive/core/widgets/save_action.dart';
 import 'package:pandive/features/tags/screens/tag_picker_screen.dart';
 import 'package:pandive/features/tags/widgets/tags_picker_field.dart';
@@ -52,7 +54,7 @@ class _SiteEditScreenState extends State<SiteEditScreen> {
     if (r != null && mounted) setState(() => _tags = r);
   }
 
-  void _save() {
+  Future<void> _save() async {
     final t = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
     if (_s(_name) == null) {
@@ -73,15 +75,19 @@ class _SiteEditScreenState extends State<SiteEditScreen> {
       lat: lat,
       lon: lon,
     );
-    final int id;
-    if (widget.site == null) {
-      id = widget.db.createSite(draft);
-    } else {
-      widget.db.updateSite(widget.site!.id, draft);
-      id = widget.site!.id;
-    }
-    widget.db.setSiteTags(id, [for (final t in _tags) t.id]);
-    Navigator.of(context).pop(true);
+    await reportErrors(context, (t, e) => t.errorSave('$e'), () async {
+      widget.db.inTransaction(() {
+        final int id;
+        if (widget.site case final site?) {
+          widget.db.updateSite(site.id, draft);
+          id = site.id;
+        } else {
+          id = widget.db.createSite(draft);
+        }
+        widget.db.setSiteTags(id, [for (final t in _tags) t.id]);
+      });
+      Navigator.of(context).pop(true);
+    });
   }
 
   @override

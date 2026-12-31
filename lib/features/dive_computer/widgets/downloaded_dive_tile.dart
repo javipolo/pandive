@@ -3,9 +3,9 @@
 library;
 
 import 'package:material_ui/material_ui.dart';
-import 'package:intl/intl.dart';
 
 import 'package:pandive/core/models/models.dart';
+import 'package:pandive/core/text/date_formats.dart';
 import 'package:pandive/l10n/app_localizations.dart';
 
 class DownloadedDiveTile extends StatelessWidget {
@@ -23,8 +23,7 @@ class DownloadedDiveTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
-    final fmt = DateFormat(
-        'd MMM yyyy, HH:mm', Localizations.localeOf(context).languageCode);
+    final fmt = dayTimeFormat(Localizations.localeOf(context).languageCode);
     final d = dive;
     final stats = [
       if (d.maxDepth != null) '${d.maxDepth!.toStringAsFixed(1)} m',

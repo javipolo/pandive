@@ -4,10 +4,13 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import 'package:pandive/core/platform.dart';
 import 'package:pandive/core/widgets/selection_bar.dart';
 import 'package:pandive/l10n/app_localizations.dart';
 
-enum _More {
+/// What can be done with the ticked dives.
+enum DivesAction {
+  stats,
   diveType,
   addTag,
   removeTag,
@@ -21,15 +24,7 @@ enum _More {
 class DivesSelectionBar extends StatelessWidget {
   final int count;
   final VoidCallback onClose;
-  final VoidCallback onStats;
-  final VoidCallback? onMerge;
-  final VoidCallback onAdjustTime;
-  final VoidCallback? onExport; // null = hidden (web)
-  final VoidCallback onAssignTrip;
-  final VoidCallback onDiveType;
-  final VoidCallback onAddTag;
-  final VoidCallback onRemoveTag;
-  final VoidCallback onDelete;
+  final ValueChanged<DivesAction> onAction;
   final VoidCallback onSelectAll;
   final bool allSelected;
 
@@ -37,34 +32,15 @@ class DivesSelectionBar extends StatelessWidget {
     super.key,
     required this.count,
     required this.onClose,
-    required this.onStats,
-    required this.onMerge,
-    required this.onAdjustTime,
-    required this.onExport,
-    required this.onAssignTrip,
-    required this.onDiveType,
-    required this.onAddTag,
-    required this.onRemoveTag,
-    required this.onDelete,
+    required this.onAction,
     required this.onSelectAll,
     required this.allSelected,
   });
 
-  void _onMore(_More m) => switch (m) {
-        _More.diveType => onDiveType(),
-        _More.addTag => onAddTag(),
-        _More.removeTag => onRemoveTag(),
-        _More.adjustTime => onAdjustTime(),
-        _More.assignTrip => onAssignTrip(),
-        _More.merge => onMerge?.call(),
-        _More.export => onExport?.call(),
-        _More.delete => onDelete(),
-      };
-
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
-    PopupMenuItem<_More> item(_More v, IconData icon, String label,
+    PopupMenuItem<DivesAction> item(DivesAction v, IconData icon, String label,
             {bool enabled = true}) =>
         PopupMenuItem(
           value: v,
@@ -83,20 +59,21 @@ class DivesSelectionBar extends StatelessWidget {
       IconButton(
           tooltip: t.navStats,
           icon: const Icon(Icons.bar_chart),
-          onPressed: onStats),
-      PopupMenuButton<_More>(
-        onSelected: _onMore,
+          onPressed: () => onAction(DivesAction.stats)),
+      PopupMenuButton<DivesAction>(
+        enabled: count > 0,
+        onSelected: onAction,
         itemBuilder: (_) => [
-          item(_More.diveType, Icons.scuba_diving, t.bulkDiveType),
-          item(_More.addTag, Icons.label_outline, t.bulkAddTag),
-          item(_More.removeTag, Icons.label_off_outlined, t.bulkRemoveTag),
-          item(_More.adjustTime, Icons.schedule, t.adjustTime),
-          item(_More.assignTrip, Icons.luggage, t.assignToTrip),
-          item(_More.merge, Icons.merge, t.merge, enabled: onMerge != null),
-          if (onExport != null)
-            item(_More.export, Icons.share, t.exportSelection),
+          item(DivesAction.diveType, Icons.scuba_diving, t.bulkDiveType),
+          item(DivesAction.addTag, Icons.label_outline, t.bulkAddTag),
+          item(DivesAction.removeTag, Icons.label_off_outlined, t.bulkRemoveTag),
+          item(DivesAction.adjustTime, Icons.schedule, t.adjustTime),
+          item(DivesAction.assignTrip, Icons.luggage, t.assignToTrip),
+          item(DivesAction.merge, Icons.merge, t.merge, enabled: count >= 2),
+          if (!isWeb) // no files there
+            item(DivesAction.export, Icons.share, t.exportSelection),
           const PopupMenuDivider(),
-          item(_More.delete, Icons.delete_outline, t.delete),
+          item(DivesAction.delete, Icons.delete_outline, t.delete),
         ],
       ),
     ]);

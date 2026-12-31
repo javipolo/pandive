@@ -3,13 +3,14 @@
 library;
 
 import 'package:material_ui/material_ui.dart';
-import 'package:intl/intl.dart';
 
 import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/core/models/models.dart';
 import 'package:pandive/core/services/data_revision.dart';
+import 'package:pandive/core/text/date_formats.dart';
 import 'package:pandive/core/widgets/dialogs/confirm_dialog.dart';
 import 'package:pandive/core/widgets/multi_select.dart';
+import 'package:pandive/core/widgets/report_errors.dart';
 import 'package:pandive/l10n/app_localizations.dart';
 
 class TrashScreen extends StatefulWidget {
@@ -29,21 +30,27 @@ class _TrashScreenState extends State<TrashScreen> {
         _selected.clear();
       });
 
-  void _restore() {
-    widget.db.restoreDives(_selected.toList());
-    widget.db.autoRenumber();
-    bumpDataRevision();
-    _refresh();
-  }
+  Future<void> _restore() =>
+      reportErrors(context, (t, e) => t.errorSave('$e'), () async {
+        widget.db.inTransaction(() {
+          widget.db.restoreDives(_selected.toList());
+          widget.db.autoRenumber();
+        });
+        bumpDataRevision();
+        _refresh();
+      });
 
   Future<void> _delete() async {
     final t = AppLocalizations.of(context);
     if (!await confirmDialog(context, t.deletePermanentConfirm(_selected.length),
-        confirmLabel: t.deletePermanently)) {
+            confirmLabel: t.deletePermanently) ||
+        !mounted) {
       return;
     }
-    widget.db.purgeDives(_selected.toList());
-    _refresh();
+    await reportErrors(context, (t, e) => t.errorSave('$e'), () async {
+      widget.db.purgeDives(_selected.toList());
+      _refresh();
+    });
   }
 
   void _toggleAll() => setState(
@@ -52,8 +59,7 @@ class _TrashScreenState extends State<TrashScreen> {
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
-    final fmt = DateFormat(
-        'd MMM yyyy, HH:mm', Localizations.localeOf(context).languageCode);
+    final fmt = dayTimeFormat(Localizations.localeOf(context).languageCode);
     final n = _selected.length;
     return Scaffold(
       appBar: AppBar(title: Text(t.trash), actions: [

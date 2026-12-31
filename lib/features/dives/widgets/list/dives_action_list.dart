@@ -11,6 +11,7 @@ import 'package:pandive/core/models/models.dart';
 import 'package:pandive/core/settings/settings.dart';
 import 'package:pandive/core/widgets/dialogs/confirm_dialog.dart';
 import 'package:pandive/core/widgets/multi_select.dart';
+import 'package:pandive/core/widgets/report_errors.dart';
 import 'package:pandive/features/dives/logic/adjust_time.dart';
 import 'package:pandive/features/dives/logic/bulk_edit.dart';
 import 'package:pandive/features/dives/logic/export/export_selection.dart';
@@ -20,7 +21,6 @@ import 'package:pandive/features/dives/widgets/list/month_grouped_dives.dart';
 import 'package:pandive/features/stats/screens/selection_stats_screen.dart';
 import 'package:pandive/features/trips/logic/assign_trip_action.dart';
 import 'package:pandive/l10n/app_localizations.dart';
-import 'package:pandive/core/platform.dart';
 
 class DivesActionList extends StatefulWidget {
   final DivemateDb db;
@@ -54,63 +54,74 @@ class _DivesActionListState extends State<DivesActionList>
   void onSelectingChanged(bool selecting) =>
       widget.onSelectionMode?.call(selecting);
 
-  // Ticked by index in widget.dives, not by id.
-  List<Dive> get _picked => [for (final i in selected) widget.dives[i]];
+  // Only those listed: a search may have hidden some of the ticked ones, and
+  // nothing should happen to a dive that isn't in sight.
+  List<Dive> get _picked =>
+      [for (final d in widget.dives) if (selected.contains(d.id)) d];
   List<int> get _pickedIds => [for (final d in _picked) d.id];
 
-  Iterable<int> get _allIndices =>
-      Iterable.generate(widget.dives.length);
+  Iterable<int> get _allIds => widget.dives.map((d) => d.id);
 
   void _showStats() => Navigator.of(context).push(MaterialPageRoute(
       builder: (_) => SelectionStatsScreen(db: widget.db, dives: _picked)));
 
-  Future<void> _onOpen(int index) async {
-    if (selecting) return toggleSelected(index);
+  Future<void> _onOpen(Dive dive) async {
+    if (selecting) return toggleSelected(dive.id);
     await Navigator.of(context).push(MaterialPageRoute(
       builder: (_) => DiveDetailScreen(
-          db: widget.db, dives: widget.dives, initialIndex: index),
+          db: widget.db,
+          dives: widget.dives,
+          initialIndex: widget.dives.indexOf(dive)),
     ));
     widget.onChanged();
   }
 
   Future<void> _deleteSel() async {
     final t = AppLocalizations.of(context);
-    if (!await confirmDialog(context, t.deleteDivesConfirm(selected.length),
-        confirmLabel: t.delete)) {
+    final ids = _pickedIds;
+    if (!await confirmDialog(context, t.deleteDivesConfirm(ids.length),
+            confirmLabel: t.delete) ||
+        !mounted) {
       return;
     }
-    widget.db.deleteDives(_pickedIds);
-    widget.db.autoRenumber();
+    await reportErrors(context, (t, e) => t.errorSave('$e'), () async {
+      widget.db.inTransaction(() {
+        widget.db.deleteDives(ids);
+        widget.db.autoRenumber();
+      });
+      _done();
+    });
+  }
+
+  /// After changing the ticked dives.
+  void _done() {
     clearSelection();
     widget.onChanged();
   }
 
   Future<void> _mergeSel() async {
     final t = AppLocalizations.of(context);
-    final messenger = ScaffoldMessenger.of(context);
     final gap = widget.settings.mergeGapMinutes;
     final ids = _pickedIds;
     if (!await confirmDialog(context, t.mergeConfirm(ids.length),
-        confirmLabel: t.merge)) {
+            confirmLabel: t.merge) ||
+        !mounted) {
       return;
     }
-    try {
-      widget.db.mergeDives(ids, maxGapMin: gap);
-      widget.db.autoRenumber();
-    } on MergeTooFarException catch (e) {
-      messenger
-          .showSnackBar(SnackBar(content: Text(t.mergeTooFar(e.gapMinutes, gap))));
-      return;
-    }
-    clearSelection();
-    widget.onChanged();
+    String failed(AppLocalizations t, Object e) => e is MergeTooFarException
+        ? t.mergeTooFar(e.gapMinutes, gap)
+        : t.errorSave('$e');
+    await reportErrors(context, failed, () async {
+      widget.db.inTransaction(() {
+        widget.db.mergeDives(ids, maxGapMin: gap);
+        widget.db.autoRenumber();
+      });
+      _done();
+    });
   }
 
   Future<void> _adjustTimeSel() async {
-    if (await adjustDivesTime(context, widget.db, _picked)) {
-      clearSelection();
-      widget.onChanged();
-    }
+    if (await adjustDivesTime(context, widget.db, _picked)) _done();
   }
 
   Future<void> _exportSel() async {
@@ -119,22 +130,26 @@ class _DivesActionListState extends State<DivesActionList>
   }
 
   Future<void> _assignTripSel() async {
-    if (await runAssignToTrip(context, widget.db, _pickedIds)) {
-      clearSelection();
-      widget.onChanged();
-    }
+    if (await runAssignToTrip(context, widget.db, _pickedIds)) _done();
   }
 
-  /// Batch edits (dive type, tags). The selection is index-based and the
-  /// reload may drop dives from a filtered list (e.g. removing the tag it
-  /// filters by), so it's cleared like after the other mutations.
+  /// Batch edits (dive type, tags).
   Future<void> _bulk(
       Future<bool> Function(BuildContext, DivemateDb, List<int>) run) async {
-    if (await run(context, widget.db, _pickedIds)) {
-      clearSelection();
-      widget.onChanged();
-    }
+    if (await run(context, widget.db, _pickedIds)) _done();
   }
+
+  void _onAction(DivesAction action) => switch (action) {
+        DivesAction.stats => _showStats(),
+        DivesAction.diveType => _bulk(runBulkDiveType),
+        DivesAction.addTag => _bulk(runBulkAddTag),
+        DivesAction.removeTag => _bulk(runBulkRemoveTag),
+        DivesAction.adjustTime => _adjustTimeSel(),
+        DivesAction.assignTrip => _assignTripSel(),
+        DivesAction.merge => _mergeSel(),
+        DivesAction.export => _exportSel(),
+        DivesAction.delete => _deleteSel(),
+      };
 
   @override
   Widget build(BuildContext context) {
@@ -142,19 +157,11 @@ class _DivesActionListState extends State<DivesActionList>
     return Column(children: [
       if (selecting)
         DivesSelectionBar(
-            count: selected.length,
+            count: _picked.length,
             onClose: clearSelection,
-            onStats: _showStats,
-            onMerge: selected.length >= 2 ? _mergeSel : null,
-            onAdjustTime: _adjustTimeSel,
-            onExport: isWeb ? null : _exportSel,
-            onAssignTrip: _assignTripSel,
-            onDiveType: () => _bulk(runBulkDiveType),
-            onAddTag: () => _bulk(runBulkAddTag),
-            onRemoveTag: () => _bulk(runBulkRemoveTag),
-            onDelete: _deleteSel,
-            onSelectAll: () => toggleAll(_allIndices),
-            allSelected: allSelected(_allIndices)),
+            onAction: _onAction,
+            onSelectAll: () => toggleAll(_allIds),
+            allSelected: allSelected(_allIds)),
       Expanded(
         child: widget.dives.isEmpty
             ? Center(child: Text(t.noResults))
@@ -164,7 +171,7 @@ class _DivesActionListState extends State<DivesActionList>
                 caveIds: widget.caveIds,
                 highlightDiveId: widget.highlightDiveId,
                 onOpen: _onOpen,
-                onLongPress: startSelecting,
+                onLongPress: (d) => startSelecting(d.id),
                 onToggleGroup: toggleAll,
                 selected: selected,
                 selectionMode: selecting,
