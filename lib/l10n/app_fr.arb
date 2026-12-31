@@ -465,6 +465,8 @@
   "gearRepeatedOn": "{gear} ({count, plural, =1{1 plongée} other{{count} plongées}})",
   "gearChange": "Changer",
   "gearKeep": "Garder",
+  "repeatGear": "Reprendre ceux de la dernière plongée",
+  "repeatGearHint": "Les plongées nouvelles ou téléchargées reprennent le lest, la combinaison et la sous-combinaison de la dernière du même type",
   "bulkDiveType": "Définir le type de plongée",
   "bulkNoDiveType": "Aucun type de plongée",
   "bulkAddTag": "Ajouter une étiquette",

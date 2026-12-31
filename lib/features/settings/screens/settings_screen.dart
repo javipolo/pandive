@@ -1,4 +1,4 @@
-/// App settings: language and theme, font size, merge gap, night hours and
+/// App settings: language and theme, font size, numbering, repeated gear, merge gap, night hours and
 /// the download log.
 library;
 
@@ -12,6 +12,7 @@ import 'package:pandive/features/settings/widgets/language_theme_selectors.dart'
 import 'package:pandive/features/settings/widgets/merge_gap_control.dart';
 import 'package:pandive/features/settings/widgets/night_hours_control.dart';
 import 'package:pandive/features/settings/widgets/numbering_control.dart';
+import 'package:pandive/features/settings/widgets/repeat_gear_control.dart';
 import 'package:pandive/features/settings/widgets/text_scale_control.dart';
 import 'package:pandive/core/widgets/section_header.dart';
 import 'package:pandive/core/widgets/dialogs/confirm_dialog.dart';
@@ -67,6 +68,9 @@ class SettingsScreen extends StatelessWidget {
               const Divider(),
               SectionHeader(t.diveNumbering),
               NumberingControl(db: db),
+              const Divider(),
+              SectionHeader(t.gearEdit),
+              RepeatGearControl(db: db),
               const Divider(),
               SectionHeader(t.mergeGapSetting),
               MergeGapControl(settings: settings),

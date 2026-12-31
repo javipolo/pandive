@@ -199,6 +199,7 @@ with `screens/` and, if needed, `widgets/`).
 - `lib/features/settings/widgets/merge_gap_control.dart` -> merge gap control (slider + visible value)
 - `lib/features/settings/widgets/debug_log_control.dart` -> dive computer debug log: on/off + send the saved file (Android)
 - `lib/features/settings/widgets/numbering_control.dart` -> numbering settings: automatic on/off + first number (renumbers)
+- `lib/features/settings/widgets/repeat_gear_control.dart` -> switch: new dives repeat weight and suits (stored in the logbook)
 - `lib/features/settings/widgets/night_hours_control.dart` -> night dive time window (from/to)
 
 ### import (files into the logbook)

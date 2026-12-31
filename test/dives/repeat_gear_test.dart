@@ -91,6 +91,17 @@ void main() {
     });
   });
 
+  test('turned off, nothing is repeated; what already was stays', () {
+    logged(DateTime(2024, 5, 1, 10), cave, type: 'Sidemount');
+    final before = download(DateTime(2024, 5, 2, 10));
+    db.setRepeatsGear(false);
+    expect(download(DateTime(2024, 5, 3, 10)).gear.isEmpty, isTrue);
+    db.setDivesType('Sidemount', [before.id]);
+    expect(db.getDive(before.id)!.gear, cave);
+    db.setRepeatsGear(true);
+    expect(download(DateTime(2024, 5, 4, 10)).gear, cave);
+  });
+
   test('a batch change writes only what was changed', () {
     final a = logged(DateTime(2024, 5, 1, 10), cave);
     final b = logged(DateTime(2024, 5, 2, 10), reef);

@@ -873,6 +873,8 @@
   },
   "gearChange": "Change",
   "gearKeep": "Keep",
+  "repeatGear": "Repeat from the last dive",
+  "repeatGearHint": "New and downloaded dives start with the weight, suit and undersuit of the last one of the same type",
   "bulkDiveType": "Set dive type",
   "bulkNoDiveType": "No dive type",
   "bulkAddTag": "Add tag",

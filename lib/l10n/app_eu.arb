@@ -465,6 +465,8 @@
   "gearRepeatedOn": "{gear} ({count, plural, =1{urpekaritza 1} other{{count} urpekaritza}})",
   "gearChange": "Aldatu",
   "gearKeep": "Utzi horrela",
+  "repeatGear": "Errepikatu azken urpekaldikoak",
+  "repeatGearHint": "Urpekaldi berriek eta deskargatutakoek mota bereko azkenaren lasta, jantzia eta barruko jantzia hartzen dituzte",
   "bulkDiveType": "Esleitu urpekaritza mota",
   "bulkNoDiveType": "Urpekaritza motarik gabe",
   "bulkAddTag": "Gehitu etiketa",

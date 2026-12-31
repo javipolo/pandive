@@ -21,7 +21,7 @@ an existing DiveMate logbook as is: no conversion needed.
   type, set weight and suit, add or remove a tag.
 - **Weight, suit and undersuit** carry over to each new dive, also downloaded
   ones (from the last dive of the same type, if any): only enter them when they
-  change.
+  change. Can be turned off in Settings.
 - **Statistics** and personal records, overall or for any selection of dives.
 - **Gas planner** for a quick "how much gas do I need" check.
 - **Documents**: keep your certification cards and insurance with expiry

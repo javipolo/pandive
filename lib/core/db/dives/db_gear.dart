@@ -1,5 +1,7 @@
 part of '../divemate_db.dart';
 
+const _kRepeatGear = 'repeatGear';
+
 /// Weight, suit and undersuit: new dives repeat those of an earlier one, so
 /// they only have to be entered when they change. `PandiveGearAuto` marks the
 /// dives where they were repeated and not entered (or changed) by the user.
@@ -7,10 +9,20 @@ extension DivemateDbGear on DivemateDb {
   /// Older gear isn't repeated: it says little about today's.
   static const _gearMaxAge = Duration(days: 365);
 
+  /// Whether new dives repeat it (on unless turned off in Settings). Kept in the
+  /// logbook: it goes along with it to other devices.
+  bool get repeatsGear => _metaGet(_kRepeatGear) != '0';
+
+  void setRepeatsGear(bool on) {
+    _metaSet(_kRepeatGear, on ? '1' : '0');
+    _touchLastWrite();
+  }
+
   /// The gear to repeat in a dive at [when]: that of the last dive before it of
   /// type [diveType] or, if there is none, of any type. Dives without gear
-  /// don't count. Null if there is nothing to repeat. [except]: the dive itself.
+  /// don't count. Null if there is nothing to repeat or it's off. [except]: the dive itself.
   DiveGear? gearToRepeat(DateTime when, {String? diveType, int? except}) {
+    if (!repeatsGear) return null;
     final rows = _db.select(
       'SELECT Weight, Divesuit, PandiveUndersuit FROM Logbook '
       'WHERE ${_live()} AND ID IS NOT ?1 '

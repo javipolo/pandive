@@ -465,6 +465,8 @@
   "gearRepeatedOn": "{gear} ({count, plural, =1{1 immersió} other{{count} immersions}})",
   "gearChange": "Canvia",
   "gearKeep": "Deixa-ho així",
+  "repeatGear": "Repeteix els de l'última immersió",
+  "repeatGearHint": "Les immersions noves i descarregades comencen amb el llast, el vestit i l'interior de l'última del mateix tipus",
   "bulkDiveType": "Assigna tipus d'immersió",
   "bulkNoDiveType": "Sense tipus d'immersió",
   "bulkAddTag": "Afegeix etiqueta",

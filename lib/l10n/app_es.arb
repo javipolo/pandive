@@ -465,6 +465,8 @@
   "gearRepeatedOn": "{gear} ({count, plural, =1{1 buceo} other{{count} buceos}})",
   "gearChange": "Cambiar",
   "gearKeep": "Dejar así",
+  "repeatGear": "Repetir los del último buceo",
+  "repeatGearHint": "Los buceos nuevos y descargados empiezan con el lastre, el traje y la rata del último del mismo tipo",
   "bulkDiveType": "Asignar tipo de buceo",
   "bulkNoDiveType": "Sin tipo de buceo",
   "bulkAddTag": "Añadir tag",

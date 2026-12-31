@@ -53,6 +53,14 @@ void main() {
     expect(find.text('23:00'), findsOneWidget);
   }, variant: onLinux);
 
+  testWidgets('repeating the gear is on until turned off', (tester) async {
+    await open(tester);
+    expect(db.repeatsGear, isTrue);
+    await tester.scrollUntilVisible(find.text(t.repeatGear), 200);
+    await tapText(tester, t.repeatGear);
+    expect(db.repeatsGear, isFalse);
+  }, variant: onLinux);
+
   testWidgets('another first number renumbers the dives', (tester) async {
     await open(tester);
     await tapText(tester, t.firstDiveNumber);
