@@ -48,7 +48,8 @@ class _DocumentsScreenState extends State<DocumentsScreen>
         if (fileName == null || !mounted) return;
         final ok = await Navigator.of(context).push<bool>(MaterialPageRoute(
             builder: (_) =>
-                DocumentEditScreen(db: widget.db, fileName: fileName)));
+                DocumentEditScreen.create(
+                    db: widget.db, fileName: fileName)));
         if (ok == true) {
           _reload();
         } else {

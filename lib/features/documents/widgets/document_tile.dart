@@ -37,9 +37,8 @@ class DocumentTile extends StatelessWidget {
     final status = doc.status(DateTime.now());
     final color = docStatusColor(context, status);
     final sub = <String>[
-      if (doc.expires && doc.expiryDate != null)
-        dayFormat(locale).format(doc.expiryDate!),
-      if (status != DocStatus.none) docStatusLabel(t, status, doc.expiryDate),
+      if (doc.expiryDate case final d?) dayFormat(locale).format(d),
+      if (status != DocStatus.none) docStatusLabel(t, status),
     ].join('  ·  ');
     return ListTile(
       selected: selected,

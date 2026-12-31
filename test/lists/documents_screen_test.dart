@@ -29,7 +29,6 @@ void main() {
       ..writeAsBytesSync(const [0]);
     return db.createDocument(
         title: title,
-        expires: expires != null,
         expiryDate: expires,
         fileName: '$title.jpg');
   }

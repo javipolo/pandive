@@ -7,8 +7,9 @@ extension DivemateDbDocuments on DivemateDb {
         id: r['Id'] as int,
         title: _str(r['Title']) ?? '',
         notes: _str(r['Notes']),
-        expires: (r['Expires'] as int? ?? 0) == 1,
-        expiryDate: _parseDate(_str(r['ExpiryDate']), null),
+        expiryDate: _int(r['Expires']) == 1
+            ? _parseDate(_str(r['ExpiryDate']), null)
+            : null,
         fileName: _str(r['FileName']) ?? '',
         created: _parseDate(_str(r['Created']), null),
         updated: _parseDate(_str(r['Updated']), null),
@@ -42,7 +43,6 @@ extension DivemateDbDocuments on DivemateDb {
   int createDocument({
     required String title,
     String? notes,
-    bool expires = false,
     DateTime? expiryDate,
     required String fileName,
   }) {
@@ -53,7 +53,7 @@ extension DivemateDbDocuments on DivemateDb {
       [
         title.trim(),
         notes?.trim(),
-        expires ? 1 : 0,
+        expiryDate == null ? 0 : 1,
         expiryDate == null ? null : _sqlDate(expiryDate),
         fileName,
         _nowStamp(),
@@ -68,7 +68,6 @@ extension DivemateDbDocuments on DivemateDb {
     int id, {
     required String title,
     required String? notes,
-    required bool expires,
     required DateTime? expiryDate,
   }) {
     _db.execute(
@@ -77,7 +76,7 @@ extension DivemateDbDocuments on DivemateDb {
       [
         title.trim(),
         notes?.trim(),
-        expires ? 1 : 0,
+        expiryDate == null ? 0 : 1,
         expiryDate == null ? null : _sqlDate(expiryDate),
         _nowStamp(),
         id,

@@ -19,7 +19,7 @@ Color docStatusColor(BuildContext context, DocStatus s) {
   }
 }
 
-String docStatusLabel(AppLocalizations t, DocStatus s, DateTime? expiry) {
+String docStatusLabel(AppLocalizations t, DocStatus s) {
   switch (s) {
     case DocStatus.expired:
       return t.docExpired;

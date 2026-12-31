@@ -14,10 +14,16 @@ import 'package:pandive/l10n/app_localizations.dart';
 
 class DocumentEditScreen extends StatefulWidget {
   final DivemateDb db;
-  final DiveDoc? doc; // null = alta
-  final String? fileName; // required on create
-  const DocumentEditScreen(
-      {super.key, required this.db, this.doc, this.fileName});
+  final DiveDoc? doc; // null = new
+  final String fileName;
+
+  /// A new document with the image [fileName], already in `documents/`.
+  const DocumentEditScreen.create(
+      {super.key, required this.db, required this.fileName})
+      : doc = null;
+
+  DocumentEditScreen.edit({super.key, required this.db, required DiveDoc this.doc})
+      : fileName = doc.fileName;
 
   @override
   State<DocumentEditScreen> createState() => _DocumentEditScreenState();
@@ -26,7 +32,7 @@ class DocumentEditScreen extends StatefulWidget {
 class _DocumentEditScreenState extends State<DocumentEditScreen> {
   late final _title = TextEditingController(text: widget.doc?.title ?? '');
   late final _notes = TextEditingController(text: widget.doc?.notes ?? '');
-  late bool _expires = widget.doc?.expires ?? false;
+  late bool _expires = widget.doc?.expiryDate != null;
   late DateTime? _expiry = widget.doc?.expiryDate;
 
   @override
@@ -47,30 +53,28 @@ class _DocumentEditScreenState extends State<DocumentEditScreen> {
     if (d != null) setState(() => _expiry = d);
   }
 
-  void _save() {
+  Future<void> _save() async {
     final t = AppLocalizations.of(context);
-    if (_title.text.trim().isEmpty) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(t.docTitleRequired)));
-      return;
-    }
+    final db = widget.db;
+    final messenger = ScaffoldMessenger.of(context);
+    void say(String text) =>
+        messenger.showSnackBar(SnackBar(content: Text(text)));
+    if (_title.text.trim().isEmpty) return say(t.docTitleRequired);
+    if (_expires && _expiry == null) return say(t.docPickExpiry);
     final expiry = _expires ? _expiry : null;
-    if (widget.doc == null) {
-      widget.db.createDocument(
-          title: _title.text,
-          notes: _notes.text,
-          expires: _expires,
-          expiryDate: expiry,
-          fileName: widget.fileName!);
+    if (widget.doc case final doc?) {
+      db.updateDocument(doc.id,
+          title: _title.text, notes: _notes.text, expiryDate: expiry);
     } else {
-      widget.db.updateDocument(widget.doc!.id,
+      db.createDocument(
           title: _title.text,
           notes: _notes.text,
-          expires: _expires,
-          expiryDate: expiry);
+          expiryDate: expiry,
+          fileName: widget.fileName);
     }
-    syncDocNotifications(widget.db, t); // reschedules expiry notifications
     Navigator.of(context).pop(true);
+    final reminders = await syncDocNotifications(db, t);
+    if (expiry != null && !reminders) say(t.docNotifOff);
   }
 
   @override

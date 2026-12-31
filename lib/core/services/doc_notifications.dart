@@ -43,7 +43,11 @@ Future<int?> consumeNotificationLaunch() async {
 }
 
 /// Shared by the callers that come in while it is still starting.
-Future<void> _init() => _ready ??= _start();
+/// If it fails, the next call tries again.
+Future<void> _init() => _ready ??= _start().onError((Object e, _) {
+      _ready = null;
+      throw e;
+    });
 
 Future<void> _start() async {
   tzdata.initializeTimeZones();
@@ -60,22 +64,32 @@ Future<void> _start() async {
   );
 }
 
-/// Reschedules all expiry notifications from the current state.
-Future<void> syncDocNotifications(DivemateDb db, AppLocalizations t) async {
-  if (!isAndroid) return;
+/// Reschedules all expiry notifications from the current state. False if there
+/// will be none, because the user doesn't allow them or something failed.
+Future<bool> syncDocNotifications(DivemateDb db, AppLocalizations t) async {
+  if (!isAndroid) return true; // this platform never has them
+  try {
+    return await _reschedule(db, t);
+  } catch (e, s) {
+    debugPrint('Expiry reminders: $e\n$s');
+    return false;
+  }
+}
+
+Future<bool> _reschedule(DivemateDb db, AppLocalizations t) async {
   await _init();
   await _plugin.cancelAll();
 
   final docs = db
       .listDocuments()
-      .where((d) => d.expires && d.expiryDate != null)
+      .where((d) => d.expiryDate != null)
       .toList();
-  if (docs.isEmpty) return; // no expiries: don't ask for permission
+  if (docs.isEmpty) return true; // no expiries: don't ask for permission
 
   final android = _plugin.resolvePlatformSpecificImplementation<
       AndroidFlutterLocalNotificationsPlugin>();
   final granted = await android?.requestNotificationsPermission() ?? false;
-  if (!granted) return;
+  if (!granted) return false;
 
   final details = NotificationDetails(
     android: AndroidNotificationDetails('doc_expiry', t.docNotifTitle,
@@ -105,4 +119,5 @@ Future<void> syncDocNotifications(DivemateDb db, AppLocalizations t) async {
       );
     }
   }
+  return true;
 }

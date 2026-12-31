@@ -94,8 +94,8 @@ void main() {
       File('${dir.path}/documents/a.jpg')
         ..createSync(recursive: true)
         ..writeAsBytesSync(wide);
-      db.createDocument(title: 'Nitrox — Łódź €', expires: false, fileName: 'a.jpg');
-      db.createDocument(title: 'Lost', expires: false, fileName: 'no.jpg');
+      db.createDocument(title: 'Nitrox — Łódź €', fileName: 'a.jpg');
+      db.createDocument(title: 'Lost', fileName: 'no.jpg');
       await pumpAndGo(tester, (c) => exportDocumentsPdf(c, db.listDocuments()),
           settle: false);
       await waitUntil(tester, () => shared.isNotEmpty);
@@ -116,7 +116,7 @@ void main() {
       File('${dir.path}/documents/a.jpg')
         ..createSync(recursive: true)
         ..writeAsBytesSync(wide);
-      db.createDocument(title: 'Nitrox', expires: false, fileName: 'a.jpg');
+      db.createDocument(title: 'Nitrox', fileName: 'a.jpg');
       Future<void> export(List<DiveDoc> docs, Finder said) async {
         await pumpAndGo(tester, (c) => exportDocumentsPdf(c, docs),
             settle: false);
@@ -182,7 +182,6 @@ void main() {
       db.createDocument(
           title: 'Insurance',
           notes: 'Policy 7',
-          expires: true,
           expiryDate: DateTime(2020),
           fileName: 'a.jpg');
       var deleted = false;
@@ -222,14 +221,13 @@ void main() {
               if (c.method == 'zonedSchedule') c.arguments as Map,
           ];
 
-      db.createDocument(title: 'Nitrox', expires: false, fileName: 'a.jpg');
+      db.createDocument(title: 'Nitrox', fileName: 'a.jpg');
       await syncDocNotifications(db, t);
       expect(calls.where((c) => c.method.contains('ermission')), isEmpty);
 
       final now = DateTime.now();
       final id = db.createDocument(
           title: 'Insurance',
-          expires: true,
           expiryDate: DateTime(now.year, now.month, now.day + 10),
           fileName: 'b.jpg');
       calls.clear();

@@ -2,10 +2,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:pandive/core/models/models.dart';
 
 void main() {
-  DiveDoc doc({bool expires = true, DateTime? expiry}) => DiveDoc(
+  DiveDoc doc({DateTime? expiry}) => DiveDoc(
         id: 1,
         title: 'Nitrox',
-        expires: expires,
         expiryDate: expiry,
         fileName: 'a.jpg',
       );
@@ -13,8 +12,7 @@ void main() {
   final now = DateTime(2026, 11, 19);
 
   test('no expiry => none', () {
-    expect(doc(expires: false).status(now), DocStatus.none);
-    expect(doc(expiry: null).status(now), DocStatus.none);
+    expect(doc().status(now), DocStatus.none);
   });
 
   test('past date => expired', () {

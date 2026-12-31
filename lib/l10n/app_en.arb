@@ -4,6 +4,7 @@
   "driveDownloading": "Downloading the logbook from Google Drive…",
   "@driveDownloading": {"description": "Progress text while downloading the synced logbook"},
   "driveSignedOut": "Not connected to Google Drive. Connect your account again.",
+  "driveNoPermission": "Google Drive permission missing: when connecting, tick the box that lets Pandive use its own files",
   "driveError": "Google Drive error: {error}",
   "@driveError": {"placeholders": {"error": {"type": "String"}}},
   "syncStatusError": "Sync failed",
@@ -640,6 +641,7 @@
   "cropRotateLeft": "Rotate left",
   "cropReset": "Reset",
   "docNotifTitle": "Document expiry",
+  "docNotifOff": "Reminders are off: allow Pandive's notifications in the phone's settings to be told before it expires",
   "docNotifBody": "{days, plural, =0{{title} expires today} =1{{title} expires tomorrow} other{{title} expires in {days} days}}",
   "@docNotifBody": {
     "placeholders": {

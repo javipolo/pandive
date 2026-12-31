@@ -32,7 +32,7 @@ class _DocumentDetailScreenState extends State<DocumentDetailScreen> {
 
   Future<void> _edit() async {
     final ok = await Navigator.of(context).push<bool>(MaterialPageRoute(
-        builder: (_) => DocumentEditScreen(db: widget.db, doc: _doc)));
+        builder: (_) => DocumentEditScreen.edit(db: widget.db, doc: _doc)));
     if (ok == true) {
       final fresh = widget.db.getDocument(_doc.id);
       if (fresh != null && mounted) setState(() => _doc = fresh);
@@ -103,7 +103,7 @@ class _DocumentDetailScreenState extends State<DocumentDetailScreen> {
           if (status != DocStatus.none)
             Padding(
               padding: const EdgeInsets.only(bottom: 12),
-              child: Text(docStatusLabel(t, status, _doc.expiryDate),
+              child: Text(docStatusLabel(t, status),
                   style: TextStyle(
                       color: docStatusColor(context, status),
                       fontWeight: FontWeight.bold)),

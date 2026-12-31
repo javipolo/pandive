@@ -14,7 +14,7 @@ import '../support/temp_logbook.dart';
 
 void main() {
   DocStatus status(DateTime expiry, DateTime now) =>
-      DiveDoc(id: 1, title: 'C', fileName: 'c', expires: true, expiryDate: expiry)
+      DiveDoc(id: 1, title: 'C', fileName: 'c', expiryDate: expiry)
           .status(now);
 
   test('a document that expired yesterday is expired', () {
