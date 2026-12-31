@@ -1,0 +1,54 @@
+PanDive v1.0.12 (2026-12-31)
+
+Changes since v1.0.11 (45 commits).
+
+New features
+
+- Choose the sample period when exporting the profile data to PDF or CSV
+- Review the dives of a Subsurface or UDDF file before importing them
+- Backups named as before v1.0.0 are no longer listed or cleaned up on Drive
+
+Fixes
+
+- Align libdivecomputer to 16 KB pages for Google Play
+- Editing a site or dive no longer erases data
+- Drive restore and sync no longer risk losing or mixing up logbooks
+- Saving a dive only changes what you edited
+- Merging dives keeps their real times and all their data
+- Copying dives between logbooks keeps all their data
+- Dives with deco downloaded from the dive computer count in the stats
+- Ask before deleting a buddy, tag, dive type or cylinder type
+- Sites, dive types and cylinder types can't be saved without a name
+- A document opened from a notification doesn't open again after a sync or restore
+- The location search says when there is no connection instead of no results
+- The count of sites found includes those found by tag
+- Ask for the Bluetooth permission when downloading from a saved dive computer
+- Import Subsurface and UDDF files in the web version
+- On Linux, add a document from an image straight away, without camera and PDF options that can't work
+- Hidden tabs' buttons no longer take part in page animations
+- A new site or buddy no longer takes over the dives of a deleted one
+- Error when saving the first dive number in Settings
+- Summer time no longer moves adjusted dives by an hour or document expiries by a day
+- Drive screen waiting forever when the saved session can't be read
+- Error when leaving the computer search before it starts
+- Filling dives from another logbook shows its progress and no longer leaves a copy of that file behind
+- A trip saved without arrival port reopened as arriving where it left from
+- Disconnecting Google Drive in the browser no longer cuts off the other devices
+- The documents PDF left out letters such as €, — or Ł
+- On Android 11 and older the computer search asks for the location permission it needs, and newer ones no longer ask for it
+- Failing to replace the logbook with another file is now told
+- Sync no longer mixes logbooks after switching Google account, and says when Google refuses the session
+- Gas consumption in l/min is called RMV everywhere, as in the dive page
+- Renaming a dive type reaches its dives, removing hashtags keeps the comment's lines, and other logbook edits that lost data
+- Statistics and buddies are up to date after editing dives opened from them, and a document reminder tapped at startup opens it
+- Exports and imports that fail or leave rows out now say so, and deleting a saved computer asks first
+- The web app warns when the browser keeps no data, and an expired Google session still shows its account
+- Adding or renaming a buddy no longer drops the ones written only as text
+- Actions on the ticked dives always reach the ones ticked, and tools that fail say so
+- A document that expires needs its date, and saying no to the reminders is told
+- Connecting Google without the box for Drive says what is missing
+- The crop screen waits for the image before letting you confirm
+- Turning Bluetooth on waits for your answer before scanning again
+- A token Google refuses isn't used again, and document names can't lead out of their folder
+- Writes that fail are told everywhere, batch changes are all or nothing, and unreadable entries of an import are counted
+- Failed downloads, restores and openings leave their cause in the log
