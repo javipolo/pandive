@@ -143,8 +143,9 @@ apk-path: ## Print the absolute path of the release APK
 	@echo "$(CURDIR)/$(APK)"
 
 .PHONY: test
+# A zone with clock changes: the date tests look for mistakes on those days.
 test: ## Run the tests (unit + against the real DB if present)
-	$(FLUTTER) test
+	TZ=Europe/Madrid $(FLUTTER) test
 
 .PHONY: test-web
 test-web: ## Run the browser storage tests (needs Chrome)

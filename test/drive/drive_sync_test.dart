@@ -132,6 +132,42 @@ void main() {
       expect(copies(), 2);
     });
 
+    test('the daily one waits for its day, and only if it is on', () async {
+      Future<int> after() async {
+        await svc.backupIfNeeded(settings);
+        return fake.files.where((f) => isTimestampedBackup(f.name)).length;
+      }
+
+      await settings.setAutoBackup(false);
+      expect(await after(), 0);
+      await settings.setAutoBackup(true);
+      expect(await after(), 1);
+      newDive(db, DateTime(2024, 1, 2, 10));
+      expect(await after(), 1); // done today already
+      await settings.setBackupState(
+          'other',
+          DateTime.now()
+              .subtract(const Duration(hours: 25))
+              .millisecondsSinceEpoch);
+      expect(await after(), 2);
+    });
+
+    test('keeps the ten most recent copies, and what is not a copy', () async {
+      fake.put(syncFileName, [1]).modified = DateTime.utc(2020);
+      for (var day = 1; day <= 12; day++) {
+        fake.put(backupFileName(DateTime(2025, 1, day)), [day]).modified =
+            DateTime.utc(2025, 1, day);
+      }
+      await svc.uploadDiscarded([0]); // the thirteenth
+      final names = [for (final f in fake.files) f.name];
+      expect(names.where(isTimestampedBackup), hasLength(10));
+      for (var day = 1; day <= 12; day++) {
+        expect(names.contains(backupFileName(DateTime(2025, 1, day))), day > 3,
+            reason: 'day $day');
+      }
+      expect(names, contains(syncFileName));
+    });
+
     test('a network failure is thrown, not reported as an empty list', () async {
       fake.failure = const SocketException('down');
       await expectLater(svc.listBackups(), throwsA(isA<SocketException>()));
@@ -251,6 +287,41 @@ void main() {
       expect(c.status, SyncStatus.synced);
       expect(places(), ['Theirs']);
       expect(File('${tmp.path}/documents/a.jpg').existsSync(), isTrue);
+    });
+
+    test('the images of the documents go up, only when they change', () async {
+      var uploads = 0;
+      fake.onRequest = (r) async {
+        if (r.url.path.startsWith('/upload/') &&
+            (r.body.contains(documentsBackupName) ||
+                r.url.pathSegments.last ==
+                    fake.named(documentsBackupName)?.id)) {
+          uploads++;
+        }
+      };
+      List<String> onDrive() => [
+            for (final f in ZipDecoder()
+                .decodeBytes(fake.named(documentsBackupName)!.bytes))
+              f.name,
+          ];
+      File image(String name) => File('${tmp.path}/documents/$name')
+        ..createSync(recursive: true)
+        ..writeAsBytesSync([1, 2, 3]);
+      image('a.jpg');
+      final c = controller();
+      await c.sync(SyncTrigger.reconnected);
+      expect(c.status, SyncStatus.synced);
+      expect(onDrive(), ['a.jpg']);
+
+      newDive(db, DateTime(2024, 1, 2, 10));
+      await c.sync(SyncTrigger.reconnected);
+      expect(uploads, 1);
+
+      image('b.jpg');
+      newDive(db, DateTime(2024, 1, 3, 10));
+      await c.sync(SyncTrigger.reconnected);
+      expect(uploads, 2);
+      expect(onDrive(), unorderedEquals(['a.jpg', 'b.jpg']));
     });
 
     test('offline, signed out and other errors are told apart', () async {

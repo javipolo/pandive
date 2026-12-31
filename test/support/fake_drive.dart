@@ -13,6 +13,7 @@ class FakeFile {
   final String id;
   final String name;
   List<int> bytes;
+  DateTime modified = DateTime.utc(2026);
   FakeFile(this.id, this.name, this.bytes);
 }
 
@@ -91,7 +92,7 @@ class FakeDrive {
         'id': f.id,
         'name': f.name,
         'md5Checksum': md5.convert(f.bytes).toString(),
-        'modifiedTime': '2026-01-01T00:00:00.000Z',
+        'modifiedTime': f.modified.toIso8601String(),
       };
 
   http.Response _json(Object o) => http.Response(jsonEncode(o), 200,

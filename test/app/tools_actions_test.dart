@@ -30,6 +30,13 @@ void main() {
     expect(db.diveBuddies(id).single.name, 'Ana');
   });
 
+  testWidgets('a tool that fails says so', (tester) async {
+    await pumpAndGo(tester, (c) => runLinkBuddies(c, db));
+    db.close();
+    await tapText(tester, t.linkBuddies);
+    expect(find.textContaining(t.errorSave('')), findsOne);
+  });
+
   testWidgets('going back to a dive deletes the later ones', (tester) async {
     db.addComputer('AA', 'Perdix');
     db.setFingerprintFor('AA', 'last');

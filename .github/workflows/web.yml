@@ -21,6 +21,8 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      LDC_REV: b33112baaca3418decb79e3d94eaab2bb8806867
     steps:
       - uses: actions/checkout@v7
         with:
@@ -33,6 +35,20 @@ jobs:
           cache: true
 
       - run: flutter pub get
+
+      # For the tests of the native download code, skipped without it. The
+      # revision is the one in docs/DEVELOPMENT.md.
+      - uses: actions/cache@v4
+        id: ldc
+        with:
+          path: linux/ldc/libdivecomputer.a
+          key: ldc-${{ env.LDC_REV }}-${{ hashFiles('scripts/build-libdivecomputer-linux.sh') }}
+      - if: steps.ldc.outputs.cache-hit != 'true'
+        run: |
+          sudo apt-get update && sudo apt-get install -y autoconf automake libtool
+          git clone https://github.com/libdivecomputer/libdivecomputer.git vendor/libdivecomputer
+          git -C vendor/libdivecomputer checkout "$LDC_REV"
+          make ldc-linux
 
       # Nothing gets published from a red commit.
       - run: make analyze

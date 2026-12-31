@@ -4,6 +4,8 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pandive/core/db/divemate_db.dart';
+import 'package:pandive/core/widgets/save_action.dart';
+import 'package:pandive/features/documents/screens/document_edit_screen.dart';
 import 'package:pandive/features/documents/screens/documents_screen.dart';
 import 'package:pandive/l10n/app_localizations_en.dart';
 
@@ -51,6 +53,20 @@ void main() {
     expect(find.text('Insurance'), findsOneWidget);
     expect(find.text('Nitrox'), findsOneWidget);
     expect(find.textContaining(RegExp('expired', caseSensitive: false)), findsWidgets);
+  }, variant: onLinux);
+
+  testWidgets('one that expires is not saved until it has its date',
+      (tester) async {
+    final id = add('Nitrox');
+    await pumpScreen(
+        tester, DocumentEditScreen.edit(db: db, doc: db.getDocument(id)!));
+    await tapOn(tester, find.byType(Switch));
+    await tapOn(tester, find.byType(SaveAction));
+    expect(find.byType(SnackBar), findsOne);
+    await tapOn(tester, find.byIcon(Icons.event_outlined));
+    await tapText(tester, 'OK');
+    await tapOn(tester, find.byType(SaveAction));
+    expect(db.getDocument(id)!.expiryDate, isNotNull);
   }, variant: onLinux);
 
   testWidgets('a document can be edited, but not left without a title',
