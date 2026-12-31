@@ -1,5 +1,6 @@
 // Backup, restore and sync against an in-memory Drive: what reaches Drive,
 // what replaces the logbook, and what happens when something fails.
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:archive/archive.dart';
@@ -120,10 +121,15 @@ void main() {
     });
 
     test('only backs up again if the logbook changed', () async {
-      expect(await svc.backupIfChanged(settings), isTrue);
-      expect(await svc.backupIfChanged(settings), isFalse);
+      int copies() =>
+          fake.files.where((f) => isTimestampedBackup(f.name)).length;
+      await svc.backupIfChanged(settings);
+      expect(copies(), 1);
+      await svc.backupIfChanged(settings);
+      expect(copies(), 1);
       newDive(db, DateTime(2024, 1, 2, 10));
-      expect(await svc.backupIfChanged(settings), isTrue);
+      await svc.backupIfChanged(settings);
+      expect(copies(), 2);
     });
 
     test('a network failure is thrown, not reported as an empty list', () async {
@@ -259,6 +265,27 @@ void main() {
       fake.failure = StateError('bug');
       await c.sync(SyncTrigger.reconnected);
       expect(c.status, SyncStatus.error);
+    });
+
+    test('trouble with who else is connected does not stop the sync', () async {
+      fake.put('presence-other.json', utf8.encode('["not a device"]'));
+      fake.put('presence-tablet.json', utf8.encode(jsonEncode({
+        'device': 'Tablet',
+        'time': DateTime.now().toUtc().toIso8601String(),
+      })));
+      final c = controller();
+      await c.sync(SyncTrigger.reconnected);
+      expect(c.status, SyncStatus.synced);
+      expect(c.otherActive?.device, 'Tablet');
+
+      fake.files.clear();
+      fake.onRequest = (r) async {
+        if (r.body.contains('presence-')) throw StateError('no');
+      };
+      final d = controller();
+      await d.sync(SyncTrigger.reconnected);
+      expect(d.status, SyncStatus.synced);
+      expect(d.otherActive, isNull);
     });
 
     test('Google refusing the session is told from it failing', () async {

@@ -71,6 +71,7 @@ class _BackupScreenState extends State<BackupScreen> {
     try {
       if (_svc.connected) {
         await _svc.signOut();
+        await widget.settings.setAutoBackup(false);
         await cancelAutoBackup();
         await syncController.setEnabled(false);
       } else if (!_svc.available) {

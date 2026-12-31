@@ -8,6 +8,7 @@ import 'package:pandive/core/services/drive/network.dart';
 
 String driveErrorText(AppLocalizations t, Object e) => switch (e) {
       DriveSignInCancelled() => t.driveSignedOut,
+      DrivePermissionMissing() => t.driveNoPermission,
       _ when isSessionError(e) => t.driveSignedOut,
       InvalidLogbook() => t.invalidDb,
       _ when isOfflineError(e) => t.driveUnreachable,

@@ -96,7 +96,7 @@ class SyncController extends ChangeNotifier with WidgetsBindingObserver {
 
   SyncStatus status = SyncStatus.off;
   DateTime? lastSync;
-  String? lastError;
+  Object? lastError;
   DevicePresence? otherActive; // another device open < 5 min ago
 
   bool get enabled =>
@@ -222,7 +222,8 @@ class SyncController extends ChangeNotifier with WidgetsBindingObserver {
   }
 
   void _failed(Object e) {
-    lastError = '$e';
+    debugPrint('Sync: $e');
+    lastError = e;
     _set(isSessionError(e)
         ? SyncStatus.signedOut
         : isOfflineError(e)
@@ -298,8 +299,16 @@ class SyncController extends ChangeNotifier with WidgetsBindingObserver {
     final now = DateTime.now();
     if (now.difference(_lastPresence) < _presenceEvery) return;
     _lastPresence = now;
-    await _svc.writePresence(deviceId, deviceName);
-    final others = await _svc.otherPresence(deviceId);
+    final List<DevicePresence> others;
+    try {
+      await _svc.writePresence(deviceId, deviceName);
+      others = await _svc.otherPresence(deviceId);
+    } catch (e) {
+      // Only a courtesy notice: the sync itself goes on, unless it can't.
+      if (isSessionError(e) || isOfflineError(e)) rethrow;
+      debugPrint('Presence of the devices: $e');
+      return;
+    }
     others.sort((a, b) => b.time.compareTo(a.time));
     otherActive = others.isNotEmpty &&
             now.toUtc().difference(others.first.time) < _presenceFresh

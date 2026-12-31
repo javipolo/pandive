@@ -7,13 +7,22 @@ import 'package:flutter/foundation.dart';
 import 'package:googleapis/drive/v3.dart' as drive;
 
 /// drive.file: only the files the app itself created.
-const driveScopes = [drive.DriveApi.driveFileScope, 'email', 'openid'];
+const driveFileScope = drive.DriveApi.driveFileScope;
+const driveScopes = [driveFileScope, 'email', 'openid'];
 
 /// The user closed or refused the Google sign-in: nothing to report.
 class DriveSignInCancelled implements Exception {
   const DriveSignInCancelled();
   @override
   String toString() => 'Google sign-in cancelled';
+}
+
+/// The user signed in but left out the access to Drive: Google asks for each
+/// permission with a box of its own.
+class DrivePermissionMissing implements Exception {
+  const DrivePermissionMissing();
+  @override
+  String toString() => 'Google Drive permission not granted';
 }
 
 abstract interface class DriveAuth {
@@ -37,7 +46,8 @@ abstract interface class DriveAuth {
   Future<bool> restore();
 
   /// Asks the user, in Google's page. Throws [DriveSignInCancelled] if they
-  /// close or refuse it. [doneText]: what the browser tab says at the end
+  /// close or refuse it, [DrivePermissionMissing] if they don't let the app use
+  /// Drive. [doneText]: what the browser tab says at the end
   /// (desktop only).
   Future<void> signIn({required String doneText});
 

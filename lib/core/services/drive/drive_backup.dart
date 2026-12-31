@@ -25,7 +25,7 @@ import 'package:pandive/core/services/drive/network.dart';
 import 'package:pandive/core/services/drive/snapshot.dart';
 
 export 'package:pandive/core/services/drive/auth/drive_auth.dart'
-    show DriveSignInCancelled;
+    show DrivePermissionMissing, DriveSignInCancelled;
 
 part 'drive_backup_ops.dart';
 part 'drive_sync_ops.dart';

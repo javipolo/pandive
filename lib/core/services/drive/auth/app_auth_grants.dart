@@ -35,15 +35,14 @@ class AppAuthGrants implements OAuthGrants {
   }
 
   @override
-  Future<OAuthTokens> authorize(List<String> scopes,
-      {String doneText = ''}) async {
+  Future<OAuthTokens> authorize({String doneText = ''}) async {
     try {
       return _tokens(await _appAuth.authorizeAndExchangeCode(
         AuthorizationTokenRequest(
           _clientId,
           _redirectUrl,
           serviceConfiguration: _serviceConfig,
-          scopes: scopes,
+          scopes: driveScopes,
           promptValues: const ['consent'],
           additionalParameters: const {'access_type': 'offline'},
         ),
@@ -54,13 +53,13 @@ class AppAuthGrants implements OAuthGrants {
   }
 
   @override
-  Future<OAuthTokens> refresh(String refreshToken, List<String> scopes) async {
+  Future<OAuthTokens> refresh(String refreshToken) async {
     try {
       return _tokens(await _appAuth.token(TokenRequest(
         _clientId,
         _redirectUrl,
         serviceConfiguration: _serviceConfig,
-        scopes: scopes,
+        scopes: driveScopes,
         refreshToken: refreshToken,
       )));
     } on PlatformException catch (e) {
@@ -74,5 +73,6 @@ class AppAuthGrants implements OAuthGrants {
       r.accessToken ?? (throw StateError('OAuth: no access token')),
       r.accessTokenExpirationDateTime,
       r.refreshToken,
-      r.idToken);
+      r.idToken,
+      r.scopes);
 }

@@ -118,10 +118,10 @@ extension DriveSyncOps on DriveBackupService {
     for (final f in res.files ?? const <drive.File>[]) {
       if (f.name == '$_presencePrefix$deviceId.json') continue;
       try {
-        final j = jsonDecode(utf8.decode(await _download(api, f.id!)))
-            as Map<String, dynamic>;
-        final t = DateTime.tryParse(j['time'] as String? ?? '');
-        if (t != null) out.add(DevicePresence(j['device'] as String? ?? '?', t));
+        final j = jsonDecode(utf8.decode(await _download(api, f.id!)));
+        if (j case {'device': final String device, 'time': final String time}) {
+          out.add(DevicePresence(device, DateTime.parse(time)));
+        }
       } on FormatException {
         continue; // half-written or foreign file: not a device
       }

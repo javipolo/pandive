@@ -45,7 +45,8 @@ class StoredDriveAuth implements DriveAuth {
 
   @override
   Future<void> signIn({required String doneText}) async {
-    final t = await _grants.authorize(driveScopes, doneText: doneText);
+    final t = await _grants.authorize(doneText: doneText);
+    t.checkDriveGranted();
     _tokens = t;
     email = t.email;
     await _keep(t.refreshToken);
@@ -78,7 +79,7 @@ class StoredDriveAuth implements DriveAuth {
     if (_tokens case final t? when t.fresh) return t.accessToken;
     if (!await restore()) return null;
     try {
-      final t = _tokens = await _grants.refresh(_refreshToken!, driveScopes);
+      final t = _tokens = await _grants.refresh(_refreshToken!);
       await _keep(t.refreshToken);
       return t.accessToken;
     } on GrantRefused {

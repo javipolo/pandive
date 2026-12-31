@@ -9,6 +9,7 @@ import 'package:pandive/core/services/drive/auth/stored_drive_auth.dart';
 class _Google implements OAuthGrants {
   var life = const Duration(hours: 1);
   Object? failure;
+  List<String>? scopes; // granted; null = Google doesn't say
   final calls = <String>[];
 
   @override
@@ -19,15 +20,15 @@ class _Google implements OAuthGrants {
     if (failure case final f?) throw f;
     return OAuthTokens('access${calls.length}', DateTime.now().add(life),
         // {"email":"a@b.c"}
-        refresh, 'x.eyJlbWFpbCI6ImFAYi5jIn0.x');
+        refresh, 'x.eyJlbWFpbCI6ImFAYi5jIn0.x', scopes);
   }
 
   @override
-  Future<OAuthTokens> authorize(List<String> scopes, {String doneText = ''}) =>
+  Future<OAuthTokens> authorize({String doneText = ''}) =>
       _answer('authorize', 'r1');
 
   @override
-  Future<OAuthTokens> refresh(String refreshToken, List<String> scopes) =>
+  Future<OAuthTokens> refresh(String refreshToken) =>
       _answer('refresh $refreshToken', 'r2');
 }
 
@@ -72,6 +73,20 @@ void main() {
     final auth = StoredDriveAuth(google);
     await expectLater(auth.signIn(doneText: ''), throwsA(isA<DriveSignInCancelled>()));
     expect(auth.connected, isFalse);
+  });
+
+  test('signing in without the box for Drive is told, and keeps nothing',
+      () async {
+    google.scopes = ['email', 'openid'];
+    final auth = StoredDriveAuth(google);
+    await expectLater(
+        auth.signIn(doneText: ''), throwsA(isA<DrivePermissionMissing>()));
+    expect(auth.connected, isFalse);
+    expect(await StoredDriveAuth(google).restore(), isFalse);
+
+    google.scopes = driveScopes;
+    await auth.signIn(doneText: '');
+    expect(auth.connected, isTrue);
   });
 
   test('access revoked: forgets the session; no network: keeps it', () async {

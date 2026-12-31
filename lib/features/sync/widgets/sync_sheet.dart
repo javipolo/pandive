@@ -6,6 +6,7 @@ library;
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:pandive/core/services/drive/drive_error_text.dart';
 import 'package:pandive/core/services/drive/sync_controller.dart';
 import 'package:pandive/l10n/app_localizations.dart';
 
@@ -45,8 +46,8 @@ class SyncSheet extends StatelessWidget {
                 Text(t.syncTitle, style: Theme.of(context).textTheme.titleLarge),
                 const SizedBox(height: 8),
                 Text(syncStatusText(t, c.status)),
-                if (c.status == SyncStatus.error && c.lastError != null)
-                  Text(c.lastError!,
+                if (c.lastError case final e? when c.status == SyncStatus.error)
+                  Text(driveErrorText(t, e),
                       style: Theme.of(context).textTheme.bodySmall),
                 if (c.lastSync != null)
                   Text(t.syncLast(DateFormat.Hm(locale).format(c.lastSync!)),

@@ -48,7 +48,7 @@ void main() {
       ..otherActive = DevicePresence('Android',
           DateTime.now().toUtc().subtract(const Duration(minutes: 2)));
     await open(tester, SyncStatus.error);
-    expect(find.text('quota'), findsOne);
+    expect(find.text(t.driveError('quota')), findsOne);
     expect(find.text(t.syncOtherActive('Android', 2)), findsOne);
   });
 

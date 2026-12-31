@@ -35,8 +35,7 @@ class DesktopOAuth implements OAuthGrants {
   /// Not answered in 5 minutes counts as cancelled: closing the browser tab
   /// tells us nothing.
   @override
-  Future<OAuthTokens> authorize(List<String> scopes,
-      {String doneText = ''}) async {
+  Future<OAuthTokens> authorize({String doneText = ''}) async {
     final verifier = _random(64);
     final challenge = base64Url
         .encode(sha256.convert(ascii.encode(verifier)).bytes)
@@ -49,7 +48,7 @@ class DesktopOAuth implements OAuthGrants {
         'client_id': _clientId,
         'redirect_uri': redirect,
         'response_type': 'code',
-        'scope': scopes.join(' '),
+        'scope': driveScopes.join(' '),
         'code_challenge': challenge,
         'code_challenge_method': 'S256',
         'state': state,
@@ -74,17 +73,20 @@ class DesktopOAuth implements OAuthGrants {
   }
 
   @override
-  Future<OAuthTokens> refresh(String refreshToken, List<String> scopes) =>
-      _token({
+  Future<OAuthTokens> refresh(String refreshToken) => _token({
         'grant_type': 'refresh_token',
         'refresh_token': refreshToken,
       });
 
-  // Waits for Google's redirect (ignores other requests, e.g. favicon).
-  Future<String> _awaitCode(HttpServer server, String state, String doneText) async {
+  // Waits for Google's redirect: the request that carries our [state]. Anything
+  // else (the favicon, another program knocking on the port) is turned away.
+  // The browser only reads [doneText] if there is a code.
+  Future<String> _awaitCode(
+      HttpServer server, String state, String doneText) async {
     await for (final req in server) {
       final q = req.uri.queryParameters;
-      if (!q.containsKey('code') && !q.containsKey('error')) {
+      final code = q['code'], error = q['error'];
+      if (q['state'] != state || (code == null && error == null)) {
         req.response.statusCode = HttpStatus.notFound;
         await req.response.close();
         continue;
@@ -92,12 +94,12 @@ class DesktopOAuth implements OAuthGrants {
       req.response.headers.contentType = ContentType.html;
       req.response.write('<!doctype html><meta charset="utf-8">'
           '<body style="font-family:sans-serif;text-align:center;padding-top:4em">'
-          '<h2>Pandive</h2><p>${htmlEscape.convert(doneText)}</p></body>');
+          '<h2>Pandive</h2>'
+          '<p>${error == null ? htmlEscape.convert(doneText) : ''}</p></body>');
       await req.response.close();
-      if (q['error'] == 'access_denied') throw const DriveSignInCancelled();
-      if (q['error'] != null) throw StateError('OAuth: ${q['error']}');
-      if (q['state'] != state) throw StateError('OAuth: state mismatch');
-      return q['code']!;
+      if (error == 'access_denied') throw const DriveSignInCancelled();
+      if (error != null) throw StateError('OAuth: $error');
+      return code!;
     }
     throw StateError('OAuth: server closed');
   }

@@ -20,6 +20,8 @@ void main() {
   late Map<String, String> exchanged; // what the token endpoint got
   late http.Response tokens;
   String? page; // what the browser shows at the end
+  Map<String, String>? stray; // a request that comes before the answer
+  int? strayStatus;
 
   /// Signs in; the browser comes back with what [answer] makes of the request.
   Future<OAuthTokens> signIn(
@@ -35,20 +37,28 @@ void main() {
       }
 
       // Browsers also ask for this one, which isn't the answer.
-      get(back.replace(path: '/favicon.ico')).then((_) async =>
-          page = await get(back.replace(queryParameters: answer(asked))));
+      get(back.replace(path: '/favicon.ico')).then((_) async {
+        if (stray case final q?) {
+          final u = back.replace(queryParameters: q);
+          strayStatus = (await (await HttpClient().getUrl(u)).close()).statusCode;
+        }
+        page = await get(back.replace(queryParameters: answer(asked)));
+      });
       return true;
     });
     return http.runWithClient(
-        () => const DesktopOAuth().authorize(['drive'], doneText: 'a <b>'),
+        () => const DesktopOAuth().authorize(doneText: 'a <b>'),
         () => MockClient((r) async {
               exchanged = r.bodyFields;
               return tokens;
             }));
   }
 
-  setUp(() => tokens = http.Response(
-      '{"access_token":"a","expires_in":3600,"refresh_token":"r"}', 200));
+  setUp(() {
+    stray = strayStatus = page = null;
+    tokens = http.Response(
+        '{"access_token":"a","expires_in":3600,"refresh_token":"r"}', 200);
+  });
 
   test('exchanges the code, proving it is the one who asked', () async {
     final t = await signIn((q) => {'code': 'c', 'state': q['state']!});
@@ -62,12 +72,22 @@ void main() {
         base64Url.encode(proof.bytes).replaceAll('=', ''));
   });
 
-  test('refusing in the browser counts as cancelled', () => expectLater(
-      signIn((_) => {'error': 'access_denied'}),
-      throwsA(isA<DriveSignInCancelled>())));
+  test('refusing in the browser counts as cancelled, and it does not say '
+      'that it is connected', () async {
+    await expectLater(
+        signIn((q) => {'error': 'access_denied', 'state': q['state']!}),
+        throwsA(isA<DriveSignInCancelled>()));
+    await pumpEventQueue();
+    expect(page, isNot(contains('a &lt;b&gt;')));
+  });
 
-  test('an answer to another request is not accepted', () => expectLater(
-      signIn((_) => {'code': 'c', 'state': 'other'}), throwsStateError));
+  test('an answer to another request is ignored, and it keeps waiting',
+      () async {
+    stray = {'code': 'x', 'state': 'other'};
+    await signIn((q) => {'code': 'c', 'state': q['state']!});
+    expect(exchanged['code'], 'c');
+    expect(strayStatus, 404);
+  });
 
   test('the text shown in the browser is escaped', () async {
     await signIn((q) => {'code': 'c', 'state': q['state']!});
@@ -78,7 +98,7 @@ void main() {
   test('a session Google no longer accepts is told from other failures',
       () async {
     Future<OAuthTokens> refresh(http.Response r) => http.runWithClient(
-        () => const DesktopOAuth().refresh('r', ['drive']),
+        () => const DesktopOAuth().refresh('r'),
         () => MockClient((_) async => r));
     await expectLater(refresh(http.Response('{"error":"invalid_grant"}', 400)),
         throwsA(isA<GrantRefused>()));

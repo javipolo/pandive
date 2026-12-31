@@ -50,8 +50,9 @@ class WebDriveAuth implements DriveAuth {
 
   @override
   Future<void> signIn({required String doneText}) async {
-    final t = await requestWebToken(_clientId, driveScopes,
+    final t = await requestWebToken(_clientId,
         loginHint: email, prompt: email == null ? null : '');
+    t.checkDriveGranted();
     _tokens = t;
     email = await _fetchEmail(t.accessToken) ?? email;
     if (email case final e?) {

@@ -114,19 +114,18 @@ extension DriveBackupOps on DriveBackupService {
   }
 
   /// Like [backupNow] but only if the DB changed since the last backup. No time
-  /// gate (WorkManager controls the cadence). Returns true if
-  /// it uploaded something.
-  Future<bool> backupIfChanged(Settings s) async {
-    if (!await signInSilently()) return false;
+  /// gate (WorkManager controls the cadence). Nothing to do without an account:
+  /// the screen already shows it as disconnected.
+  Future<void> backupIfChanged(Settings s) async {
+    if (!await signInSilently()) return;
     final hash = await dbHash(s.dbPath);
-    if (hash == null) return false;
+    if (hash == null) return;
     final now = DateTime.now().millisecondsSinceEpoch;
     if (hash == s.backupLastHash) {
       await s.setBackupState(hash, now); // no changes: only refreshes the date
-      return false;
+      return;
     }
     await backupNow(s);
-    return true;
   }
 
   /// Daily automatic backup: only if there's an account, >24 h passed and the DB changed.

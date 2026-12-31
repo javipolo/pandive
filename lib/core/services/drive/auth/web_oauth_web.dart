@@ -26,7 +26,7 @@ Future<void> initWebOAuth() => _sdk ??= loadWebSdk()
 /// `''` with a [loginHint] skips the account/consent screens when already
 /// granted (the popup closes by itself). Throws [DriveSignInCancelled] if the
 /// user closes it or refuses.
-Future<OAuthTokens> requestWebToken(String clientId, List<String> scopes,
+Future<OAuthTokens> requestWebToken(String clientId,
     {String? loginHint, String? prompt}) async {
   await initWebOAuth();
   final done = Completer<OAuthTokens>();
@@ -36,7 +36,7 @@ Future<OAuthTokens> requestWebToken(String clientId, List<String> scopes,
 
   final client = oauth2.initTokenClient(TokenClientConfig(
     client_id: clientId,
-    scope: scopes,
+    scope: driveScopes,
     login_hint: loginHint,
     prompt: prompt,
     callback: (r) {
@@ -52,7 +52,8 @@ Future<OAuthTokens> requestWebToken(String clientId, List<String> scopes,
             token,
             DateTime.now().add(Duration(seconds: r.expires_in ?? 3600)),
             null,
-            null));
+            null,
+            r.scope));
       }
     },
     error_callback: (e) => fail(
