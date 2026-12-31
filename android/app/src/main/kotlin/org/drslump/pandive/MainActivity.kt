@@ -36,7 +36,7 @@ class MainActivity : FlutterActivity() {
                     "scanNeedsLocation" -> result.success(
                         android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.S)
                     "btEnabled" -> result.success(isBluetoothOn())
-                    "enableBt" -> { requestEnableBt(); result.success(null) }
+                    "enableBt" -> requestEnableBt(result)
                     "setDebug" -> {
                         val on = call.argument<Boolean>("on") ?: false
                         DiveComputer.nativeSetDebug(on)
@@ -112,12 +112,33 @@ class MainActivity : FlutterActivity() {
         }.start()
     }
 
-    // Launches the system dialog to turn Bluetooth on.
+    // The call waiting for the answer to the "turn Bluetooth on" dialog.
+    private var pendingEnableBt: MethodChannel.Result? = null
+
+    // Launches the system dialog to turn Bluetooth on; [result] is answered when
+    // the user has.
     @Suppress("DEPRECATION")
-    private fun requestEnableBt() {
+    private fun requestEnableBt(result: MethodChannel.Result) {
+        pendingEnableBt?.success(null)
+        pendingEnableBt = result
         try {
-            startActivity(Intent(android.bluetooth.BluetoothAdapter.ACTION_REQUEST_ENABLE))
-        } catch (_: Exception) {}
+            startActivityForResult(
+                Intent(android.bluetooth.BluetoothAdapter.ACTION_REQUEST_ENABLE), ENABLE_BT)
+        } catch (_: Exception) {
+            pendingEnableBt = null
+            result.success(null) // still off: Dart asks btEnabled
+        }
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (requestCode == ENABLE_BT) {
+            pendingEnableBt?.success(null)
+            pendingEnableBt = null
+            return
+        }
+        @Suppress("DEPRECATION")
+        super.onActivityResult(requestCode, resultCode, data)
     }
 
     // Is Bluetooth on?
@@ -180,5 +201,9 @@ class MainActivity : FlutterActivity() {
             ?: uri.lastPathSegment
     } catch (_: Exception) {
         uri.lastPathSegment
+    }
+
+    private companion object {
+        const val ENABLE_BT = 0x4254
     }
 }

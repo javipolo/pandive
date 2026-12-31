@@ -86,6 +86,7 @@ class DiveComputerService {
       await _channel.invokeMethod<bool>('btEnabled') ?? false;
 
   /// Turns Bluetooth on (Android: system dialog; Linux: BlueZ).
+  /// Finishes once the user has answered; ask [isBluetoothOn] for the outcome.
   Future<void> requestEnableBluetooth() =>
       _channel.invokeMethod<void>('enableBt');
 
