@@ -5,13 +5,10 @@
 #include "bluez_ble.h"
 
 #include <string.h>
-#include <strings.h>
 
-#define BLUEZ "org.bluez"
-#define IFACE_ADAPTER "org.bluez.Adapter1"
-#define IFACE_DEVICE "org.bluez.Device1"
+#include "bluez.h"
+
 #define IFACE_CHAR "org.bluez.GattCharacteristic1"
-#define IFACE_PROPS "org.freedesktop.DBus.Properties"
 
 static const char *PREFERRED_SERVICES[] = {
     "fe25c237-0ece-443c-b0aa-e02033e7029d", // Shearwater Petrel/Perdix/Peregrine/Tern
@@ -25,59 +22,6 @@ static const char *PREFERRED_SERVICES[] = {
 #define T_CRED_RX "00000003-0000-1000-8000-008025000000"
 #define MAX_CREDIT 254
 #define MIN_CREDIT 32
-
-static const char *KEYWORDS[] = {
-    "peregrine", "perdix", "petrel", "teric", "nerd", "tern", // Shearwater
-    "mares", "puck", "quad", "genius", "sirius",               // Mares
-    "suunto", "eon", "d5",                                     // Suunto
-    "shearwater", "garmin", "descent", "oceanic", "aqualung",
-    "scubapro", "galileo", "ratio", "divesoft",
-    "ostc", "hw ", "heinrichs", "mclean", "cressi", "deepblu", "cosmiq",
-};
-
-gboolean bluez_likely_dive_computer(const gchar *name) {
-    g_autofree gchar *n = g_utf8_strdown(name, -1);
-    for (gsize i = 0; i < G_N_ELEMENTS(KEYWORDS); i++)
-        if (strstr(n, KEYWORDS[i])) return TRUE;
-    return FALSE;
-}
-
-static GVariant *managed_objects(GDBusConnection *bus) {
-    return g_dbus_connection_call_sync(bus, BLUEZ, "/",
-        "org.freedesktop.DBus.ObjectManager", "GetManagedObjects", NULL,
-        G_VARIANT_TYPE("(a{oa{sa{sv}}})"), G_DBUS_CALL_FLAGS_NONE, 5000, NULL, NULL);
-}
-
-gchar *bluez_adapter_path(GDBusConnection *bus, gboolean *powered) {
-    g_autoptr(GVariant) res = managed_objects(bus);
-    if (!res) return NULL;
-    g_autoptr(GVariant) objs = g_variant_get_child_value(res, 0);
-    GVariantIter it;
-    const gchar *path;
-    GVariant *ifaces;
-    g_variant_iter_init(&it, objs);
-    while (g_variant_iter_next(&it, "{&o@a{sa{sv}}}", &path, &ifaces)) {
-        g_autoptr(GVariant) props =
-            g_variant_lookup_value(ifaces, IFACE_ADAPTER, G_VARIANT_TYPE("a{sv}"));
-        g_variant_unref(ifaces);
-        if (!props) continue;
-        if (powered) {
-            gboolean p = FALSE;
-            g_variant_lookup(props, "Powered", "b", &p);
-            *powered = p;
-        }
-        return g_strdup(path);
-    }
-    return NULL;
-}
-
-void bluez_power_on(GDBusConnection *bus) {
-    g_autofree gchar *ad = bluez_adapter_path(bus, NULL);
-    if (!ad) return;
-    g_autoptr(GVariant) r = g_dbus_connection_call_sync(bus, BLUEZ, ad, IFACE_PROPS,
-        "Set", g_variant_new("(ssv)", IFACE_ADAPTER, "Powered", g_variant_new_boolean(TRUE)),
-        NULL, G_DBUS_CALL_FLAGS_NONE, 5000, NULL, NULL);
-}
 
 // ---------------------------------------------------------------------------
 
@@ -97,9 +41,8 @@ struct _BleConn {
 
 // Finds the Device1 object with that MAC; returns its path or NULL.
 static gchar *find_device(GDBusConnection *bus, const gchar *address) {
-    g_autoptr(GVariant) res = managed_objects(bus);
-    if (!res) return NULL;
-    g_autoptr(GVariant) objs = g_variant_get_child_value(res, 0);
+    g_autoptr(GVariant) objs = bluez_managed_objects(bus);
+    if (!objs) return NULL;
     GVariantIter it;
     const gchar *path;
     GVariant *ifaces;
@@ -132,32 +75,19 @@ static gboolean device_bool(BleConn *c, const gchar *prop) {
     return g_variant_is_of_type(v, G_VARIANT_TYPE_BOOLEAN) && g_variant_get_boolean(v);
 }
 
-static GVariant *discovery_filter(void) {
-    GVariantBuilder b;
-    g_variant_builder_init(&b, G_VARIANT_TYPE("a{sv}"));
-    g_variant_builder_add(&b, "{sv}", "Transport", g_variant_new_string("le"));
-    return g_variant_new("(a{sv})", &b);
-}
-
 // If BlueZ doesn't know the device yet, discover until it shows up.
 static gchar *discover_device(GDBusConnection *bus, const gchar *address, int timeout_ms) {
     gchar *path = find_device(bus, address);
     if (path) return path;
     g_autofree gchar *ad = bluez_adapter_path(bus, NULL);
     if (!ad) return NULL;
-    g_autoptr(GVariant) f = g_dbus_connection_call_sync(bus, BLUEZ, ad, IFACE_ADAPTER,
-        "SetDiscoveryFilter", discovery_filter(), NULL, G_DBUS_CALL_FLAGS_NONE, 3000, NULL, NULL);
-    g_autoptr(GVariant) s = g_dbus_connection_call_sync(bus, BLUEZ, ad, IFACE_ADAPTER,
-        "StartDiscovery", NULL, NULL, G_DBUS_CALL_FLAGS_NONE, 3000, NULL, NULL);
+    gboolean started = bluez_start_discovery(bus, ad, FALSE, NULL);
     gint64 end = g_get_monotonic_time() + (gint64) timeout_ms * 1000;
     while (!path && g_get_monotonic_time() < end) {
         g_usleep(300 * 1000);
         path = find_device(bus, address);
     }
-    if (s) {
-        g_autoptr(GVariant) r = g_dbus_connection_call_sync(bus, BLUEZ, ad, IFACE_ADAPTER,
-            "StopDiscovery", NULL, NULL, G_DBUS_CALL_FLAGS_NONE, 3000, NULL, NULL);
-    }
+    if (started) bluez_stop_discovery(bus, ad);
     return path;
 }
 
@@ -174,9 +104,8 @@ static void gatt_char_free(gpointer p) {
 
 // Services (path -> uuid) and characteristics under the device.
 static void list_gatt(BleConn *c, GHashTable *services, GPtrArray *chars) {
-    g_autoptr(GVariant) res = managed_objects(c->bus);
-    if (!res) return;
-    g_autoptr(GVariant) objs = g_variant_get_child_value(res, 0);
+    g_autoptr(GVariant) objs = bluez_managed_objects(c->bus);
+    if (!objs) return;
     g_autofree gchar *prefix = g_strconcat(c->dev_path, "/", NULL);
     GVariantIter it;
     const gchar *path;

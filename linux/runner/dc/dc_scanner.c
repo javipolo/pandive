@@ -5,10 +5,7 @@
 
 #include <string.h>
 
-#include "bluez_ble.h"
-
-#define BLUEZ "org.bluez"
-#define IFACE_DEVICE "org.bluez.Device1"
+#include "bluez.h"
 
 struct _DcScanner {
     FlEventChannel *channel;
@@ -35,7 +32,7 @@ static void emit_props(DcScanner *s, GVariant *props) {
 
 static void emit_path(DcScanner *s, const gchar *path) {
     g_autoptr(GVariant) r = g_dbus_connection_call_sync(s->bus, BLUEZ, path,
-        "org.freedesktop.DBus.Properties", "GetAll", g_variant_new("(s)", IFACE_DEVICE),
+        IFACE_PROPS, "GetAll", g_variant_new("(s)", IFACE_DEVICE),
         G_VARIANT_TYPE("(a{sv})"), G_DBUS_CALL_FLAGS_NONE, 2000, NULL, NULL);
     if (!r) return;
     g_autoptr(GVariant) props = g_variant_get_child_value(r, 0);
@@ -61,11 +58,8 @@ static void on_changed(GDBusConnection *bus, const gchar *sender, const gchar *p
 
 // Devices already known and seen recently (with RSSI).
 static void emit_known(DcScanner *s) {
-    g_autoptr(GVariant) res = g_dbus_connection_call_sync(s->bus, BLUEZ, "/",
-        "org.freedesktop.DBus.ObjectManager", "GetManagedObjects", NULL,
-        G_VARIANT_TYPE("(a{oa{sa{sv}}})"), G_DBUS_CALL_FLAGS_NONE, 5000, NULL, NULL);
-    if (!res) return;
-    g_autoptr(GVariant) objs = g_variant_get_child_value(res, 0);
+    g_autoptr(GVariant) objs = bluez_managed_objects(s->bus);
+    if (!objs) return;
     GVariantIter it;
     const gchar *path;
     GVariant *ifaces;
@@ -83,9 +77,7 @@ static void stop(DcScanner *s) {
     if (s->sub_changed) g_dbus_connection_signal_unsubscribe(s->bus, s->sub_changed);
     s->sub_added = s->sub_changed = 0;
     if (s->discovering) {
-        g_autoptr(GVariant) r = g_dbus_connection_call_sync(s->bus, BLUEZ, s->adapter,
-            "org.bluez.Adapter1", "StopDiscovery", NULL, NULL, G_DBUS_CALL_FLAGS_NONE,
-            3000, NULL, NULL);
+        bluez_stop_discovery(s->bus, s->adapter);
         s->discovering = FALSE;
     }
     g_clear_pointer(&s->adapter, g_free);
@@ -107,28 +99,18 @@ static FlMethodErrorResponse *on_listen(FlEventChannel *ch, FlValue *args, gpoin
         return fl_method_error_response_new("bt_off", "Bluetooth is off", NULL);
 
     s->sub_added = g_dbus_connection_signal_subscribe(s->bus, BLUEZ,
-        "org.freedesktop.DBus.ObjectManager", "InterfacesAdded", "/", NULL,
+        IFACE_OBJECTS, "InterfacesAdded", "/", NULL,
         G_DBUS_SIGNAL_FLAGS_NONE, on_added, s, NULL);
     s->sub_changed = g_dbus_connection_signal_subscribe(s->bus, BLUEZ,
-        "org.freedesktop.DBus.Properties", "PropertiesChanged", NULL, IFACE_DEVICE,
+        IFACE_PROPS, "PropertiesChanged", NULL, IFACE_DEVICE,
         G_DBUS_SIGNAL_FLAGS_NONE, on_changed, s, NULL);
 
-    GVariantBuilder b;
-    g_variant_builder_init(&b, G_VARIANT_TYPE("a{sv}"));
-    g_variant_builder_add(&b, "{sv}", "Transport", g_variant_new_string("le"));
-    g_variant_builder_add(&b, "{sv}", "DuplicateData", g_variant_new_boolean(TRUE));
-    g_autoptr(GVariant) f = g_dbus_connection_call_sync(s->bus, BLUEZ, s->adapter,
-        "org.bluez.Adapter1", "SetDiscoveryFilter", g_variant_new("(a{sv})", &b), NULL,
-        G_DBUS_CALL_FLAGS_NONE, 3000, NULL, NULL);
-    g_autoptr(GVariant) r = g_dbus_connection_call_sync(s->bus, BLUEZ, s->adapter,
-        "org.bluez.Adapter1", "StartDiscovery", NULL, NULL, G_DBUS_CALL_FLAGS_NONE,
-        3000, NULL, &err);
-    if (!r && !strstr(err->message, "InProgress")) {
+    s->discovering = bluez_start_discovery(s->bus, s->adapter, TRUE, &err);
+    if (!s->discovering && !strstr(err->message, "InProgress")) {
         g_autofree gchar *msg = g_strdup(err->message);
         stop(s);
         return fl_method_error_response_new("scan_failed", msg, NULL);
     }
-    s->discovering = r != NULL;
     emit_known(s);
     return NULL;
 }

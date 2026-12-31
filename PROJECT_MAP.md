@@ -356,5 +356,6 @@ Native (outside lib/), same channels `pandive/dc`, `pandive/dc/scan`,
   BleScanner, BleConnection, GattOpGate = one GATT op at a time, DebugLog = saves the download log to a file, MainActivity) and `android/app/src/main/cpp/pandive_dc.c`
   (JNI adapter for the core).
 - Linux: `linux/runner/dc/dc_plugin.c` (MethodChannel + progress + download thread),
-  `dc_scanner.c` (BlueZ scan), `bluez_ble.c` (GATT connection over D-Bus);
+  `dc_scanner.c` (BlueZ scan), `bluez_ble.c` (GATT connection over D-Bus),
+  `bluez.c` (what both share: BlueZ objects, adapter, discovery);
   `linux/ldc/libdivecomputer.a` (static, `make ldc-linux`).

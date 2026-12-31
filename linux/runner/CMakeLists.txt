@@ -11,6 +11,7 @@ add_executable(${BINARY_NAME}
   "my_application.cc"
   "dc/dc_plugin.c"
   "dc/dc_scanner.c"
+  "dc/bluez.c"
   "dc/bluez_ble.c"
   "clipboard/image_clipboard.c"
   "${CMAKE_SOURCE_DIR}/../native/pandive_dc_core.c"

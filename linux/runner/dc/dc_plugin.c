@@ -5,6 +5,7 @@
 
 #include <stdlib.h>
 
+#include "bluez.h"
 #include "bluez_ble.h"
 #include "dc_scanner.h"
 #include "pandive_dc_core.h"

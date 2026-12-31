@@ -1,21 +1,11 @@
-// BLE over BlueZ (D-Bus, GIO): adapter, scan and a GATT connection
-// exposed as a synchronous packet stream for libdivecomputer. Equivalent to
-// Android's BleScanner/BleConnection.
+// GATT connection over BlueZ exposed as a synchronous packet stream for
+// libdivecomputer. Equivalent to Android's BleConnection.
 #ifndef PANDIVE_BLUEZ_BLE_H
 #define PANDIVE_BLUEZ_BLE_H
 
 #include <gio/gio.h>
 
 G_BEGIN_DECLS
-
-// Path of the first adapter ("/org/bluez/hci0") or NULL. powered optional.
-gchar *bluez_adapter_path(GDBusConnection *bus, gboolean *powered);
-
-// Powers the adapter on (may fail due to rfkill/polkit; ignored).
-void bluez_power_on(GDBusConnection *bus);
-
-// Does the name look like a dive computer? (to highlight it in the scan)
-gboolean bluez_likely_dive_computer(const gchar *name);
 
 typedef struct _BleConn BleConn;
 
