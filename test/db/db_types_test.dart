@@ -40,12 +40,14 @@ void main() {
     expect(inh.single.source, TagSource.diveType);
 
     // Removing it from the type drops it from the dive.
-    w.updateDiveType(typeId, 'Sidemount', const [], tagIds: const []);
+    w.updateDiveType(typeId, 'Sidemount', const [],
+        tagIds: const [], notes: null);
     expect(w.effectiveTagsForDive(diveId).map((t) => t.name), ['fun']);
     expect(w.listDivesByTag(tagId), isEmpty);
 
     // deleteTag / deleteDiveType clean the link.
-    w.updateDiveType(typeId, 'Sidemount', const [], tagIds: [tag.id]);
+    w.updateDiveType(typeId, 'Sidemount', const [],
+        tagIds: [tag.id], notes: null);
     w.deleteTag(tagId);
     expect(w.diveTypeTags(typeId), isEmpty);
     w.deleteDiveType(typeId);
@@ -69,7 +71,8 @@ void main() {
     final other = newDive(w, DateTime(2024, 3, 2, 10));
     w.setDivesType('boat', [id]);
     w.setDivesType('Shore', [other]);
-    w.updateDiveType(type, 'From a boat', const [], tagIds: [tag.id]);
+    w.updateDiveType(type, 'From a boat', const [],
+        tagIds: [tag.id], notes: null);
     expect(w.getDive(id)!.diveType, 'From a boat');
     expect(w.effectiveTagsForDive(id).single.name, 'boat');
     expect(w.getDive(other)!.diveType, 'Shore');
@@ -123,7 +126,8 @@ void main() {
     expect(types.first.tanks.first.pressureStart, isNull);
 
     w.updateDiveType(id, 'Monobotella 15L',
-        const [Cylinder(size: 15, material: TankMaterial.steel)], tagIds: const []);
+        const [Cylinder(size: 15, material: TankMaterial.steel)],
+        tagIds: const [], notes: null);
     types = w.listDiveTypes();
     expect(types.first.name, 'Monobotella 15L');
     expect(types.first.tanks, hasLength(1));

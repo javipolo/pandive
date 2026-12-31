@@ -118,6 +118,7 @@ class _PlanDiveScreenState extends State<PlanDiveScreen> {
             start: start,
             custom: custom,
             typeName: typeName,
+            typeNotes: widget.db.diveTypeNotes(typeName),
             onPickType: _pickType,
             onClearType: () => setState(() => typeName = null),
             rule: rule,

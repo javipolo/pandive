@@ -191,6 +191,7 @@ class _DiveEditorScreenState extends State<DiveEditorScreen> {
               onTap: _pickTags),
           DiveTypePickerField(
               typeName: _typeName,
+              notes: _db.diveTypeNotes(_typeName),
               onTap: _pickType,
               onClear: () => setState(() => _typeName = null)),
           DiveForm(

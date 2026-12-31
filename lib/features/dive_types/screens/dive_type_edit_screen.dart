@@ -1,6 +1,6 @@
 /// Create/edit a dive type: name + cylinder template (litres+material)
 /// added automatically when the type is picked on a dive + tags that the
-/// dives of this type inherit.
+/// dives of this type inherit + notes.
 library;
 
 import 'package:material_ui/material_ui.dart';
@@ -26,6 +26,7 @@ class DiveTypeEditScreen extends StatefulWidget {
 
 class _DiveTypeEditScreenState extends State<DiveTypeEditScreen> {
   late final _name = TextEditingController(text: widget.type?.name ?? '');
+  late final _notes = TextEditingController(text: widget.type?.notes ?? '');
   late final List<Cylinder> _tanks = [...?widget.type?.tanks];
   late List<Tag> _tags = [...?widget.type?.tags];
   late final _presets = widget.db.listTankPresets();
@@ -33,6 +34,7 @@ class _DiveTypeEditScreenState extends State<DiveTypeEditScreen> {
   @override
   void dispose() {
     _name.dispose();
+    _notes.dispose();
     super.dispose();
   }
 
@@ -54,11 +56,13 @@ class _DiveTypeEditScreenState extends State<DiveTypeEditScreen> {
       return;
     }
     final tagIds = [for (final t in _tags) t.id];
+    final notes = _notes.text.trim().isEmpty ? null : _notes.text.trim();
     await reportSaveErrors(context, () async {
       if (widget.type case final type?) {
-        widget.db.updateDiveType(type.id, name, _tanks, tagIds: tagIds);
+        widget.db.updateDiveType(type.id, name, _tanks,
+            tagIds: tagIds, notes: notes);
       } else {
-        widget.db.createDiveType(name, _tanks, tagIds: tagIds);
+        widget.db.createDiveType(name, _tanks, tagIds: tagIds, notes: notes);
       }
       Navigator.of(context).pop(true);
     });
@@ -79,6 +83,7 @@ class _DiveTypeEditScreenState extends State<DiveTypeEditScreen> {
           LabeledField(controller: _name, label: t.name),
           const SizedBox(height: 8),
           TagsPickerField(tags: _tags, onTap: _pickTags),
+          LabeledField(controller: _notes, label: t.fieldNotes, maxLines: 6),
           const SizedBox(height: 16),
           Text(t.tanks, style: Theme.of(context).textTheme.titleMedium),
           for (var i = 0; i < _tanks.length; i++)

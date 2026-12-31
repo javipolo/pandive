@@ -14,6 +14,7 @@ import 'package:pandive/l10n/app_localizations.dart';
 class PlanInputs extends StatelessWidget {
   final TextEditingController rmv, depth, time, start, custom;
   final String? typeName;
+  final String? typeNotes;
   final VoidCallback onPickType;
   final VoidCallback onClearType;
   final ReserveRule rule;
@@ -31,6 +32,7 @@ class PlanInputs extends StatelessWidget {
     required this.start,
     required this.custom,
     required this.typeName,
+    this.typeNotes,
     required this.onPickType,
     required this.onClearType,
     required this.rule,
@@ -49,6 +51,7 @@ class PlanInputs extends StatelessWidget {
       children: [
         DiveTypePickerField(
           typeName: typeName,
+          notes: typeNotes,
           onTap: onPickType,
           onClear: onClearType,
         ),

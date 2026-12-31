@@ -16,7 +16,7 @@ an existing DiveMate logbook as is: no conversion needed.
   and SAC.
 - **Organize**: dive sites (with map and notes), buddies, tags, trips (with optional
   departure/arrival port, shown on the trip map), ports (also per dive),
-  dive types and cylinder presets, search and filters. Batch edits on a selection of dives
+  dive types (with notes for your gear setup) and cylinder presets, search and filters. Batch edits on a selection of dives
   (long-press): merge, adjust time, assign a trip, set or clear the dive
   type, add or remove a tag.
 - **Statistics** and personal records, overall or for any selection of dives.

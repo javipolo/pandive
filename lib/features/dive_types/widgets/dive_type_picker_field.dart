@@ -1,5 +1,6 @@
 /// "Dive type" picker field. When one is picked, the form adds its
-/// template cylinders. Shows a sheet with the configured types.
+/// template cylinders. Shows a sheet with the configured types, and the notes
+/// of the picked one.
 library;
 
 import 'package:material_ui/material_ui.dart';
@@ -24,12 +25,14 @@ Future<DiveType?> showDiveTypePicker(
 
 class DiveTypePickerField extends StatelessWidget {
   final String? typeName;
+  final String? notes; // of the picked type
   final VoidCallback onTap;
   final VoidCallback onClear;
 
   const DiveTypePickerField({
     super.key,
     required this.typeName,
+    this.notes,
     required this.onTap,
     required this.onClear,
   });
@@ -41,6 +44,7 @@ class DiveTypePickerField extends StatelessWidget {
       child: ListTile(
         leading: const Icon(Icons.scuba_diving),
         title: Text(typeName ?? t.diveType),
+        subtitle: notes == null ? null : Text(notes!),
         trailing: typeName == null
             ? const Icon(Icons.chevron_right)
             : IconButton(icon: const Icon(Icons.clear), onPressed: onClear),

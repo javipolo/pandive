@@ -56,6 +56,7 @@ const _pandiveColumns = <(String table, String column, String type)>[
   ('PandiveTrip', 'DeparturePortId', 'INTEGER'),
   ('PandiveTrip', 'ArrivalPortId', 'INTEGER'),
   ('Logbook', 'PandivePortId', 'INTEGER'),
+  ('PandiveDiveType', 'Notes', 'TEXT'),
 ];
 
 /// Creates the tables and columns that [db] lacks.

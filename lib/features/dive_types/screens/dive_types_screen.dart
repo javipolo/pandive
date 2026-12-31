@@ -28,7 +28,11 @@ class _DiveTypesScreenState extends State<DiveTypesScreen> {
     if (ok == true) _reload();
   }
 
-  String _summary(DiveType d) => [
+  String _summary(DiveType d) => [_template(d), ?d.notes]
+      .where((s) => s.isNotEmpty)
+      .join('\n');
+
+  String _template(DiveType d) => [
         if (d.tanks.isNotEmpty)
           d.tanks
               .map((c) => '${c.size?.toStringAsFixed(1) ?? '—'} L')
@@ -58,12 +62,14 @@ class _DiveTypesScreenState extends State<DiveTypesScreen> {
               separatorBuilder: (_, _) => const Divider(height: 1),
               itemBuilder: (context, i) {
                 final d = _items[i];
+                final summary = _summary(d);
                 return ListTile(
                   leading: const Icon(Icons.scuba_diving),
                   title: Text(d.name),
-                  subtitle: d.tanks.isEmpty && d.tags.isEmpty
+                  subtitle: summary.isEmpty
                       ? null
-                      : Text(_summary(d)),
+                      : Text(summary,
+                          maxLines: 3, overflow: TextOverflow.ellipsis),
                   onTap: () => _edit(type: d),
                   trailing: IconButton(
                     icon: const Icon(Icons.delete_outline),

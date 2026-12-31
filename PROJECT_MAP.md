@@ -83,7 +83,7 @@ with `screens/` and, if needed, `widgets/`).
 - `lib/core/db/dives/db_tanks.dart` -> cylinders per dive, "my cylinders" presets, purge of blank cylinders (purgeBlankTanks)
 - `lib/core/db/dives/db_bulk.dart` -> batch edits on a selection: setDivesType, addTagToDives/removeTagFromDives (own link), ownTagCounts (caller wraps in inTransaction)
 - `lib/core/db/dives/db_merge.dart` -> merge dives (concatenated profile, union of data)
-- `lib/core/db/lists/db_dive_types.dart` -> dive types + cylinder template + tags (PandiveDiveTypeTag)
+- `lib/core/db/lists/db_dive_types.dart` -> dive types + cylinder template + tags (PandiveDiveTypeTag) + notes
 - `lib/core/db/transfer/db_computers.dart` -> saved dive computers (by MAC)
 - `lib/core/db/schema/db_meta.dart` -> UTC last-write stamp (PandiveMeta + per-table triggers); lastWriteUtc / lastWriteUtcOf(path); key/value in PandiveMeta
 - `lib/core/db/dives/db_numbering.dart` -> automatic numbering (consecutive, chronological, from a first number; config in PandiveMeta): renumberPlan/renumberDives/autoRenumber, isOutOfOrder, numberForNewDive
@@ -122,7 +122,7 @@ with `screens/` and, if needed, `widgets/`).
 - `lib/core/models/buddy.dart` -> buddy (name, dive count, last dive)
 - `lib/core/models/tank_preset.dart` -> reusable cylinder type (name, litres, material)
 - `lib/core/models/dive_computer_ref.dart` -> saved dive computer (MAC+name+model)
-- `lib/core/models/dive_type.dart` -> dive type (name + cylinder template + inherited tags)
+- `lib/core/models/dive_type.dart` -> dive type (name + cylinder template + inherited tags + notes)
 - `lib/core/models/tag.dart` -> tag + InheritedTag/TagSource (tag a dive gets from its site or dive type)
 - `lib/core/models/document.dart` -> diver document (image + expiry); DiveDoc + DocStatus
 - `lib/core/models/downloaded_dive.dart` -> dive downloaded from the computer (+ samples/gases, JSON parse)
@@ -342,9 +342,9 @@ with `screens/` and, if needed, `widgets/`).
 
 ### equipment (dive / cylinder types)
 - `lib/features/equipment/screens/equipment_tab.dart` -> hub: dive types + cylinder types
-- `lib/features/dive_types/screens/dive_types_screen.dart` -> dive type list (cylinders · #tags summary)
-- `lib/features/dive_types/screens/dive_type_edit_screen.dart` -> create/edit type (name + tags + cylinders)
-- `lib/features/dive_types/widgets/dive_type_picker_field.dart` -> field + picker sheet for dive type
+- `lib/features/dive_types/screens/dive_types_screen.dart` -> dive type list (cylinders · #tags summary, notes)
+- `lib/features/dive_types/screens/dive_type_edit_screen.dart` -> create/edit type (name + tags + notes + cylinders)
+- `lib/features/dive_types/widgets/dive_type_picker_field.dart` -> field (with the picked type's notes) + picker sheet for dive type
 - `lib/features/tank_presets/screens/tank_presets_screen.dart` -> cylinder type management (presets)
 - `lib/features/tank_presets/widgets/tank_preset_sheet.dart` -> create/edit cylinder type sheet
 - `lib/features/tank_presets/widgets/tank_size_row.dart` -> litres field + aluminium/steel selector (cylinder and preset sheets)

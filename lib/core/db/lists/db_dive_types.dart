@@ -1,19 +1,31 @@
 part of '../divemate_db.dart';
 
-/// Configurable dive types and their cylinder template.
+/// Configurable dive types, their cylinder template, tags and notes.
 extension DivemateDbDiveTypes on DivemateDb {
   List<DiveType> listDiveTypes() {
     if (!_hasTable('PandiveDiveType')) return const [];
-    final rows = _db.select('SELECT Id, Name FROM PandiveDiveType');
+    final notes = _hasColumn('PandiveDiveType', 'Notes') ? 'Notes' : 'NULL';
+    final rows =
+        _db.select('SELECT Id, Name, $notes AS Notes FROM PandiveDiveType');
     return rows
         .map((r) => DiveType(
               id: r['Id'] as int,
               name: _str(r['Name']) ?? '',
               tanks: diveTypeTanks(r['Id'] as int),
               tags: diveTypeTags(r['Id'] as int),
+              notes: _str(r['Notes']),
             ))
         .toList()
       ..sort((a, b) => compareFold(a.name, b.name));
+  }
+
+  /// Notes of the type called [name] (a dive holds its type's name).
+  String? diveTypeNotes(String? name) {
+    if (name == null) return null;
+    final rows = _db.select(
+        'SELECT Notes FROM PandiveDiveType WHERE Name COLLATE SAMENAME = ?',
+        [name]);
+    return rows.isEmpty ? null : _str(rows.first['Notes']);
   }
 
   /// Template cylinders of a type (name + litres + material; no pressures).
@@ -41,20 +53,21 @@ extension DivemateDbDiveTypes on DivemateDb {
   }
 
   int createDiveType(String name, List<Cylinder> tanks,
-          {Iterable<int> tagIds = const []}) =>
+          {Iterable<int> tagIds = const [], String? notes}) =>
       inTransaction(() {
         _db.execute(
-            'INSERT INTO PandiveDiveType (Name) VALUES (?)', [name.trim()]);
+            'INSERT INTO PandiveDiveType (Name, Notes) VALUES (?, ?)',
+            [name.trim(), notes]);
         final id = _db.lastInsertRowId;
         _setDiveTypeTanks(id, tanks);
         _setDiveTypeTags(id, tagIds);
         return id;
       });
 
-  /// Replaces the type's name, cylinders and tags. Its dives hold the name, so
+  /// Replaces the type's name, cylinders, tags and notes. Its dives hold the name, so
   /// renaming it renames it in them too.
   void updateDiveType(int id, String name, List<Cylinder> tanks,
-          {required Iterable<int> tagIds}) =>
+          {required Iterable<int> tagIds, required String? notes}) =>
       inTransaction(() {
         _db.execute(
           'UPDATE Logbook SET Divetype = ?1, Updated = ?2 '
@@ -62,8 +75,8 @@ extension DivemateDbDiveTypes on DivemateDb {
           '(SELECT Name FROM PandiveDiveType WHERE Id = ?3)',
           [name.trim(), _nowStamp(), id],
         );
-        _db.execute('UPDATE PandiveDiveType SET Name=? WHERE Id=?',
-            [name.trim(), id]);
+        _db.execute('UPDATE PandiveDiveType SET Name=?, Notes=? WHERE Id=?',
+            [name.trim(), notes, id]);
         _setDiveTypeTanks(id, tanks);
         _setDiveTypeTags(id, tagIds);
       });
