@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/features/buddies/screens/buddies_tab.dart';
+import 'package:pandive/features/buddies/widgets/buddy_sort_menu.dart';
 import 'package:pandive/l10n/app_localizations_en.dart';
 
 import '../support/new_dive.dart';
@@ -48,6 +49,21 @@ void main() {
     db.deleteDives([id]);
     await tapOn(tester, find.byType(BackButton));
     expect(find.text(AppLocalizationsEn().diveCountLabel(0)), findsOneWidget);
+  });
+
+  testWidgets('can be sorted by number of dives', (tester) async {
+    final when = DateTime.now().subtract(const Duration(days: 30));
+    newDive(db, when, buddy: 'Ana');
+    for (var i = 1; i < 3; i++) {
+      newDive(db, when.add(Duration(days: i)), buddy: 'Zoe');
+    }
+    db.backfillBuddyIds();
+    await open(tester);
+    double y(String name) => tester.getTopLeft(find.text(name)).dy;
+    expect(y('Ana'), lessThan(y('Zoe')));
+    await tapOn(tester, find.byType(BuddySortMenu));
+    await tapText(tester, AppLocalizationsEn().sortByDives);
+    expect(y('Zoe'), lessThan(y('Ana')));
   });
 
   testWidgets('add and rename', (tester) async {

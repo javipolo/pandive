@@ -45,14 +45,18 @@ void main() {
         () => find.byType(CircularProgressIndicator).evaluate().isEmpty);
   }
 
-  testWidgets('says which ones have expired', (tester) async {
+  testWidgets('says which ones have expired, or are about to', (tester) async {
     final now = DateTime.now();
     add('Insurance', expires: DateTime(now.year - 1));
+    add('Medical', expires: now.add(const Duration(days: 10)));
+    add('Licence', expires: DateTime(now.year + 2));
     add('Nitrox');
     await open(tester);
     expect(find.text('Insurance'), findsOneWidget);
     expect(find.text('Nitrox'), findsOneWidget);
-    expect(find.textContaining(RegExp('expired', caseSensitive: false)), findsWidgets);
+    for (final label in [t.docExpired, t.docExpiresSoon, t.docValid]) {
+      expect(find.textContaining(label), findsOne, reason: label);
+    }
   }, variant: onLinux);
 
   testWidgets('one that expires is not saved until it has its date',

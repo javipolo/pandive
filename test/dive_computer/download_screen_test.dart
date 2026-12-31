@@ -109,6 +109,24 @@ void main() {
     expect(find.text(t.baselineDone), findsOneWidget);
   });
 
+  testWidgets('saves only the dives left ticked', (tester) async {
+    answer = {
+      'dives': [
+        for (final day in ['01', '02', '03'])
+          {'fingerprint': day, 'datetime': '2024-05-${day}T10:00:00'}
+      ]
+    };
+    final t = await open(tester, ComputerAction.downloadNew);
+    await tester.tap(find.text(t.selectAll));
+    await tester.pumpAndSettle();
+    expect(find.text(t.saveN(0)), findsOne);
+    await tester.tap(find.byType(CheckboxListTile).at(2));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(t.saveN(1)));
+    await waitUntil(tester, () => db.listDives().isNotEmpty);
+    expect(db.listDives().single.date, DateTime(2024, 5, 2, 10));
+  });
+
   testWidgets('shows the error of the computer', (tester) async {
     answer = {'error': 'Device not found'};
     await open(tester, ComputerAction.downloadNew);

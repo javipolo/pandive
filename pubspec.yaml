@@ -84,6 +84,7 @@ dependencies:
 dev_dependencies:
   flutter_test:
     sdk: flutter
+  file_picker_platform_interface: ^4.5.0 # to fake the picker
   flutter_launcher_icons: ^0.14.1
 
   # The "flutter_lints" package below contains a set of recommended lints to
