@@ -18,7 +18,10 @@ an existing DiveMate logbook as is: no conversion needed.
   departure/arrival port, shown on the trip map), ports (also per dive),
   dive types (with notes for your gear setup) and cylinder presets, search and filters. Batch edits on a selection of dives
   (long-press): merge, adjust time, assign a trip, set or clear the dive
-  type, add or remove a tag.
+  type, set weight and suit, add or remove a tag.
+- **Weight, suit and undersuit** carry over to each new dive, also downloaded
+  ones (from the last dive of the same type, if any): only enter them when they
+  change.
 - **Statistics** and personal records, overall or for any selection of dives.
 - **Gas planner** for a quick "how much gas do I need" check.
 - **Documents**: keep your certification cards and insurance with expiry

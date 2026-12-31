@@ -8,6 +8,7 @@ import 'package:pandive/core/models/models.dart';
 import 'package:pandive/core/text/decimal.dart';
 import 'package:pandive/features/dives/widgets/editor/date_time_field.dart';
 import 'package:pandive/core/widgets/labeled_field.dart';
+import 'package:pandive/core/widgets/suggest_field.dart';
 import 'package:pandive/features/dives/widgets/editor/star_rating.dart';
 import 'package:pandive/l10n/app_localizations.dart';
 
@@ -19,6 +20,8 @@ class DiveFormControllers {
   final waterTemp = TextEditingController();
   final airTemp = TextEditingController();
   final weight = TextEditingController();
+  final suit = TextEditingController();
+  final undersuit = TextEditingController();
   final surfaceInterval = TextEditingController();
   final comments = TextEditingController();
 
@@ -31,15 +34,26 @@ class DiveFormControllers {
     duration.text = d.durationMin == null ? '' : '${d.durationMin!.round()}';
     waterTemp.text = n(d.waterTemp);
     airTemp.text = n(d.airTemp);
-    weight.text = n(d.weight);
+    gear = DiveGear(
+        weight: d.weight, suit: d.suit, undersuit: d.undersuit);
     surfaceInterval.text = d.surfaceInterval ?? '';
     comments.text = d.comments ?? '';
+  }
+
+  DiveGear get gear => DiveGear(
+      weight: weight.number,
+      suit: suit.textOrNull,
+      undersuit: undersuit.textOrNull);
+  set gear(DiveGear g) {
+    weight.text = g.weight == null ? '' : '${g.weight}';
+    suit.text = g.suit ?? '';
+    undersuit.text = g.undersuit ?? '';
   }
 
   void dispose() {
     for (final c in [
       maxDepth, avgDepth, duration, waterTemp, airTemp, weight,
-      surfaceInterval, comments,
+      suit, undersuit, surfaceInterval, comments,
     ]) {
       c.dispose();
     }
@@ -59,6 +73,7 @@ class DiveForm extends StatelessWidget {
   final ValueChanged<DateTime> onWhen;
   final int rating;
   final ValueChanged<int> onRating;
+  final List<String> suits, undersuits; // used before, to pick from
 
   const DiveForm({
     super.key,
@@ -67,6 +82,8 @@ class DiveForm extends StatelessWidget {
     required this.onWhen,
     required this.rating,
     required this.onRating,
+    this.suits = const [],
+    this.undersuits = const [],
   });
 
   Widget _two(Widget a, Widget b) => Row(children: [
@@ -94,6 +111,13 @@ class DiveForm extends StatelessWidget {
         _two(
           LabeledField(controller: c.waterTemp, label: t.fieldWaterTempC, number: true),
           LabeledField(controller: c.airTemp, label: t.fieldAirTempC, number: true),
+        ),
+        _two(
+          SuggestField(controller: c.suit, label: t.fieldSuit, options: suits),
+          SuggestField(
+              controller: c.undersuit,
+              label: t.fieldUndersuit,
+              options: undersuits),
         ),
         LabeledField(controller: c.surfaceInterval, label: t.fieldSurfaceInt),
         LabeledField(controller: c.comments, label: t.fieldNotes, maxLines: 4),

@@ -30,11 +30,12 @@ extension DivemateDbImport on DivemateDb {
     ];
   }
 
-  /// Imports a downloaded dive. Returns true if inserted, false if it already
-  /// existed (dedupe by date/time). Writes the profile in DiveMate format.
-  bool importDownloaded(DownloadedDive d, {String? computer}) => inTransaction(() {
+  /// Imports a downloaded dive and returns its ID, or null if it already
+  /// existed (dedupe by date/time). Writes the profile in DiveMate format and
+  /// repeats the gear of the dive before.
+  int? importDownloaded(DownloadedDive d, {String? computer}) => inTransaction(() {
         final dt = d.datetime;
-        if (dt != null && hasDiveAt(dt)) return false;
+        if (dt != null && hasDiveAt(dt)) return null;
 
         final (interval, prof, prof2) = _encodeProfile(d.samples);
         final prof4 = _encodeProfile4(d.samples);
@@ -69,6 +70,7 @@ extension DivemateDbImport on DivemateDb {
         _storeGasPerSample(id, d.samples);
         _storeSampleExtra(id, d.samples);
         linkSurfint(id);
-        return true;
+        _repeatGear(id);
+        return id;
       });
 }

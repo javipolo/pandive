@@ -1,5 +1,5 @@
 /// Dive list with batch selection and all actions (stats,
-/// merge, adjust time, export, trip, dive type, tags, delete). Controlled:
+/// merge, adjust time, export, trip, dive type, gear, tags, delete). Controlled:
 /// the parent passes `dives` and reloads in `onChanged` after each mutation.
 /// Used in the main tab and in the filtered lists (by site, buddy or tag).
 library;
@@ -15,6 +15,7 @@ import 'package:pandive/core/widgets/report_errors.dart';
 import 'package:pandive/features/dives/logic/adjust_time.dart';
 import 'package:pandive/features/dives/logic/bulk_edit.dart';
 import 'package:pandive/features/dives/logic/export/export_selection.dart';
+import 'package:pandive/features/dives/logic/gear_edit.dart';
 import 'package:pandive/features/dives/screens/dive_detail_screen.dart';
 import 'package:pandive/features/dives/widgets/list/dives_selection_bar.dart';
 import 'package:pandive/features/dives/widgets/list/month_grouped_dives.dart';
@@ -133,7 +134,7 @@ class _DivesActionListState extends State<DivesActionList>
     if (await runAssignToTrip(context, widget.db, _pickedIds)) _done();
   }
 
-  /// Batch edits (dive type, tags).
+  /// Batch edits (dive type, gear, tags).
   Future<void> _bulk(
       Future<bool> Function(BuildContext, DivemateDb, List<int>) run) async {
     if (await run(context, widget.db, _pickedIds)) _done();
@@ -142,6 +143,7 @@ class _DivesActionListState extends State<DivesActionList>
   void _onAction(DivesAction action) => switch (action) {
         DivesAction.stats => _showStats(),
         DivesAction.diveType => _bulk(runBulkDiveType),
+        DivesAction.gear => _bulk(runBulkGear),
         DivesAction.addTag => _bulk(runBulkAddTag),
         DivesAction.removeTag => _bulk(runBulkRemoveTag),
         DivesAction.adjustTime => _adjustTimeSel(),

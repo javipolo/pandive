@@ -25,7 +25,7 @@ void main() {
   String? si(DateTime at) =>
       db.listDives().firstWhere((d) => d.date == at).surfaceInterval;
 
-  bool dl(DateTime at, int min) => db.importDownloaded(DownloadedDive(
+  int? dl(DateTime at, int min) => db.importDownloaded(DownloadedDive(
       fingerprint: at.toIso8601String(), datetime: at, divetimeSec: min * 60));
 
   group('dive computer', () {

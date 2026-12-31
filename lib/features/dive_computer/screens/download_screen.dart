@@ -19,6 +19,7 @@ import 'package:pandive/features/dive_computer/widgets/baseline_done.dart';
 import 'package:pandive/features/dive_computer/widgets/download_progress.dart';
 import 'package:pandive/features/dive_computer/widgets/download_result_list.dart';
 import 'package:pandive/features/dive_computer/widgets/scan_widgets.dart';
+import 'package:pandive/features/dives/logic/gear_edit.dart';
 import 'package:pandive/l10n/app_localizations.dart';
 
 /// Opens the download screen for [action], asking first how many dives if it is
@@ -144,8 +145,10 @@ class _DownloadScreenState extends State<DownloadScreen> {
           onProgress: p,
         ),
       );
+      if (mounted) await reviewRepeatedGear(context, widget.db, added);
       showImportedDives(nav);
-      messenger.showSnackBar(SnackBar(content: Text(t.savedNew(added))));
+      messenger
+          .showSnackBar(SnackBar(content: Text(t.savedNew(added.length))));
     });
     if (!saved && mounted) setState(() => _saving = false);
   }

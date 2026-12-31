@@ -1,6 +1,8 @@
 /// Dive (Logbook row in the .ddb). Only the fields the app uses.
 library;
 
+import 'package:pandive/core/models/dive_gear.dart';
+
 class Dive {
   final int id; // Logbook.ID
   final int? number; // Logbook.Number
@@ -16,6 +18,9 @@ class Dive {
   final double? pressureStart; // Logbook.PresS (bar)
   final double? pressureEnd; // Logbook.PresE (bar)
   final double? weight; // Logbook.Weight (kg)
+  final String? suit; // Logbook.Divesuit
+  final String? undersuit; // Logbook.PandiveUndersuit
+  final bool gearRepeated; // weight and suits taken from an earlier dive
   final int? rating; // Logbook.Rating (0-5)
   final String? computer; // Logbook.Computer
   final String? buddy; // Logbook.Buddy
@@ -42,6 +47,9 @@ class Dive {
     this.pressureStart,
     this.pressureEnd,
     this.weight,
+    this.suit,
+    this.undersuit,
+    this.gearRepeated = false,
     this.rating,
     this.computer,
     this.buddy,
@@ -53,4 +61,9 @@ class Dive {
     this.deco,
     this.o2,
   });
+
+  DiveGear get gear => DiveGear(
+      weight: (weight ?? 0) > 0 ? weight : null,
+      suit: suit,
+      undersuit: undersuit);
 }

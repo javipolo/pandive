@@ -11,7 +11,8 @@ extension DivemateDbCopy on DivemateDb {
     'Computer', 'Water', 'VisHor', 'UWCurrent', 'Entry', 'Divesuit', 'Deco',
     'UTCoffset', 'Tanksize', 'Tanktype', 'Waves', 'Boat', 'Weather',
     'Divetype', 'Divemaster', 'AvgHR', 'MaxHR', 'MinHR', 'MinSkinTemp',
-    'MaxSkinTemp', 'EquipWeight', 'PandiveAvgTemp', 'PandiveSac', //
+    'MaxSkinTemp', 'EquipWeight', 'PandiveAvgTemp', 'PandiveSac',
+    'PandiveUndersuit', //
   ];
   static const _profileColumns = [
     'ProfileInt', 'Profile', 'Profile2', 'Profile3', 'Profile4', 'Profile10', //

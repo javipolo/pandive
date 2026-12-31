@@ -20,7 +20,7 @@ void main() {
         samples: [DiveSample(0, 3, 21), DiveSample(10000, 5, 21)],
       ),
     );
-    expect(ok, isTrue);
+    expect(ok, isNotNull);
     expect(w.listDives().length, 1);
     // fingerprint lives in the DB: new => empty; roundtrip
     expect(w.fingerprintFor('AA:BB'), isNull);

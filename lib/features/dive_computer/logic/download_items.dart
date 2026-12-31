@@ -14,8 +14,8 @@ List<DownloadedDive> newDownloads(DivemateDb db, List<DownloadedDive> dives) => 
 /// Saves the [picked] dives of a download, and leaves the rest out for good:
 /// [lastFingerprint], the device's most recent dive, is where the next download
 /// stops. Not called when leaving with "back", so the device offers them again.
-/// Returns how many were added.
-Future<int> applyDownloadSelection(
+/// Returns the IDs of those added.
+Future<List<int>> applyDownloadSelection(
   DivemateDb db,
   List<DownloadedDive> picked, {
   required String deviceId,
@@ -23,9 +23,13 @@ Future<int> applyDownloadSelection(
   String? computer,
   void Function(int done, int total)? onProgress,
 }) async {
-  final added = await writeInChunks(db, picked,
-      onProgress: onProgress, (d) => db.importDownloaded(d, computer: computer));
-  if (added > 0) db.autoRenumber();
+  final added = <int>[];
+  await writeInChunks(db, picked, onProgress: onProgress, (d) {
+    final id = db.importDownloaded(d, computer: computer);
+    if (id != null) added.add(id);
+    return id != null;
+  });
+  if (added.isNotEmpty) db.autoRenumber();
   if (lastFingerprint != null) db.setFingerprintFor(deviceId, lastFingerprint);
   return added;
 }

@@ -116,6 +116,24 @@ void main() {
     expect([for (final t in db.diveTanks(begur)) t.size], [11.1, 11.1]);
   });
 
+  testWidgets('weight and suit go to the ticked dives', (tester) async {
+    await open(tester);
+    await tick(tester, ['Medes', 'Tossa']);
+    await more(tester, 'Weight and suit');
+    await tester.enterText(find.widgetWithText(TextField, 'Weight (kg)'), 'x');
+    await tester.pump();
+    await tapText(tester, 'Save'); // off: not a number
+    await tester.enterText(
+        find.widgetWithText(TextField, 'Weight (kg)'), '5,5');
+    await tester.enterText(find.widgetWithText(TextField, 'Suit'), 'Drysuit');
+    await tester.pump();
+    await tapText(tester, 'Save');
+    expect(find.text('Weight and suit saved in 2 dives'), findsOneWidget);
+    expect(db.getDive(medes)!.gear,
+        const DiveGear(weight: 5.5, suit: 'Drysuit'));
+    expect(db.getDive(begur)!.gear.isEmpty, isTrue);
+  });
+
   testWidgets('dives go to a trip created on the spot', (tester) async {
     await open(tester);
     await tick(tester, ['Medes', 'Tossa']);

@@ -3,6 +3,7 @@ library;
 
 import 'package:pandive/core/models/buddy.dart';
 import 'package:pandive/core/models/cylinder.dart';
+import 'package:pandive/core/models/dive_gear.dart';
 import 'package:pandive/core/models/dive_site.dart';
 import 'package:pandive/core/models/port.dart';
 import 'package:pandive/core/models/tag.dart';
@@ -16,7 +17,8 @@ class DiveDraft {
   final double? durationMin;
   final double? waterTemp;
   final double? airTemp;
-  final double? weight;
+  final DiveGear gear;
+  final bool gearRepeated; // as an earlier dive had it, not entered
   final String? surfaceInterval;
   final String? comments;
   final int rating;
@@ -34,7 +36,8 @@ class DiveDraft {
     this.durationMin,
     this.waterTemp,
     this.airTemp,
-    this.weight,
+    this.gear = const DiveGear(),
+    this.gearRepeated = false,
     this.surfaceInterval,
     this.comments,
     this.rating = 0,

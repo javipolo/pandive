@@ -6,6 +6,7 @@ part of '../divemate_db.dart';
 /// sync fields, etc.).
 const _editableColumns = {
   'Comments', 'Rating', 'Buddy', 'Divemaster', 'Divetype', 'Weight',
+  'Divesuit', 'PandiveUndersuit', 'PandiveGearAuto',
   'Place', 'Country', 'PlaceID', 'BuddyIDs',
   // All scalar fields editable by hand (the profile is NOT edited).
   'Depth', 'DepthAvg', 'Divetime', 'Watertemp', 'Airtemp', 'Surfint',
@@ -79,6 +80,9 @@ Dive _diveFromRow(Row r) {
     pressureStart: _num(r['PresS']),
     pressureEnd: _num(r['PresE']),
     weight: _num(r['Weight']),
+    suit: _str(r['Divesuit']),
+    undersuit: _str(r['PandiveUndersuit']),
+    gearRepeated: _int(r['PandiveGearAuto']) == 1,
     rating: _int(r['Rating']),
     computer: _str(r['Computer']),
     buddy: _str(r['Buddy']),

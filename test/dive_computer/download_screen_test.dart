@@ -14,6 +14,7 @@ import 'package:pandive/l10n/app_localizations.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../support/new_dive.dart';
 import '../support/temp_logbook.dart';
 import '../support/wait_for.dart';
 
@@ -125,6 +126,30 @@ void main() {
     await tester.tap(find.text(t.saveN(1)));
     await waitUntil(tester, () => db.listDives().isNotEmpty);
     expect(db.listDives().single.date, DateTime(2024, 5, 2, 10));
+  });
+
+  testWidgets('tells the weight and suit it repeated, and changes them',
+      (tester) async {
+    newDive(db, DateTime(2024, 4, 1), weight: 6, suit: 'Drysuit');
+    answer = {
+      'dives': [
+        for (final day in ['02', '01'])
+          {'fingerprint': day, 'datetime': '2024-05-${day}T10:00:00'}
+      ]
+    };
+    final t = await open(tester, ComputerAction.downloadNew);
+    await tester.tap(find.text(t.saveN(2)));
+    await waitUntil(
+        tester, () => find.text(t.gearRepeatedTitle).evaluate().isNotEmpty);
+    expect(find.text('6 kg · Drysuit (2 dives)'), findsOneWidget);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(t.gearChange));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.widgetWithText(TextField, t.fieldWeightKg), '7');
+    await tester.tap(find.text(t.save));
+    await waitUntil(tester, () => db.listDives().first.weight == 7);
+    expect([for (final d in db.listDives()) d.weight], [7, 7, 6]);
+    expect(db.listDives().first.suit, 'Drysuit');
   });
 
   testWidgets('shows the error of the computer', (tester) async {

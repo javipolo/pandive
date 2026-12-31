@@ -24,10 +24,10 @@ void main() {
       ],
     );
     final before = w.listDives().length;
-    expect(w.importDownloaded(dl, computer: 'Shearwater Peregrine'), isTrue);
+    expect(w.importDownloaded(dl, computer: 'Shearwater Peregrine'), isNotNull);
     expect(w.listDives().length, before + 1);
     // re-import: dedupe by date/time
-    expect(w.importDownloaded(dl, computer: 'Shearwater Peregrine'), isFalse);
+    expect(w.importDownloaded(dl, computer: 'Shearwater Peregrine'), isNull);
     expect(w.listDives().length, before + 1);
 
     final dive = w.listDives().firstWhere((d) => d.date == DateTime(2031, 3, 4, 9, 30));

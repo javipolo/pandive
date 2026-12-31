@@ -81,6 +81,7 @@ with `screens/` and, if needed, `widgets/`).
 - `lib/core/db/lists/db_sites.dart` -> sites (Place): list/get/create/update, find-or-create (Lat/Lon stored in the logbook's coordinate style)
 - `lib/core/db/lists/db_coords.dart` -> coordinate style of the sites: coordStyleCounts, coordStyle (majority; decimal when none), convertCoordinates (DMS ↔ decimal)
 - `lib/core/db/dives/db_tanks.dart` -> cylinders per dive, "my cylinders" presets, purge of blank cylinders (purgeBlankTanks)
+- `lib/core/db/dives/db_gear.dart` -> weight/suit/undersuit: gearToRepeat (last dive of the type, else any; within a year), repeated on download, PandiveGearAuto mark, setDivesGear (batch), used suits
 - `lib/core/db/dives/db_bulk.dart` -> batch edits on a selection: setDivesType, addTagToDives/removeTagFromDives (own link), ownTagCounts (caller wraps in inTransaction)
 - `lib/core/db/dives/db_merge.dart` -> merge dives (concatenated profile, union of data)
 - `lib/core/db/lists/db_dive_types.dart` -> dive types + cylinder template + tags (PandiveDiveTypeTag) + notes
@@ -123,6 +124,7 @@ with `screens/` and, if needed, `widgets/`).
 - `lib/core/models/tank_preset.dart` -> reusable cylinder type (name, litres, material)
 - `lib/core/models/dive_computer_ref.dart` -> saved dive computer (MAC+name+model)
 - `lib/core/models/dive_type.dart` -> dive type (name + cylinder template + inherited tags + notes)
+- `lib/core/models/dive_gear.dart` -> DiveGear: weight + suit + undersuit, repeated from dive to dive
 - `lib/core/models/tag.dart` -> tag + InheritedTag/TagSource (tag a dive gets from its site or dive type)
 - `lib/core/models/document.dart` -> diver document (image + expiry); DiveDoc + DocStatus
 - `lib/core/models/downloaded_dive.dart` -> dive downloaded from the computer (+ samples/gases, JSON parse)
@@ -150,6 +152,7 @@ with `screens/` and, if needed, `widgets/`).
 - `lib/core/widgets/dialogs/progress_dialog.dart` -> modal progress dialog (withProgress) for long export/import
 - `lib/core/widgets/dialogs/export_file.dart` -> exportFile: how every export ends (progress, share or save, failures told)
 - `lib/core/widgets/site_map.dart` -> reusable map (Esri satellite tiles + attribution)
+- `lib/core/widgets/suggest_field.dart` -> SuggestField: text field that also offers earlier values in a sheet
 - `lib/core/services/map_snapshot.dart` -> siteMapPng: still map image around a point (Esri tiles + pin), null offline; used by the dive PDF
 - `lib/core/widgets/dive_detail_fields.dart` -> label/value cell, 2/3-column rows, section separator
 - `lib/core/widgets/map/map_picker_screen.dart` -> pick a location on the map (tap + my GPS + search)
@@ -241,8 +244,9 @@ with `screens/` and, if needed, `widgets/`).
 - `lib/features/dives/widgets/list/dive_group_header.dart` -> group header (year/month) collapsible/selectable
 - `lib/features/dives/widgets/list/dive_row.dart` -> DiveMate-style dive row (big number + 2 lines)
 - `lib/features/dives/widgets/list/add_dive_sheet.dart` -> "add" sheet: manual entry or transfer
-- `lib/features/dives/widgets/list/dives_selection_bar.dart` -> selection bar: icons (select all/stats) + overflow menu (dive type/add tag/remove tag/adjust time/trip/merge/export/delete)
+- `lib/features/dives/widgets/list/dives_selection_bar.dart` -> selection bar: icons (select all/stats) + overflow menu (dive type/weight and suit/add tag/remove tag/adjust time/trip/merge/export/delete)
 - `lib/features/dives/logic/bulk_edit.dart` -> batch actions on the selection: set/clear dive type (+ type cylinders like the editor), add tag (existing/new), remove own tag (reports those still inheriting it)
+- `lib/features/dives/logic/gear_edit.dart` -> weight and suit in batch (runBulkGear) + reviewRepeatedGear: what a download repeated, with "Change"
 - `lib/features/dives/logic/adjust_time.dart` -> batch time adjustment: new time of the first dive, same offset to all
 - `lib/features/dives/widgets/detail/gas_segments.dart` -> gas switches (color/label) for the enlarged chart
 - `lib/features/dives/widgets/list/dives_action_list.dart` -> dive list with batch selection + actions (stats/merge/time/export/trip/dive type/tags/delete); used by the tab and filtered lists
@@ -267,6 +271,7 @@ with `screens/` and, if needed, `widgets/`).
 - `lib/features/dives/logic/offer_renumber.dart` -> after create/edit without automatic numbering: offers to renumber if the dive is out of order
 - `lib/features/dives/logic/dive_search.dart` -> accent-insensitive dive search filter (foldContains)
 - `lib/features/dives/widgets/editor/dive_form.dart` -> editable scalar fields (+ controllers)
+- `lib/features/dives/widgets/editor/gear_dialog.dart` -> dialog for weight, suit and undersuit of one or more dives
 - `lib/features/dives/widgets/editor/site_picker_field.dart` -> chosen site field
 - `lib/features/dives/widgets/editor/buddies_picker_field.dart` -> chosen buddies field (chips)
 - `lib/features/dives/widgets/editor/tanks_editor.dart` -> cylinder editor + SAC

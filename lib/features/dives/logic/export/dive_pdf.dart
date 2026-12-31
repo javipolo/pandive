@@ -129,6 +129,8 @@ Future<Uint8List> buildDivePdf({
         // Not in the detail, or only there when set.
         ...pdfOptional([
           (t.statWeight, (dive.weight ?? 0) > 0 ? f(dive.weight, 'kg') : null),
+          (t.fieldSuit, dive.suit),
+          (t.fieldUndersuit, dive.undersuit),
           (t.fieldAirTempC, dive.airTemp?.toStringAsFixed(1)),
           (t.fieldDiveMaster, dive.diveMaster),
           (t.trip, db.tripNameForDive(dive.id)),

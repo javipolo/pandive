@@ -2,11 +2,13 @@ part of '../divemate_db.dart';
 
 /// Basic reads of dives and cylinders.
 extension DivemateDbQueries on DivemateDb {
-  static const _diveColumns =
+  String get _diveColumns =>
       'ID, Number, Divedate, Entrytime, Place, Country, PlaceID, '
       'Divetime, Depth, DepthAvg, Watertemp, Airtemp, PresS, PresE, Weight, '
       'Rating, Computer, Buddy, Divemaster, Divetype, Comments, Surfint, '
-      'ProfileInt, Deco, O2';
+      'ProfileInt, Deco, O2, Divesuit, '
+      '${_hasGearColumns ? '' : 'NULL '}PandiveUndersuit, '
+      '${_hasGearColumns ? '' : 'NULL '}PandiveGearAuto';
 
   /// The owner's dives, most recent first. Excludes deleted ones
   /// (Status = 2). [search] filters by site, country, notes, buddy or number.

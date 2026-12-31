@@ -87,10 +87,12 @@ class DiveDetailBody extends StatelessWidget {
             LabeledValue(t.ppo2Max, ff(metrics.maxPpO2)),
             LabeledValue(
                 t.ppheMax, ff(metrics.maxPpHe))),
-        if (dive.weight != null && dive.weight! > 0) ...[
+        if (!dive.gear.isEmpty) ...[
           sectionLine(),
-          LabeledValue(
-              t.statWeight, '${dive.weight!.toStringAsFixed(1)} kg'),
+          threeCol(
+              LabeledValue(t.statWeight, f1(dive.gear.weight, 'kg')),
+              LabeledValue(t.fieldSuit, dive.suit),
+              LabeledValue(t.fieldUndersuit, dive.undersuit)),
         ],
         if (facts.isDeco) ...[
           sectionLine(),

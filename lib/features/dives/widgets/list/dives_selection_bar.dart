@@ -1,5 +1,5 @@
 /// Dive selection bar: select all and stats as icons, everything else in an
-/// overflow menu (dive type, tags, time, trip, merge, export, delete).
+/// overflow menu (dive type, gear, tags, time, trip, merge, export, delete).
 library;
 
 import 'package:material_ui/material_ui.dart';
@@ -12,6 +12,7 @@ import 'package:pandive/l10n/app_localizations.dart';
 enum DivesAction {
   stats,
   diveType,
+  gear,
   addTag,
   removeTag,
   adjustTime,
@@ -65,6 +66,7 @@ class DivesSelectionBar extends StatelessWidget {
         onSelected: onAction,
         itemBuilder: (_) => [
           item(DivesAction.diveType, Icons.scuba_diving, t.bulkDiveType),
+          item(DivesAction.gear, Icons.fitness_center, t.gearEdit),
           item(DivesAction.addTag, Icons.label_outline, t.bulkAddTag),
           item(DivesAction.removeTag, Icons.label_off_outlined, t.bulkRemoveTag),
           item(DivesAction.adjustTime, Icons.schedule, t.adjustTime),

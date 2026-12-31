@@ -46,6 +46,11 @@ class _DiveEditorScreenState extends State<DiveEditorScreen> {
   List<Tag> _tags = [];
   List<Cylinder> _tanks = [];
   bool _saving = false;
+  // Weight and suits as repeated from an earlier dive; null if the user entered
+  // them. While the form still has these, they follow the date and the type.
+  DiveGear? _repeated;
+  late final _suits = _db.usedSuits();
+  late final _undersuits = _db.usedUndersuits();
   late final DiveDraft _initial; // to save only what changes
 
   DivemateDb get _db => widget.db;
@@ -63,6 +68,10 @@ class _DiveEditorScreenState extends State<DiveEditorScreen> {
       _buddies = _db.diveBuddies(d.id);
       _tags = _db.diveTags(d.id);
       _tanks = _db.diveTanks(d.id);
+      if (d.gearRepeated) _repeated = d.gear;
+    } else {
+      _repeated = const DiveGear();
+      _repeatGear();
     }
     _initial = _draft();
   }
@@ -73,6 +82,16 @@ class _DiveEditorScreenState extends State<DiveEditorScreen> {
     super.dispose();
   }
 
+  bool get _gearRepeated => _repeated != null && _c.gear == _repeated;
+
+  void _repeatGear() {
+    if (!_gearRepeated) return;
+    final gear = _db.gearToRepeat(_when,
+        diveType: _typeName, except: widget.dive?.id);
+    if (gear == null && widget.dive != null) return;
+    _c.gear = _repeated = gear ?? const DiveGear();
+  }
+
   DiveDraft _draft() => DiveDraft(
         when: _when,
         maxDepth: _c.maxDepth.number,
@@ -80,7 +99,8 @@ class _DiveEditorScreenState extends State<DiveEditorScreen> {
         durationMin: _c.duration.number,
         waterTemp: _c.waterTemp.number,
         airTemp: _c.airTemp.number,
-        weight: _c.weight.number,
+        gear: _c.gear,
+        gearRepeated: _gearRepeated && !_repeated!.isEmpty,
         surfaceInterval: switch (parseSurfint(_c.surfaceInterval.text)) {
           final minutes? => formatSurfint(minutes),
           null => null,
@@ -126,6 +146,7 @@ class _DiveEditorScreenState extends State<DiveEditorScreen> {
       _typeName = chosen.name;
       _tanks = applyDiveTypeTanks(_tanks, chosen.tanks,
           computerO2: widget.dive?.o2);
+      _repeatGear();
     });
   }
 
@@ -197,9 +218,14 @@ class _DiveEditorScreenState extends State<DiveEditorScreen> {
           DiveForm(
             c: _c,
             when: _when,
-            onWhen: (v) => setState(() => _when = v),
+            onWhen: (v) => setState(() {
+              _when = v;
+              if (widget.dive == null) _repeatGear();
+            }),
             rating: _rating,
             onRating: (v) => setState(() => _rating = v),
+            suits: _suits,
+            undersuits: _undersuits,
           ),
           const SizedBox(height: 16),
           TanksEditor(

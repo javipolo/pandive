@@ -57,6 +57,8 @@ const _pandiveColumns = <(String table, String column, String type)>[
   ('PandiveTrip', 'ArrivalPortId', 'INTEGER'),
   ('Logbook', 'PandivePortId', 'INTEGER'),
   ('PandiveDiveType', 'Notes', 'TEXT'),
+  ('Logbook', 'PandiveUndersuit', 'TEXT'), // DiveMate only has the suit
+  ('Logbook', 'PandiveGearAuto', 'INTEGER'), // 1: gear repeated, not entered
 ];
 
 /// Creates the tables and columns that [db] lacks.

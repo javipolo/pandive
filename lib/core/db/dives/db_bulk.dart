@@ -3,21 +3,22 @@ part of '../divemate_db.dart';
 /// Batch edits over a selection of dives: dive type and own tags.
 extension DivemateDbBulk on DivemateDb {
   /// Sets (or clears, with null) `Logbook.Divetype` on [diveIds]. Returns how
-  /// many dives actually changed.
+  /// many dives actually changed. Repeated gear follows the new type.
   int setDivesType(String? typeName, Iterable<int> diveIds) => inTransaction(() {
         final name = typeName?.trim();
         final value = (name == null || name.isEmpty) ? null : name;
         final now = _nowStamp();
-        var n = 0;
+        final changed = <int>[];
         for (final id in diveIds) {
           _db.execute(
             'UPDATE Logbook SET Divetype = ?, Updated = ? WHERE ID = ? '
             'AND Divetype IS NOT ?',
             [value, now, id, value],
           );
-          n += _db.updatedRows;
+          if (_db.updatedRows > 0) changed.add(id);
         }
-        return n;
+        if (value != null) _refreshRepeatedGear(changed);
+        return changed.length;
       });
 
   /// Gives [tagId] as an own tag to the [diveIds] that don't have it yet.

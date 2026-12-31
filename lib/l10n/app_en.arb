@@ -847,6 +847,32 @@
     }
   },
   "apply": "Apply",
+  "fieldSuit": "Suit",
+  "fieldUndersuit": "Undersuit",
+  "gearEdit": "Weight and suit",
+  "gearMixed": "Several values",
+  "gearSet": "Weight and suit saved in {count, plural, =1{1 dive} other{{count} dives}}",
+  "@gearSet": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "gearRepeatedTitle": "Same weight and suit as before",
+  "gearRepeatedOn": "{gear} ({count, plural, =1{1 dive} other{{count} dives}})",
+  "@gearRepeatedOn": {
+    "placeholders": {
+      "gear": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "gearChange": "Change",
+  "gearKeep": "Keep",
   "bulkDiveType": "Set dive type",
   "bulkNoDiveType": "No dive type",
   "bulkAddTag": "Add tag",

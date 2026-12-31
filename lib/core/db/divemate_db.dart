@@ -24,6 +24,7 @@ part 'dives/db_profile.dart';
 part 'dives/db_stats.dart';
 part 'dives/db_writes.dart';
 part 'dives/db_dive_draft.dart';
+part 'dives/db_gear.dart';
 part 'transfer/db_import.dart';
 part 'schema/db_create.dart';
 part 'schema/db_schema.dart';
@@ -52,6 +53,9 @@ part 'dives/db_surfint.dart';
 class DivemateDb {
   final CommonDatabase _db;
   int? _ownerId;
+
+  /// Read-only files may lack our gear columns.
+  late final bool _hasGearColumns = _hasColumn('Logbook', 'PandiveGearAuto');
 
   DivemateDb._(this._db) {
     _db.createCollation(name: 'SAMENAME', function: _compareNames);
