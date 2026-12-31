@@ -19,7 +19,8 @@ import 'package:pandive/features/import/widgets/fill_dive_checklist.dart';
 import 'package:pandive/l10n/app_localizations.dart';
 Future<void> openFillFromDdb(BuildContext context, DivemateDb db,
         {String? sourcePath}) =>
-    reportErrors(context, (t, e) => t.errorLoad('$e'), () async {
+    reportErrors(context,
+        (t, e) => e is InvalidLogbook ? t.invalidDb : t.errorLoad('$e'), () async {
       final messenger = ScaffoldMessenger.of(context);
       final nav = Navigator.of(context);
       final t = AppLocalizations.of(context);
@@ -27,9 +28,8 @@ Future<void> openFillFromDdb(BuildContext context, DivemateDb db,
       if (path == null || !context.mounted) return;
       final r =
           await withProgress(context, t.readingDdb, () => _match(db, path));
-      if (r == null || r.dives.isEmpty) {
-        messenger.showSnackBar(
-            SnackBar(content: Text(r == null ? t.invalidDb : t.noMatches)));
+      if (r.dives.isEmpty) {
+        messenger.showSnackBar(SnackBar(content: Text(t.noMatches)));
         return;
       }
       final (:dives, :matches) = r;
@@ -38,17 +38,20 @@ Future<void> openFillFromDdb(BuildContext context, DivemateDb db,
               FillFromDdbScreen(db: db, dives: dives, matches: matches)));
     });
 
-/// Pairs the dives of [db] with those of the .ddb at [path]; null if that isn't
-/// a logbook.
-Future<({List<Dive> dives, Map<int, DiveMatch> matches})?> _match(
+/// Pairs the dives of [db] with those of the .ddb at [path]. Throws
+/// [InvalidLogbook] if that isn't a logbook.
+Future<({List<Dive> dives, Map<int, DiveMatch> matches})> _match(
     DivemateDb db, String path) async {
   final dir = await getTemporaryDirectory();
   final tmp = await File(path).copy('${dir.path}/source.ddb');
-  final source = DivemateDb.open(tmp.path, readOnly: true);
   try {
-    return source.looksValid ? await matchDives(target: db, source: source) : null;
+    final source = DivemateDb.open(tmp.path, readOnly: true);
+    try {
+      return await matchDives(target: db, source: source);
+    } finally {
+      source.close();
+    }
   } finally {
-    source.close();
     await tmp.delete();
   }
 }

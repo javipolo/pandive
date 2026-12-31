@@ -70,13 +70,12 @@ extension DivemateDbTrips on DivemateDb {
   List<Buddy> tripBuddies(int tripId) {
     final rows = _db.select(
       'SELECT B.ID, B.FirstName, B.LastName FROM Buddy B '
-      'JOIN PandiveTripBuddy P ON P.BuddyId = B.ID WHERE P.TripId = ? '
-      'ORDER BY B.FirstName COLLATE NOCASE, B.LastName COLLATE NOCASE',
+      'JOIN PandiveTripBuddy P ON P.BuddyId = B.ID WHERE P.TripId = ?',
       [tripId],
     );
     return [
       for (final r in rows) Buddy(id: r['ID'] as int, name: _buddyName(r)),
-    ];
+    ]..sort((a, b) => compareFold(a.name, b.name));
   }
 
   void setTripBuddies(int tripId, Iterable<int> buddyIds) => inTransaction(() {

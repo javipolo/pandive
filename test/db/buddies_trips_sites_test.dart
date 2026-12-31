@@ -45,6 +45,24 @@ void main() {
     return m.isEmpty ? 0 : m.first.diveCount;
   }
 
+  test('adding or renaming a buddy keeps the ones written only as text', () {
+    final id = db.listDives().first.id; // no buddies
+    db.updateDive(id, {'Buddy': 'Pepe, Rosa'});
+    db.addDiveBuddies(id, ['Ana', 'rosa']);
+    expect(db.getDive(id)!.buddy, 'Ana, rosa, Pepe');
+    final ana = db.listBuddies().firstWhere((b) => b.name == 'Ana');
+    db.renameBuddy(ana.id, 'Ana María');
+    expect(db.getDive(id)!.buddy, 'Ana María, rosa, Pepe');
+  });
+
+  test('finding a port again keeps its name as written', () {
+    final id = db.createPort("L'Estartit");
+    expect(db.findOrCreatePort("L'ESTARTIT", lat: 42, lon: 3), id);
+    final port = db.getPort(id)!;
+    expect(port.name, "L'Estartit");
+    expect((port.lat, port.lon), (42, 3));
+  });
+
   test('backfill links a text-only buddy and is idempotent', () {
     // Sets up the state: a dive with Buddy text but no BuddyIDs
     // (like those imported from DiveMate), self-contained (doesn't depend on the
@@ -202,7 +220,7 @@ void main() {
 
     // Assign a tag to the site -> shows up on the dive (effective), not in its own.
     db.setSiteTags(site, [tagId]);
-    expect(db.tagsForSite(site).map((t) => t.id), [tagId]);
+    expect(db.siteTags(site).map((t) => t.id), [tagId]);
     // listSites exposes the tags (to search the site list).
     expect(db.listSites().firstWhere((s) => s.id == site).tags,
         contains('ZZZ sitetag'));
@@ -225,7 +243,7 @@ void main() {
     expect(db.diveIdsWithTag('ZZZ cavez').contains(diveId), isTrue);
 
     db.deleteTag(tagId);
-    expect(db.tagsForSite(site), isEmpty);
+    expect(db.siteTags(site), isEmpty);
     expect(db.diveIdsWithTag('ZZZ cavez'), isEmpty);
   });
 

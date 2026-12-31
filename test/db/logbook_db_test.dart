@@ -11,8 +11,7 @@ import '../support/temp_logbook.dart';
 void main() {
   test('createEmpty creates a valid, empty database', () {
     final w = tempLogbook();
-    expect(w.looksValid, isTrue);
-    expect(w.countDives(), 0);
+    expect(w.listDives().length, 0);
     expect(w.nextDiveNumber(), 1);
     // can be imported into it
     final ok = w.importDownloaded(
@@ -22,7 +21,7 @@ void main() {
       ),
     );
     expect(ok, isTrue);
-    expect(w.countDives(), 1);
+    expect(w.listDives().length, 1);
     // fingerprint lives in the DB: new => empty; roundtrip
     expect(w.fingerprintFor('AA:BB'), isNull);
     w.setFingerprintFor('AA:BB', 'cafe');
@@ -49,12 +48,12 @@ void main() {
     expect(buds.contains('Javi'), isFalse);
   });
 
-  test('clearDiveAssoc clears the cylinders (a reused ID must not inherit them)', () {
+  test('purgeDives clears the cylinders (a reused ID must not inherit them)', () {
     final w = tempLogbook();
     final id = newDive(w, DateTime(2024, 8, 1, 10));
     w.setDiveTanks(id, [const Cylinder(size: 24, o2: 31, pressureStart: 110)]);
     expect(w.diveTanks(id).length, 1);
-    w.clearDiveAssoc(id);
+    w.purgeDives([id]);
     expect(w.diveTanks(id).length, 0);
   });
 
@@ -94,11 +93,11 @@ void main() {
     // gap (2 min) larger than the limit => exception, nothing changes
     expect(() => w.mergeDives([a.id, b.id], maxGapMin: 1),
         throwsA(isA<MergeTooFarException>()));
-    expect(w.countDives(), 2);
+    expect(w.listDives().length, 2);
 
     final id = w.mergeDives([a.id, b.id], maxGapMin: 15);
     expect(id, a.id); // keeps the oldest
-    expect(w.countDives(), 1); // the other one is deleted (Status=2)
+    expect(w.listDives().length, 1); // the other one is deleted (Status=2)
 
     final merged = w.getDive(id)!;
     expect(merged.durationMin, closeTo(2, 0.01)); // 1 + 1 min
@@ -151,5 +150,22 @@ void main() {
     ]);
     // litros = (200-50)*12 = 1800 ; ata = 15/10+1 = 2.5 ; 1800/(40*2.5)=18
     expect(w.diveRmv(id), closeTo(18, 0.01));
+  });
+
+  test('updateDive refuses a column that is not editable', () {
+    final db = tempLogbook();
+    final id = newDive(db, DateTime(2024, 1, 1, 10));
+    expect(() => db.updateDive(id, {'Comments': 'x', 'DiverID': 7}),
+        throwsArgumentError);
+    expect(db.getDive(id)!.comments, isNull);
+  });
+
+  test('columns with text or decimals where a whole number goes are read', () {
+    final db = tempLogbook();
+    final id = newDive(db, DateTime(2024, 1, 1, 10));
+    db.updateDive(id, {'PlaceID': '', 'Rating': 3.6});
+    final d = db.getDive(id)!;
+    expect(d.placeId, isNull);
+    expect(d.rating, 4);
   });
 }

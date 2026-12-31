@@ -95,7 +95,7 @@ extension DivemateDbTags on DivemateDb {
     final out = <InheritedTag>[];
     final seen = <int>{};
     if (placeId != null && _hasTable('PandiveSiteTag')) {
-      for (final t in tagsForSite(placeId)) {
+      for (final t in siteTags(placeId)) {
         if (seen.add(t.id)) out.add(InheritedTag(t, TagSource.site));
       }
     }
@@ -115,7 +115,7 @@ extension DivemateDbTags on DivemateDb {
   }
 
   /// Tags assigned to a site (Place).
-  List<Tag> tagsForSite(int placeId) => _selectTags(
+  List<Tag> siteTags(int placeId) => _selectTags(
       'JOIN PandiveSiteTag S ON S.TagId = T.Id WHERE S.PlaceId = ?', [placeId]);
 
   void setSiteTags(int placeId, Iterable<int> tagIds) => inTransaction(() {
@@ -132,33 +132,33 @@ extension DivemateDbTags on DivemateDb {
   /// assigns them as tags (creating them if needed). Doesn't delete existing tags.
   /// If [removeFromComments], removes the #hashtags from the comment. Returns the
   /// number of new (dive, tag) assignments.
-  int importHashtagsFromComments({bool removeFromComments = false}) {
-    final re = RegExp(r'#(\w+)', unicode: true);
-    var added = 0;
-    final now = _nowStamp();
-    for (final d in listDives()) {
-      final c = d.comments;
-      if (c == null) continue;
-      final have = {for (final t in diveTags(d.id)) t.name.toLowerCase()};
-      for (final m in re.allMatches(c)) {
-        final name = m.group(1)!;
-        if (have.contains(name.toLowerCase())) continue;
-        final tagId = findOrCreateTag(name);
-        _db.execute(
-          'INSERT OR IGNORE INTO PandiveDiveTag (DiveId, TagId) VALUES (?,?)',
-          [d.id, tagId],
-        );
-        have.add(name.toLowerCase());
-        added++;
-      }
-      if (removeFromComments && re.hasMatch(c)) {
-        final stripped = _withoutHashtags(c, re);
-        _db.execute('UPDATE Logbook SET Comments=?, Updated=? WHERE ID=?',
-            [stripped.isEmpty ? null : stripped, now, d.id]);
-      }
-    }
-    return added;
-  }
+  int importHashtagsFromComments({bool removeFromComments = false}) => inTransaction(() {
+        final re = RegExp(r'#(\w+)', unicode: true);
+        var added = 0;
+        final now = _nowStamp();
+        for (final d in listDives()) {
+          final c = d.comments;
+          if (c == null) continue;
+          final have = {for (final t in diveTags(d.id)) t.name.toLowerCase()};
+          for (final m in re.allMatches(c)) {
+            final name = m.group(1)!;
+            if (have.contains(name.toLowerCase())) continue;
+            final tagId = findOrCreateTag(name);
+            _db.execute(
+              'INSERT OR IGNORE INTO PandiveDiveTag (DiveId, TagId) VALUES (?,?)',
+              [d.id, tagId],
+            );
+            have.add(name.toLowerCase());
+            added++;
+          }
+          if (removeFromComments && re.hasMatch(c)) {
+            final stripped = _withoutHashtags(c, re);
+            _db.execute('UPDATE Logbook SET Comments=?, Updated=? WHERE ID=?',
+                [stripped.isEmpty ? null : stripped, now, d.id]);
+          }
+        }
+        return added;
+      });
 
   /// [comment] without its hashtags [re]. Only the lines that had one are
   /// touched; those left empty go away.
@@ -177,32 +177,32 @@ extension DivemateDbTags on DivemateDb {
   /// Adds each dive's tags as #hashtags to the comment (if not
   /// already there). If [removeTags], unlinks the tags after converting them.
   /// Returns the number of #hashtags added.
-  int exportTagsToComments({bool removeTags = false}) {
-    final re = RegExp(r'#(\w+)', unicode: true);
-    var added = 0;
-    final now = _nowStamp();
-    for (final d in listDives()) {
-      final tags = diveTags(d.id);
-      if (tags.isEmpty) continue;
-      final c = d.comments ?? '';
-      final have = {for (final m in re.allMatches(c)) m.group(1)!.toLowerCase()};
-      final toAdd = [
-        for (final t in tags)
-          if (!have.contains(t.name.toLowerCase())) '#${t.name}'
-      ];
-      if (toAdd.isNotEmpty) {
-        final base = c.trim();
-        final newC = (base.isEmpty ? '' : '$base ') + toAdd.join(' ');
-        _db.execute('UPDATE Logbook SET Comments=?, Updated=? WHERE ID=?',
-            [newC, now, d.id]);
-        added += toAdd.length;
-      }
-      if (removeTags) {
-        _db.execute('DELETE FROM PandiveDiveTag WHERE DiveId=?', [d.id]);
-      }
-    }
-    return added;
-  }
+  int exportTagsToComments({bool removeTags = false}) => inTransaction(() {
+        final re = RegExp(r'#(\w+)', unicode: true);
+        var added = 0;
+        final now = _nowStamp();
+        for (final d in listDives()) {
+          final tags = diveTags(d.id);
+          if (tags.isEmpty) continue;
+          final c = d.comments ?? '';
+          final have = {for (final m in re.allMatches(c)) m.group(1)!.toLowerCase()};
+          final toAdd = [
+            for (final t in tags)
+              if (!have.contains(t.name.toLowerCase())) '#${t.name}'
+          ];
+          if (toAdd.isNotEmpty) {
+            final base = c.trim();
+            final newC = (base.isEmpty ? '' : '$base ') + toAdd.join(' ');
+            _db.execute('UPDATE Logbook SET Comments=?, Updated=? WHERE ID=?',
+                [newC, now, d.id]);
+            added += toAdd.length;
+          }
+          if (removeTags) {
+            _db.execute('DELETE FROM PandiveDiveTag WHERE DiveId=?', [d.id]);
+          }
+        }
+        return added;
+      });
 
   /// Renames a tag. If another one already has that name, they become one:
   /// tags are told apart by name alone.

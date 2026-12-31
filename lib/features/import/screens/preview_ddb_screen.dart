@@ -4,7 +4,6 @@
 library;
 
 import 'package:material_ui/material_ui.dart';
-import 'package:sqlite3/common.dart' show SqliteException;
 
 import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/core/models/models.dart';
@@ -34,7 +33,8 @@ class PreviewDdbScreen extends StatefulWidget {
 }
 
 class _PreviewDdbScreenState extends State<PreviewDdbScreen> {
-  DivemateDb? _preview;
+  DivemateDb? _preview; // null: it couldn't be read, see [_error]
+  Object? _error;
   List<Dive> _dives = const [];
   Set<int> _cave = const {};
 
@@ -44,15 +44,14 @@ class _PreviewDdbScreenState extends State<PreviewDdbScreen> {
     DivemateDb? db;
     try {
       db = DivemateDb.open(widget.path, readOnly: true);
-      if (db.looksValid) {
-        _dives = db.listDives();
-        _cave = db.caveDiveIds();
-        _preview = db;
-      }
-    } on SqliteException {
-      // Not a database, or without the expected tables: said on screen.
+      _dives = db.listDives();
+      _cave = db.caveDiveIds();
+      _preview = db;
+    } catch (e, s) {
+      debugPrint('$e\n$s');
+      _error = e; // said on screen
+      db?.close();
     }
-    if (_preview == null) db?.close();
   }
 
   @override
@@ -92,7 +91,10 @@ class _PreviewDdbScreenState extends State<PreviewDdbScreen> {
         foregroundColor: cs.onError,
       ),
       body: !ok
-          ? Center(child: Text(t.invalidDb))
+          ? Center(
+              child: Text(_error is InvalidLogbook
+                  ? t.invalidDb
+                  : t.errorLoad('$_error')))
           : _dives.isEmpty
               ? Center(child: Text(t.noResults))
               : MonthGroupedDives(

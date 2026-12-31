@@ -45,7 +45,7 @@ void main() {
     );
 
     expect(added, 40);
-    expect(db.countDives(), 40);
+    expect(db.listDives().length, 40);
     expect(progress.last, (45, 45));
     expect(progress.length, greaterThan(1)); // more than one chunk
     expect(db.fingerprintFor('dev'), 'fp0');

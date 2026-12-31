@@ -9,6 +9,10 @@ extension DivemateDbBuddiesMerge on DivemateDb {
     final from = fromIds.where((id) => id != keepId).toSet();
     if (from.isEmpty) return;
     inTransaction(() {
+      final names = [
+        for (final b in listBuddies())
+          if (from.contains(b.id)) b.name,
+      ];
       final rows = _db.select(
           "SELECT ID, BuddyIDs FROM Logbook WHERE TRIM(IFNULL(BuddyIDs,'')) != ''");
       for (final r in rows) {
@@ -25,7 +29,7 @@ extension DivemateDbBuddiesMerge on DivemateDb {
             [keepId, id]);
         deleteBuddy(id);
       }
-      _refreshBuddyNames(keepId); // rebuilds Buddy (text) of the affected dives
+      _refreshBuddyNames(keepId, was: names); // rebuilds Buddy (text) of the affected dives
     });
   }
 }

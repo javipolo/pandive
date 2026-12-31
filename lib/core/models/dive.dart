@@ -24,7 +24,7 @@ class Dive {
   final String? comments; // Logbook.Comments
   final String? surfaceInterval; // Logbook.Surfint
   final int? profileInterval; // Logbook.ProfileInt (s)
-  final int? deco; // Logbook.Deco (1=deco, 0=no deco)
+  final bool? deco; // Logbook.Deco; null = not recorded
   final double? o2; // Logbook.O2 (% of the main mix)
 
   const Dive({

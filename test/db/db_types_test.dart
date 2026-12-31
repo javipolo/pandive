@@ -89,7 +89,7 @@ void main() {
     expect(w.listTags().map((t) => t.name), ['Wreck']);
     expect(w.diveTags(a).single.id, pecio.id);
     expect(w.diveTags(both), hasLength(1));
-    expect(w.tagsForSite(site).single.id, pecio.id);
+    expect(w.siteTags(site).single.id, pecio.id);
   });
 
   test('cave dives are those whose tag has the word, in any language', () {

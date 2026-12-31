@@ -81,16 +81,10 @@ extension DivemateDbMerge on DivemateDb {
       for (final d in dives)
         for (final b in diveBuddies(d.id)) b.id: b.name,
     };
-    final names = {for (final n in linked.values) n.toLowerCase(): n};
-    for (final d in dives) {
-      for (final n in (d.buddy ?? '').split(',')) {
-        final name = n.trim();
-        if (name.isNotEmpty) names.putIfAbsent(name.toLowerCase(), () => name);
-      }
-    }
-    if (names.isEmpty) return;
+    final text = _buddyText(linked.values, dives.map((d) => d.buddy));
+    if (text.isEmpty) return;
     updateDive(id, {
-      'Buddy': names.values.join(', '),
+      'Buddy': text,
       'BuddyIDs': linked.isEmpty ? null : linked.keys.join(','),
     });
   }
@@ -107,13 +101,16 @@ extension DivemateDbMerge on DivemateDb {
       [
         interval, prof, prof2, prof4,
         // 1 if any of them had deco; null if none says.
-        [for (final d in dives) ?d.deco, ?_decoFlag(prof4)]
-            .fold<int?>(null, (a, b) => max(a ?? 0, b)),
+        [
+          for (final d in dives)
+            if (d.deco case final v?) v ? 1 : 0,
+          ?_decoFlag(prof4),
+        ].fold<int?>(null, (a, b) => max(a ?? 0, b)),
         id,
       ],
     );
     _storeGasPerSample(id, samples);
-    storeSampleExtra(id, samples);
+    _storeSampleExtra(id, samples);
   }
 
   /// The profiles of [dives] on one time scale (the finest of theirs), with the

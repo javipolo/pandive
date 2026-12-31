@@ -66,7 +66,6 @@ class _RestoreListState extends State<RestoreList> {
     final DateTime? remote;
     try {
       await writeDbFile(tmp, backup);
-      checkLogbookFile(tmp);
       remote = lastWriteUtcOf(tmp);
     } finally {
       await deleteDbFile(tmp);

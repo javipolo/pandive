@@ -23,7 +23,7 @@ void main() {
     final site = db.findOrCreateSite('Blue Hole', country: 'Malta');
     expect(site, old, reason: 'the case under test needs the ID reused');
     expect(db.listDivesBySite(site), isEmpty);
-    expect(db.tagsForSite(site), isEmpty);
+    expect(db.siteTags(site), isEmpty);
   });
 
   test('nor one created over links left by an older version', () {

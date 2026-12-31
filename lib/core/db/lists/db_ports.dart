@@ -66,7 +66,10 @@ extension DivemateDbPorts on DivemateDb {
     if (f.isEmpty) return createPort(name, lat: lat, lon: lon);
     final id = f.first['Id'] as int;
     if (f.first['Lat'] == null && lat != null && lon != null) {
-      updatePort(id, name, lat: lat, lon: lon);
+      _db.execute(
+        'UPDATE PandivePort SET Lat=?, Lon=?, Updated=? WHERE Id=?',
+        [lat, lon, _nowStamp(), id],
+      );
     }
     return id;
   }

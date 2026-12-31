@@ -74,7 +74,7 @@ void main() {
     final p = db.diveProfile(id)!;
     expect(p.ndl.first, 50);
     expect(p.ceiling.last, 3);
-    expect(db.getDive(id)!.deco, 1);
+    expect(db.getDive(id)!.deco, isTrue);
     expect(p.tts.last, 6);
     expect(p.ppo2.first, 0.3);
     expect(p.ppo2.last, 0.6);
@@ -133,6 +133,6 @@ void main() {
         throwsA(isA<SqliteException>()));
     expect(db.getDive(a)!.maxDepth, 5);
     expect(db.getDive(a)!.durationMin, 30);
-    expect(db.countDives(), 2);
+    expect(db.listDives().length, 2);
   });
 }

@@ -83,12 +83,6 @@ extension DivemateDbQueries on DivemateDb {
     return rows.isEmpty ? null : _diveFromRow(rows.first);
   }
 
-  int countDives() {
-    final rows =
-        _db.select('SELECT COUNT(*) c FROM Logbook WHERE ${_live()}');
-    return (rows.first['c'] as int?) ?? 0;
-  }
-
   /// Next dive number for the owner (max + 1).
   int nextDiveNumber() {
     final rows =

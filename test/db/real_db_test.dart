@@ -22,12 +22,11 @@ void main() {
   tearDownAll(() => db.close());
 
   test('opens and recognises the database', () {
-    expect(db.looksValid, isTrue);
     expect(db.ownerId, isNotNull);
   });
 
   test('the owner has 730 dives (as dmcli says)', () {
-    expect(db.countDives(), 730);
+    expect(db.listDives().length, 730);
   });
 
   test('the statistics match dmcli', () {
@@ -88,7 +87,7 @@ void main() {
 
     final w = DivemateDb.open(tmp.path);
     try {
-      final before = w.countDives();
+      final before = w.listDives().length;
       final nextNum = w.nextDiveNumber();
       expect(nextNum, 731); // owner had up to 730
 
@@ -104,7 +103,7 @@ void main() {
         Cylinder(size: 12, pressureStart: 200, pressureEnd: 50, o2: 32),
       ]);
       expect(id, greaterThan(0));
-      expect(w.countDives(), before + 1);
+      expect(w.listDives().length, before + 1);
 
       final created = w.getDive(id)!;
       expect(created.number, 731);

@@ -9,7 +9,7 @@ const _editableColumns = {
   'Place', 'Country', 'PlaceID', 'BuddyIDs',
   // All scalar fields editable by hand (the profile is NOT edited).
   'Depth', 'DepthAvg', 'Divetime', 'Watertemp', 'Airtemp', 'Surfint',
-  'PresS', 'PresE', 'Divedate', 'Entrytime',
+  'PresS', 'PresE', 'Divedate', 'Entrytime', 'Computer',
 };
 
 /// SQL conditions that keep each query to the owner's dives. [alias] is the
@@ -44,11 +44,11 @@ Tag _tagFromRow(Row r) => Tag(id: r['Id'] as int, name: _str(r['Name']) ?? '');
 Dive _diveFromRow(Row r) {
   return Dive(
     id: r['ID'] as int,
-    number: r['Number'] as int?,
-    date: _parseDate(r['Divedate'] as String?, r['Entrytime'] as String?),
+    number: _int(r['Number']),
+    date: _parseDate(_str(r['Divedate']), _str(r['Entrytime'])),
     place: _str(r['Place']),
     country: _str(r['Country']),
-    placeId: r['PlaceID'] as int?,
+    placeId: _int(r['PlaceID']),
     durationMin: _num(r['Divetime']),
     maxDepth: _num(r['Depth']),
     avgDepth: _num(r['DepthAvg']),
@@ -57,15 +57,15 @@ Dive _diveFromRow(Row r) {
     pressureStart: _num(r['PresS']),
     pressureEnd: _num(r['PresE']),
     weight: _num(r['Weight']),
-    rating: r['Rating'] as int?,
+    rating: _int(r['Rating']),
     computer: _str(r['Computer']),
     buddy: _str(r['Buddy']),
     diveMaster: _str(r['Divemaster']),
     diveType: _str(r['Divetype']),
     comments: _str(r['Comments']),
     surfaceInterval: _str(r['Surfint']),
-    profileInterval: r['ProfileInt'] as int?,
-    deco: r['Deco'] as int?,
+    profileInterval: _int(r['ProfileInt']),
+    deco: switch (_int(r['Deco'])) { null => null, final v => v == 1 },
     o2: _num(r['O2']),
   );
 }
@@ -81,6 +81,10 @@ double? _num(Object? v) {
   if (v is num) return v.toDouble();
   return double.tryParse(v.toString());
 }
+
+/// Whole number of a column of any stored type: SQLite's column types are only a
+/// preference, so other programs' files may hold '' or 4.0 in an integer one.
+int? _int(Object? v) => _num(v)?.round();
 
 /// Cylinder material <-> integer (Tank.Tanktype): 1=aluminium, 2=steel.
 TankMaterial? _materialFromInt(int? v) => switch (v) {

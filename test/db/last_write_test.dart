@@ -30,6 +30,13 @@ void main() {
     expect(lastWriteUtcOf(path), isNotNull);
   });
 
+  test('a file that is not a logbook has no stamp to compare: it says so', () {
+    final tmp = Directory.systemTemp.createTempSync('pandive_lw');
+    addTearDown(() => tmp.deleteSync(recursive: true));
+    final f = File('${tmp.path}/a.ddb')..writeAsStringSync('hello' * 200);
+    expect(() => lastWriteUtcOf(f.path), throwsA(isA<InvalidLogbook>()));
+  });
+
   test('restoreWouldLoseData', () {
     final old = DateTime.utc(2026, 1, 1);
     final recent = DateTime.utc(2026, 6, 1);

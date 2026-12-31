@@ -24,12 +24,12 @@ extension DivemateDbDocuments on DivemateDb {
   }
 
   /// Persists the manual order: [ids] in the desired order.
-  void setDocumentOrder(List<int> ids) {
-    for (var i = 0; i < ids.length; i++) {
-      _db.execute('UPDATE PandiveDocument SET SortOrd = ? WHERE Id = ?',
-          [i, ids[i]]);
-    }
-  }
+  void setDocumentOrder(List<int> ids) => inTransaction(() {
+        for (var i = 0; i < ids.length; i++) {
+          _db.execute('UPDATE PandiveDocument SET SortOrd = ? WHERE Id = ?',
+              [i, ids[i]]);
+        }
+      });
 
   DiveDoc? getDocument(int id) {
     final rows = _db.select(

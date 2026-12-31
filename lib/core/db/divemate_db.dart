@@ -55,15 +55,19 @@ class DivemateDb {
 
   DivemateDb._(this._db);
 
-  /// Opens an existing .ddb at [path]. For writing it must be a logbook: throws
-  /// [InvalidLogbook], without touching the file, if it isn't.
+  /// Opens the logbook at [path]. Throws [InvalidLogbook], without touching the
+  /// file, if it isn't one. Unless [readOnly], adds Pandive's tables, columns
+  /// and triggers and fills in missing derived figures, which can move
+  /// [DivemateDbMeta.lastWriteUtc].
   factory DivemateDb.open(String path, {bool readOnly = false}) {
     final db = openSqlite(path, readOnly: readOnly);
+    try {
+      if (!_isLogbook(db)) throw const InvalidLogbook();
+    } catch (_) {
+      db.close();
+      rethrow;
+    }
     if (!readOnly) {
-      if (!_isLogbook(db)) {
-        db.close();
-        throw const InvalidLogbook();
-      }
       _ensurePandiveSchema(db);
       _ensureLastWriteTriggers(db); // UTC last-write stamp
     }
@@ -95,7 +99,9 @@ class DivemateDb {
       _db.execute('COMMIT');
       return r;
     } catch (_) {
-      _db.execute('ROLLBACK');
+      // SQLite already rolls back by itself on some errors (disk full, I/O):
+      // another ROLLBACK would fail and hide the real one.
+      if (!_db.autocommit) _db.execute('ROLLBACK');
       rethrow;
     }
   }
@@ -111,9 +117,6 @@ class DivemateDb {
     if (rows.isEmpty) return null;
     return _ownerId = rows.first['DiverID'] as int?;
   }
-
-  /// Checks that the file looks like a valid DiveMate DB.
-  bool get looksValid => _isLogbook(_db);
 }
 
 /// The file isn't a DiveMate/PanDive logbook.
@@ -137,14 +140,8 @@ bool _isLogbook(CommonDatabase db) {
 
 /// Throws [InvalidLogbook] unless the file at [path] is a logbook. Doesn't
 /// modify it.
-void checkLogbookFile(String path) {
-  final db = openSqlite(path, readOnly: true);
-  try {
-    if (!_isLogbook(db)) throw const InvalidLogbook();
-  } finally {
-    db.close();
-  }
-}
+void checkLogbookFile(String path) =>
+    DivemateDb.open(path, readOnly: true).close();
 
 /// Replaces the (closed) logbook file at [path] with [bytes], once checked that
 /// they are a logbook. If anything fails, the file at [path] is left as it was.

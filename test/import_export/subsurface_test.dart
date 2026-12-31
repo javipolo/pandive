@@ -94,7 +94,7 @@ void main() {
 </dives>
 </divelog>''';
     expect(await importSubsurfaceXml(w, xml), 1);
-    expect(w.countDives(), 1);
+    expect(w.listDives().length, 1);
     final d = w.listDives().first;
     expect(d.maxDepth, 30.5);
     expect(d.place, 'Cala Test');

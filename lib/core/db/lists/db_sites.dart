@@ -18,7 +18,7 @@ extension DivemateDbSites on DivemateDb {
         lon: parseLon(r['Lon']),
         maxDepth: _num(r['MaxDepth']),
         difficulty: _str(r['Difficulty']),
-        rating: r['Rating'] as int?,
+        rating: _int(r['Rating']),
         diveCount: diveCount,
         tags: tags,
       );
@@ -70,20 +70,20 @@ extension DivemateDbSites on DivemateDb {
 
   /// Saves [site] over site [id], writing only what differs from what's stored.
   /// A new name or country also goes to the dives already logged there.
-  void updateSite(int id, SiteDraft site) {
-    final stored = getSite(id);
-    if (stored == null) return;
-    final before = _siteColumns(SiteDraft.of(stored));
-    final changed = {
-      for (final e in _siteColumns(site).entries)
-        if (e.value != before[e.key]) e.key: e.value,
-    };
-    _updateColumns('Place', 'ID', id, changed);
-    _updateColumns('Logbook', 'PlaceID', id, {
-      for (final c in const ['Place', 'Country'])
-        if (changed.containsKey(c)) c: changed[c],
-    });
-  }
+  void updateSite(int id, SiteDraft site) => inTransaction(() {
+        final stored = getSite(id);
+        if (stored == null) return;
+        final before = _siteColumns(SiteDraft.of(stored));
+        final changed = {
+          for (final e in _siteColumns(site).entries)
+            if (e.value != before[e.key]) e.key: e.value,
+        };
+        _updateColumns('Place', 'ID', id, changed);
+        _updateColumns('Logbook', 'PlaceID', id, {
+          for (final c in const ['Place', 'Country'])
+            if (changed.containsKey(c)) c: changed[c],
+        });
+      });
 
   void _updateColumns(
       String table, String key, int id, Map<String, Object?> columns) {

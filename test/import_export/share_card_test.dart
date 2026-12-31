@@ -40,7 +40,7 @@ void main() {
       final out = Platform.environment['PANDIVE_CARD_PNG'];
       if (out != null) await _loadFonts(); // only for the review capture
       final profile = _profile(deco: deco);
-      final dive = Dive(id: 1, durationMin: 60, maxDepth: 40.2, deco: deco ? 1 : 0);
+      final dive = Dive(id: 1, durationMin: 60, maxDepth: 40.2, deco: deco);
       final facts = DiveFacts.of(dive, profile);
       expect(facts.isDeco, deco);
       if (deco) {

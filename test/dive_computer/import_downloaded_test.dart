@@ -23,12 +23,12 @@ void main() {
         DiveSample(20000, 8, null),
       ],
     );
-    final before = w.countDives();
+    final before = w.listDives().length;
     expect(w.importDownloaded(dl, computer: 'Shearwater Peregrine'), isTrue);
-    expect(w.countDives(), before + 1);
+    expect(w.listDives().length, before + 1);
     // re-import: dedupe by date/time
     expect(w.importDownloaded(dl, computer: 'Shearwater Peregrine'), isFalse);
-    expect(w.countDives(), before + 1);
+    expect(w.listDives().length, before + 1);
 
     final dive = w.listDives().firstWhere((d) => d.date == DateTime(2031, 3, 4, 9, 30));
     expect(dive.maxDepth, 10);

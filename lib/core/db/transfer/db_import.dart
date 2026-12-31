@@ -23,52 +23,52 @@ extension DivemateDbImport on DivemateDb {
       for (final r in rows)
         (
           id: r['ID'] as int,
-          time: r['Entrytime'] as String?,
-          depth: (r['Depth'] as num?)?.toDouble(),
-          minutes: (r['Divetime'] as num?)?.toDouble(),
+          time: _str(r['Entrytime']),
+          depth: _num(r['Depth']),
+          minutes: _num(r['Divetime']),
         ),
     ];
   }
 
   /// Imports a downloaded dive. Returns true if inserted, false if it already
   /// existed (dedupe by date/time). Writes the profile in DiveMate format.
-  bool importDownloaded(DownloadedDive d, {String? computer}) {
-    final dt = d.datetime;
-    if (dt != null && hasDiveAt(dt)) return false;
+  bool importDownloaded(DownloadedDive d, {String? computer}) => inTransaction(() {
+        final dt = d.datetime;
+        if (dt != null && hasDiveAt(dt)) return false;
 
-    final (interval, prof, prof2) = _encodeProfile(d.samples);
-    final prof4 = _encodeProfile4(d.samples);
-    // Sample temperatures: minimum (Watertemp) and average (PandiveAvgTemp).
-    final temps = [for (final s in d.samples) ?s.temp];
-    final id = _insertDive(dt, {
-      'Depth': d.maxDepth,
-      // The device's or, if missing, computed from the samples.
-      'DepthAvg': d.avgDepth ?? _avgSampleDepth(d.samples),
-      'Divetime': d.divetimeSec != null ? d.divetimeSec! / 60.0 : null,
-      'Watertemp': d.tempMin ?? _min(temps),
-      'PandiveAvgTemp': _avg(temps),
-      'Computer': computer,
-      'O2': d.gasmixes.isNotEmpty ? d.gasmixes.first.o2 * 100 : null,
-      'ProfileInt': interval,
-      'Profile': prof,
-      'Profile2': prof2,
-      'Profile4': prof4,
-      'Deco': _decoFlag(prof4),
-      'PandiveFp': d.fingerprint.isEmpty ? null : d.fingerprint,
-    });
+        final (interval, prof, prof2) = _encodeProfile(d.samples);
+        final prof4 = _encodeProfile4(d.samples);
+        // Sample temperatures: minimum (Watertemp) and average (PandiveAvgTemp).
+        final temps = [for (final s in d.samples) ?s.temp];
+        final id = _insertDive(dt, {
+          'Depth': d.maxDepth,
+          // The device's or, if missing, computed from the samples.
+          'DepthAvg': d.avgDepth ?? _avgSampleDepth(d.samples),
+          'Divetime': d.divetimeSec != null ? d.divetimeSec! / 60.0 : null,
+          'Watertemp': d.tempMin ?? _min(temps),
+          'PandiveAvgTemp': _avg(temps),
+          'Computer': computer,
+          'O2': d.gasmixes.isNotEmpty ? d.gasmixes.first.o2 * 100 : null,
+          'ProfileInt': interval,
+          'Profile': prof,
+          'Profile2': prof2,
+          'Profile4': prof4,
+          'Deco': _decoFlag(prof4),
+          'PandiveFp': d.fingerprint.isEmpty ? null : d.fingerprint,
+        });
 
-    for (var i = 0; i < d.gasmixes.length; i++) {
-      final g = d.gasmixes[i];
-      _db.execute(
-        'INSERT INTO Tank (LogID, TankID, SortOrd, O2, He, UUID, Updated) '
-        'VALUES (?,?,?,?,?,?,?)',
-        [id, i, i, g.o2 * 100, g.he * 100, _uuid(), _nowStamp()],
-      );
-    }
-    // Gas per sample (if the computer logged mix switches).
-    _storeGasPerSample(id, d.samples);
-    storeSampleExtra(id, d.samples);
-    linkSurfint(id);
-    return true;
-  }
+        for (var i = 0; i < d.gasmixes.length; i++) {
+          final g = d.gasmixes[i];
+          _db.execute(
+            'INSERT INTO Tank (LogID, TankID, SortOrd, O2, He, UUID, Updated) '
+            'VALUES (?,?,?,?,?,?,?)',
+            [id, i, i, g.o2 * 100, g.he * 100, _uuid(), _nowStamp()],
+          );
+        }
+        // Gas per sample (if the computer logged mix switches).
+        _storeGasPerSample(id, d.samples);
+        _storeSampleExtra(id, d.samples);
+        linkSurfint(id);
+        return true;
+      });
 }

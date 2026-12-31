@@ -60,16 +60,13 @@ extension DivemateDbMeta on DivemateDb {
       "(?, strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))", [_kLastWrite]);
 }
 
-/// [DivemateDb.lastWriteUtc] of a file (opens read-only).
+/// [DivemateDb.lastWriteUtc] of the logbook at [path] (opens read-only).
+/// Throws [InvalidLogbook] or SQLite's error if it can't be read.
 DateTime? lastWriteUtcOf(String path) {
+  final db = DivemateDb.open(path, readOnly: true);
   try {
-    final db = DivemateDb.open(path, readOnly: true);
-    try {
-      return db.lastWriteUtc;
-    } finally {
-      db.close();
-    }
-  } catch (_) {
-    return null;
+    return db.lastWriteUtc;
+  } finally {
+    db.close();
   }
 }

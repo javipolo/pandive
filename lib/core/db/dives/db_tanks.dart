@@ -3,22 +3,22 @@ part of '../divemate_db.dart';
 /// Cylinders per dive, and the "my cylinders" presets.
 extension DivemateDbTanks on DivemateDb {
   /// Replaces a dive's cylinders with [tanks] and recomputes the RMV.
-  void setDiveTanks(int logId, List<Cylinder> tanks) {
-    _db.execute('DELETE FROM Tank WHERE LogID = ?', [logId]);
-    final now = _nowStamp();
-    for (var i = 0; i < tanks.length; i++) {
-      final t = tanks[i];
-      _db.execute(
-        'INSERT INTO Tank (LogID, TankID, SortOrd, Tanksize, Tanktype, PresS, '
-        'PresE, O2, He, Name, UUID, Updated) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)',
-        [
-          logId, i, i, t.size, _materialToInt(t.material), t.pressureStart,
-          t.pressureEnd, t.o2, t.he, t.name, _uuid(), now,
-        ],
-      );
-    }
-    recomputeRmv(logId);
-  }
+  void setDiveTanks(int logId, List<Cylinder> tanks) => inTransaction(() {
+        _db.execute('DELETE FROM Tank WHERE LogID = ?', [logId]);
+        final now = _nowStamp();
+        for (var i = 0; i < tanks.length; i++) {
+          final t = tanks[i];
+          _db.execute(
+            'INSERT INTO Tank (LogID, TankID, SortOrd, Tanksize, Tanktype, PresS, '
+            'PresE, O2, He, Name, UUID, Updated) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)',
+            [
+              logId, i, i, t.size, _materialToInt(t.material), t.pressureStart,
+              t.pressureEnd, t.o2, t.he, t.name, _uuid(), now,
+            ],
+          );
+        }
+        recomputeRmv(logId);
+      });
 
   /// Deletes blank cylinders: no size, no pressures and no mix other than air
   /// (unset O2 or 21 %, no helium), but only when the dive keeps another

@@ -29,7 +29,7 @@ class DiveFacts {
   factory DiveFacts.of(Dive dive, DiveProfile? profile) {
     final temps = profile?.temps.whereType<double>() ?? const <double>[];
     final depths = profile?.depths ?? const <double>[];
-    final isDeco = dive.deco == 1 || (profile?.hasDeco ?? false);
+    final isDeco = (dive.deco ?? false) || (profile?.hasDeco ?? false);
     var maxTts = 0;
     var maxCeiling = 0.0;
     var ceilSamples = 0;

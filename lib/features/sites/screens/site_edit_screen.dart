@@ -34,7 +34,7 @@ class _SiteEditScreenState extends State<SiteEditScreen> {
   late final _lon =
       TextEditingController(text: widget.site?.lon?.toString() ?? '');
   late List<Tag> _tags =
-      widget.site == null ? [] : widget.db.tagsForSite(widget.site!.id);
+      widget.site == null ? [] : widget.db.siteTags(widget.site!.id);
 
   @override
   void dispose() {

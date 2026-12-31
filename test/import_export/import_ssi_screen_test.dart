@@ -84,7 +84,7 @@ void main() {
     expect(find.textContaining('(2)'), findsOneWidget);
 
     await tester.tap(find.textContaining('(2)'));
-    await waitUntil(tester, () => db.countDives() == 2);
+    await waitUntil(tester, () => db.listDives().length == 2);
     expect(db.listDives(), hasLength(2));
     expect(db.listDives().map((d) => d.place).toSet(), {'Medas', 'Nueva'});
   });

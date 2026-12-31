@@ -15,7 +15,7 @@ extension DivemateDbProfile on DivemateDb {
     );
     if (rows.isEmpty) return null;
     final r = rows.first;
-    final interval = (r['ProfileInt'] as int?) ?? 0;
+    final interval = _int(r['ProfileInt']) ?? 0;
     final prof = _str(r['Profile']) ?? '';
     if (interval <= 0 || prof.length < 12 || prof.length % 12 != 0) return null;
 
@@ -58,7 +58,7 @@ extension DivemateDbProfile on DivemateDb {
       }
     }
 
-    final ex = sampleExtra(logId, depths.length);
+    final ex = _sampleExtra(logId, depths.length);
     return DiveProfile(
       intervalSeconds: interval,
       timesMinutes: times,
@@ -91,7 +91,7 @@ extension DivemateDbProfile on DivemateDb {
   /// Extra per-sample parameters (ppo2/cns/pressure/rbt) from PandiveSampleExtra,
   /// aligned to [n] samples (lists of nulls if there is no data).
   ({List<double?> ppo2, List<double?> cns, List<double?> pressure, List<int?> rbt})
-      sampleExtra(int id, int n) {
+      _sampleExtra(int id, int n) {
     final res = (
       ppo2: List<double?>.filled(n, null),
       cns: List<double?>.filled(n, null),
@@ -118,7 +118,7 @@ extension DivemateDbProfile on DivemateDb {
 
   /// Stores extra per-sample parameters (ppo2/cns/pressure/rbt) in
   /// PandiveSampleExtra, only if some sample carries them.
-  void storeSampleExtra(int id, List<DiveSample> ss) {
+  void _storeSampleExtra(int id, List<DiveSample> ss) {
     if (!ss.any((s) =>
         s.ppo2 != null || s.cns != null || s.pressure != null || s.rbt != null)) {
       return;

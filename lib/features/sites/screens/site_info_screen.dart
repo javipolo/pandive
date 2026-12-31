@@ -94,7 +94,7 @@ class _SiteInfoScreenState extends State<SiteInfoScreen> {
   }
 
   Widget _info(DiveSite s, AppLocalizations t) {
-    final tags = widget.db.tagsForSite(s.id);
+    final tags = widget.db.siteTags(s.id);
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
       children: [
