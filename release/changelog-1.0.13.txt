@@ -1,0 +1,11 @@
+PanDive v1.0.13 (2026-12-31)
+
+Changes since v1.0.12 (5 commits).
+
+New features
+
+- Notes on dive sites, also shown on their dives and found by the search
+- Notes on dive types, shown when a dive or a plan takes the type
+- New and downloaded dives repeat the weight, suit and undersuit of the last one
+- Tapping a site opens its details, and the icon on the right its dives
+- Repeating the weight and suit can be turned off in Settings
