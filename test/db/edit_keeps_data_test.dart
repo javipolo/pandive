@@ -11,6 +11,7 @@ import 'package:pandive/features/dives/screens/dive_editor_screen.dart';
 import 'package:pandive/features/dive_types/widgets/dive_type_picker_field.dart';
 import 'package:pandive/features/ports/screens/port_edit_screen.dart';
 import 'package:pandive/features/sites/screens/site_edit_screen.dart';
+import 'package:pandive/features/sites/screens/site_info_screen.dart';
 import 'package:pandive/l10n/app_localizations.dart';
 import 'package:sqlite3/sqlite3.dart';
 
@@ -72,10 +73,45 @@ void main() {
 
     test('the list carries every field the editor writes back', () {
       db.createSite(SiteDraft(
-        name: 'Medes', waterName: 'Mediterranean',
+        name: 'Medes', waterName: 'Mediterranean', notes: 'Strong current',
       ));
       final listed = db.listSites().single;
       expect(listed.waterName, 'Mediterranean');
+      expect(listed.notes, 'Strong current');
+      // Changing something else keeps them (as the sites import does).
+      db.updateSite(listed.id, SiteDraft.of(listed).copyWith(region: 'Girona'));
+      expect(db.getSite(listed.id)!.notes, 'Strong current');
+    });
+
+    testWidgets('notes are written, shown on the site and its dives, and cleared',
+        (tester) async {
+      final id = db.createSite(const SiteDraft(name: 'Medes'));
+      final dive = newDive(db, DateTime(2024, 6, 1, 10),
+          place: 'Medes', placeId: id);
+      await show(
+          tester,
+          SiteInfoScreen(db: db, sites: [db.getSite(id)!], initialIndex: 0));
+      expect(find.text('Notes'), findsNothing);
+      await tester.tap(find.byIcon(Icons.edit));
+      await tester.pumpAndSettle();
+      final field = find.widgetWithText(TextField, 'Notes');
+      await tester.enterText(field, 'Strong current\nBuoy at 5 m');
+      await save(tester);
+      expect(find.text('Strong current\nBuoy at 5 m'), findsOneWidget);
+
+      await tester.tap(find.byIcon(Icons.edit));
+      await tester.pumpAndSettle();
+      await tester.enterText(field, ' ');
+      await save(tester);
+      expect(find.text('Notes'), findsNothing);
+      expect(db.getSite(id)!.notes, isNull);
+
+      db.updateSite(id, const SiteDraft(name: 'Medes', notes: 'Boat traffic'));
+      await tester.pumpWidget(const SizedBox());
+      await show(tester,
+          DiveDetailScreen(db: db, dives: [db.getDive(dive)!], initialIndex: 0));
+      expect(find.text('Site notes'), findsOneWidget);
+      expect(find.text('Boat traffic'), findsOneWidget);
     });
 
     testWidgets('a coordinate typed with a decimal comma is saved',

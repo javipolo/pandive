@@ -260,6 +260,7 @@
   "fieldBuddy": "Buddy",
   "fieldWeightKg": "Weight (kg)",
   "fieldNotes": "Notes",
+  "siteNotes": "Site notes",
   "fieldSurfaceInt": "Surface interval",
   "fieldMaxDepthM": "Max depth (m)",
   "fieldAvgDepthM": "Avg depth (m)",

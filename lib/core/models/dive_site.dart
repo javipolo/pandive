@@ -12,6 +12,7 @@ class DiveSite {
   final double? maxDepth;
   final String? difficulty;
   final int? rating;
+  final String? notes; // Place.Comments
   final int diveCount;
   final List<String> tags; // tags assigned to the site
 
@@ -26,6 +27,7 @@ class DiveSite {
     this.maxDepth,
     this.difficulty,
     this.rating,
+    this.notes,
     this.diveCount = 0,
     this.tags = const [],
   });

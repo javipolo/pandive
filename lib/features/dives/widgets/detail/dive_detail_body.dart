@@ -60,6 +60,7 @@ class DiveDetailBody extends StatelessWidget {
         twoCol(LabeledValue(t.fieldCountry, dive.country ?? site?.country),
             LabeledValue(t.fieldRegion, site?.region)),
         if (port != null) LabeledValue(t.port, port.name),
+        if (site?.notes != null) LabeledValue(t.siteNotes, site!.notes),
         sectionLine(),
         LabeledValue(t.fieldBuddy, buddies),
         LabeledValue(t.diveType, dive.diveType),

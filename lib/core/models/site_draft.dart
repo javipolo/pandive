@@ -11,6 +11,7 @@ class SiteDraft {
   final String? region;
   final double? lat;
   final double? lon;
+  final String? notes;
 
   const SiteDraft({
     this.name,
@@ -19,6 +20,7 @@ class SiteDraft {
     this.region,
     this.lat,
     this.lon,
+    this.notes,
   });
 
   SiteDraft.of(DiveSite s)
@@ -29,6 +31,7 @@ class SiteDraft {
           region: s.region,
           lat: s.lat,
           lon: s.lon,
+          notes: s.notes,
         );
 
   /// With the given fields replaced; null keeps the current value.
@@ -46,5 +49,6 @@ class SiteDraft {
         region: region ?? this.region,
         lat: lat ?? this.lat,
         lon: lon ?? this.lon,
+        notes: notes,
       );
 }

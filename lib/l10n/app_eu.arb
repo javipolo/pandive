@@ -151,6 +151,7 @@
   "fieldBuddy": "Bikotekidea",
   "fieldWeightKg": "Lastrea (kg)",
   "fieldNotes": "Oharrak",
+  "siteNotes": "Gunearen oharrak",
   "fieldSurfaceInt": "Azaleko tartea",
   "fieldMaxDepthM": "Sakonera maximoa (m)",
   "fieldAvgDepthM": "Batez besteko sakonera (m)",

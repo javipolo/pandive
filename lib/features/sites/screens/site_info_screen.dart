@@ -101,6 +101,10 @@ class _SiteInfoScreenState extends State<SiteInfoScreen> {
         twoCol(LabeledValue(t.fieldStretchOfWater, s.waterName),
             LabeledValue(t.fieldRegion, s.region)),
         sectionLine(),
+        if (s.notes != null) ...[
+          LabeledValue(t.fieldNotes, s.notes),
+          sectionLine(),
+        ],
         if (tags.isNotEmpty) ...[
           LabeledValue(t.tags, null),
           Padding(

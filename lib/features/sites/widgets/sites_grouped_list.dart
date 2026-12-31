@@ -8,8 +8,8 @@ import 'package:pandive/core/text/collate.dart';
 import 'package:pandive/features/sites/widgets/site_tile.dart';
 import 'package:pandive/l10n/app_localizations.dart';
 
-/// Sites matching the search [query] (name, country, region or
-/// tags; case- and accent-insensitive). Empty = all.
+/// Sites matching the search [query] (name, country, region,
+/// tags or notes; case- and accent-insensitive). Empty = all.
 List<DiveSite> filterSites(List<DiveSite> sites, String query) {
   final q = query.trim();
   if (q.isEmpty) return sites;
@@ -17,7 +17,7 @@ List<DiveSite> filterSites(List<DiveSite> sites, String query) {
     for (final s in sites)
       if (foldContains(
           '${s.name ?? ''} ${s.country ?? ''} ${s.region ?? ''} '
-          '${s.tags.join(' ')}',
+          '${s.tags.join(' ')} ${s.notes ?? ''}',
           q))
         s
   ];

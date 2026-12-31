@@ -1,5 +1,5 @@
 /// Create or edit a dive site: its names (site, country, body of water,
-/// region), position (typed or picked on the map) and tags.
+/// region), position (typed or picked on the map), tags and notes.
 library;
 
 import 'package:material_ui/material_ui.dart';
@@ -35,12 +35,13 @@ class _SiteEditScreenState extends State<SiteEditScreen> {
       TextEditingController(text: widget.site?.lat?.toString() ?? '');
   late final _lon =
       TextEditingController(text: widget.site?.lon?.toString() ?? '');
+  late final _notes = TextEditingController(text: widget.site?.notes ?? '');
   late List<Tag> _tags =
       widget.site == null ? [] : widget.db.siteTags(widget.site!.id);
 
   @override
   void dispose() {
-    for (final c in [_name, _country, _water, _region, _lat, _lon]) {
+    for (final c in [_name, _country, _water, _region, _lat, _lon, _notes]) {
       c.dispose();
     }
     super.dispose();
@@ -74,6 +75,7 @@ class _SiteEditScreenState extends State<SiteEditScreen> {
       region: _s(_region),
       lat: lat,
       lon: lon,
+      notes: _s(_notes),
     );
     await reportSaveErrors(context, () async {
       widget.db.inTransaction(() {
@@ -130,6 +132,7 @@ class _SiteEditScreenState extends State<SiteEditScreen> {
           ),
           const SizedBox(height: 8),
           TagsPickerField(tags: _tags, onTap: _pickTags),
+          LabeledField(controller: _notes, label: t.fieldNotes, maxLines: 4),
         ],
       ),
     );

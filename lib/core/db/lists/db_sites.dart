@@ -1,10 +1,10 @@
 part of '../divemate_db.dart';
 
 /// Dive sites (Place table). Fields used: name, country, stretch of
-/// water (WaterName), region, lat/lon, difficulty, rating.
+/// water (WaterName), region, lat/lon, difficulty, rating, notes (Comments).
 extension DivemateDbSites on DivemateDb {
   static const _siteCols = 'P.ID, P.Place, P.Country, P.WaterName, P.Region, '
-      'P.Lat, P.Lon, P.Difficulty, P.Rating, P.MaxDepth';
+      'P.Lat, P.Lon, P.Difficulty, P.Rating, P.MaxDepth, P.Comments';
 
   DiveSite _siteFromRow(Row r,
           {int diveCount = 0, List<String> tags = const []}) =>
@@ -19,6 +19,7 @@ extension DivemateDbSites on DivemateDb {
         maxDepth: _num(r['MaxDepth']),
         difficulty: _str(r['Difficulty']),
         rating: _int(r['Rating']),
+        notes: _str(r['Comments']),
         diveCount: diveCount,
         tags: tags,
       );
@@ -90,6 +91,7 @@ extension DivemateDbSites on DivemateDb {
       'Region': s.region,
       'Lat': _coordOut(s.lat, isLat: true, style: style),
       'Lon': _coordOut(s.lon, isLat: false, style: style),
+      'Comments': s.notes,
     };
   }
 
