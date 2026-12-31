@@ -313,7 +313,7 @@ with `screens/` and, if needed, `widgets/`).
 - `lib/features/trips/widgets/export_trips_dialog.dart` -> confirmation: trip list + "also export profiles" checkbox (off)
 
 ### sites
-- `lib/features/sites/screens/sites_tab.dart` -> site list: tap name = dives; eye = info; multi-select (export JSON / delete)
+- `lib/features/sites/screens/sites_tab.dart` -> site list: tap = info; icon on the right = dives; multi-select (export JSON / delete)
 - `lib/features/sites/screens/import_sites_screen.dart` -> JSON import preview (update-only/+new mode, per-row checkbox, add/modify color, confirms count)
 - `lib/features/sites/logic/site_import.dart` -> JSON import plan (add/modify, null doesn't overwrite) + applySiteImport
 - `lib/features/sites/logic/export_sites.dart` -> exports sites to JSON and shares (sitesToJson/writeSitesJson, JSON generated in another isolate; shared or saved with shareOrSaveFile)
@@ -323,7 +323,7 @@ with `screens/` and, if needed, `widgets/`).
 - `lib/features/sites/logic/find_place.dart` -> findPlace: coordinates of a place by name (Nominatim)
 - `lib/features/sites/screens/sites_map_screen.dart` -> viewer of all sites with coords (markers -> view dives); for a trip also its ports (boat markers, unnumbered) and the dives' ports
 - `lib/features/sites/widgets/sites_grouped_list.dart` -> list grouped by country (collapse/search by name/country/region/tags/notes/sort by dives); filterSites = the search filter, also used by "select all"
-- `lib/features/sites/widgets/site_tile.dart` -> site row (avatar, region · dive count, tag chips, info eye)
+- `lib/features/sites/widgets/site_tile.dart` -> site row (avatar, region · dive count, tag chips, dives icon)
 
 ### stats
 - `lib/features/stats/screens/stats_tab.dart` -> global logbook stats tab

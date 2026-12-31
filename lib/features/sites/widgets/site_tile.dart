@@ -1,6 +1,5 @@
 /// Dive site row: avatar, name, region · dive count, and an optional
-/// "eye" icon to see its info. Tap to see its dives; in selection mode
-/// it toggles and shows a check.
+/// icon to see its dives. In selection mode a tap toggles it and shows a check.
 library;
 
 import 'package:material_ui/material_ui.dart';
@@ -11,7 +10,7 @@ import 'package:pandive/l10n/app_localizations.dart';
 class SiteTile extends StatelessWidget {
   final DiveSite site;
   final VoidCallback onTap;
-  final VoidCallback? onInfo;
+  final VoidCallback? onDives;
   final bool selected;
   final bool selectMode;
   final VoidCallback? onToggle;
@@ -20,7 +19,7 @@ class SiteTile extends StatelessWidget {
     super.key,
     required this.site,
     required this.onTap,
-    this.onInfo,
+    this.onDives,
     this.selected = false,
     this.selectMode = false,
     this.onToggle,
@@ -75,12 +74,12 @@ class SiteTile extends StatelessWidget {
                   ),
                 ],
               ),
-        trailing: selectMode || onInfo == null
+        trailing: selectMode || onDives == null
             ? null
             : IconButton(
-                icon: const Icon(Icons.visibility_outlined),
-                tooltip: t.site,
-                onPressed: onInfo),
+                icon: const Icon(Icons.scuba_diving),
+                tooltip: t.navDives,
+                onPressed: onDives),
         onTap: selectMode ? onToggle : onTap,
         onLongPress: onLongPress,
       ),

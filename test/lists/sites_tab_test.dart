@@ -2,6 +2,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pandive/core/db/divemate_db.dart';
 import 'package:pandive/core/geo/coords.dart';
+import 'package:pandive/features/dives/screens/filtered_dives_screen.dart';
+import 'package:pandive/features/sites/screens/site_info_screen.dart';
 import 'package:pandive/features/sites/screens/sites_tab.dart';
 import 'package:pandive/features/tools/screens/tools_screen.dart';
 import 'package:pandive/l10n/app_localizations_en.dart';
@@ -64,12 +66,22 @@ void main() {
 
   testWidgets('the details of a site: next one, and delete', (tester) async {
     await open(tester, query: 'malta');
-    await tapOn(tester, find.byTooltip(t.site).first);
+    await tapText(tester, 'Cirkewwa');
     expect(find.text(t.noLocation), findsOneWidget);
     await tapOn(tester, find.byTooltip(t.delete));
     await tapOn(tester, find.widgetWithText(FilledButton, t.delete));
     expect(db.listSites(), hasLength(2));
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a tap opens the site, the icon on the right its dives',
+      (tester) async {
+    await open(tester, query: 'blue');
+    await tapText(tester, 'Blue Hole');
+    expect(find.byType(SiteInfoScreen), findsOneWidget);
+    await tapOn(tester, find.byTooltip('Back'));
+    await tapOn(tester, find.byTooltip(t.navDives));
+    expect(find.byType(FilteredDivesScreen), findsOneWidget);
   });
 
   testWidgets('coordinates change format, not position', (tester) async {

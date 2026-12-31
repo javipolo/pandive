@@ -26,8 +26,8 @@ List<DiveSite> filterSites(List<DiveSite> sites, String query) {
 class SitesGroupedList extends StatefulWidget {
   final List<DiveSite> sites;
   final void Function(DiveSite) onTap;
-  /// If given, the tile shows an "eye" icon on the right to see the info.
-  final void Function(DiveSite)? onInfo;
+  /// If given, the tile shows an icon on the right to see its dives.
+  final void Function(DiveSite)? onDives;
   /// If given, the filter comes from outside (top bar) and the internal search
   /// bar is hidden. If null, the internal bar is shown (e.g. picker).
   final String? externalQuery;
@@ -42,7 +42,7 @@ class SitesGroupedList extends StatefulWidget {
     super.key,
     required this.sites,
     required this.onTap,
-    this.onInfo,
+    this.onDives,
     this.externalQuery,
     this.collapseAll = false,
     this.sortByDives = false,
@@ -155,7 +155,7 @@ class _SitesGroupedListState extends State<SitesGroupedList> {
   Widget _tile(DiveSite s) => SiteTile(
         site: s,
         onTap: () => widget.onTap(s),
-        onInfo: widget.onInfo == null ? null : () => widget.onInfo!(s),
+        onDives: widget.onDives == null ? null : () => widget.onDives!(s),
         selected: widget.selectedIds.contains(s.id),
         selectMode: widget.selectMode,
         onToggle: widget.onToggle == null ? null : () => widget.onToggle!(s),

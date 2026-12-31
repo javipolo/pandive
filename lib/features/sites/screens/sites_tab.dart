@@ -124,8 +124,8 @@ class _SitesTabState extends State<SitesTab>
         Expanded(
           child: SitesGroupedList(
               sites: _sites,
-              onTap: _dives,
-              onInfo: _info,
+              onTap: _info,
+              onDives: _dives,
               externalQuery: widget.query,
               collapseAll: widget.collapseAll,
               sortByDives: widget.sortByDives,
