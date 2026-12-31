@@ -40,6 +40,13 @@ void main() {
     return calls;
   }
 
+  /// The crop screen has read the image (outside the test's clock).
+  bool canConfirm(WidgetTester tester) =>
+      tester
+          .widget<IconButton>(find.widgetWithIcon(IconButton, Icons.check))
+          .onPressed !=
+      null;
+
   test('huge photos are reduced, the rest are left as they are', () {
     final huge = img.encodeJpg(img.Image(width: 4400, height: 1100));
     expect(size(downscaleForCrop(huge)), (2200, 550));
@@ -64,10 +71,7 @@ void main() {
       await tester.pump();
       await waitUntil(tester, ready);
       if (reset) await tapOn(tester, find.byTooltip(t.cropReset));
-      // The image is read outside the test's clock.
-      await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 300)));
-      await tester.pumpAndSettle();
+      await waitUntil(tester, () => canConfirm(tester));
       await tester.tap(find.byTooltip(t.confirm));
       await waitUntil(tester, () => result != null);
     }
@@ -158,9 +162,7 @@ void main() {
           () =>
               find.byType(CropScreen).evaluate().isNotEmpty &&
               find.byType(CircularProgressIndicator).evaluate().isEmpty);
-      await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 300)));
-      await tester.pumpAndSettle(); // the screen slides in
+      await waitUntil(tester, () => canConfirm(tester));
       await tester.tap(find.byTooltip(t.confirm));
       await waitUntil(
           tester, () => find.byType(DocumentEditScreen).evaluate().isNotEmpty);

@@ -68,7 +68,7 @@ class Settings extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// App language: null = follow the system's; otherwise 'es' / 'en'.
+  /// App language: null = follow the system's; otherwise one of the app's.
   Locale? get locale {
     final code = _prefs.getString(_kLocale);
     return code == null ? null : Locale(code);

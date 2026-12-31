@@ -47,6 +47,7 @@ class _CropScreenState extends State<CropScreen> {
   Uint8List? _original; // downscaled unrotated image (for reset)
   int _rot = 0;
   bool _busy = true; // starts busy: downscales the image on entry
+  bool _ready = false; // the crop view has read the image
 
   @override
   void initState() {
@@ -71,6 +72,7 @@ class _CropScreenState extends State<CropScreen> {
     setState(() {
       _bytes = out;
       _rot++;
+      _ready = false;
       _busy = false;
     });
   }
@@ -81,6 +83,7 @@ class _CropScreenState extends State<CropScreen> {
     setState(() {
       _bytes = o;
       _rot++;
+      _ready = false;
     });
   }
 
@@ -106,7 +109,7 @@ class _CropScreenState extends State<CropScreen> {
           IconButton(
               tooltip: t.confirm,
               icon: const Icon(Icons.check),
-              onPressed: _busy ? null : () => _controller.crop()),
+              onPressed: _busy || !_ready ? null : _controller.crop),
         ],
       ),
       body: _busy
@@ -121,6 +124,10 @@ class _CropScreenState extends State<CropScreen> {
                   InitialRectBuilder.withBuilder((viewport, image) => image),
               baseColor: Colors.black,
               maskColor: Colors.black54,
+              onStatusChanged: (s) {
+                // The others come while building, or end in onCropped.
+                if (s == CropStatus.ready) setState(() => _ready = true);
+              },
               onCropped: (result) {
                 switch (result) {
                   case CropSuccess(:final croppedImage):
